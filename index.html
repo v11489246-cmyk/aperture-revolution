@@ -3,23 +3,98 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aperture Revolution — Prototype</title>
+    <meta name="theme-color" content="#0b1014" />
+    <title>Aperture Revolution</title>
   </head>
   <body>
-    <div id="hud">
-      <div class="brand">APERTURE SCIENCE</div>
-      <div class="hint">Click to capture mouse · WASD move · Space jump · 1 / 2 select portal · Left click place</div>
-      <div class="status" id="status">BLUE PORTAL SELECTED</div>
+    <div id="app"></div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <div id="reticle">
+        <span class="half left"></span><span class="dot"></span><span class="half right"></span>
+      </div>
+      <div id="prompt"></div>
+      <div id="subtitle"><span class="speaker"></span><span class="text"></span></div>
+      <div id="card"><div class="num"></div><div class="name"></div><div class="sub">HALCYON OPTICS ANNEX</div></div>
+      <div id="fps"></div>
+      <div id="hurt"></div>
+      <div id="toast"></div>
     </div>
-    <div id="crosshair"></div>
-    <div id="overlay">
-      <section>
-        <div class="eyebrow">TEST CHAMBER 00</div>
-        <h1>APERTURE<br>REVOLUTION</h1>
-        <p>A browser-based portal-puzzle prototype.</p>
-        <button id="start">ENTER TEST CHAMBER</button>
-      </section>
+    <div id="fade"></div>
+
+    <!-- Title screen -->
+    <div id="title" class="screen">
+      <div class="title-wrap">
+        <div class="eyebrow">HALCYON OPTICS ANNEX · TEST TRACK</div>
+        <h1>APERTURE<br><span>REVOLUTION</span></h1>
+        <p class="tag">The lights are failing. Somebody has to reach the surface.</p>
+        <nav class="menu">
+          <button data-act="continue" id="btn-continue">Continue</button>
+          <button data-act="new">New Game</button>
+          <button data-act="chapters">Select Chamber</button>
+          <button data-act="settings">Settings</button>
+          <button data-act="credits">Credits</button>
+        </nav>
+        <div id="chapters" class="panel hidden"></div>
+        <p class="foot">WASD move · Mouse look · Space jump · Ctrl/C crouch · LMB/RMB portals · E use · Esc pause</p>
+      </div>
+      <div class="title-art"><div class="ring blue"></div><div class="ring orange"></div></div>
     </div>
+
+    <!-- Pause menu -->
+    <div id="pause" class="screen hidden">
+      <div class="panel-box">
+        <div class="eyebrow">PAUSED</div>
+        <h2 id="pause-chamber"></h2>
+        <nav class="menu">
+          <button data-act="resume">Resume</button>
+          <button data-act="checkpoint">Restart from Checkpoint</button>
+          <button data-act="restart">Restart Chamber</button>
+          <button data-act="settings">Settings</button>
+          <button data-act="quit">Quit to Title</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="screen hidden">
+      <div class="panel-box wide">
+        <div class="eyebrow">SETTINGS</div>
+        <form id="settings-form">
+          <label>Graphics quality
+            <select name="quality"><option value="low">Low (Chromebook)</option><option value="medium">Medium</option><option value="high">High</option></select>
+          </label>
+          <label>Field of view <output></output><input type="range" name="fov" min="65" max="100" step="1"></label>
+          <label>Mouse sensitivity <output></output><input type="range" name="sensitivity" min="0.2" max="3" step="0.05"></label>
+          <label class="check"><input type="checkbox" name="invertY"> Invert mouse Y</label>
+          <label>Master volume <output></output><input type="range" name="masterVolume" min="0" max="1" step="0.05"></label>
+          <label>Effects volume <output></output><input type="range" name="sfxVolume" min="0" max="1" step="0.05"></label>
+          <label>Ambience volume <output></output><input type="range" name="ambienceVolume" min="0" max="1" step="0.05"></label>
+          <label class="check"><input type="checkbox" name="subtitles"> Subtitles</label>
+          <label class="check"><input type="checkbox" name="viewBob"> View bobbing</label>
+          <label class="check"><input type="checkbox" name="showFps"> Show FPS</label>
+        </form>
+        <nav class="menu row">
+          <button data-act="back">Back</button>
+          <button data-act="reset-save" class="danger">Erase Progress</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Credits / ending -->
+    <div id="credits" class="screen hidden">
+      <div class="panel-box">
+        <div class="eyebrow" id="credits-eyebrow">CREDITS</div>
+        <h2>Aperture Revolution</h2>
+        <p>An original first-person portal puzzle game made with Three.js, Rapier and Vite.</p>
+        <p>Story, chambers, textures and sound are original and generated procedurally in the browser. The game is inspired by the portal puzzle genre and uses no assets, code, recordings or dialogue from any commercial game.</p>
+        <p class="small">Three.js (MIT) · Rapier physics (Apache-2.0) · Vite (MIT)</p>
+        <nav class="menu"><button data-act="back">Back</button></nav>
+      </div>
+    </div>
+
+    <div id="loading" class="screen"><div class="spinner"></div><div>Powering up the Annex…</div></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

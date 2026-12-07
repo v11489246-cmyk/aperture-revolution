@@ -1,231 +1,609 @@
+// Aperture Revolution — game bootstrap, main loop, chamber flow, UI and save system.
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
+import { settings, saveSettings, quality, loadSave, writeSave, clearSave } from './settings.js';
+import { initAudio, sfx, stopLoops } from './audio.js';
+import { makeTextures } from './textures.js';
+import { GameWorld, makeMaterials } from './world.js';
+import { PortalSystem, PORTAL_COLORS, PW, PH } from './portals.js';
+import { Player } from './player.js';
+import { Builder, CHAMBERS } from './levels.js';
+import { LINES, SPEAKER, CHAMBER_NAMES } from './story.js';
+import { makeDeviceModel, LaserEmitter } from './props.js';
 
-await RAPIER.init();
+const STEP = 1 / 60;
+const $ = (s) => document.querySelector(s);
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9aa6ad);
-scene.fog = new THREE.Fog(0x9aa6ad, 18, 55);
-
-const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.05, 120);
-camera.position.set(0, 1.7, 7);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xdceeff, 0x343b42, 1.65));
-const key = new THREE.DirectionalLight(0xfff0d8, 2.1);
-key.position.set(-5, 11, 7);
-key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
-scene.add(key);
-
-const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
-const mats = {
-  panel: new THREE.MeshStandardMaterial({ color: 0xd9dedf, roughness: .78 }),
-  floor: new THREE.MeshStandardMaterial({ color: 0x737d83, roughness: .92 }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x252d33, roughness: .8 }),
-  orange: new THREE.MeshStandardMaterial({ color: 0xf28b35, emissive: 0x6b2600, emissiveIntensity: 1.2 }),
-  blue: new THREE.MeshStandardMaterial({ color: 0x29a9ff, emissive: 0x003e80, emissiveIntensity: 1.2 }),
-  cube: new THREE.MeshStandardMaterial({ color: 0xb8a98b, roughness: .65 })
-};
-
-function box(name, size, pos, mat, fixed=true) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
-  mesh.name = name;
-  mesh.position.set(...pos);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  scene.add(mesh);
-  const body = world.createRigidBody(fixed
-    ? RAPIER.RigidBodyDesc.fixed().setTranslation(...pos)
-    : RAPIER.RigidBodyDesc.dynamic().setTranslation(...pos).setCanSleep(false));
-  world.createCollider(RAPIER.ColliderDesc.cuboid(size[0]/2, size[1]/2, size[2]/2).setFriction(.85), body);
-  return { mesh, body, size };
-}
-
-// Compact modular test chamber.
-box('floor', [18, .5, 22], [0, -.25, 0], mats.floor);
-box('ceiling', [18, .5, 22], [0, 7.5, 0], mats.panel);
-box('left wall', [.5, 7.5, 22], [-9, 3.5, 0], mats.panel);
-box('right wall', [.5, 7.5, 22], [9, 3.5, 0], mats.panel);
-box('back wall', [18, 7.5, .5], [0, 3.5, -11], mats.panel);
-box('front wall', [18, 7.5, .5], [0, 3.5, 11], mats.panel);
-
-// Wall ribs and industrial trim.
-for (let z=-9; z<=9; z+=3) {
-  box('wall rib', [.12, 7, .16], [-8.72, 3.5, z], mats.dark);
-  box('wall rib', [.12, 7, .16], [8.72, 3.5, z], mats.dark);
-}
-for (let x=-7; x<=7; x+=2) box('ceiling strip', [1.2,.08,.12], [x,7.22,-1], mats.dark);
-
-const portalData = [
-  { color: 0x29a9ff, mat: mats.blue, pos: new THREE.Vector3(-8.72, 2.35, -2), normal: new THREE.Vector3(1,0,0), placed: false, mesh: null },
-  { color: 0xf28b35, mat: mats.orange, pos: new THREE.Vector3(8.72, 2.35, 2), normal: new THREE.Vector3(-1,0,0), placed: false, mesh: null }
-];
-const portalGeo = new THREE.TorusGeometry(0.83, 0.075, 10, 48);
-function showPortal(p) {
-  if (p.mesh) scene.remove(p.mesh);
-  const mesh = new THREE.Mesh(portalGeo, p.mat);
-  mesh.scale.set(1, 1.55, 1);
-  mesh.position.copy(p.pos);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), p.normal);
-  mesh.castShadow = false;
-  scene.add(mesh);
-  p.mesh = mesh;
-  p.placed = true;
-}
-portalData.forEach(showPortal);
-
-// Dynamic weighted cube.
-const cube = box('weighted cube', [1,1,1], [0, .65, -1], mats.cube, false);
-const cubeEdges = new THREE.LineSegments(
-  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01,1.01,1.01)),
-  new THREE.LineBasicMaterial({ color: 0x4a4032 })
-);
-scene.add(cubeEdges);
-
-// Pressure plate and exit door.
-const plate = new THREE.Mesh(new THREE.BoxGeometry(2, .12, 2), new THREE.MeshStandardMaterial({ color: 0x353c40, metalness:.55, roughness:.5 }));
-plate.position.set(0,.06,-7.5); scene.add(plate);
-const plateTop = new THREE.Mesh(new THREE.BoxGeometry(1.65,.035,1.65), new THREE.MeshStandardMaterial({ color:0xb7c5c9, metalness:.35 }));
-plateTop.position.set(0,.13,-7.5); scene.add(plateTop);
-const door = new THREE.Mesh(new THREE.BoxGeometry(3.2,4.8,.35), mats.dark);
-door.position.set(0,2.4,-10.55); scene.add(door);
-const doorLight = new THREE.PointLight(0xe34d32, 1.4, 5);
-doorLight.position.set(0,4.7,-9.7); scene.add(doorLight);
-
-// Player collision body: capsule standing on floor.
-const playerBody = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
-  .setTranslation(0,1.05,7).lockRotations().setLinearDamping(.15).setCanSleep(false));
-world.createCollider(RAPIER.ColliderDesc.capsule(.48,.28).setFriction(0).setRestitution(0), playerBody);
-const raycaster = new THREE.Raycaster();
-const keys = new Set();
-let yaw = Math.PI, pitch = 0, locked = false, selected = 0, grounded = false;
-const velocity = new THREE.Vector3();
-const up = new THREE.Vector3(0,1,0);
-const forward = new THREE.Vector3(), right = new THREE.Vector3();
-const playerRadius = .34;
-const status = document.getElementById('status');
-const overlay = document.getElementById('overlay');
-
-document.getElementById('start').addEventListener('click', () => {
-  renderer.domElement.requestPointerLock();
-  overlay.style.display = 'none';
-});
-document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === renderer.domElement; });
-document.addEventListener('mousemove', e => {
-  if (!locked) return;
-  yaw -= e.movementX * .0022;
-  pitch -= e.movementY * .0022;
-  pitch = THREE.MathUtils.clamp(pitch, -1.45, 1.45);
-});
-document.addEventListener('keydown', e => {
-  keys.add(e.code);
-  if (e.code === 'Digit1') { selected = 0; status.textContent = 'BLUE PORTAL SELECTED'; status.style.color = '#72c9ff'; }
-  if (e.code === 'Digit2') { selected = 1; status.textContent = 'ORANGE PORTAL SELECTED'; status.style.color = '#ffad60'; }
-  if (e.code === 'Space') e.preventDefault();
-});
-document.addEventListener('keyup', e => keys.delete(e.code));
-
-function portalBasis(p) {
-  const rightVec = new THREE.Vector3().crossVectors(up, p.normal).normalize();
-  const upVec = up.clone();
-  return { right: rightVec, up: upVec, normal: p.normal.clone() };
-}
-function placePortal() {
-  camera.updateMatrixWorld();
-  raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
-  const hits = raycaster.intersectObjects(scene.children, false).filter(h => h.object.name.includes('wall'));
-  // Portal surfaces are only valid on the two designated side walls in this prototype.
-  const hit = hits[0];
-  if (!hit) return;
-  const p = portalData[selected];
-  if (Math.abs(hit.face.normal.x) < .8) return;
-  p.pos.copy(hit.point).addScaledVector(hit.face.normal, .08);
-  p.pos.y = THREE.MathUtils.clamp(p.pos.y, 1.25, 5.9);
-  p.normal.copy(hit.face.normal);
-  showPortal(p);
-}
-document.addEventListener('mousedown', e => { if (locked && e.button === 0) placePortal(); });
-
-function updatePlayer(dt) {
-  const t = playerBody.translation();
-  camera.position.set(t.x, t.y + .57, t.z);
-  camera.rotation.order = 'YXZ';
-  camera.rotation.set(pitch, yaw, 0);
-  forward.set(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
-  right.crossVectors(forward,up).normalize();
-  const wish = new THREE.Vector3();
-  if (keys.has('KeyW')) wish.add(forward);
-  if (keys.has('KeyS')) wish.sub(forward);
-  if (keys.has('KeyD')) wish.add(right);
-  if (keys.has('KeyA')) wish.sub(right);
-  if (wish.lengthSq()) wish.normalize().multiplyScalar(7.0);
-  const v = playerBody.linvel();
-  const onGround = t.y < 1.15;
-  const targetX = wish.x, targetZ = wish.z;
-  playerBody.setLinvel({
-    x: THREE.MathUtils.lerp(v.x, targetX, Math.min(1,dt*12)),
-    y: v.y,
-    z: THREE.MathUtils.lerp(v.z, targetZ, Math.min(1,dt*12))
-  }, true);
-  if (keys.has('Space') && onGround && !grounded) {
-    playerBody.setLinvel({x:v.x,y:5.2,z:v.z},true);
-    grounded = true;
+class Dialogue {
+  constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.played = new Set(); this.el = $('#subtitle'); }
+  play(key, onDone) {
+    const lines = LINES[key];
+    if (!lines) return;
+    lines.forEach((text, i) => this.queue.push({ text, key, done: i === lines.length - 1 ? onDone : null }));
+    if (!this.current) this.next();
   }
-  if (!keys.has('Space')) grounded = false;
-  // Simple paired portal traversal with velocity and camera direction transformed.
-  for (let i=0;i<2;i++) {
-    const a = portalData[i], b = portalData[1-i];
-    if (!a.placed || !b.placed) continue;
-    const pos = new THREE.Vector3(t.x,t.y,t.z);
-    const prev = pos.clone().sub(new THREE.Vector3(v.x,v.y,v.z).multiplyScalar(dt));
-    const da = pos.clone().sub(a.pos).dot(a.normal);
-    const dp = prev.clone().sub(a.pos).dot(a.normal);
-    const rel = pos.clone().sub(a.pos);
-    const basis = portalBasis(a);
-    const within = Math.abs(rel.dot(basis.right)) < .72 && Math.abs((t.y + .0)-a.pos.y) < 1.1;
-    if (dp > playerRadius && da <= playerRadius && within && v.x*a.normal.x+v.z*a.normal.z < 0) {
-      const exitBasis = portalBasis(b);
-      const localX = rel.dot(basis.right), localY = rel.y;
-      const exit = b.pos.clone().addScaledVector(exitBasis.right, -localX).addScaledVector(up, localY).addScaledVector(b.normal, .8);
-      const newVel = new THREE.Vector3(v.x,v.y,v.z);
-      newVel.reflect(a.normal).applyAxisAngle(up, Math.PI);
-      playerBody.setTranslation({x:exit.x,y:exit.y,z:exit.z},true);
-      playerBody.setLinvel({x:newVel.x,y:newVel.y,z:newVel.z},true);
-      yaw += Math.PI;
-      break;
+  next() {
+    if (this.current?.done) this.current.done();
+    this.current = this.queue.shift() || null;
+    if (!this.current) { this.el.classList.remove('on'); return; }
+    this.timer = Math.max(2.6, this.current.text.length * 0.058);
+    this.el.querySelector('.speaker').textContent = SPEAKER;
+    this.el.querySelector('.text').textContent = this.current.text;
+    this.el.classList.toggle('on', settings.subtitles);
+    sfx.voice(this.current.text.length, this.current.text.length / 40);
+  }
+  update(dt) { if (this.current && (this.timer -= dt) <= 0) this.next(); }
+  clear() { this.queue = []; this.current = null; this.el.classList.remove('on'); }
+}
+
+class Effects {
+  constructor(game) { this.game = game; this.items = []; this.geo = new THREE.RingGeometry(0.2, 0.32, 24); }
+  spark(point, normal, color) {
+    const m = new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.copy(point).addScaledVector(normal || _v.set(0, 1, 0), 0.03);
+    m.lookAt(m.position.clone().add(normal || new THREE.Vector3(0, 1, 0)));
+    this.game.world.scene.add(m);
+    this.items.push({ m, t: 0 });
+  }
+  update(dt) {
+    this.items = this.items.filter(it => {
+      it.t += dt;
+      it.m.scale.setScalar(1 + it.t * 6);
+      it.m.material.opacity = Math.max(0, 1 - it.t / 0.4);
+      if (it.t > 0.4) { it.m.parent?.remove(it.m); it.m.material.dispose(); return false; }
+      return true;
+    });
+  }
+}
+
+class Game {
+  constructor() {
+    this.R = RAPIER;
+    this.state = 'loading';
+    this.keys = new Set();
+    this.jumpQueued = false;
+    this.cubes = []; this.receivers = [];
+    this.held = null;
+    this.chamber = 0;
+    this.acc = 0; this.fireCooldown = 0;
+    this.hurtLevel = 0;
+    this.fps = { frames: 0, t: 0 };
+    this.recoil = 0; this.lastFired = 0;
+  }
+
+  async init() {
+    await RAPIER.init();
+    const q = quality();
+    this.renderer = new THREE.WebGLRenderer({ antialias: q.antialias, powerPreference: 'high-performance', stencil: false });
+    this.renderer.autoClear = false;
+    this.renderer.localClippingEnabled = true;
+    this.renderer.shadowMap.enabled = q.shadows;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    $('#app').appendChild(this.renderer.domElement);
+    this.camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.05, 300);
+    this.applyQuality();
+
+    this.textures = makeTextures();
+    this.bridgeTex = makeBridgeTexture();
+    this.materials = makeMaterials(this.textures);
+    this.fieldMaterial = makeFieldMaterial();
+    this.coolantMaterial = new THREE.MeshLambertMaterial({ color: 0x2fb7a0, emissive: 0x0c4f44, transparent: true, opacity: 0.85 });
+    this.portals = new PortalSystem(this);
+    this.player = new Player(this);
+    this.dialogue = new Dialogue(this);
+    this.effects = new Effects(this);
+    this.hooks = {
+      filterContactPair: (h1, h2) => {
+        const m1 = this.world.getMeta(h1), m2 = this.world.getMeta(h2);
+        if (m1?.kind === 'cube' && !this.cubeCollides(m1.owner, h2, m2)) return null;
+        if (m2?.kind === 'cube' && !this.cubeCollides(m2.owner, h1, m1)) return null;
+        return RAPIER.SolverFlags.COMPUTE_IMPULSE;
+      },
+      filterIntersectionPair: () => true,
+    };
+    this.setupViewmodel();
+    this.bindInput();
+    this.bindUI();
+    addEventListener('resize', () => this.applyQuality());
+    window.__game = this; // handy for debugging from the console
+    $('#loading').classList.add('hidden');
+    this.showTitle();
+    this.last = performance.now();
+    requestAnimationFrame(t => this.frame(t));
+  }
+
+  cubeCollides(cube, otherHandle, otherMeta) {
+    if (otherMeta?.kind === 'player' && this.held === cube) return false;
+    return this.portals.collides(cube, otherHandle);
+  }
+
+  applyQuality() {
+    const q = quality();
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, q.pixelRatioCap) * q.renderScale);
+    this.renderer.setSize(innerWidth, innerHeight);
+    this.camera.aspect = innerWidth / innerHeight;
+    this.camera.fov = settings.fov;
+    this.camera.updateProjectionMatrix();
+    if (this.vmCam) { this.vmCam.aspect = this.camera.aspect; this.vmCam.updateProjectionMatrix(); }
+    if (this.renderer.shadowMap.enabled !== q.shadows) {
+      this.renderer.shadowMap.enabled = q.shadows;
+      this.world?.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
+      if (this.keyLight) this.keyLight.castShadow = q.shadows;
     }
   }
+
+  setupViewmodel() {
+    this.vmScene = new THREE.Scene();
+    this.vmCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 10);
+    this.vmScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2));
+    const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(1, 2, 1); this.vmScene.add(d);
+    this.device = makeDeviceModel();
+    this.device.scale.setScalar(0.75);
+    this.device.position.set(0.24, -0.22, -0.5);
+    this.device.rotation.y = 0.06;
+    this.coil = this.device.getObjectByName('coil');
+    this.vmScene.add(this.device);
+    this.sway = new THREE.Vector2();
+  }
+
+  // ------------------------------------------------------------ input
+  bindInput() {
+    const canvas = this.renderer.domElement;
+    document.addEventListener('keydown', (e) => {
+      if (this.state !== 'playing') return;
+      if (['Space', 'ControlLeft', 'ControlRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) e.preventDefault();
+      if (e.code === 'Space' && !e.repeat) this.jumpQueued = true;
+      if (e.code === 'KeyE' && !e.repeat) this.use();
+      if (e.code === 'KeyR' && !e.repeat) this.killPlayer('reset', true);
+      if (e.code === 'KeyQ' && !e.repeat && this.player.hasGun) this.fire(0); // keyboard alternatives for touchpads
+      if (e.code === 'KeyF' && !e.repeat && this.player.hasGun) this.fire(1);
+      this.keys.add(e.code);
+    });
+    document.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    addEventListener('blur', () => this.keys.clear());
+    document.addEventListener('mousemove', (e) => {
+      if (this.state !== 'playing' || document.pointerLockElement !== canvas) return;
+      const mx = THREE.MathUtils.clamp(e.movementX, -200, 200), my = THREE.MathUtils.clamp(e.movementY, -200, 200);
+      this.player.look(mx, my);
+      this.sway.x += mx * 0.0004; this.sway.y += my * 0.0004;
+    });
+    canvas.addEventListener('mousedown', (e) => {
+      if (this.state !== 'playing') return;
+      if (document.pointerLockElement !== canvas) { this.lockPointer(); return; }
+      if (!this.player.hasGun) return;
+      if (e.button === 0) this.fire(0);
+      if (e.button === 2) this.fire(1);
+    });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement !== canvas && this.state === 'playing') this.pause();
+    });
+  }
+  lockPointer() {
+    const c = this.renderer.domElement;
+    try { const p = c.requestPointerLock(); if (p?.catch) p.catch(() => {}); } catch { /* ignored */ }
+  }
+  inputSnapshot() {
+    const k = this.keys;
+    const s = {
+      forward: k.has('KeyW') || k.has('ArrowUp'), back: k.has('KeyS') || k.has('ArrowDown'),
+      left: k.has('KeyA') || k.has('ArrowLeft'), right: k.has('KeyD') || k.has('ArrowRight'),
+      crouch: k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC'),
+      jumpPressed: this.jumpQueued,
+    };
+    this.jumpQueued = false;
+    return s;
+  }
+
+  // ------------------------------------------------------------ UI
+  bindUI() {
+    document.body.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      initAudio();
+      this.uiAction(b.dataset.act, b);
+    });
+    const form = $('#settings-form');
+    const sync = () => {
+      for (const el of form.elements) {
+        if (!el.name) continue;
+        if (el.type === 'checkbox') el.checked = !!settings[el.name];
+        else el.value = settings[el.name];
+        const out = el.parentElement.querySelector('output');
+        if (out) out.textContent = el.name === 'fov' ? settings.fov + '°' : (+settings[el.name]).toFixed(2);
+      }
+    };
+    this.syncSettings = sync;
+    form.addEventListener('input', (e) => {
+      const el = e.target;
+      settings[el.name] = el.type === 'checkbox' ? el.checked : (el.type === 'range' ? +el.value : el.value);
+      saveSettings(); sync(); this.applyQuality();
+      $('#fps').classList.toggle('hidden', !settings.showFps);
+      if (!settings.subtitles) $('#subtitle').classList.remove('on');
+    });
+    sync();
+    $('#fps').classList.toggle('hidden', !settings.showFps);
+  }
+
+  uiAction(act, el) {
+    switch (act) {
+      case 'continue': { const s = loadSave(); if (s) this.startGame(s.finished ? 0 : s.chamber, s.finished ? null : s.checkpoint); break; }
+      case 'new': this.startGame(0); break;
+      case 'chapters': this.renderChapters(); $('#chapters').classList.toggle('hidden'); break;
+      case 'chapter': this.startGame(+el.dataset.index); break;
+      case 'settings': this.settingsReturn = this.state === 'paused' ? 'pause' : 'title'; this.syncSettings(); this.show('#settings'); break;
+      case 'credits': this.creditsReturn = 'title'; $('#credits-eyebrow').textContent = 'CREDITS'; this.show('#credits'); break;
+      case 'back':
+        if (this.settingsReturn === 'pause' && !$('#settings').classList.contains('hidden')) { this.show('#pause'); this.settingsReturn = null; }
+        else this.showTitle();
+        break;
+      case 'reset-save': if (confirm('Erase all saved progress?')) { clearSave(); this.toast('PROGRESS ERASED'); } break;
+      case 'resume': this.resume(); break;
+      case 'checkpoint': this.resume(); this.respawnAtCheckpoint(); break;
+      case 'restart': this.resume(); this.loadChamber(this.chamber); break;
+      case 'quit': this.quitToTitle(); break;
+    }
+  }
+  show(sel) {
+    for (const s of ['#title', '#pause', '#settings', '#credits']) $(s).classList.toggle('hidden', s !== sel);
+  }
+  showTitle() {
+    this.state = 'title';
+    this.show('#title');
+    $('#hud').classList.add('hidden');
+    const s = loadSave();
+    $('#btn-continue').disabled = !s;
+    $('#chapters').classList.add('hidden');
+    $('#fade').style.opacity = 0;
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+  renderChapters() {
+    const s = loadSave();
+    const unlocked = s ? s.unlocked : 0;
+    $('#chapters').innerHTML = CHAMBER_NAMES.map((n, i) =>
+      `<button data-act="chapter" data-index="${i}" ${i > unlocked ? 'disabled' : ''}><b>${String(i + 1).padStart(2, '0')}</b>${i > unlocked ? 'LOCKED' : n}</button>`).join('');
+  }
+  toast(text) {
+    const t = $('#toast'); t.textContent = text; t.classList.add('on');
+    clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+  }
+  fade(to, white = false) {
+    const f = $('#fade');
+    f.classList.toggle('white', white);
+    f.style.opacity = to;
+    return new Promise(r => setTimeout(r, 620));
+  }
+
+  async startGame(index, checkpoint = null) {
+    this.show(null);
+    $('#title').classList.add('hidden');
+    $('#fade').style.opacity = 1;
+    await this.loadChamber(index, checkpoint);
+    this.lockPointer();
+  }
+  pause() {
+    if (this.state !== 'playing') return;
+    this.state = 'paused';
+    $('#pause-chamber').textContent = `${String(this.chamber + 1).padStart(2, '0')} · ${CHAMBER_NAMES[this.chamber]}`;
+    this.show('#pause');
+    this.keys.clear();
+  }
+  resume() {
+    this.show(null);
+    this.state = 'playing';
+    this.lockPointer();
+    this.last = performance.now();
+  }
+  quitToTitle() {
+    this.dialogue.clear();
+    stopLoops();
+    this.showTitle();
+  }
+
+  // ------------------------------------------------------------ chambers
+  async loadChamber(index, checkpoint = null) {
+    this.state = 'transition';
+    await this.fade(1);
+    this.dialogue.clear();
+    stopLoops();
+    if (this.held) this.held = null;
+    if (this.world) { this.player.detach(); this.world.dispose(); }
+    this.cubes = []; this.receivers = [];
+    const def = CHAMBERS[index];
+    const world = this.world = new GameWorld(RAPIER, this.textures, this.materials);
+    const scene = world.scene;
+    scene.background = new THREE.Color(def.fog[0]);
+    scene.fog = new THREE.Fog(def.fog[0], def.fog[1], def.fog[2]);
+    scene.add(new THREE.HemisphereLight(0xe6eef4, def.ambient, 1.9));
+    const key = this.keyLight = new THREE.DirectionalLight(0xfff2e0, 1.1);
+    key.position.set(-6, 14, 8);
+    key.castShadow = quality().shadows;
+    key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 60 });
+    scene.add(key, key.target);
+    this.portals.attach(world);
+    this.player.hasGun = false;
+    const res = def.build(new Builder(this, world));
+    world.finalize();
+    world.entities.sort((a, b) => (b instanceof LaserEmitter) - (a instanceof LaserEmitter));
+    this.chamber = index;
+    this.spawn = res.spawn;
+    this.checkpoint = checkpoint || res.spawn;
+    this.player.attach(world, this.checkpoint);
+    this.player.hasGun = res.gun;
+    this.hurtLevel = 0;
+    writeSave({ chamber: index, checkpoint: checkpoint || null });
+    $('#hud').classList.remove('hidden');
+    $('#reticle').classList.toggle('nogun', !this.player.hasGun);
+    this.acc = 0;
+    this.state = 'playing';
+    this.last = performance.now();
+    // warm up shaders before the fade-in so the first frames don't hitch
+    this.renderer.compile(scene, this.camera);
+    await this.fade(0);
+    this.showCard();
+  }
+  showCard() {
+    const c = $('#card');
+    c.querySelector('.num').textContent = String(this.chamber + 1).padStart(2, '0') + ' / ' + String(CHAMBERS.length).padStart(2, '0');
+    c.querySelector('.name').textContent = CHAMBER_NAMES[this.chamber].toUpperCase();
+    c.classList.add('on');
+    clearTimeout(this.cardTimer); this.cardTimer = setTimeout(() => c.classList.remove('on'), 3500);
+  }
+  setCheckpoint(spawn) {
+    this.checkpoint = spawn;
+    writeSave({ chamber: this.chamber, checkpoint: spawn });
+    sfx.checkpoint();
+    this.toast('CHECKPOINT');
+  }
+  async completeChamber() {
+    if (this.state !== 'playing') return;
+    sfx.elevator();
+    const next = this.chamber + 1;
+    writeSave({ chamber: Math.min(next, CHAMBERS.length - 1), unlocked: next, checkpoint: null });
+    if (next >= CHAMBERS.length) { this.startEnding(); return; }
+    await this.loadChamber(next);
+  }
+  async startEnding() {
+    if (this.ending) return;
+    this.ending = true;
+    this.dialogue.play('ending', async () => {
+      await this.fade(1, true);
+      writeSave({ chamber: CHAMBERS.length - 1, unlocked: CHAMBERS.length - 1, finished: true, checkpoint: null });
+      stopLoops();
+      this.state = 'credits';
+      if (document.pointerLockElement) document.exitPointerLock();
+      $('#hud').classList.add('hidden');
+      $('#credits-eyebrow').textContent = 'THE SURFACE · THANK YOU FOR PLAYING';
+      this.show('#credits');
+      this.ending = false;
+      setTimeout(() => this.fade(0), 300);
+    });
+  }
+  giveGun() {
+    this.player.hasGun = true;
+    $('#reticle').classList.remove('nogun');
+    this.world.signals.set('gun', true);
+    sfx.activate();
+    this.dialogue.play('c1_device');
+    this.toast('DISPLACEMENT RIG ACQUIRED');
+  }
+
+  damagePlayer(amount) {
+    if (this.state !== 'playing') return;
+    this.player.health -= amount;
+    this.hurtLevel = Math.min(1, this.hurtLevel + amount / 40);
+    if (Math.random() < 0.15) sfx.hurt();
+    if (this.player.health <= 0) this.killPlayer('laser');
+  }
+  async killPlayer(reason, quiet = false) {
+    if (this.state !== 'playing') return;
+    this.state = 'dead';
+    if (!quiet) sfx.death();
+    this.dropHeld();
+    await this.fade(1);
+    this.respawnAtCheckpoint(true);
+    if (!quiet && !this.deathLine) { this.deathLine = true; this.dialogue.play('death'); }
+    this.state = 'playing';
+    await this.fade(0);
+  }
+  respawnAtCheckpoint() {
+    this.dropHeld();
+    this.player.respawn(this.checkpoint);
+    this.hurtLevel = 0;
+  }
+
+  // ------------------------------------------------------------ actions
+  fire(index) {
+    if (this.fireCooldown > 0 || this.state !== 'playing') return;
+    if (this.held) { this.dropHeld(); return; }
+    this.fireCooldown = 0.28;
+    this.recoil = 1; this.lastFired = index;
+    sfx.shoot(index);
+    const origin = this.player.eye();
+    const dir = this.player.forward();
+    this.portals.fire(index, origin, dir, dir);
+  }
+  use() {
+    if (this.held) { this.dropHeld(); return; }
+    const R = RAPIER;
+    const origin = this.player.eye(), dir = this.player.forward();
+    const hit = this.world.physics.castRay(new R.Ray(origin, dir), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
+      (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame' && m.kind !== 'trigger'; });
+    const m = hit && this.world.getMeta(hit.collider);
+    if (m?.kind === 'cube' && m.owner.dissolving <= 0) {
+      this.held = m.owner;
+      this.held.body.setGravityScale(0, true);
+      this.held.body.wakeUp();
+      sfx.pickup();
+    } else sfx.denied();
+  }
+  dropHeld() {
+    const c = this.held;
+    if (!c) return;
+    this.held = null;
+    c.body.setGravityScale(1, true);
+    const lv = c.body.linvel();
+    const max = 6, sp = Math.hypot(lv.x, lv.y, lv.z);
+    if (sp > max) c.body.setLinvel({ x: lv.x / sp * max, y: lv.y / sp * max, z: lv.z / sp * max }, true);
+    sfx.drop();
+  }
+  updateHeld() {
+    const c = this.held;
+    if (!c) return;
+    const eye = this.player.eye(), fwd = this.player.forward();
+    const raw = eye.clone().addScaledVector(fwd, 1.7);
+    const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.player.yaw + Math.PI);
+    let aim = raw, rot = yawQ;
+    const pos = c.pos.clone();
+    let best = pos.distanceTo(raw);
+    if (this.portals.linked()) {
+      for (let i = 0; i < 2; i++) {
+        const cand = raw.clone().applyMatrix4(this.portals.teleportMatrix(i));
+        const d = pos.distanceTo(cand);
+        if (d < best) { best = d; aim = cand; rot = this.portals.teleportQuat(i).multiply(yawQ); }
+      }
+    }
+    if (best > 3.2) { this.dropHeld(); return; }
+    const v = aim.sub(pos).multiplyScalar(14);
+    if (v.length() > 16) v.setLength(16);
+    c.body.setLinvel(v, true);
+    c.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    const r = c.body.rotation();
+    _q.set(r.x, r.y, r.z, r.w).slerp(rot, 0.25);
+    c.body.setRotation(_q, true);
+  }
+
+  onPortalChanged() {
+    // An object straddling a portal that just moved/closed must not stay embedded in the wall.
+    if (!this.world || !this.player.body) return;
+    const sys = this.portals;
+    const fix = (ent, getPos, setPos, extent) => {
+      if (!ent.inside[0] && !ent.inside[1]) return;
+      for (const p of sys.portals) {
+        const pos = getPos();
+        const d = _v.copy(pos).sub(p.pos).dot(p.normal);
+        const need = extent(p.normal);
+        const l = p.toLocal(pos);
+        if (d < need && d > -2.2 && (l.x / PW) ** 2 + (l.y / PH) ** 2 < 1.6) setPos(pos.addScaledVector(p.normal, need - d + 0.02));
+      }
+      ent.inside = [false, false];
+    };
+    const pl = this.player;
+    fix(pl, () => pl.pos.clone(), (p) => { pl.pos.copy(p); pl.body.setTranslation(p, true); pl.body.setNextKinematicTranslation(p); pl.eye(pl.curEye); pl.prevEye.copy(pl.curEye); },
+      (n) => pl.radius + pl.halfHeight * Math.abs(n.y) + 0.05);
+    for (const c of this.cubes) fix(c, () => c.pos.clone(), (p) => c.body.setTranslation(p, true), () => 0.5);
+  }
+  onPlayerTeleport() {}
+
+  // ------------------------------------------------------------ simulation
+  tick(dt) {
+    const input = this.inputSnapshot();
+    for (const r of this.receivers) r.preTick();
+    for (const c of this.cubes) c.lit = false;
+    this.player.tick(dt, input);
+    this.updateHeld();
+    for (const c of this.cubes) c.tick(dt);
+    for (const e of this.world.entities) e.tick(dt);
+    this.world.physics.step(undefined, this.hooks);
+    this.player.postStep();
+    for (const c of this.cubes) c.postStep();
+    if (this.player.pos.y < -40) this.killPlayer('fall');
+    this.player.health = Math.min(100, this.player.health + dt * 25);
+    this.fireCooldown = Math.max(0, this.fireCooldown - dt);
+  }
+
+  frame(now) {
+    requestAnimationFrame(t => this.frame(t));
+    const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    this.fps.frames++; this.fps.t += dt;
+    if (this.fps.t >= 0.5) { $('#fps').textContent = `${Math.round(this.fps.frames / this.fps.t)} FPS · ${this.portals.stats.passes} portal passes`; this.fps.frames = 0; this.fps.t = 0; }
+    if (!this.world) return;
+    const running = this.state === 'playing' || this.state === 'dead';
+    if (running) {
+      this.acc += dt;
+      let steps = 0;
+      while (this.acc >= STEP && steps < 5) { this.tick(STEP); this.acc -= STEP; steps++; }
+      if (steps === 5) this.acc = 0;
+      this.dialogue.update(dt);
+    }
+    if (this.state === 'title' || this.state === 'loading') return;
+    this.render(dt, running ? this.acc / STEP : 1);
+  }
+
+  render(dt) {
+    const alpha = this.acc / STEP;
+    this.player.updateCamera(this.camera, Math.min(1, alpha));
+    this.portals.update(dt);
+    this.effects.update(dt);
+    for (const c of this.cubes) c.render();
+    // HUD
+    const halves = document.querySelectorAll('#reticle .half');
+    halves[0].classList.toggle('on', this.portals.portals[0].placed);
+    halves[1].classList.toggle('on', this.portals.portals[1].placed);
+    this.hurtLevel = Math.max(0, this.hurtLevel - dt * 1.5);
+    $('#hurt').style.opacity = this.hurtLevel.toFixed(2);
+    this.updatePrompt();
+    // viewmodel
+    this.device.visible = this.player.hasGun;
+    this.sway.multiplyScalar(Math.exp(-dt * 10));
+    this.recoil = Math.max(0, this.recoil - dt * 6);
+    const bob = this.player.bob;
+    this.device.position.set(0.22 - this.sway.x * 0.5, -0.2 + this.sway.y * 0.5 + bob * 0.6 - (this.held ? 0.05 : 0), -0.5 + this.recoil * 0.06);
+    this.device.rotation.set(this.recoil * 0.12 + 0.03, 0.1 + this.sway.x, 0);
+    this.coil.material.color.copy(PORTAL_COLORS[this.lastFired]);
+
+    const r = this.renderer;
+    this.portals.render(r, this.world.scene, this.camera);
+    r.setRenderTarget(null);
+    r.clear();
+    r.render(this.world.scene, this.camera);
+    if (this.player.hasGun) { r.clearDepth(); r.render(this.vmScene, this.vmCam); }
+  }
+
+  updatePrompt() {
+    let text = '';
+    if (this.held) text = 'E  DROP';
+    else if (this.state === 'playing') {
+      const R = RAPIER;
+      const hit = this.world.physics.castRay(new R.Ray(this.player.eye(), this.player.forward()), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
+        (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame'; });
+      if (hit && this.world.getMeta(hit.collider)?.kind === 'cube') text = 'E  PICK UP';
+    }
+    const p = $('#prompt');
+    if (p.textContent !== text) p.textContent = text;
+  }
 }
 
-let last = performance.now();
-function animate(now) {
-  requestAnimationFrame(animate);
-  const dt = Math.min((now-last)/1000, .033); last = now;
-  updatePlayer(dt);
-  world.timestep = dt;
-  world.step();
-  const cp = cube.body.translation();
-  cube.mesh.position.set(cp.x,cp.y,cp.z);
-  cube.mesh.quaternion.set(cube.body.rotation().x,cube.body.rotation().y,cube.body.rotation().z,cube.body.rotation().w);
-  cubeEdges.position.copy(cube.mesh.position);
-  cubeEdges.quaternion.copy(cube.mesh.quaternion);
-  const platePressed = Math.abs(cp.x) < 1.1 && Math.abs(cp.z+7.5) < 1.1 && cp.y < .75;
-  plateTop.position.y = platePressed ? .08 : .13;
-  door.position.y = THREE.MathUtils.lerp(door.position.y, platePressed ? 7 : 2.4, Math.min(1,dt*2.5));
-  doorLight.color.setHex(platePressed ? 0x43d17b : 0xe34d32);
-  renderer.render(scene,camera);
+function makeBridgeTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(80,190,255,0.35)'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = 'rgba(200,240,255,0.9)'; g.fillRect(0, 0, 4, 64); g.fillRect(60, 0, 4, 64);
+  g.fillStyle = 'rgba(160,225,255,0.6)'; for (let y = 0; y < 64; y += 16) g.fillRect(0, y, 64, 2);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
-requestAnimationFrame(animate);
+function makeFieldMaterial() {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `uniform float time; varying vec3 vW;
+      void main(){ float s = sin(vW.y*9.0 + time*3.0 + sin(vW.x*3.0+vW.z*3.0)*1.5)*0.5+0.5;
+      float sp = step(0.985, fract(sin(dot(floor(vW*24.0+time*4.0), vec3(12.9898,78.233,37.719)))*43758.5453));
+      gl_FragColor = vec4(vec3(0.45,0.75,1.0)*(0.10+0.18*s) + sp*0.5, 1.0); }`,
+  });
+  const tick = () => { m.uniforms.time.value = performance.now() / 1000; requestAnimationFrame(tick); };
+  tick();
+  return m;
+}
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+const game = new Game();
+game.init().catch((err) => {
+  console.error(err);
+  $('#loading').innerHTML = `<div style="max-width:520px;text-align:center;line-height:1.6">Could not start the game.<br><small>${String(err?.message || err)}</small><br><small>A browser with WebGL and WebAssembly support is required.</small></div>`;
 });
