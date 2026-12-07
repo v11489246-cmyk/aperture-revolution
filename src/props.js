@@ -488,9 +488,7 @@ export class Pedestal {
     this.device = makeDeviceModel();
     this.device.scale.setScalar(1.8);
     this.device.position.copy(this.pos).y += 1.25;
-    this.light = new THREE.PointLight(0x7fd0ff, 2, 5);
-    this.light.position.copy(this.pos).y += 2;
-    world.scene.add(base, this.device, this.light);
+    world.scene.add(base, this.device);
   }
   tick(dt) {
     if (this.taken) return;
@@ -498,7 +496,7 @@ export class Pedestal {
     this.device.position.y = this.pos.y + 1.25 + Math.sin(performance.now() / 500) * 0.05;
     if (this.game.player.pos.distanceTo(_v.copy(this.pos).setY(this.game.player.pos.y)) < 1.2) {
       this.taken = true;
-      this.device.visible = false; this.light.intensity = 0;
+      this.device.visible = false;
       this.game.giveGun();
     }
   }
@@ -515,8 +513,7 @@ export class ExitLift {
     floor.position.copy(this.pos).y += 0.06;
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.04, 6, 32), new THREE.MeshBasicMaterial({ color: 0x8fe6ff }));
     ring.rotation.x = Math.PI / 2; ring.position.copy(this.pos).y += 3.1;
-    this.light = new THREE.PointLight(0x9fe6ff, 3, 6); this.light.position.copy(this.pos).y += 2.6;
-    world.scene.add(glass, floor, ring, this.light);
+    world.scene.add(glass, floor, ring);
     const R = game.R;
     const col = world.physics.createCollider(R.ColliderDesc.cylinder(0.06, 1.35).setTranslation(this.pos.x, this.pos.y + 0.06, this.pos.z), world.fixedBody);
     world.setMeta(col, { kind: 'static', portalable: false });

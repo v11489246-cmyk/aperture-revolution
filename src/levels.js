@@ -70,9 +70,7 @@ export class Builder {
 
   lamp(x, y, z, sx = 1.6, sz = 0.4) { this.box([x - sx / 2, y - 0.06, z - sz / 2], [x + sx / 2, y, z + sz / 2], 'light', { noCollide: true }); }
   light(pos, color = 0xdfe8ff, intensity = 30, dist = 18) {
-    const l = new THREE.PointLight(color, intensity, dist, 1.6);
-    l.position.set(...pos); this.world.scene.add(l); this.lights++;
-    return l;
+    return this.world.pointLight(color, intensity, dist, new THREE.Vector3(...pos));
   }
   sign(pos, rotY, index) {
     const tex = signTexture([String(index + 1).padStart(2, '0'), CHAMBER_NAMES[index].toUpperCase(), 'HALCYON OPTICS ANNEX', 'TEST TRACK  ' + String(index + 1) + ' / ' + CHAMBER_NAMES.length]);

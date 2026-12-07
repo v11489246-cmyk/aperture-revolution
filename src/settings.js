@@ -3,9 +3,9 @@ const SETTINGS_KEY = 'ar.settings.v1';
 const SAVE_KEY = 'ar.save.v1';
 
 export const QUALITY_PRESETS = {
-  low:    { renderScale: 0.7,  portalScale: 0.5,  recursion: 1, shadows: false, antialias: false, pixelRatioCap: 1 },
-  medium: { renderScale: 0.85, portalScale: 0.65, recursion: 2, shadows: false, antialias: false, pixelRatioCap: 1 },
-  high:   { renderScale: 1.0,  portalScale: 1.0,  recursion: 3, shadows: true,  antialias: true,  pixelRatioCap: 1.5 },
+  low:    { renderScale: 0.7,  portalScale: 0.5,  recursion: 1, shadows: false, antialias: false, pixelRatioCap: 1, maxLights: 2 },
+  medium: { renderScale: 0.85, portalScale: 0.65, recursion: 2, shadows: false, antialias: false, pixelRatioCap: 1, maxLights: 4 },
+  high:   { renderScale: 1.0,  portalScale: 1.0,  recursion: 3, shadows: true,  antialias: true,  pixelRatioCap: 1.5, maxLights: 8 },
 };
 
 const DEFAULTS = {

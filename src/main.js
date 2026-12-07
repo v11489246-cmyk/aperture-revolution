@@ -152,9 +152,11 @@ class Game {
   bindInput() {
     const canvas = this.renderer.domElement;
     document.addEventListener('keydown', (e) => {
+      if (this.state === 'paused' && e.code === 'KeyP') { this.resume(); return; }
       if (this.state !== 'playing') return;
       if (['Space', 'ControlLeft', 'ControlRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) e.preventDefault();
       if (e.code === 'Space' && !e.repeat) this.jumpQueued = true;
+      if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (document.pointerLockElement) document.exitPointerLock(); this.pause(); return; }
       if (e.code === 'KeyE' && !e.repeat) this.use();
       if (e.code === 'KeyR' && !e.repeat) this.killPlayer('reset', true);
       if (e.code === 'KeyQ' && !e.repeat && this.player.hasGun) this.fire(0); // keyboard alternatives for touchpads

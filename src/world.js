@@ -2,6 +2,7 @@
 // into one merged mesh per material to keep draw calls low (3 scene passes per frame with portals).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { quality } from './settings.js';
 
 export const SURF = {
   white:  { portalable: true,  mat: 'white' },
@@ -81,6 +82,15 @@ export class GameWorld {
   }
 
   addEntity(e) { this.entities.push(e); return e; }
+  // Point lights are the most expensive thing per pixel on integrated GPUs: keep a per-quality budget.
+  pointLight(color, intensity, distance, pos) {
+    this.lightCount = (this.lightCount || 0) + 1;
+    if (this.lightCount > quality().maxLights) return null;
+    const l = new THREE.PointLight(color, intensity, distance, 1.6);
+    l.position.copy(pos);
+    this.scene.add(l);
+    return l;
+  }
   signal(name) { return !!this.signals.get(name); }
 
   dispose() {
