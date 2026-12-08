@@ -1,13 +1,16 @@
 # Converts the supplied device STEP model to src/assets/models/device.glb (per-part meshes, decimated).
-# Usage: python3 tools/convert-device.py "Portal Gun.STEP" src/assets/models/device.glb 14000
+# Usage: python3 tools/convert-device.py "Portal Gun.STEP" src/assets/models/device.glb 36000 [fine]
+# The STEP is meshed finely (curvature-driven) first and then decimated to the target, which keeps
+# small CAD details (prong joints, cable clips, barrel rings) that a coarse mesh loses.
 # Needs: pip install gmsh trimesh scipy fast-simplification (and libglu1-mesa for gmsh).
 import gmsh, sys, numpy as np, trimesh
 gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0)
 gmsh.model.occ.importShapes(sys.argv[1]); gmsh.model.occ.synchronize()
 xmin,ymin,zmin,xmax,ymax,zmax = gmsh.model.getBoundingBox(-1,-1)
 size = max(xmax-xmin, ymax-ymin, zmax-zmin)
-gmsh.option.setNumber("Mesh.MeshSizeMin", size*0.004); gmsh.option.setNumber("Mesh.MeshSizeMax", size*0.035)
-gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 10)
+fine = len(sys.argv) > 4 and sys.argv[4] == 'fine'
+gmsh.option.setNumber("Mesh.MeshSizeMin", size*(0.002 if fine else 0.004)); gmsh.option.setNumber("Mesh.MeshSizeMax", size*(0.01 if fine else 0.035))
+gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 24 if fine else 10)
 gmsh.model.mesh.generate(2)
 tags, coords, _ = gmsh.model.mesh.getNodes()
 idx = {t:i for i,t in enumerate(tags)}; P = coords.reshape(-1,3)

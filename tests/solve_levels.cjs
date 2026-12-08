@@ -309,25 +309,46 @@ const only = process.argv[2];
     const g = window.__game; await T.load('3-8'); T.reset();
     const out = {}, b = g.boss;
     T.walkTo([0, 0, -4], 400, 0.3);
-    g.state = 'playing'; g.input.down = new Set();
+    // live play with damage recorded by source instead of applied (so the scripted player survives)
+    const hits = []; const realDamage = g.damagePlayer.bind(g);
+    g.damagePlayer = (amount, why) => { if (g.state === 'playing') hits.push([why, amount]); };
+    const live = (n, each) => { g.state = 'playing'; g.input.down = new Set(); for (let i = 0; i < n; i++) { g.tick(1 / 60); if (each && each() === 'stop') break; } g.state = 'scripted'; };
+    // rail: the core hangs from the gantry and rides it towards you
+    out.railStart = [+b.bridge.position.z.toFixed(1), +b.trolley.position.x.toFixed(1)];
+    // phase 1: telegraph then a bolt; health drops (regen is slowed in the arena)
     T.set([0, 0, -12], 0);
-    let charged = false, fired = 0, hp = 100;
-    for (let i = 0; i < 600 && !fired; i++) { g.tick(1 / 60); if (b.charge > 0) charged = true; fired = b.shots; }
-    out.telegraph = charged; out.fired = fired;
-    for (let i = 0; i < 240; i++) { g.tick(1 / 60); hp = Math.min(hp, g.player.health); }
-    out.minHealth = Math.round(hp);
-    // stun: no charge while stunned
-    g.state = 'scripted';
+    let charged = false, hp = 100;
+    live(600, () => { if (b.charge > 0) charged = true; return b.shots ? 'stop' : 0; });
+    out.telegraph = charged; out.fired = b.shots;
+    live(240);
+    out.boltHits = hits.filter(h => h[0] === 'bolt').length; out.regenScale = g.regenScale;
+    // slam: stand still under it; the red ring appears, then the shockwave
+    g.player.health = 100; T.set([4, 0, -20], 0);
+    let ring = false; const slams0 = b.slam.count; b.slam.cool = 0;
+    live(900, () => { if (b.ring.visible) ring = true; return b.slam.count > slams0 ? 'stop' : 0; });
+    out.slamRing = ring; out.slams = b.slam.count - slams0; out.slamHit = hits.some(h => h[0] === 'slam');
+    b.update(1 / 60, g.camera.position);
+    out.railFollow = Math.abs(b.bridge.position.z - b.pos.z) < 1e-6 && Math.abs(b.trolley.position.x - b.pos.x) < 1e-6;
+    out.armLen = +b.shaft.scale.y.toFixed(1);
+    // stun blocks attacks
     b.overload('A');
-    g.state = 'playing';
     let chargedWhileStunned = false;
-    for (let i = 0; i < 150; i++) { g.tick(1 / 60); if (b.stun > 0 && b.charge > 0) chargedWhileStunned = true; }
+    live(150, () => { if (b.stun > 0 && b.charge > 0) chargedWhileStunned = true; });
     out.phase = b.phase; out.stunBlocks = !chargedWhileStunned;
+    // phase 2: two-bolt volleys; aperture jam shuts a placed portal
+    g.player.health = 100;
+    T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]); T.fire(1, [-10, 1.6, -6], [-10, 1.5, -0.05]);   // not the laser route
+    const placedBefore = T.portals().filter(Boolean).length;
+    live(1500, () => (b.jam.count ? 'stop' : 0));
+    out.jams = b.jam.count; out.portalsAfterJam = T.portals().filter(Boolean).length; out.placedBefore = placedBefore;
+    // dying keeps the phase and the dead strut, respawn at the checkpoint
     out.checkpoint = g.checkpoint.pos;
-    await g.killPlayer('test');
+    g.damagePlayer = realDamage;
+    g.state = 'playing'; await g.killPlayer('test'); g.state = 'scripted';
     out.afterDeath = { phase: b.phase, pos: T.p(), cableA: b.cables.A.done };
-    g.state = 'scripted';
-    out.passed = out.telegraph && out.fired > 0 && out.minHealth < 100 && out.phase === 2 && out.stunBlocks && out.afterDeath.phase === 2 && out.afterDeath.cableA;
+    out.passed = out.telegraph && out.fired > 0 && out.boltHits > 0 && out.slamRing && out.slams > 0 && out.slamHit
+      && out.railFollow && out.phase === 2 && out.stunBlocks && out.jams > 0 && out.portalsAfterJam < placedBefore
+      && out.afterDeath.phase === 2 && out.afterDeath.cableA;
     return out;
   });
 

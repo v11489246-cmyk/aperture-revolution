@@ -1,4 +1,6 @@
-// Final boss: KESTREL, plugged into the Annex. The same companion model, scaled up and
+// Final boss: KESTREL, plugged into the Annex. It hangs from a ceiling gantry: two rails along the
+// roof, a bridge beam that runs along them, a trolley on the bridge and a telescoping arm, so it can
+// reach any point of the arena from above and drop on you. The same companion model, scaled up and
 // transformed (blades out, brighter jagged eye, harsher voice). It cannot be shot: it falls when its
 // four relay struts are overloaded, each by a portal puzzle, one per phase:
 //   1 Chase      - it follows you round the arena firing bolts; reach the west ledge switch
@@ -14,11 +16,22 @@ import { Cube } from './props.js';
 import { model } from './assets/models.js';
 import { sfx } from './audio.js';
 
-const _v = new THREE.Vector3(), _w = new THREE.Vector3();
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const PHASE_LINES = { 1: 'boss_p1', 2: 'boss_p2', 3: 'boss_p3', 4: 'boss_p4' };
 const HIT_LINES = { 1: 'boss_p1_hit', 2: 'boss_p2_hit', 3: 'boss_p3_hit' };
-// seconds between attacks and bolt speed per phase
-const ATTACK = { 1: [2.2, 10], 2: [2.6, 10], 3: [2.0, 12], 4: [1.4, 13] };
+// per phase: seconds between attacks, bolt speed, bolts per volley, volleys per attack, charge time
+const ATTACK = {
+  1: { every: 1.5, speed: 14, spread: 1, volleys: 2, charge: 0.75 },
+  2: { every: 1.7, speed: 14, spread: 1, volleys: 3, charge: 0.7 },
+  3: { every: 1.7, speed: 15, spread: 3, volleys: 1, charge: 0.6 },
+  4: { every: 1.6, speed: 15, spread: 3, volleys: 1, charge: 0.6 },
+};
+const BOLT_DAMAGE = 40;
+// gantry: rails at x = +-RAIL_X under the ceiling; reach limits for the core
+const RAIL_X = 13.5, RAIL_Y = 19.5, REACH = { x: [-12, 12], z: [-40, -6], y: [2.6, 16] };
+// crane speed (m/s) per phase; how often it jams your apertures (s, 0 = never)
+const CRANE_SPEED = { 1: 7.5, 2: 5, 3: 6, 4: 7.2 };
+const JAM_EVERY = { 1: 0, 2: 12, 3: 16, 4: 11 };
 
 export class BossCore {
   // o: { home: [x,y,z], struts: { A: [x,y,z], ... }, cell: [x,y,z], socket: 'signal', checkpoints: {1..4: {pos,yaw}} }
@@ -34,13 +47,19 @@ export class BossCore {
     this.stun = 0; this.attackT = 3; this.charge = 0; this.bolts = []; this.hits = 0; this.shots = 0;
     this.mood = 'hostile'; this.cur = { arms: 1.2, blades: 1, bright: 1.6, open: 0.6 };
     this.light = world.pointLight(0x7dff6a, 10, 26, this.pos);
-    // cables from each strut to the core: they go dark when the strut is overloaded
+    this.buildGantry(world);
+    this.slam = { t: 0, under: 0, cool: 4, active: false, count: 0 };
+    this.jam = { t: JAM_EVERY[2] || 12, charge: 0, count: 0 };
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+    this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; world.scene.add(this.ring);
+    // cables from each strut up to the gantry rails: they go dark when the strut is overloaded
     this.cables = {};
     for (const [k, p] of Object.entries(o.struts)) {
       const m = model('relayPylon'); m.position.set(p[0], p[1], p[2]); world.scene.add(m);
       const mat = new THREE.MeshBasicMaterial({ color: 0x4dff6a });
       const a = new THREE.Vector3(p[0], p[1] + 3.2, p[2]);
-      const curve = new THREE.QuadraticBezierCurve3(a, a.clone().lerp(this.home, 0.5).add(new THREE.Vector3(0, 5, 0)), this.home.clone());
+      const end = new THREE.Vector3(Math.abs(p[0]) < 1 ? 0 : Math.sign(p[0]) * RAIL_X, RAIL_Y - 0.3, THREE.MathUtils.clamp(p[2], -41, -5));
+      const curve = new THREE.QuadraticBezierCurve3(a, a.clone().lerp(end, 0.5).add(new THREE.Vector3(0, -1.5, 0)), end);
       const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.12, 5), mat);
       world.scene.add(cable);
       this.cables[k] = { mat, cable, done: false };
@@ -54,12 +73,54 @@ export class BossCore {
     game.boss = this;
   }
 
+  // ceiling gantry: two roof rails, a bridge beam riding them (z), a trolley on the bridge (x) and a
+  // telescoping arm down to the core (y)
+  buildGantry(world) {
+    const metal = new THREE.MeshLambertMaterial({ color: 0x3b4146 }), steel = new THREE.MeshLambertMaterial({ color: 0x7a8288 });
+    const hazard = new THREE.MeshLambertMaterial({ color: 0xd8a320 }), lamp = new THREE.MeshBasicMaterial({ color: 0x6dff6a });
+    for (const m of [metal, steel, hazard, lamp]) m.userData.shared = false;
+    const g = this.gantry = new THREE.Group();
+    const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.ownMaterial = true; parent.add(m); return m; };
+    for (const sx of [-1, 1]) {          // rails: I-beam profile, with hangers to the ceiling
+      add(g, new THREE.BoxGeometry(0.7, 0.12, 40), steel, sx * RAIL_X, RAIL_Y - 0.3, -23);
+      add(g, new THREE.BoxGeometry(0.14, 0.5, 40), metal, sx * RAIL_X, RAIL_Y, -23);
+      add(g, new THREE.BoxGeometry(0.7, 0.12, 40), steel, sx * RAIL_X, RAIL_Y + 0.3, -23);
+      for (let z = -41; z <= -5; z += 6) add(g, new THREE.BoxGeometry(0.2, 0.5, 0.2), metal, sx * RAIL_X, RAIL_Y + 0.55, z);
+    }
+    const bridge = this.bridge = new THREE.Group(); g.add(bridge);
+    add(bridge, new THREE.BoxGeometry(RAIL_X * 2 + 0.6, 0.55, 0.9), metal, 0, RAIL_Y - 0.75, 0);
+    add(bridge, new THREE.BoxGeometry(RAIL_X * 2 + 0.6, 0.08, 0.92), hazard, 0, RAIL_Y - 1.05, 0);
+    for (const sx of [-1, 1]) add(bridge, new THREE.BoxGeometry(1, 0.6, 1.6), steel, sx * RAIL_X, RAIL_Y - 0.6, 0);   // end trucks
+    const trolley = this.trolley = new THREE.Group(); bridge.add(trolley);
+    add(trolley, new THREE.BoxGeometry(1.8, 0.9, 1.6), steel, 0, RAIL_Y - 1.5, 0);
+    add(trolley, new THREE.BoxGeometry(1.84, 0.12, 1.64), hazard, 0, RAIL_Y - 1.9, 0);
+    this.trolleyLamp = add(trolley, new THREE.BoxGeometry(0.5, 0.12, 0.05), lamp, 0, RAIL_Y - 1.4, 0.82);
+    // telescoping arm: an outer sleeve fixed under the trolley, an inner shaft scaled to the reach
+    add(trolley, new THREE.CylinderGeometry(0.4, 0.4, 1.4, 10), metal, 0, RAIL_Y - 2.6, 0);
+    const shaftGeo = new THREE.CylinderGeometry(0.24, 0.24, 1, 8); shaftGeo.translate(0, -0.5, 0);
+    this.shaft = add(trolley, shaftGeo, steel, 0, RAIL_Y - 3.2, 0);
+    this.clamp = add(trolley, new THREE.TorusGeometry(0.5, 0.12, 6, 16), metal, 0, 0, 0); this.clamp.rotation.x = Math.PI / 2;
+    world.scene.add(g);
+    this.vel = new THREE.Vector3();
+  }
+  // move the crane towards a target with a top speed (it can be outrun, but not by much)
+  crane(target, dt, speed) {
+    const t = _w.set(THREE.MathUtils.clamp(target.x, ...REACH.x), THREE.MathUtils.clamp(target.y, ...REACH.y), THREE.MathUtils.clamp(target.z, ...REACH.z));
+    for (const ax of ['x', 'y', 'z']) {
+      const max = ax === 'y' ? speed * 1.6 : speed;
+      const want = THREE.MathUtils.clamp((t[ax] - this.pos[ax]) * 2.2, -max, max);
+      this.vel[ax] += (want - this.vel[ax]) * Math.min(1, dt * 4);
+      this.pos[ax] += this.vel[ax] * dt;
+    }
+  }
+
   setMood(m) { this.mood = m; const d = MOODS[m], s = this.parts.eye.state; s.iris = d.iris; s.pupil = d.pupil.slice(); s.glitch = d.glitch || 0; }
 
   // the player walked into the arena
   begin() {
     if (this.state !== 'dormant') return;
     this.state = 'fight'; this.phase = 1; this.attackT = 4;
+    this.game.regenScale = 0.4;           // health comes back slower in the arena
     this.bar.classList.add('on'); this.updateBar();
     this.game.setCheckpoint(this.o.checkpoints[1]);
     this.game.dialogue.play('boss_intro', () => this.game.dialogue.play(PHASE_LINES[1]));
@@ -79,8 +140,9 @@ export class BossCore {
     this.health--; this.hits++;
     sfx.bossHit();
     this.bolts.forEach(b => this.world.scene.remove(b.mesh)); this.bolts = [];
-    this.charge = 0; this.chargeOrb.visible = false;
-    this.stun = 3.5; this.setMood('stunned');
+    this.charge = 0; this.chargeOrb.visible = false; this.volleysLeft = 0;
+    this.slam.active = false; this.ring.visible = false; this.jam.charge = 0;
+    this.stun = 3.0; this.setMood('stunned');
     const line = HIT_LINES[this.phase];
     this.phase++;
     this.updateBar();
@@ -90,6 +152,7 @@ export class BossCore {
     // the previous phase's hardware (laser, orb cannon) shuts down; the next one powers up
     this.world.signals.set('phase' + (this.phase - 1), false);
     this.world.signals.set('phase' + this.phase, true);
+    this.jam.t = JAM_EVERY[this.phase] || 99;
     if (this.phase === 4) this.spawnCell();
   }
 
@@ -102,6 +165,7 @@ export class BossCore {
   defeat() {
     if (this.state !== 'fight') return;
     this.state = 'defeated'; this.health = 0; this.updateBar();
+    this.game.regenScale = 1; this.slam.active = false; this.ring.visible = false;
     this.bolts.forEach(b => this.world.scene.remove(b.mesh)); this.bolts = [];
     this.chargeOrb.visible = false;
     this.setMood('dying'); sfx.bossHit(); sfx.powerDown();
@@ -126,14 +190,18 @@ export class BossCore {
       else if (this.phase === 3 && sig('strutC')) this.overload('C');
       else if (this.phase === 4 && sig(this.o.socket)) { this.strutDone('D'); this.defeat(); }
     }
-    // motion
-    let target = this.home;
-    if (this.state === 'fight' && this.phase === 1 && this.stun <= 0) {
-      const p = this.game.player.pos;   // chase: drift above the player, staying inside the arena
-      target = _w.set(THREE.MathUtils.clamp(p.x, -12, 12), this.home.y, THREE.MathUtils.clamp(p.z, -36, -10));
-    } else if (this.phase === 4 || this.state === 'defeated') target = _w.set(this.home.x, 3.6, this.home.z);
-    const acc = _v.copy(target).sub(this.pos).multiplyScalar(this.phase === 1 ? 1.2 : 2).addScaledVector(this.vel, -1.8);
-    this.vel.addScaledVector(acc, dt); this.pos.addScaledVector(this.vel, dt);
+    // motion along the gantry
+    const p = this.game.player.pos;
+    let target = _v.copy(this.home);
+    if (this.state === 'defeated') target.set(this.pos.x, 4, this.pos.z);
+    else if (this.slam.active) target.set(this.slam.x, this.slam.t > 0.9 ? 2.6 : 8, this.slam.z);
+    else if (this.state === 'fight' && this.stun <= 0) {
+      // phase 1 and 4: ride the rails to stay over you; 2 and 3: patrol the arena centre, shadowing you
+      if (this.phase === 1) target.set(p.x, 10, p.z + 2.5);
+      else if (this.phase === 4) target.set(p.x, 6.5, p.z + 2.5);
+      else target.set(p.x * 0.45, 11 + Math.sin(this.t * 0.7) * 2, -24 + (p.z + 24) * 0.45);
+    }
+    this.crane(target, dt, this.state === 'defeated' ? 2 : (CRANE_SPEED[this.phase] || 5) * (this.stun > 0 ? 0.2 : 1));
     if (this.state === 'defeated') {
       this.defeatT += dt;
       this.dim = Math.max(0, 1 - this.defeatT / 7);
@@ -148,29 +216,93 @@ export class BossCore {
     if (this.state !== 'fight') return;
     // attacks only while the game is being played (not in menus, cutscenes or scripted tests)
     const live = this.game.state === 'playing' && !this.passive;
-    if (live) {
+    const A = ATTACK[this.phase];
+    if (live && !this.slam.active) {
       this.attackT -= dt;
       if (this.attackT <= 0 && this.charge <= 0) { this.charge = 0.001; sfx.bossCharge(); this.setMood('furious'); }
     }
     if (this.charge > 0) {
       this.charge += dt;
-      if (this.charge >= 0.8) { this.fire(); this.charge = 0; this.attackT = ATTACK[this.phase][0]; this.setMood(this.phase === 4 ? 'furious' : 'hostile'); if (Math.random() < 0.35) this.game.dialogue.bark('boss_taunt', 9); }
+      if (this.charge >= A.charge) {
+        this.fire(A); this.volleysLeft = A.volleys - 1; this.volleyT = 0.28;
+        this.charge = 0; this.attackT = A.every; this.setMood(this.phase === 4 ? 'furious' : 'hostile');
+        if (Math.random() < 0.35) this.game.dialogue.bark('boss_taunt', 9);
+      }
     }
+    if (this.volleysLeft > 0 && (this.volleyT -= dt) <= 0) { this.fire(A); this.volleysLeft--; this.volleyT = 0.28; }
+    if (live) { this.updateSlam(dt); this.updateJam(dt); }
     this.updateBolts(dt);
   }
 
-  fire() {
+  fire(A = ATTACK[this.phase]) {
     const pl = this.game.player;
     const from = this.eyePoint(new THREE.Vector3());
-    // lead the target a little so standing still is a bad idea, running sideways is a good one
-    const aim = pl.pos.clone().addScaledVector(pl.vel, 0.35); aim.y += 0.3;
-    const speed = ATTACK[this.phase][1];
-    const v = aim.sub(from).normalize().multiplyScalar(speed);
-    const mesh = new THREE.Mesh(this.boltGeo, this.boltMat); mesh.position.copy(from);
-    this.world.scene.add(mesh);
-    this.bolts.push({ mesh, v, life: 6 });
-    this.shots++;
+    // lead the target so standing still is a bad idea; side bolts of a spread cut off the dodge
+    // predictive lead: where you will be when the bolt arrives (70-100 %), so running in a straight
+    // line gets you hit and changing direction is what dodges
+    const flight = pl.pos.distanceTo(from) / A.speed;
+    const aim = pl.pos.clone().addScaledVector(pl.vel, flight * (0.7 + Math.random() * 0.3)); aim.y += 0.3;
+    const dir = aim.sub(from).normalize();
+    for (let i = 0; i < A.spread; i++) {
+      const off = A.spread === 1 ? 0 : (i - (A.spread - 1) / 2) * 0.16;
+      const v = dir.clone().applyAxisAngle(UP, off).multiplyScalar(A.speed);
+      const mesh = new THREE.Mesh(this.boltGeo, this.boltMat); mesh.position.copy(from);
+      this.world.scene.add(mesh);
+      this.bolts.push({ mesh, v, life: 6 });
+      this.shots++;
+    }
     sfx.bossFire();
+  }
+
+  // Slam: linger under the core and it drops on you. Red ring telegraph, then a shockwave.
+  updateSlam(dt) {
+    const S = this.slam, p = this.game.player.pos;
+    S.cool -= dt;
+    if (!S.active) {
+      const under = Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.5;
+      S.under = under ? S.under + dt : Math.max(0, S.under - dt * 2);
+      if (S.under > 0.7 && S.cool <= 0 && this.charge <= 0) {
+        S.active = true; S.t = 0; S.x = p.x; S.z = p.z; S.hit = false; this.ring.visible = true;
+        this.ring.position.set(p.x, 0.05, p.z); sfx.bossCharge(); this.setMood('furious');
+      }
+      return;
+    }
+    S.t += dt;
+    const r = Math.min(1, S.t / 0.9) * 4.5;
+    this.ring.scale.setScalar(Math.max(0.1, r)); this.ring.material.opacity = 0.4 + 0.5 * Math.abs(Math.sin(S.t * 14));
+    if (S.t > 1.05 && !S.hit) {
+      S.hit = true; S.count++;
+      sfx.bossHit(); this.game.effects?.burst(this.ring.position, UP, 0xff5a3a, 30);
+      const d = Math.hypot(p.x - S.x, p.z - S.z);
+      if (d < 4.5 && p.y < 2.2) {
+        this.game.damagePlayer(45, 'slam');
+        const pl = this.game.player, k = _v.set(p.x - S.x, 0, p.z - S.z).normalize();
+        pl.vel.x += k.x * 9; pl.vel.z += k.z * 9; pl.vel.y = Math.max(pl.vel.y, 6);
+      }
+    }
+    if (S.t > 1.7) { S.active = false; S.cool = this.phase === 4 ? 6.5 : 5; S.under = 0; this.ring.visible = false; this.setMood(this.phase === 4 ? 'furious' : 'hostile'); }
+  }
+
+  // Aperture jam: every few seconds (phases 2-4) it flares and shuts one of your apertures.
+  updateJam(dt) {
+    const J = this.jam, every = JAM_EVERY[this.phase];
+    if (!every) return;
+    const placed = this.game.portals.portals.map((pt, i) => (pt.placed ? i : -1)).filter(i => i >= 0);
+    if (J.charge > 0) {
+      J.charge += dt;
+      if (J.charge > 1.2) {
+        J.charge = 0; J.t = every;
+        if (placed.length) {
+          const i = placed[Math.floor(Math.random() * placed.length)];
+          this.game.portals.close(i); sfx.fizzle(); J.count++;
+          this.game.dialogue.bark('boss_jam', 6);
+        }
+      }
+      return;
+    }
+    if ((J.t -= dt) <= 0 && placed.length) {
+      J.charge = 0.001; sfx.denied(); this.game.toast('KESTREL IS JAMMING YOUR APERTURES');
+    }
   }
   // front of the eye, from the simulated position (not the last rendered matrix)
   eyePoint(out) { const c = this.game.camera.position; return out.copy(c).sub(this.pos).normalize().multiplyScalar(0.5 * this.root.scale.x).add(this.pos); }
@@ -183,7 +315,7 @@ export class BossCore {
       const hit = this.world.physics.castRay(new R.Ray(b.mesh.position, dir), step, true, R.QueryFilterFlags.EXCLUDE_DYNAMIC | R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, pl.collider);
       b.mesh.position.addScaledVector(b.v, dt);
       if (b.mesh.position.distanceTo(pl.pos) < 0.8) {
-        this.game.damagePlayer(34, 'bolt'); this.game.effects?.burst(b.mesh.position, null, 0xb4ff3a, 10);
+        this.game.damagePlayer(BOLT_DAMAGE, 'bolt'); this.game.effects?.burst(b.mesh.position, null, 0xb4ff3a, 10);
         this.world.scene.remove(b.mesh); return false;
       }
       if (hit || b.life <= 0) {
@@ -204,6 +336,15 @@ export class BossCore {
     c.open += (d.open - c.open) * k;
     this.root.position.copy(this.pos);
     if (this.stun > 0) this.root.position.y += Math.sin(this.t * 9) * 0.15;
+    // gantry: bridge rides the rails in z, trolley rides the bridge in x, the arm reaches down to the core
+    this.bridge.position.z = this.pos.z;
+    this.trolley.position.x = this.pos.x;
+    const top = RAIL_Y - 3.2, bottom = this.root.position.y + 0.55 * this.root.scale.x;
+    this.shaft.scale.y = Math.max(0.05, top - bottom);
+    this.clamp.position.y = bottom;
+    const warn = this.charge > 0 || this.slam.active || this.jam.charge > 0;
+    this.trolleyLamp.material.color.set(this.state === 'defeated' ? 0x202020 : warn && Math.sin(this.t * 30) > 0 ? 0xff3a2a : 0x6dff6a);
+    if (this.jam.charge > 0) this.parts.eye.state.glitch = 0.5;
     // face the player; a defeated core slumps
     _v.copy(camPos).sub(this.pos);
     const yaw = Math.atan2(_v.x, _v.z), pitch = -Math.atan2(_v.y, Math.hypot(_v.x, _v.z));
@@ -226,7 +367,7 @@ export class BossCore {
     if (this.state === 'defeated') for (const l of this.world.scene.children) if (l.isLight && l !== this.light) { l.userData.base ??= l.intensity; l.intensity = l.userData.base * (0.25 + 0.75 * this.dim); }
     P.eye.update(dt);
   }
-  dispose() { this.bar.remove(); }
+  dispose() { this.bar.remove(); this.game.regenScale = 1; }
 }
 
 function makeBossBar() {

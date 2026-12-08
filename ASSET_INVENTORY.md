@@ -41,7 +41,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Source | Completion | Used in |
 | --- | --- | --- | --- | --- |
-| Portal device (default) | `src/assets/models/device.glb`, from `tools/convert-device.py` | **User-supplied CAD (STEP), see note** | Complete (merged into 4 meshes by material role) | first-person view, all |
+| Portal device (default) | `src/assets/models/device.glb`, from `tools/convert-device.py` | **User-supplied CAD (STEP), see note** | Complete: meshed finely from the STEP and decimated to about 36,000 triangles; creased normals keep the CAD's hard edges; glossy Phong materials; merged into a few meshes by material role | first-person view, all |
 | Portal device ("Original rig" setting) | `src/main.js` procedural rig | Original | Complete | optional setting |
 | Portal surfaces: animated interior, wobbling rim, open animation | `src/portals.js` shaders | Original | Complete | all |
 | Purge field (emancipation-style equivalent) | `props.js` field + `fieldPost` | Original design | Complete | 3-1 |
@@ -58,6 +58,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | Launch pad (animated plate, ballistic launch) | `launchPad` + `mechanics.js` `LaunchPad` | Original | Complete | 3-2, 3-4 (new id) |
 | Observation window (sized frame with glass) | `observationWindow` | Original | Basic | 1-4, 3-7, 3-8 (new id) and others |
 | Boss strut cables and health HUD | `src/boss.js` | Original | Complete | 3-8 (new id) |
+| Boss ceiling gantry: roof rails, bridge beam, trolley with warning lamp, telescoping arm; slam ring | `src/boss.js` `buildGantry` | Original | Complete | 3-8 (new id) |
 | Chamber sign with number and progress pips | `sign` | Original | Complete | all |
 
 ## 3. Carryable objects

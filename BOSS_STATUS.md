@@ -22,6 +22,7 @@ KESTREL is the same companion core that guides you through the campaign: the sam
 
 **Transformations as the boss:**
 - **Scale:** 3.2×.
+- **Ceiling rail:** it hangs from an overhead gantry. Two rails run along the roof, a bridge beam rides them, a trolley rides the bridge, and a telescoping arm reaches down to the core. The crane has a top speed per phase (5–7.5 m/s), so it can be outrun briefly at a sprint (7.6 m/s) but not for long. The trolley lamp flashes red before every attack, slam or jam.
 - **Supports:** its mechanical supports swing up and its blades extend, growing further with each strut you destroy.
 - **Eye:** brighter (`hostile` / `furious` moods), with a jagged, animated pixel iris and a narrow vertical pupil.
 - **States:** an "X" eye when stunned, then a dim, slowly closing ring when dying.
@@ -32,7 +33,7 @@ KESTREL is the same companion core that guides you through the campaign: the sam
 The arena is 40 × 44 × 20 m and uses the finale theme (red key light and embers). It contains:
 - two 6 m ledges (west and east)
 - seven aperture panels
-- KESTREL hanging at the centre, linked by four glowing cables to four relay-strut pylons
+- KESTREL hanging from the ceiling gantry, with four glowing cables running from the relay-strut pylons up to the roof rails
 - observation windows, arm rigs, trusses, cable runs and server racks as dressing
 
 ## Phases
@@ -41,20 +42,23 @@ You cannot hurt KESTREL by shooting it. Each phase is won by overloading one str
 
 | Phase | Name | Boss behaviour | Puzzle | Strut |
 |---|---|---|---|---|
-| 1 | Chase | Drifts after you around the arena, firing bolts every ~2.2 s | Aperture on the low south panel (x −16) and on the west wall above the west ledge; walk in, drop onto the ledge, press the overload switch | A |
-| 2 | Puzzle | Hovers at its home point; its east laser comes on | Catch the laser on the west panel (z −10) and send it out of the south panel (x 12) into the north receiver | B |
-| 3 | Attack | Faster bolts; its orb cannon opens; the laser shuts off | Catch the orb on the south panel (x −10) and send it out of the west panel (z −34.5) into the east catcher | C |
-| 4 | Final Confrontation | Drops to 3.6 m and opens its core intake; fastest attacks (1.4 s) | A power cell appears on the east ledge. Reach it the same way as phase 1, carry it down and seat it in the intake socket under the core | D (defeat) |
+| 1 | Chase | Rides the rails to stay over you; two-bolt bursts every 1.5 s; slams if you stand still under it | Aperture on the low south panel (x −16) and on the west wall above the west ledge; walk in, drop onto the ledge, press the overload switch | A |
+| 2 | Puzzle | Patrols the centre, shadowing you; three-bolt bursts; jams an aperture every 12 s; its east laser comes on | Catch the laser on the west panel (z −10) and send it out of the south panel (x 12) into the north receiver | B |
+| 3 | Attack | Three-bolt spreads every 1.7 s; jams an aperture every 16 s; its orb cannon opens; the laser shuts off | Catch the orb on the south panel (x −10) and send it out of the west panel (z −34.5) into the east catcher | C |
+| 4 | Final Confrontation | Drops to 6.5 m and chases you on the rails; three-bolt spreads; slams; jams every 11 s | A power cell appears on the east ledge. Reach it the same way as phase 1, carry it down and seat it in the intake socket under the core | D (defeat) |
 
 ## Mechanics
 
-- **Telegraphed attacks:**
-  - 0.8 s charge: the eye flares, the supports rise, a glowing charge ball grows in front of the eye and a rising whine plays.
-  - Then a bolt fires. It aims slightly ahead of your movement, so standing still is punished and strafing works.
-  - A bolt does 34 damage; health regenerates at 25/s.
+- **Telegraphed bolts:**
+  - Charge of 0.55–0.75 s: the eye flares, the supports rise, a glowing charge ball grows in front of the eye, a rising whine plays and the trolley lamp flashes red.
+  - Then a burst fires: 2–3 single bolts in phases 1–2, a 3-bolt spread in phases 3–4.
+  - Bolts lead you by your predicted position when they arrive, so running in a straight line gets you hit and changing direction dodges them.
+  - A bolt does 40 damage. Health regenerates at only 40 % of the normal rate in the arena (10/s instead of 25/s).
   - Bolts are destroyed by walls.
-  - The boss attacks only while the game state is `playing`, never in menus, cutscenes or tests.
-- **Stun:** every strut overload stuns KESTREL for 3.5 s. It wobbles, spins and shows the "X" eye, cannot attack, its bolts in flight vanish, and it delivers a hit line followed by the next phase line.
+- **Slam:** stay within 3.5 m under KESTREL for 0.7 s and a red ring appears on the floor. About a second later it drops on the arm and sends out a shockwave: 45 damage and a knockback within 4.5 m. Cooldown is 5 s (6.5 s in phase 4).
+- **Aperture jam:** in phases 2–4, every 12 / 16 / 11 s, a toast warns "KESTREL IS JAMMING YOUR APERTURES", its eye glitches, and 1.2 s later one of your placed apertures shuts. In phase 3 the orb's flight (about 9 s) fits inside the 16 s window if you place both apertures right after a jam.
+- **Never in menus or tests:** all attacks happen only while the game state is `playing`.
+- **Stun:** every strut overload stuns KESTREL for 3 s; the crane barely moves. It wobbles, spins and shows the "X" eye, cannot attack, its bolts in flight vanish, and it delivers a hit line followed by the next phase line.
 - **Checkpoints:**
   - The arena mouth is saved as the checkpoint when the fight starts and after each phase. Phase 4 respawns you nearer the centre.
   - Dying keeps the current phase and every strut already overloaded.
@@ -78,15 +82,17 @@ You cannot hurt KESTREL by shooting it. Each phase is won by overloading one str
 3. Checks the eye dims to 0 and the ending starts.
 4. Checks the credits screen shows, the save has `finished`, and the post-credits text appears.
 
-**`3-8-attacks`** (live `playing` state):
-- the telegraph charge happens before a shot
-- a bolt hits and lowers player health
+**`3-8-attacks`** (live `playing` state; damage is recorded rather than applied so the test survives):
+- the core follows the gantry: the bridge tracks it in z, the trolley in x, and the arm reaches it
+- the telegraph charge happens before a shot, and bolts hit a player who stands still
+- standing under it triggers the red ring and a slam that hits
+- in phase 2 the jam shuts a placed aperture
 - overloading strut A stuns the boss and it does not charge while stunned
 - dying respawns you at the checkpoint with the phase and the dead strut kept
 
 ## Not done / known limits
 
-- **No human play-test.** Bolt timing and damage are first guesses.
+- **No human play-test.** Difficulty is tuned only against a simulated player. Over 10 s, standing still dies 2–4 times in every phase. Steady left-right sprinting takes no hits in phase 1, takes heavy hits in phases 2–4, and dies about once in 10 s at worst. A person using cover should do better.
 - **Mid-fight reloads restart at phase 1** (see Checkpoints above).
 - **Bolts ignore portals.** You can't send them back through apertures.
 - **Weak cutscenes.** The ending "cinematic" is in-engine: power-down, dialogue and a fade. There are no authored camera moves.

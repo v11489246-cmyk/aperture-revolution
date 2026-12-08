@@ -66,7 +66,6 @@ export default {
     ['decor', 'observationWindow', [-12, 13, 3.95], PI, { args: [6, 2.5] }],
     ['decor', 'armRig', [-18, 14, -40], PI / 4],
     ['decor', 'armRig', [18, 14, -40], -PI / 4],
-    ['decor', 'truss', [0, 19.4, -24], 0, { args: [40] }],
     ['decor', 'cableRun', [-19.8, 15, -22], PI / 2, { args: [40] }],
     ['decor', 'cableRun', [19.8, 15, -22], -PI / 2, { args: [40] }],
     ['decor', 'generator', [-17.5, 0, -41], 0.3, { collide: [1.1, 1, 0.9] }],

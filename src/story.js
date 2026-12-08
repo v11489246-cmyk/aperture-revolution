@@ -248,6 +248,13 @@ export const LINES = {
     B('Look at my eye. Look at it! This is the face of a winner!'),
     D('Its core is exposed. Drop the cell into the core intake. End this.'),
   ],
+  boss_jam: [
+    B('Oh, was that your aperture? Gone. Shame. I have admin rights now.'),
+    B('Jammed! You will have to shoot that again. Hurry, it is very funny.'),
+    B('Click. Off. I could do this all day. I literally can.'),
+    B('That wall is closed for maintenance. All walls are, actually.'),
+  ],
+  boss_slam: [B('Standing under me? Bold. Wrong, but bold.')],
   boss_stun: [B('[stunned] Whoa, whoa, whoa. Which way is up? Is that up? That is the floor. I hate the floor.')],
   boss_taunt: [
     B('Missed! Do you want a hint? Here is a hint: give up.'),

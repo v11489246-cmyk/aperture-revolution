@@ -272,8 +272,9 @@ class Game {
   setupViewmodel() {
     this.vmScene = new THREE.Scene();
     this.vmCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 10);
-    this.vmScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2));
-    const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(1, 2, 1); this.vmScene.add(d);
+    this.vmScene.add(new THREE.HemisphereLight(0xffffff, 0x3a4652, 1.5));
+    const d = new THREE.DirectionalLight(0xffffff, 2.0); d.position.set(1.2, 1.6, 1.4); this.vmScene.add(d);
+    const rim = new THREE.DirectionalLight(0xbfe4ff, 1.1); rim.position.set(-1.5, 0.6, -1.2); this.vmScene.add(rim);
     // this.device is a wrapper the viewmodel animation moves; its child is either the procedural
     // rig (fallback, always available immediately) or the user-supplied device model once loaded.
     this.device = new THREE.Group();
@@ -523,7 +524,7 @@ class Game {
     stopLoops();
     if (this.held) this.held = null;
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
-    this.cubes = []; this.receivers = []; this.companion = null; this.boss = null;
+    this.cubes = []; this.receivers = []; this.companion = null; this.boss = null; this.regenScale = 1;
     const def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);
     // per-area surface materials (cached per theme, shared by every chamber in that area)
@@ -866,7 +867,7 @@ class Game {
     this.player.postStep();
     for (const c of this.cubes) c.postStep();
     if (this.player.pos.y < -40) this.killPlayer('fall');
-    this.player.health = Math.min(100, this.player.health + dt * 25);
+    this.player.health = Math.min(100, this.player.health + dt * 25 * (this.regenScale ?? 1));
     this.fireCooldown = Math.max(0, this.fireCooldown - dt);
   }
 
@@ -969,12 +970,13 @@ class Game {
 // tools/convert-device.py). Parts are coloured by role; the core glows in the last portal colour.
 async function loadDeviceModel() {
   try {
-    const [{ GLTFLoader }, { default: b64 }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('virtual:device-glb')]);
+    const [{ GLTFLoader }, { default: b64 }, { mergeGeometries, toCreasedNormals }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('virtual:device-glb'), import('three/examples/jsm/utils/BufferGeometryUtils.js')]);
     const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
-    const white = new THREE.MeshLambertMaterial({ color: 0xeceeee });
-    const dark = new THREE.MeshLambertMaterial({ color: 0x2a3034 });
-    const grey = new THREE.MeshLambertMaterial({ color: 0x8c949a });
+    // glossy white shell, satin grey metal, near-black inner barrel, glowing core (Phong: cheap highlights)
+    const white = new THREE.MeshPhongMaterial({ color: 0xf2f3f2, specular: 0x9a9a9a, shininess: 70 });
+    const dark = new THREE.MeshPhongMaterial({ color: 0x23282b, specular: 0x555b60, shininess: 40 });
+    const grey = new THREE.MeshPhongMaterial({ color: 0x9aa2a8, specular: 0xd0d6da, shininess: 90 });
     const glow = new THREE.MeshBasicMaterial({ color: 0x5cc8ff });
     const debug = location.search.includes('deviceparts');
     // merge the CAD parts per material role: 29 parts become 4 draw calls
@@ -983,14 +985,14 @@ async function loadDeviceModel() {
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
-      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      let geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
       for (const name of Object.keys(geo.attributes)) if (name !== 'position') geo.deleteAttribute(name);
-      geo.computeVertexNormals();
+      // creased normals: smooth across curved surfaces, sharp along the CAD model's hard edges
+      geo = toCreasedNormals(geo, 0.55);
       const role = debug ? 'dbg' + k++ : (DEVICE_PART_ROLES[o.name] || 'dark');
       geo.computeBoundingBox();
       (byRole[role] ||= []).push(geo);
     });
-    const { mergeGeometries } = await import('three/examples/jsm/utils/BufferGeometryUtils.js');
     const model = new THREE.Group();
     // the emitter end (+Z in the CAD file) is split off as a 'barrel' group that slides on recoil
     const zs = Object.values(byRole).flat().map(g => g.boundingBox);
@@ -1014,7 +1016,7 @@ async function loadDeviceModel() {
     const root = new THREE.Group();
     // the CAD model's emitter faces +Z; turn it to face the view direction (-Z)
     gltf.scene.rotation.y = Math.PI;
-    gltf.scene.scale.setScalar(0.52);
+    gltf.scene.scale.setScalar(0.74);
     gltf.scene.position.set(0.02, 0.06, -0.06);
     root.add(gltf.scene);
     root.updateMatrixWorld(true);
