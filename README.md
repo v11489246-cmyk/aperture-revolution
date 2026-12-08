@@ -42,7 +42,7 @@ A campaign of **5 chapters and 15 test chambers**, linked by lifts. It has check
 
 The story is original. LANTERN, the facility's lighting system, wakes you to reach the surface relay. THE DIRECTORATE, the oversight AI, tries to stop you. PELL is a maintenance robot. DR. VELDE is heard in archive logs. Dialogue is subtitled, and the voices are synthesized placeholders (Web Speech API, or tonal blips when speech is unavailable). No recordings or lines from any other game are used.
 
-The portal device uses a user-supplied CAD model (`public/models/device.glb`, converted from STEP by `tools/convert-device.py`). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes.
+The portal device uses a user-supplied CAD model (`src/assets/models/device.glb`, converted from STEP by `tools/convert-device.py`). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes.
 
 ## Testing
 

@@ -1,5 +1,5 @@
-# Converts the supplied device STEP model to public/models/device.glb (per-part meshes, decimated).
-# Usage: python3 tools/convert-device.py "Portal Gun.STEP" public/models/device.glb 14000
+# Converts the supplied device STEP model to src/assets/models/device.glb (per-part meshes, decimated).
+# Usage: python3 tools/convert-device.py "Portal Gun.STEP" src/assets/models/device.glb 14000
 # Needs: pip install gmsh trimesh scipy fast-simplification (and libglu1-mesa for gmsh).
 import gmsh, sys, numpy as np, trimesh
 gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0)

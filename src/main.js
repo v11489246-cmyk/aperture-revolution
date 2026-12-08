@@ -815,12 +815,13 @@ class Game {
   }
 }
 
-// Loads the supplied device model (public/models/device.glb, converted from the STEP file in
+// Loads the supplied device model (src/assets/models/device.glb, embedded at build time; converted from the STEP file in
 // tools/convert-device.py). Parts are coloured by role; the core glows in the last portal colour.
 async function loadDeviceModel() {
   try {
-    const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/device.glb');
+    const [{ GLTFLoader }, { default: b64 }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('virtual:device-glb')]);
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
     const white = new THREE.MeshLambertMaterial({ color: 0xeceeee });
     const dark = new THREE.MeshLambertMaterial({ color: 0x2a3034 });
     const grey = new THREE.MeshLambertMaterial({ color: 0x8c949a });

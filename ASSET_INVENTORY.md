@@ -39,7 +39,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Source | Completion | Used in |
 | --- | --- | --- | --- | --- |
-| Portal device (default) | `public/models/device.glb`, from `tools/convert-device.py` | **User-supplied CAD (STEP), see note** | Complete (merged into 4 meshes by material role) | first-person view, all |
+| Portal device (default) | `src/assets/models/device.glb`, from `tools/convert-device.py` | **User-supplied CAD (STEP), see note** | Complete (merged into 4 meshes by material role) | first-person view, all |
 | Portal device ("Original rig" setting) | `src/main.js` procedural rig | Original | Complete | optional setting |
 | Portal surfaces: animated interior, wobbling rim, open animation | `src/portals.js` shaders | Original | Complete | all |
 | Purge field (emancipation-style equivalent) | `props.js` field + `fieldPost` | Original design | Complete | 3-1 |
@@ -117,7 +117,7 @@ All sound is synthesized at runtime with WebAudio in `src/audio.js`. There are n
 
 ## Licensing note: the portal device mesh
 
-The user uploaded `Portal_Gun.STEP` and asked for it to be used. Its metadata names an author ("ION") and no licence. The design resembles a commercial game prop. It is fine for private play and development. **Before any public distribution, confirm you are authorised to redistribute this model.** Otherwise switch the default to the original rig (Settings → Device model: Original rig) and remove `public/models/device.glb`.
+The user uploaded `Portal_Gun.STEP` and asked for it to be used. Its metadata names an author ("ION") and no licence. The design resembles a commercial game prop. It is fine for private play and development. **Before any public distribution, confirm you are authorised to redistribute this model.** Otherwise switch the default to the original rig (Settings → Device model: Original rig) and remove `src/assets/models/device.glb`.
 
 ## What is still missing (the library is not complete)
 
