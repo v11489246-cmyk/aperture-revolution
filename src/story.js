@@ -9,9 +9,9 @@
 //
 // A line is either a string (spoken by LANTERN) or [speakerId, text].
 export const SPEAKERS = {
-  lantern: { name: 'LANTERN', color: '#ffd9a8', pitch: 1.05, rate: 0.98 },
-  directorate: { name: 'THE DIRECTORATE', color: '#ff7a6a', pitch: 0.6, rate: 0.9 },
-  pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15 },
+  lantern: { name: 'LANTERN', color: '#ffd9a8', pitch: 1.3, rate: 1.12, robot: 0.6 },   // quick, bright, a little anxious
+  directorate: { name: 'THE DIRECTORATE', color: '#ff7a6a', pitch: 0.6, rate: 0.9, robot: 0.35 },
+  pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
 };
 export const SPEAKER = SPEAKERS.lantern.name;

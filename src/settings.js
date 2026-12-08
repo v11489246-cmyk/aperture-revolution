@@ -25,6 +25,7 @@ const DEFAULTS = {
   voiceRate: 1.0,
   musicVolume: 0.5,
   deviceModel: 'supplied',
+  roboticVoice: true,   // synthesized robotic layer under LANTERN, PELL and the Directorate
 };
 
 function read(key) {

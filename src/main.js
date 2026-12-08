@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
 import { settings, saveSettings, quality, loadSave, writeSave, clearSave, readSlots, writeSlot, loadSlot } from './settings.js';
-import { initAudio, sfx, stopLoops, setListener, setMusic } from './audio.js';
+import { initAudio, sfx, stopLoops, setListener, setMusic, robotVoiceStart, robotVoiceWord, robotVoiceStop } from './audio.js';
 import { makeTextures, themeTextures } from './textures.js';
+import { materials } from './assets/materials.js';
 import { theme as themeDef } from './themes.js';
 import { AmbientParticles } from './fx.js';
 import { animateModels } from './assets/models.js';
@@ -23,6 +24,15 @@ const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 
 // Subtitled dialogue queue. Lines are strings (LANTERN) or [speakerId, text]. Voices are placeholders:
 // the Web Speech API reads the line when available and enabled, otherwise tonal blips play.
+// Prefer a clear English synthesized voice when the browser offers one.
+let _voice;
+function pickVoice() {
+  if (_voice !== undefined) return _voice;
+  const vs = window.speechSynthesis?.getVoices?.() || [];
+  if (!vs.length) return null;               // voices load asynchronously; try again next line
+  _voice = vs.find(v => /^en/i.test(v.lang) && /google|natural|enhanced/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  return _voice;
+}
 class Dialogue {
   constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.el = $('#subtitle'); }
   play(key, onDone) {
@@ -55,16 +65,23 @@ class Dialogue {
         const u = new SpeechSynthesisUtterance(text);
         u.pitch = sp.pitch; u.rate = sp.rate * (settings.voiceRate || 1);
         u.volume = settings.masterVolume * (settings.sfxVolume ?? 1);
+        const v = pickVoice(); if (v) u.voice = v;
+        const robo = (settings.roboticVoice ?? true) ? (sp.robot || 0) : 0;
+        if (robo) {
+          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch });
+          u.onboundary = (e) => { if (!e.name || e.name === 'word') robotVoiceWord(); };
+        }
+        this.speaking = true;
         synth.speak(u);
         // speech usually runs longer than the reading timer: hold the line until it ends
         this.timer = Math.max(this.timer, 1.5);
-        u.onend = () => { if (this.current && this.current.text === text) this.timer = Math.min(this.timer, 0.6); };
+        u.onend = u.onerror = () => { robotVoiceStop(); this.speaking = false; if (this.current && this.current.text === text) this.timer = Math.min(this.timer, 0.6); };
         return;
       } catch { /* fall back to blips */ }
     }
-    sfx.voice(text.length, text.length / 40);
+    sfx.voice(text.length, text.length / 40, (settings.roboticVoice ?? true) ? (sp.robot || 0) : 0);
   }
-  stopVoice() { try { window.speechSynthesis?.cancel(); } catch {} }
+  stopVoice() { robotVoiceStop(); this.speaking = false; try { window.speechSynthesis?.cancel(); } catch {} }
   update(dt) { if (this.current && (this.timer -= dt) <= 0) this.next(); }
   skip() { if (this.current) this.next(); }
   clear() { this.stopVoice(); this.queue = []; this.current = null; this.el.classList.remove('on'); }
@@ -748,6 +765,10 @@ class Game {
     this.time = (this.time || 0) + dt;
     if (this.particles) this.particles.update(dt, this.camera);
     if (this.world.animated?.length) animateModels(this.world.animated, dt, this.time, this.camera.position);
+    // LANTERN's visor flickers with its speech
+    const talking = this.dialogue.current?.who === 'lantern';
+    const lv = talking ? 0.75 + 0.25 * Math.abs(Math.sin(this.time * 17)) * Math.abs(Math.sin(this.time * 5.3)) : 0.45;
+    materials().lanternVisor.color.setRGB(1.0 * lv + 0.1, 0.62 * lv + 0.05, 0.25 * lv);
     if (this.world.flicker) for (const f of this.world.flicker) {
       // broken-ballast flicker: mostly steady, occasional dips
       const n = Math.sin(this.time * 13 + f.seed) * Math.sin(this.time * 3.1 + f.seed * 2);

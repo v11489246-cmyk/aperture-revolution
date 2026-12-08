@@ -91,9 +91,17 @@ export const sfx = {
   sentryShot() { noise({ dur: 0.05, vol: 0.12, f: 2600, q: 1.5 }); },
   sentryDown() { tone({ type: 'triangle', f0: 600, f1: 90, dur: 0.6, vol: 0.06 }); },
   secret() { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, f1: f, dur: 0.25, vol: 0.05, delay: i * 0.09 })); },
-  voice(seed = 0, len = 1) {
+  voice(seed = 0, len = 1, robotic = 0) {
     // Original "voice" of the facility AI: soft vocoded blips, no recordings.
     if (!ctx) return;
+    if (robotic) {
+      const n = Math.min(18, Math.max(4, Math.round(len * 6)));
+      for (let i = 0; i < n; i++) {
+        const f = 150 + ((seed * 29 + i * 61) % 90);
+        tone({ type: 'sawtooth', f0: f, f1: f * (0.85 + ((i * 5) % 4) * 0.1), dur: 0.07, vol: 0.03 * (0.6 + robotic), delay: i * 0.085, filter: { type: 'bandpass', f: 1100 + ((i * 3) % 4) * 250, q: 4 } });
+      }
+      return;
+    }
     const n = Math.min(14, Math.max(3, Math.round(len * 5)));
     for (let i = 0; i < n; i++) {
       const f = 210 + ((seed * 37 + i * 53) % 120);
@@ -101,6 +109,49 @@ export const sfx = {
     }
   },
 };
+
+// ---------------------------------------------------------------- robotic voice layer
+// Pages can't route speechSynthesis through WebAudio, so robotic characters get a synthesized
+// layer that plays alongside their speech: a buzzy carrier through a formant band-pass with a
+// ring-modulated shimmer, pulsed on every word (boundary events) and silenced when the line ends.
+let robot = null;
+export function robotVoiceStart({ amount = 0.6, pitch = 1 } = {}) {
+  if (!ctx) return null;
+  robotVoiceStop();
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(sfxBus);
+  const carrier = ctx.createOscillator(); carrier.type = 'sawtooth'; carrier.frequency.value = 118 * pitch;
+  const ring = ctx.createOscillator(); ring.type = 'square'; ring.frequency.value = 47 * pitch;
+  const ringGain = ctx.createGain(); ringGain.gain.value = 0;               // AM depth set below
+  const mix = ctx.createGain(); mix.gain.value = 1;
+  ring.connect(ringGain); ringGain.connect(mix.gain);                        // ring-mod shimmer
+  const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 700; f1.Q.value = 5;
+  const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1900; f2.Q.value = 7;
+  carrier.connect(mix); mix.connect(f1); mix.connect(f2); f1.connect(out); f2.connect(out);
+  ringGain.gain.value = 0.6 * amount;
+  carrier.start(); ring.start();
+  robot = { out, carrier, ring, f1, f2, amount, pitch, n: 0 };
+  robotVoiceWord();
+  return robot;
+}
+// A syllable-ish pulse with a small formant and pitch wobble, so the layer tracks the speech rhythm.
+export function robotVoiceWord() {
+  if (!robot || !ctx) return;
+  const t = ctx.currentTime, r = robot, k = (r.n++ * 0.618) % 1;
+  const v = 0.07 * r.amount * (settings.voiceVolume ?? 1);
+  r.out.gain.cancelScheduledValues(t);
+  r.out.gain.setTargetAtTime(v, t, 0.012);
+  r.out.gain.setTargetAtTime(v * 0.35, t + 0.09, 0.05);
+  r.f1.frequency.setTargetAtTime(520 + k * 520, t, 0.03);
+  r.f2.frequency.setTargetAtTime(1500 + (1 - k) * 900, t, 0.03);
+  r.carrier.frequency.setTargetAtTime(r.pitch * (112 + k * 26), t, 0.04);
+}
+export function robotVoiceStop() {
+  if (!robot || !ctx) { robot = null; return; }
+  const r = robot; robot = null;
+  const t = ctx.currentTime;
+  r.out.gain.cancelScheduledValues(t); r.out.gain.setTargetAtTime(0, t, 0.03);
+  setTimeout(() => { try { r.carrier.stop(); r.ring.stop(); } catch {} r.out.disconnect(); }, 300);
+}
 
 function startAmbience() {
   // Low facility hum: two detuned oscillators through a slow-moving low-pass filter.

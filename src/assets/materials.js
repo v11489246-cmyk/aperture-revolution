@@ -75,6 +75,7 @@ export function materials() {
     glowWarm: new THREE.MeshBasicMaterial({ color: 0xffd9a8 }),
     glowCyan: new THREE.MeshBasicMaterial({ color: 0x8ff2ff }),
     glowPurple: new THREE.MeshBasicMaterial({ color: 0xc58bff }),
+    lanternVisor: new THREE.MeshBasicMaterial({ color: 0xb8742c, side: THREE.DoubleSide }),   // brightened by main.js while LANTERN speaks
   };
   for (const m of Object.values(lib)) m.userData.shared = true;
   return lib;
