@@ -229,6 +229,7 @@ export class Companion {
     // its green glow light costs a per-pixel light; skipped on the low preset
     this.light = opts.light === false || quality().maxLights <= 2 ? null : world.pointLight(0x4dff6a, 3, 4, this.pos);
     this.lookTarget = null; this.setMood(this.baseMood);
+    this.hanger = opts.hang === false ? null : new CeilingHanger(game, world);
   }
   // mood for `dur` seconds (then back to the base mood); dur 0 = until changed
   setMood(m, dur = 0) {
@@ -266,8 +267,15 @@ export class Companion {
     this.vel.addScaledVector(acc, Math.min(dt, 0.05));
     this.pos.addScaledVector(this.vel, Math.min(dt, 0.05));
     if (this.pos.distanceToSquared(this.anchor) > 400) this.pos.copy(this.anchor);   // teleported away: catch up instantly
+    // it hangs from the ceiling crane: never rise into the trolley
+    if (this.hanger) {
+      this.hanger.probe(this.pos, dt);
+      const maxY = this.hanger.ceil - 0.95 * this.root.scale.x;
+      if (this.pos.y > maxY) { this.pos.y = maxY; this.vel.y = Math.min(0, this.vel.y); }
+    }
     const r = this.root;
     r.position.copy(this.pos); r.position.y += bobY;
+    this.hanger?.update(r.position, this.root.scale.x, dt, this.t);
     if (c.shake > 0.01) { r.position.x += (Math.random() - 0.5) * 0.03 * c.shake; r.position.y += (Math.random() - 0.5) * 0.03 * c.shake; }
     // face the player (or a look target), with a dramatic tilt while boasting
     const target = this.lookTarget || camPos;
@@ -309,5 +317,63 @@ export class Companion {
     if (this.light) { this.light.position.copy(r.position); this.light.intensity = 2 + c.bright * 2.5; }
     P.eye.update(dt);
   }
-  dispose() { this.world.scene.remove(this.root); }
+  dispose() { this.world.scene.remove(this.root); this.hanger && this.world.scene.remove(this.hanger.group); }
+}
+
+// ------------------------------------------------------------------ ceiling crane
+// KESTREL is always carried by an overhead crane: a bridge beam spanning the room wall to wall
+// just under the ceiling, sliding along the room (z); a trolley running along the beam (x); and a
+// telescoping arm down to the core. Ceiling height and the walls are found by ray casts, so it fits
+// every room without per-level data. Open shafts with no ceiling in reach get a long hanging cable.
+const _up = new THREE.Vector3(0, 1, 0), _px = new THREE.Vector3(1, 0, 0), _nx = new THREE.Vector3(-1, 0, 0);
+class CeilingHanger {
+  constructor(game, world) {
+    this.game = game; this.world = world;
+    const metal = new THREE.MeshLambertMaterial({ color: 0x41474c }), steel = new THREE.MeshLambertMaterial({ color: 0x858d93 });
+    const hazard = new THREE.MeshLambertMaterial({ color: 0xd2a024 }), lamp = new THREE.MeshBasicMaterial({ color: 0x6dff6a });
+    const g = this.group = new THREE.Group();
+    const add = (parent, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.userData.ownMaterial = true; m.castShadow = false; parent.add(m); return m; };
+    // beam: unit length along x, scaled to the span
+    this.beam = add(g, new THREE.BoxGeometry(1, 0.22, 0.34), metal);
+    this.stripe = add(g, new THREE.BoxGeometry(1, 0.04, 0.36), hazard);
+    this.ends = [add(g, new THREE.BoxGeometry(0.3, 0.3, 0.6), steel), add(g, new THREE.BoxGeometry(0.3, 0.3, 0.6), steel)];
+    this.trolley = add(g, new THREE.BoxGeometry(0.5, 0.26, 0.5), steel);
+    this.lamp = add(g, new THREE.BoxGeometry(0.16, 0.05, 0.02), lamp);
+    this.sleeve = add(g, new THREE.CylinderGeometry(0.11, 0.11, 0.4, 8), metal);
+    const shaft = new THREE.CylinderGeometry(0.06, 0.06, 1, 6); shaft.translate(0, -0.5, 0);
+    this.shaft = add(g, shaft, steel);
+    world.scene.add(g);
+    this.ceil = 99; this.span = [-3, 3]; this.probeT = 0; this.found = false;
+  }
+  // ray casts (a few times a second): ceiling above the core, walls either side just under it
+  probe(pos, dt) {
+    if ((this.probeT -= dt) > 0 && this.found) return;
+    this.probeT = 0.12;
+    const R = this.game.R, ph = this.world.physics, F = R.QueryFilterFlags.EXCLUDE_DYNAMIC | R.QueryFilterFlags.EXCLUDE_SENSORS;
+    const o = { x: pos.x, y: pos.y, z: pos.z };
+    const up = ph.castRay(new R.Ray(o, _up), 30, true, F);
+    const ceil = up ? pos.y + up.timeOfImpact : pos.y + 5;
+    this.open = !up;
+    // first probe snaps, later ones ease (so a doorway lintel doesn't make it jump)
+    this.ceil = this.found ? this.ceil + (ceil - this.ceil) * 0.5 : ceil;
+    const yb = this.ceil - 0.2, ob = { x: pos.x, y: yb, z: pos.z };
+    const l = ph.castRay(new R.Ray(ob, _nx), 30, true, F), r = ph.castRay(new R.Ray(ob, _px), 30, true, F);
+    this.span = [pos.x - (l ? l.timeOfImpact : 4), pos.x + (r ? r.timeOfImpact : 4)];
+    this.found = true;
+  }
+  update(corePos, scale, dt, t) {
+    const y = this.ceil - 0.14, top = corePos.y + 0.36 * scale;
+    const [x0, x1] = this.span, w = Math.max(0.6, x1 - x0);
+    this.beam.visible = this.stripe.visible = !this.open;
+    this.ends.forEach(e => (e.visible = !this.open));
+    this.beam.scale.x = w; this.beam.position.set((x0 + x1) / 2, y, corePos.z);
+    this.stripe.scale.x = w; this.stripe.position.set((x0 + x1) / 2, y - 0.12, corePos.z);
+    this.ends[0].position.set(x0 + 0.15, y, corePos.z); this.ends[1].position.set(x1 - 0.15, y, corePos.z);
+    this.trolley.position.set(corePos.x, y - 0.24, corePos.z);
+    this.lamp.position.set(corePos.x, y - 0.24, corePos.z + 0.26);
+    this.lamp.material.color.setHex(Math.sin(t * 4) > 0.6 ? 0xb4ff9a : 0x4dff6a);
+    this.sleeve.position.set(corePos.x, y - 0.55, corePos.z);
+    this.shaft.position.set(corePos.x, y - 0.6, corePos.z);
+    this.shaft.scale.y = Math.max(0.02, y - 0.6 - top);
+  }
 }
