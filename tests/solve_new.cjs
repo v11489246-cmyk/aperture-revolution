@@ -7,7 +7,7 @@ const only = process.argv[2];
   const run = async (name, fn) => { if (only && !name.startsWith(only)) return; const r = await ev(fn); console.log(name, JSON.stringify(r)); };
 
   await run('1-3', async () => {
-    const g = window.__game; await T.load(2);
+    const g = window.__game; await T.load('L1-3');
     const a = T.fire(0, [5, 1.5, -12], [10, 1.3, -12]);      // blue by the exit (player walked round first)
     const b = T.fire(1, [-7, 1.5, -8], [-10, 1.3, -8]);      // red beside the switch
     T.set([-8.4, 0, -8], Math.PI / 2);
@@ -20,7 +20,7 @@ const only = process.argv[2];
   });
 
   await run('2-2', async () => {
-    const g = window.__game; await T.load(4);
+    const g = window.__game; await T.load('L2-2');
     // over the cage glass: red on the upper cage panel, blue on the west panel; walk in
     const a = T.fire(1, [0, 1.6, -3.9], [8, 4.6, -3.9]);
     const b = T.fire(0, [0, 1.6, -3.8], [-8, 1.2, -3.8]);
@@ -54,7 +54,7 @@ const only = process.argv[2];
     return { portals: [a, b, c], inCage, held, out, latched, cubeAt, held2, top: +top.toFixed(2), heldTop, cubeTop: window.__cubeTop, plate: T.sig('topPlate'), end: T.p(), passed: g.player.pos.z < -15 };
   });
   await run('2-3', async () => {
-    const g = window.__game; await T.load(5);
+    const g = window.__game; await T.load('L2-3');
     // walking straight up the hall gets you shot
     g.state = 'playing'; T.set([0, 0, -4], 0); const h0 = g.player.health; let low = 100; T.run(150, [], () => { low = Math.min(low, g.player.health); }); const exposed = +low.toFixed(1); g.state = 'scripted';
     T.set([0, 0, 2], 0); T.run(200);                                 // recover out of range
@@ -76,7 +76,7 @@ const only = process.argv[2];
   });
 
   await run('3-3', async () => {
-    const g = window.__game; await T.load(8);
+    const g = window.__game; await T.load('L3-3');
     const a = T.fire(0, [0, 1.5, 2], [8.9, 1.2, 2]);                  // blue where the bridge hits the east panel
     const b = T.fire(1, [-6, 1.5, -2], [-6, 1.2, 4]);                 // red on the south wall: bridge now runs north
     T.run(5);
@@ -100,7 +100,7 @@ const only = process.argv[2];
   });
 
   await run('4-1', async () => {
-    const g = window.__game; await T.load(9);
+    const g = window.__game; await T.load('L4-1');
     const a = T.fire(0, [0, 1.6, 0], [7.9, 1.6, 0]);                  // blue where the conduit meets the east panel
     const b = T.fire(1, [-4, 1.6, 0], [-4, 1.6, 4]);                  // red on the white south wall: conduit runs north
     T.run(5);
@@ -121,7 +121,7 @@ const only = process.argv[2];
   });
 
   await run('4-2', async () => {
-    const g = window.__game; await T.load(10);
+    const g = window.__game; await T.load('L4-2');
     T.set([0, 0, 1], 0);
     const a = T.fire(0, [0, 1.5, -6], [10, 1.5, -6]);                 // blue on the narrow east panel, in the orb's path
     const b = T.fire(1, [5, 1.5, 0], [5, 1.5, 4]);                    // red on the narrow south panel: orb runs north
@@ -141,7 +141,7 @@ const only = process.argv[2];
   });
 
   await run('4-3', async () => {
-    const g = window.__game; await T.load(11);
+    const g = window.__game; await T.load('L4-3');
     T.walkTo([-6.6, 0, 1.5], 400, 0.2);
     T.lookAt([-8, 1.0, 1.5]); g.use(); T.run(10);
     const reversed = T.sig('rev43');
@@ -166,7 +166,7 @@ const only = process.argv[2];
   });
 
   await run('5-1', async () => {
-    const g = window.__game; await T.load(12);
+    const g = window.__game; await T.load('L5-1');
     T.set([0, 0, -2], 0); T.run(5);
     const a = T.fire(0, [0, 2.5, 2], [9, 2.5, 2]);                     // blue on the high east panel, in the orb's path
     const b = T.fire(1, [-4, 1.5, -2], [-4, 1.5, -28]);               // red on panel A: orb runs south into the sentry
@@ -190,8 +190,11 @@ const only = process.argv[2];
   });
 
   await run('5-3', async () => {
-    const g = window.__game; await T.load(14);
-    window.__ended = false; const se = g.startEnding.bind(g); g.startEnding = (...a) => { window.__ended = true; return se(...a); };
+    const g = window.__game; await T.load('L5-3');
+    // reaching the console now triggers the betrayal (the level is no longer the campaign's last)
+    window.__ended = false; window.__betrayal = false;
+    const ev0 = g.storyEvent?.bind(g); g.storyEvent = (id) => { if (id === 'betrayal') window.__betrayal = true; ev0?.(id); };
+    g.completeChamber = async () => { window.__ended = true; };
     const sentry = g.cubes.find(c => c.knock), cell = g.cubes.find(c => c.type === 'cell'), cube = g.cubes.find(c => c.type === 'redirect');
     // pylon 3: aperture from the low west panel up to the white wall behind the ledge
     T.set([-8, 0, -5], 0); T.run(5);
@@ -238,7 +241,7 @@ const only = process.argv[2];
     T.run(120);
     T.walkTo([-3, 0, -1.5], 400, 0.3); T.walkTo([0, 0, -2.5], 400, 0.3);
     T.walkTo([0, 0, -10], 600, 0.3); T.walkTo([0, 0, -15.5], 400, 0.3); T.run(10);
-    return { p3, onLedge, grabbed, sentryOff, heldCell, down, stillHeld, pyl3, p2, pyl2, heldCube, pyl1, tries: window.__tries, cubeAt, cubeYaw, health: g.player.health, end: T.p(), finalSig: ["pyl1", "pyl2", "pyl3"].map(T.sig), cubeEnd: T.cpos(cube), passed: window.__ended };
+    return { p3, onLedge, grabbed, sentryOff, heldCell, down, stillHeld, pyl3, p2, pyl2, heldCube, pyl1, tries: window.__tries, cubeAt, cubeYaw, health: g.player.health, end: T.p(), finalSig: ["pyl1", "pyl2", "pyl3"].map(T.sig), cubeEnd: T.cpos(cube), betrayal: window.__betrayal, passed: window.__betrayal };
   });
 
   console.log('errors:', errs.join('\n'));

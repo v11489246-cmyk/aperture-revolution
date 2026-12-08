@@ -24,7 +24,7 @@ export default {
         ['door', [0, 0, 2.25], { axis: 'x', requires: ['wake'] }],
         ['box', [-8, 0, -7.25], [8, 7, -6.75], 'glass'],
         ['lamp', -4, 7, -2, 2.2, 0.5], ['lamp', 4, 7, -2, 2.2, 0.5], ['lamp', -4, 7, -10, 2.2, 0.5], ['lamp', 4, 7, -10, 2.2, 0.5],
-        ['decor', 'lanternCore', [-4.5, 3.6, -5], 0, { scale: 1.4 }],                       // LANTERN watches you wake
+        ['companion', [-3.2, 2.2, -3.5], { follow: true, mood: 'confident' }],                // KESTREL greets you
         ['light', [0, 6, -2], 0xdfe8ff, 26, 18],
         ['light', [0, 6, -11], 0xdfe8ff, 26, 18],
         ['portal', 0, [-8, 1.17, -2], [1, 0, 0]],

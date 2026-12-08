@@ -1,24 +1,53 @@
-// Campaign registry: chapters in order, each with its chambers. The flat CHAMBERS list is what
-// saves, chapter select and the exit lifts index into. To add a chamber, add its definition to a
-// chapter file; to add a chapter, add a file and list it here.
+// Campaign registry: three chapters of EXACTLY eight levels each. Levels are built from the
+// chamber files (chapter1-5.js hold the original fifteen chambers, chapter*_new.js the levels
+// added for the eight-per-chapter structure). The flat CHAMBERS list is what saves, chapter select
+// and the exit lifts index into. Each level keeps its original chamber id as `legacyId`.
 import { THEMES } from '../themes.js';
 import ch1 from './chapter1.js';
 import ch2 from './chapter2.js';
 import ch3 from './chapter3.js';
 import ch4 from './chapter4.js';
 import ch5 from './chapter5.js';
+import N from './chapter_new.js';
+import BOSS from './boss.js';
 
-export const CHAPTERS = [ch1, ch2, ch3, ch4, ch5];
+export const LEVELS_PER_CHAPTER = 8;
+// take chamber i of an original chapter file, keeping that file's theme as the default
+const from = (file, i, extra = {}) => ({ ...file.chambers[i], theme: file.chambers[i].theme || file.theme, legacyId: file.chambers[i].id, ...extra });
+
+export const CHAPTERS = [
+  {
+    id: 1, title: 'Reactivation', theme: 'old', intro: 'ch1_intro',
+    desc: 'Wake up in the abandoned testing wing. KESTREL, a very confident expedition core, has a plan. Learn the rig, cubes, plates, momentum and sentries.',
+    chambers: [from(ch1, 0), from(ch1, 1), from(ch1, 2), N.provingHall,
+      from(ch2, 0, { intro: 'area_damaged' }), from(ch2, 1), from(ch2, 2), N.shortcut],
+  },
+  {
+    id: 2, title: 'Currents', theme: 'clean', intro: 'ch2_intro',
+    desc: 'Lasers, hard-light bridges, gravity conduits and energy orbs. KESTREL keeps drawing power from the walls, and the Directorate keeps warning you about it.',
+    chambers: [from(ch3, 0), from(ch3, 1), from(ch3, 2), N.foundry,
+      from(ch4, 0, { intro: 'area_pell' }), from(ch4, 1), from(ch4, 2), N.crosscurrent],
+  },
+  {
+    id: 3, title: 'The Relay', theme: 'experimental', intro: 'ch3_intro',
+    desc: 'Climb to the surface relay. Launch pads, logic halls and the Directorate core. Then plug KESTREL in, and find out what it really wanted.',
+    chambers: [from(ch5, 0), N.launchPads, from(ch5, 1), N.skyworks, N.logicHall,
+      from(ch5, 2), N.breach, BOSS],
+  },
+];
+for (const ch of CHAPTERS) if (ch.chambers.length !== LEVELS_PER_CHAPTER) throw new Error(`Chapter ${ch.id} has ${ch.chambers.length} levels; every chapter needs exactly ${LEVELS_PER_CHAPTER}`);
 
 export const CHAMBERS = [];
 for (const ch of CHAPTERS) {
   ch.chambers.forEach((c, i) => {
+    c.legacyId = c.legacyId || null;
+    c.id = `${ch.id}-${i + 1}`;
     c.chapter = ch.id;
     c.chapterTitle = ch.title;
     c.indexInChapter = i;
     c.theme = c.theme || ch.theme;
     c.areaLabel = THEMES[c.theme]?.label;
-    c.intro = i === 0 ? ch.intro : null;
+    c.intro = c.intro || (i === 0 ? ch.intro : null);
     CHAMBERS.push(c);
   });
 }
@@ -27,3 +56,4 @@ CHAMBERS.forEach((c, i) => { c.number = i + 1; c.total = CHAMBERS.length; c.code
 export const SECRET_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'secret').map(o => o[1]));
 export const LOG_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'log').map(o => o[1]));
 export const chamberIndex = (id) => CHAMBERS.findIndex(c => c.id === id);
+export const legacyIndex = (id) => CHAMBERS.findIndex(c => c.legacyId === id);

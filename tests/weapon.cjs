@@ -5,7 +5,7 @@ const { open } = require('./helpers.cjs');
   const { browser, ev, errs } = await open();
   const results = await ev(async () => {
     const g = window.__game, out = {};
-    await T.load(3);                       // a chamber where the device is already held
+    await T.load('L2-1');                       // a chamber where the device is already held
     g.player.hasGun = true; g.state = 'playing';
     const step = (n, move = {}) => { let p; for (let i = 0; i < n; i++) p = g.weapon.update(1 / 60, { speed: 0, bob: 0, sway: { x: 0, y: 0 }, ...move }); return p; };
     const hex = (c) => '#' + c.getHexString();

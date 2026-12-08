@@ -23,7 +23,7 @@ const STEP = 1 / 60;
 const $ = (s) => document.querySelector(s);
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _c = new THREE.Color();
 
-// Subtitled dialogue queue. Lines are strings (LANTERN) or [speakerId, text]. Voices are placeholders:
+// Subtitled dialogue queue. Lines are strings (KESTREL) or [speakerId, text]. Voices are placeholders:
 // the Web Speech API reads the line when available and enabled, otherwise tonal blips play.
 // Prefer a clear English synthesized voice when the browser offers one.
 let _voice;
@@ -34,23 +34,48 @@ function pickVoice() {
   _voice = vs.find(v => /^en/i.test(v.lang) && /google|natural|enhanced/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null;
   return _voice;
 }
+const MOODS_GLITCH = (c) => (c.mood === 'stunned' ? 0.6 : c.mood === 'dying' ? 0.4 : 0);
+// Per-speaker voice choice: a speaker may ask for a language variant and name hints
+// (KESTREL prefers a British-English male voice). Falls back to any English voice.
+const _voices = new Map();
+function voiceFor(sp) {
+  const key = (sp.lang || '') + (sp.voiceHint || '');
+  if (_voices.has(key)) return _voices.get(key);
+  const vs = window.speechSynthesis?.getVoices?.() || [];
+  if (!vs.length) return null;
+  let v = null;
+  if (sp.lang) {
+    const local = vs.filter(x => x.lang?.replace('_', '-').toLowerCase().startsWith(sp.lang.toLowerCase()));
+    const hint = sp.voiceHint ? new RegExp(sp.voiceHint, 'i') : null;
+    v = (hint && local.find(x => hint.test(x.name))) || local[0] || null;
+  }
+  v ||= pickVoice();
+  _voices.set(key, v);
+  return v;
+}
+// Lines may start with a mood tag, e.g. '[boast] Watch and learn.' The tag sets KESTREL's mood.
+const MOOD_TAG = /^\[([a-z]+)\]\s*/;
 class Dialogue {
   constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.el = $('#subtitle'); }
   play(key, onDone) {
     const lines = LINES[key];
     if (!lines) { onDone?.(); return; }
     lines.forEach((l, i) => {
-      const [who, text] = Array.isArray(l) ? l : ['lantern', l];
-      this.queue.push({ text, who, key, done: i === lines.length - 1 ? onDone : null });
+      let [who, text] = Array.isArray(l) ? l : ['kestrel', l];
+      const m = MOOD_TAG.exec(text); let mood = null;
+      if (m) { mood = m[1]; text = text.slice(m[0].length); }
+      this.queue.push({ text, who, key, mood, done: i === lines.length - 1 ? onDone : null });
     });
     if (!this.current) this.next();
   }
   next() {
     if (this.current?.done) this.current.done();
+    if (this.current && SPEAKERS[this.current.who]?.core && this.game.companion && !this.queue.length) this.game.companion.setMood(this.game.companion.baseMood);
     if (this.current) this.stopVoice();
     this.current = this.queue.shift() || null;
     if (!this.current) { this.el.classList.remove('on'); return; }
-    const sp = SPEAKERS[this.current.who] || SPEAKERS.lantern;
+    const sp = SPEAKERS[this.current.who] || SPEAKERS.kestrel;
+    if (sp.core && this.game.companion) this.game.companion.setMood(this.current.mood || (sp.mood || 'neutral'), this.current.mood ? 0 : 0);
     this.timer = Math.max(2.6, this.current.text.length * 0.058) / Math.max(0.5, settings.voiceRate || 1);
     const name = this.el.querySelector('.speaker');
     name.textContent = sp.name; name.style.color = sp.color;
@@ -66,10 +91,10 @@ class Dialogue {
         const u = new SpeechSynthesisUtterance(text);
         u.pitch = sp.pitch; u.rate = sp.rate * (settings.voiceRate || 1);
         u.volume = settings.masterVolume * (settings.sfxVolume ?? 1);
-        const v = pickVoice(); if (v) u.voice = v;
+        const v = voiceFor(sp); if (v) u.voice = v;
         const robo = (settings.roboticVoice ?? true) ? (sp.robot || 0) : 0;
         if (robo) {
-          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch });
+          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch, rough: sp.rough || 0, carrier: sp.carrier });
           u.onboundary = (e) => { if (!e.name || e.name === 'word') robotVoiceWord(); };
         }
         this.speaking = true;
@@ -83,6 +108,19 @@ class Dialogue {
     sfx.voice(text.length, text.length / 40, (settings.roboticVoice ?? true) ? (sp.robot || 0) : 0);
   }
   stopVoice() { robotVoiceStop(); this.speaking = false; try { window.speechSynthesis?.cancel(); } catch {} }
+  // One random line from a pool, only when nothing else is being said; cooldown per pool.
+  bark(key, cooldown = 12) {
+    const pool = LINES[key]; if (!pool || this.current) return false;
+    const now = performance.now() / 1000; this.cool ||= {};
+    if (now < (this.cool[key] || 0)) return false;
+    this.cool[key] = now + cooldown;
+    const l = pool[Math.floor(Math.random() * pool.length)];
+    let [who, text] = Array.isArray(l) ? l : ['kestrel', l];
+    const m = MOOD_TAG.exec(text); let mood = null;
+    if (m) { mood = m[1]; text = text.slice(m[0].length); }
+    this.queue.push({ text, who, key, mood }); this.next();
+    return true;
+  }
   update(dt) { if (this.current && (this.timer -= dt) <= 0) this.next(); }
   skip() { if (this.current) this.next(); }
   clear() { this.stopVoice(); this.queue = []; this.current = null; this.el.classList.remove('on'); }
@@ -148,7 +186,7 @@ class Game {
     this.state = 'loading';
     this.input = new Input();
     this.jumpQueued = false;
-    this.cubes = []; this.receivers = [];
+    this.cubes = []; this.receivers = []; this.companion = null;
     this.held = null;
     this.chamber = 0;
     this.acc = 0; this.fireCooldown = 0;
@@ -188,6 +226,7 @@ class Game {
     this.player = new Player(this);
     this.dialogue = new Dialogue(this);
     this.effects = new Effects(this);
+    this.chambers = CHAMBERS;
     this.hooks = {
       filterContactPair: (h1, h2) => {
         const m1 = this.world.getMeta(h1), m2 = this.world.getMeta(h2);
@@ -396,7 +435,7 @@ class Game {
     const s = loadSave();
     const found = new Set(s?.logs || []);
     $('#logs-list').innerHTML = LOG_IDS.map((id, i) => found.has(id)
-      ? `<article><h3>${LOG_TEXT[id]?.title || id}</h3>${(LINES[id] || []).map(t => `<p>${t}</p>`).join('')}</article>`
+      ? `<article><h3>${LOG_TEXT[id]?.title || id}</h3>${(LINES[id] || []).map(t => `<p>${Array.isArray(t) ? t[1] : t}</p>`).join('')}</article>`
       : `<article class="locked"><h3>LOG ${i + 1} — NOT RECOVERED</h3></article>`).join('');
     this.show('#logs');
   }
@@ -412,14 +451,19 @@ class Game {
   }
   renderChapters() {
     const s = loadSave();
-    const unlocked = s ? s.unlocked : 0;
-    $('#chapters').innerHTML = CHAPTERS.map(ch => {
-      const items = ch.chambers.map(c => {
-        const i = c.number - 1, locked = i > unlocked;
-        return `<button data-act="chapter" data-index="${i}" ${locked ? 'disabled' : ''}><b>${c.id}</b>${locked ? 'LOCKED' : c.name}</button>`;
+    const unlocked = s ? s.unlocked : 0, done = new Set(s?.completed || []);
+    const pct = Math.round(100 * done.size / CHAMBERS.length);
+    $('#chapters').innerHTML = `<div class="campaign-pct">CAMPAIGN ${pct}% · ${done.size} / ${CHAMBERS.length} LEVELS${s?.finished ? ' · COMPLETE' : ''}</div>` + CHAPTERS.map(ch => {
+      const n = ch.chambers.filter(c => done.has(c.number - 1)).length;
+      const items = ch.chambers.map((c, k) => {
+        const i = c.number - 1, locked = i > unlocked, ok = done.has(i);
+        const cls = ok ? 'done' : locked ? 'locked' : i === unlocked ? 'current' : 'open';
+        return `<button class="slot ${cls}" data-act="chapter" data-index="${i}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : c.name}">`
+          + `<span class="lv">LEVEL ${k + 1}</span><span class="nm">${locked ? 'LOCKED' : c.name}</span><span class="st">${ok ? '✓ COMPLETE' : locked ? '🔒' : i === unlocked ? 'NEXT' : 'UNLOCKED'}</span></button>`;
       }).join('');
-      return `<div class="chapter-group"><div class="chapter-title">CHAPTER ${ch.id} · ${ch.title.toUpperCase()}</div>${items}</div>`;
-    }).join('') + this.extrasSummary(s);
+      return `<div class="chapter-group"><div class="chapter-title">CHAPTER ${ch.id} · ${ch.title.toUpperCase()} <span class="chapter-prog">${n} / 8</span></div>`
+        + `<div class="chapter-desc">${ch.desc}</div><div class="chapter-bar"><i style="width:${n / 8 * 100}%"></i></div><div class="slots">${items}</div></div>`;
+    }).join('');
   }
   extrasSummary(s) {
     const secrets = s ? s.secrets.length : 0, logs = s ? s.logs.length : 0;
@@ -465,14 +509,17 @@ class Game {
   }
 
   // ------------------------------------------------------------ chambers
+  // level lookup: 'L2-1' = original chamber id (legacyId), '1-5' = chapter-level id
+  levelIndex(id) { return CHAMBERS.findIndex(c => (id[0] === 'L' ? c.legacyId === id.slice(1) : c.id === id)); }
   async loadChamber(index, checkpoint = null) {
+    if (typeof index === 'string') index = this.levelIndex(index);
     this.state = 'transition';
     await this.fade(1);
     this.dialogue.clear();
     stopLoops();
     if (this.held) this.held = null;
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
-    this.cubes = []; this.receivers = [];
+    this.cubes = []; this.receivers = []; this.companion = null;
     const def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);
     // per-area surface materials (cached per theme, shared by every chamber in that area)
@@ -549,8 +596,10 @@ class Game {
   async completeChamber() {
     if (this.state !== 'playing') return;
     sfx.elevator();
+    this.companion?.setMood('excited', 3);
     const next = this.chamber + 1;
-    writeSave({ chamber: Math.min(next, CHAMBERS.length - 1), unlocked: next, checkpoint: null });
+    writeSave({ chamber: Math.min(next, CHAMBERS.length - 1), unlocked: Math.min(next, CHAMBERS.length - 1), checkpoint: null, completed: [this.chamber] });
+    if (next < CHAMBERS.length && Math.random() < 0.5) setTimeout(() => this.dialogue.bark('bark_complete', 30), 2500);
     if (next >= CHAMBERS.length) { this.startEnding(); return; }
     await this.loadChamber(next);
   }
@@ -559,7 +608,7 @@ class Game {
     this.ending = true;
     this.dialogue.play('ending', async () => {
       await this.fade(1, true);
-      writeSave({ chamber: CHAMBERS.length - 1, unlocked: CHAMBERS.length - 1, finished: true, checkpoint: null });
+      writeSave({ chamber: CHAMBERS.length - 1, unlocked: CHAMBERS.length - 1, finished: true, checkpoint: null, completed: [CHAMBERS.length - 1] });
       stopLoops();
       this.state = 'credits';
       if (document.pointerLockElement) document.exitPointerLock();
@@ -606,6 +655,15 @@ class Game {
     await this.loadChamber(s.chamber, s.checkpoint);
     this.lockPointer();
   }
+  // story beats fired by level data ({ event: 'id' })
+  storyEvent(id) {
+    if (id === 'betrayal' && this.companion) {
+      // KESTREL leaves your side and plugs itself into the console
+      this.companion.follow = false;
+      this.companion.anchor.set(0, 2.6, -15.2);
+      this.companion.setBase('hostile');
+    }
+  }
   flashReticle() {
     const r = $('#reticle'); if (!r) return;
     r.classList.remove('invalid'); void r.offsetWidth; r.classList.add('invalid');
@@ -636,6 +694,8 @@ class Game {
     await this.fade(1);
     this.respawnAtCheckpoint(true);
     if (!quiet && !this.deathLine) { this.deathLine = true; this.dialogue.play('death'); }
+    else if (!quiet) this.dialogue.bark('bark_death', 20);
+    this.companion?.setMood('scared', 2.5);
     this.state = 'playing';
     await this.fade(0);
   }
@@ -661,7 +721,8 @@ class Game {
     const mz = this.camera.position.clone().addScaledVector(dir, 0.7).addScaledVector(right, 0.18).addScaledVector(this.camera.up, -0.12);
     this.effects.burst(mz, dir, PORTAL_COLORS[index], 8);
     const ok = this.portals.fire(index, origin, dir, dir);
-    if (!ok) { this.weapon.invalid(); this.invalidShots = (this.invalidShots || 0) + 1; this.flashReticle(); }
+    if (!ok) { this.weapon.invalid(); this.invalidShots = (this.invalidShots || 0) + 1; this.flashReticle(); if (this.invalidShots % 3 === 0) this.dialogue.bark('bark_invalid', 40); this.companion?.setMood('embarrassed', 1.5); }
+    else if (Math.random() < 0.08) this.dialogue.bark('bark_portal', 45);
   }
   use() {
     if (this.held) { this.dropHeld(); return; }
@@ -717,7 +778,9 @@ class Game {
     }
     if (best > 3.2) { this.dropHeld(); return; }
     const v = aim.sub(pos).multiplyScalar(14);
-    if (v.length() > 16) v.setLength(16);
+    // fast enough to keep up with a launched or flung player
+    const cap = 16 + this.player.vel.length();
+    if (v.length() > cap) v.setLength(cap);
     c.body.setLinvel(v, true);
     c.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     const r = c.body.rotation();
@@ -800,10 +863,13 @@ class Game {
     this.time = (this.time || 0) + dt;
     if (this.particles) this.particles.update(dt, this.camera);
     if (this.world.animated?.length) animateModels(this.world.animated, dt, this.time, this.camera.position);
-    // LANTERN's visor flickers with its speech
-    const talking = this.dialogue.current?.who === 'lantern';
-    const lv = talking ? 0.75 + 0.25 * Math.abs(Math.sin(this.time * 17)) * Math.abs(Math.sin(this.time * 5.3)) : 0.45;
-    materials().lanternVisor.color.setRGB(1.0 * lv + 0.1, 0.62 * lv + 0.05, 0.25 * lv);
+    // KESTREL: motion, eye and moods; its eye brightens while it talks
+    if (this.companion) {
+      const talking = this.dialogue.current && SPEAKERS[this.dialogue.current.who]?.core;
+      this.companion.parts.eye.state.glitch = Math.max(MOODS_GLITCH(this.companion), talking && this.dialogue.speaking && Math.random() < 0.15 ? 0.15 : 0);
+      this.companion.talking = !!talking;
+      this.companion.update(dt, this.camera.position);
+    }
     if (this.world.flicker) for (const f of this.world.flicker) {
       // broken-ballast flicker: mostly steady, occasional dips
       const n = Math.sin(this.time * 13 + f.seed) * Math.sin(this.time * 3.1 + f.seed * 2);

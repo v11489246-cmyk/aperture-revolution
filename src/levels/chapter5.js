@@ -94,7 +94,6 @@ export default {
         ['box', [-3.8, 5, -19.5], [3.8, 5.3, -12.5], 'dark'],
         ['door', [0, 0, -12.65], { axis: 'x', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
         ['decor', 'directorate', [0, 0, -17], 0],
-        ['decor', 'lanternCore', [0, 11, -6], 0],
         // pylon 1: laser
         ['laser', [13.65, 0.4, -4], [-1, 0, 0]],
         ['receiver', [-8, 0.5, -29.8], [0, 0, 1], 'pyl1'],
@@ -120,7 +119,8 @@ export default {
         ['box', [8, 0, 3.9], [12, 4, 4], 'white'],
         // the relay console inside the shield
         ['decor', 'controlPanel', [0, 0, -14], PI],
-        ['on', [-3.4, 0, -19], [3.4, 4, -13], { ending: true }],
+        // plugging KESTREL into the relay: the betrayal, then the floor drops you into the breach (next level)
+        ['on', [-3.4, 0, -19], [3.4, 4, -13], { say: 'betrayal', companionMood: 'hostile', event: 'betrayal', then: { complete: true } }],
         // dressing
         ['decor', 'pipeBundle', [0, 12, -29.6], 0, { args: [28] }],
         ['decor', 'cableRun', [-7, 12.5, -12], PI / 2, { args: [16, 1.5] }],

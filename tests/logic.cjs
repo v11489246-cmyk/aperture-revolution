@@ -24,15 +24,15 @@ const out = process.argv[2];
   const ev = (f) => page.evaluate(f);
 
   // chamber 1: pedestal grants gun, opens door
-  await ev(() => T.load(0));
+  await ev(() => T.load('L1-1'));
   console.log('C1', JSON.stringify(await ev(() => { const g = window.__game; g.world.signals.set('wake', true); T.set([4, 0, -11.5], Math.PI / 2); T.run(60, ['KeyW']); T.run(120); return { gun: g.player.hasGun, sig: T.sig('gun'), door: g.world.entities.filter(e => e.panels).map(d => +d.open.toFixed(2)) }; })));
 
   // chamber 2: cube on button opens door
-  await ev(() => T.load(1));
+  await ev(() => T.load('L1-2'));
   console.log('C2', JSON.stringify(await ev(() => { T.cube(0, [0, 4.6, -9.5]); T.run(120); return { plate: T.sig('plate'), door: T.door() }; })));
 
   // chamber 4: redirect cube in laser to receiver
-  await ev(() => T.load(6));
+  await ev(() => T.load('L3-1'));
   console.log('C4 before', JSON.stringify(await ev(() => { T.run(30); return { rcv: T.sig('rcv') }; })));
   console.log('C4 after', JSON.stringify(await ev(() => { T.cube(0, [-3, 0.33, -2], Math.PI); T.run(90); const l = window.__game.world.entities.find(e => e.result !== undefined); return { rcv: T.sig('rcv'), door: T.door(), segs: l.result && l.result.segs.length }; })));
   await ev(() => T.set([2, 0, 2], Math.PI / 2 + 0.6, -0.15));
@@ -44,11 +44,11 @@ const out = process.argv[2];
     T.set([5, 0, -17.2], 0); T.run(60, ['KeyW']); return { placed: g.portals.portals[0].placed, pos: T.p() }; })));
 
   // chamber 6: carry + redirect + door + ending trigger
-  await ev(() => T.load(13));
+  await ev(() => T.load('L5-2'));
   console.log('C6', JSON.stringify(await ev(() => { T.cube(0, [-5, 0.65, -21.3], Math.PI); T.run(120); return { r6: T.sig('r6'), door: T.door() }; })));
 
   // exit lift loads next chamber
-  await ev(() => T.load(1));
+  await ev(() => T.load('L1-2'));
   const nxt = await page.evaluate(async () => { const g = window.__game; g.state = 'playing'; T.set([0, 4, -19.9], 0); await new Promise(r => setTimeout(r, 2500)); return { chamber: g.chamber, state: g.state, save: localStorage.getItem('ar.save.v2') }; });
   console.log('Lift', JSON.stringify(nxt));
   await page.evaluate(() => { window.__game.state = 'scripted'; });

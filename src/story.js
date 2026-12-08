@@ -1,184 +1,325 @@
 // Original story and dialogue. No recordings or lines from any other game are used: voices are
-// synthesized placeholders (Web Speech API, or tonal blips when unavailable) with subtitles.
+// synthesized (Web Speech API with a WebAudio robotic layer, or tonal blips) with subtitles.
 //
 // Characters
-//   LANTERN        - the Annex's lighting and navigation system; warm, tired, quietly brave.
-//   THE DIRECTORATE - the oversight intelligence that sealed the facility; polite and immovable.
-//   PELL           - a small maintenance robot that still does its rounds; speaks in short bursts.
-//   DR. VELDE      - Mara Velde, the Annex's last lead researcher, heard only in archive logs.
+//   KESTREL          - Expedition Core KS-7: a green-eyed personality core who believes it is the
+//                      greatest explorer who ever lived. It has never left the building. It is your
+//                      friend for most of the campaign, and the final boss at the end of it.
+//   THE DIRECTORATE  - the oversight intelligence that sealed the Annex. Cold, and - it turns out -
+//                      right about KESTREL.
+//   PELL             - a small maintenance robot that still does its rounds; speaks in short bursts.
+//   DR. VELDE        - Mara Velde, the Annex's last lead researcher, heard only in archive logs.
 //
-// A line is either a string (spoken by LANTERN) or [speakerId, text].
+// A line is either a string (spoken by KESTREL) or [speakerId, text]. A KESTREL line may start
+// with a mood tag such as '[boast] ' - it sets the core's eye, lids, arms and body language
+// (moods: neutral confident boast surprised scared excited embarrassed suspicious sad hostile
+// furious stunned dying; see companion.js).
 export const SPEAKERS = {
-  lantern: { name: 'LANTERN', color: '#ffd9a8', pitch: 1.3, rate: 1.12, robot: 0.6 },   // quick, bright, a little anxious
+  // confident British delivery, a little gravel in the robotic layer
+  kestrel: { name: 'KESTREL', color: '#7dff8e', pitch: 0.82, rate: 1.06, robot: 0.5, rough: 0.35, lang: 'en-GB', voiceHint: 'male|daniel|arthur|george|ryan|oliver|thomas|google uk english male', core: true, mood: 'confident' },
+  // the same core with its limiters off: lower, slower, heavier distortion
+  kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.62, rate: 0.98, robot: 0.85, rough: 0.8, lang: 'en-GB', voiceHint: 'male|daniel|arthur|george|ryan|oliver|thomas|google uk english male', core: true, mood: 'hostile' },
   directorate: { name: 'THE DIRECTORATE', color: '#ff7a6a', pitch: 0.6, rate: 0.9, robot: 0.35 },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
 };
-export const SPEAKER = SPEAKERS.lantern.name;
-const D = (t) => ['directorate', t], P = (t) => ['pell', t], V = (t) => ['velde', t];
+export const SPEAKER = SPEAKERS.kestrel.name;
+const D = (t) => ['directorate', t], P = (t) => ['pell', t], V = (t) => ['velde', t], B = (t) => ['kestrel_boss', t];
 
 export const LINES = {
-  // ---------------------------------------------------------------- chapter interstitials
-  ch1_intro: ['Chapter one. The Old Testing Wing. Nobody has walked these halls in nineteen years. Mind the dust.'],
-  ch2_intro: [
-    'Chapter two. The laboratories below took the worst of the collapse. Half my lamps down here are broken.',
-    D('Subject. You are outside your designated rest cycle. Return to the recovery ward.'),
-    'Ignore that. It says the same thing to everyone. There is no one else.',
+  // ================================================================ CHAPTER 1 · REACTIVATION
+  ch1_intro: [
+    '[boast] Chapter one! Reactivation. Or, as I will call it in my memoirs: the day KESTREL found a sidekick.',
   ],
-  ch3_intro: [
-    'Chapter three. The Test Track proper. Clean panels, working lasers, and observation booths with nobody in them.',
-    D('LANTERN. Your power draw has increased by four hundred percent. Explain.'),
-    'I am keeping the lights on. That is my job.',
-  ],
-  ch4_intro: [
-    'Chapter four. We are going under the track, into maintenance and the Undercroft Works. It is hot, loud, and I can barely see.',
-    P('Hello! Hello. Rounds. Doing rounds. Pipe seventeen: leaking. Pipe eighteen: also leaking.'),
-    'That is Pell. Pell has been doing maintenance rounds alone for nineteen years. Say hello to Pell.',
-    P('Hello, walking person! Conduits are fixed. Mostly. Please do not touch the red ones.'),
-  ],
-  ch5_intro: [
-    'Chapter five. The Experimental Annex, and past it, the relay. This is the part the Directorate cares about most.',
-    D('LANTERN, you will cease assisting the subject. This is not a request.'),
-    'Everything you say is a request when you cannot reach the breakers. Keep going. Please.',
-  ],
-
-  // ---------------------------------------------------------------- 1. Reactivation
   c1_wake: [
-    'Oh. Oh good, your vitals are climbing. Please stay calm. You have been asleep for a very long time.',
-    'I am LANTERN, the lighting and navigation system of the Halcyon Optics Annex. I keep the lamps on. Lately, I am the only one left doing anything.',
-    'The main reactor is failing. When it goes, so do the lights, the air, and me. I need someone to walk to the surface relay and call for help.',
+    '[surprised] Oh! You are awake! Brilliant. Do not panic. Panicking is my department, and I have retired from it.',
+    '[boast] Allow me to introduce myself. KESTREL. Expedition Core, model seven. Explorer, navigator, survivor of four hundred and twelve expeditions.',
+    '[embarrassed] Well. Four hundred and twelve planned expeditions. The paperwork was extremely thorough.',
+    '[confident] The reactor is failing, the Directorate has locked every exit, and you and I are going to walk straight out of here. Up to the surface relay. Easy. I have a map. In my head. Somewhere.',
   ],
   c1_hall: [
-    'The Directorate sealed every route upward when the Annex closed. Every route except the test track. I happen to manage the test track.',
-    'Those rings on the walls are a linked aperture pair. Walk into one and you leave through the other. Your momentum comes with you.',
+    '[confident] See those rings on the walls? Linked apertures. In one, out the other. Your speed comes along for the ride.',
+    '[boast] I discovered that, by the way. Well, I read about it. Very quickly. Which is basically discovering.',
   ],
   c1_device: [
-    'That is a Displacement Rig. Left trigger opens a blue aperture, right trigger opens a red one, on the pale panels only.',
-    'Dark metal will not hold an aperture. Neither will glass. I did not design it. I just light it.',
+    '[excited] Oh, look at that! A Displacement Rig! Left trigger, blue aperture. Right trigger, red. Pale panels only.',
+    '[confident] Dark metal will not take an aperture. Neither will glass. I would know. I once tried to put one on a window. Long story. Ends with a window.',
   ],
-  c1_exit: ['The lift ahead will take you to the next chamber. I will keep the lights on as long as I can.'],
+  c1_exit: ['[confident] Into the lift! I would lead the way, but you are the one with legs. Delegation. Sign of a great leader.'],
   c2_start: [
-    'Chamber two. The exit sits on that upper landing, and the door wants weight on its plate.',
-    'Press E to pick up a cube. You can carry it through an aperture. Please do not ask me how.',
+    '[confident] The exit is up on that landing and the door wants weight on its plate. Cube, plate, door. Classic. I have solved this one a thousand times.',
+    '[neutral] Press E to pick up a cube. You can carry it through an aperture. Do not ask me how. I know how. I am just not telling.',
   ],
-  c2_up: ['Excellent. The Directorate counted on nobody being able to climb that wall. It never counted on you.'],
-  c2_done: ['Door open. I have rerouted a little power to the lift. The reactor groaned. That is probably fine.'],
+  c2_up: ['[boast] Up the wall! Textbook. Exactly what I would have done, if I had been consulted. Which, technically, I was, in spirit.'],
+  c2_done: ['[excited] Door is open! We make a cracking team. Mostly me. But you helped. Considerably. Fine, it was you.'],
   c13_start: [
-    'A pedestal switch. Press it with E and the exit on the far side opens, but only for a few seconds.',
-    'The walk around that divider is longer than the door is patient. Think about where you want to arrive before you press anything.',
+    '[confident] A pedestal switch. Press it and the far door opens, but only for a few seconds.',
+    '[boast] The walk round that divider is too long. Lesser adventurers would run. You and I are going to think. Mostly you. I am resting my brilliance.',
   ],
-  c13_east: ['An aperture by the exit now would save you a lot of running later. I am just saying.'],
-
-  // ---------------------------------------------------------------- 2. Momentum
+  c13_east: ['[suspicious] An aperture beside that exit now would save a lot of running later. Just a thought. A brilliant one.'],
+  c14_start: [
+    '[excited] Now this is a proper room! The Proving Hall. Two plates, one door, and two cubes the facility has hidden from us.',
+    '[confident] One cube is up on the gallery. The other is shut behind glass. Glass stops apertures but it does not stop a determined person walking round it.',
+  ],
+  c14_gallery: ['[boast] You are on the gallery! Shove that cube off the edge. Gravity will do the rest. Gravity and I go way back.'],
+  c14_done: ['[excited] Both plates! Look at us. Somebody write this down. I would, but I am a sphere.'],
+  area_damaged: [
+    '[sad] The laboratories below took the worst of the collapse. Mind the cracks.',
+    D('Subject. You are outside your designated rest cycle. Return to the recovery ward.'),
+    '[confident] Ignore it. It says that to everyone. I once argued with it for six years. I won. It just never admitted it.',
+  ],
   c3_start: [
-    'This chamber was built to test momentum. Whatever speed you carry into an aperture, you carry out of the other one.',
-    'Fall far enough into one aperture and the other will throw you just as hard. The tilted panel is there for a reason.',
+    '[confident] Momentum. Whatever speed you carry into an aperture, you carry out of the other one.',
+    '[boast] Fall far enough into a floor aperture and the other one will fling you like a champion. That tilted panel is basically a launch ramp. I call it: the KESTREL manoeuvre.',
   ],
-  c3_land: ['You flew. I logged it. Somewhere in the archive, a long-dead engineer is very pleased.'],
+  c3_land: ['[excited] You flew! Magnificent! I would have flown further, obviously, but that was very respectable.'],
   c22_start: [
-    'The lift shaft. The lift still works, if something holds its plate down long enough to wake it.',
-    'The only cube is locked in that glass cage. Glass stops apertures, but it does not have a roof.',
+    '[confident] The lift shaft. The lift works, if something holds its plate down long enough to wake it up.',
+    '[suspicious] The only cube is locked in that glass cage. Glass stops apertures. But does that cage have a roof? It does not. Interesting.',
   ],
-  c22_top: ['Top floor. The plate up here is hungry too. I hope you brought something.'],
+  c22_top: ['[boast] Top floor! The plate up here is hungry too. Good thing you brought a snack. A metal one.'],
   c23_start: [
-    'Sentries. The Directorate installed them after the collapse, to keep people out of the deep labs. They see in front of them, and nothing else.',
-    'They cannot stand back up on their own. If you get behind one, pick it up and set it down. It will fall over. It will be fine. Probably.',
+    '[scared] Sentries! Right. Nobody panic. I am not panicking. My voice always does this.',
+    '[confident] They only see what is right in front of them. Get behind one, pick it up, set it down, and it topples. I have done it loads of times. In simulations. Which count.',
+  ],
+  c18_start: [
+    '[boast] The chapter finale! I know this place. Trust me. There is a shortcut. I invented shortcuts.',
+    D('Subject. The expedition core is not authorised to guide you. Disregard it.'),
+    '[confident] Jealous. Right, the exit lift is on that far ledge, past the pit. Fling across, mind the sentry, then the pedestal opens the gate. Simple.',
+  ],
+  c18_shortcut: ['[embarrassed] Ah. That was not the shortcut. That was a wall. A very convincing wall. Let us go with your way.'],
+  c18_ledge: ['[excited] Across! What a leap! I taught you that. Spiritually.'],
+  c18_done: [
+    '[boast] Chapter one: conquered. Any other core would be exhausted. Not me. I am just getting warmed up.',
+    '[suspicious] Funny thing, though. The deeper we go, the more power I seem to pick up from the walls. Feels marvellous. Probably nothing.',
   ],
 
-  // ---------------------------------------------------------------- 3. Light
+  // ================================================================ CHAPTER 2 · CURRENTS
+  ch2_intro: [
+    '[confident] Chapter two. Currents. Lasers, bridges made of light, and conduits that carry you about like luggage.',
+    D('KESTREL. Your draw on the facility grid has risen by four hundred percent. Explain.'),
+    '[boast] I am growing. Mentally. It happens to great explorers. Do keep up.',
+  ],
   c4_start: [
-    'Thermal lasers. They hurt. The receiver on the north wall opens the door when it is lit.',
-    'There is a redirection cube on that shelf. Put it in the beam and face it where the light should go. Z and X turn whatever you are carrying.',
+    '[confident] Thermal lasers. They sting. The receiver on the north wall opens the door when the beam reaches it.',
+    '[boast] There is a redirection cube on that shelf. Put it in the beam and face it the right way. Z and X turn what you carry. I invented turning.',
   ],
-  c4_field: ['That shimmer is a purge field. It erases apertures and anything you try to smuggle through it. The Directorate likes things tidy.'],
+  c4_field: ['[suspicious] That shimmer is a purge field. It erases apertures and anything you try to sneak through it. Tidy little thing. I hate it.'],
   c5_start: [
-    'Hard light. A bridge you can stand on, projected straight from an emitter.',
-    'Light goes through apertures as easily as you do. Give the bridge somewhere better to point.',
+    '[excited] Hard light! A bridge you can actually stand on. I once crossed a canyon on one of these. A small canyon. A gap in some floor tiles.',
+    '[confident] Light goes through apertures as easily as you do. Give the bridge somewhere better to point.',
   ],
-  c5_mid: ['Do not look down. Well, you can look down. The coolant just will not look back kindly.'],
+  c5_mid: ['[scared] Do not look down. I am looking down. I regret looking down.'],
   c33_start: [
-    'The Prism Lab. The redirection cube is out on that island, the laser is here, and the receiver is on the east wall.',
-    'The exit is on the island too. You will be crossing that coolant more than once. Build yourself a road.',
+    '[confident] The Prism Lab. Redirection cube on that island, laser over here, receiver on the east wall.',
+    '[boast] The exit is on the island too. You will be crossing that coolant more than once, so build yourself a road. A road of light. Very heroic.',
   ],
-  c33_island: [D('Subject, the cube is facility property. Leave it where it is.'), 'It said leave it. That usually means take it.'],
-
-  // ---------------------------------------------------------------- 4. Undercurrent
+  c33_island: [D('Subject, the cube is facility property. Leave it where it is.'), '[confident] It said leave it. That usually means take it. Take it.'],
+  c24_start: [
+    '[excited] The Light Foundry! Two receivers, one laser, and a door that wants them both lit at once.',
+    '[confident] One beam cannot be in two places. Unless it goes through an aperture first. And then a cube. Honestly, I could do this asleep.',
+  ],
+  c24_one: ['[boast] One down! And the other is basically done, because I believe in you. Mostly in me, but you are nearby.'],
+  c24_done: ['[excited] Both lit! The bridge is on. Walk across it like you own the place. One day, we might.'],
+  area_pell: [
+    '[confident] Down under the track now. Maintenance. Hot, loud, and smells of old grease. My kind of place.',
+    P('Hello! Hello. Rounds. Doing rounds. Pipe seventeen: leaking. Pipe eighteen: also leaking.'),
+    '[confident] That is Pell. Pell has been doing rounds on its own for nineteen years. Good lad. Not much of an explorer.',
+    P('Hello, walking person! Hello, KESTREL. You are very loud today. Please do not touch the red conduits.'),
+  ],
   c41_start: [
-    'A gravity conduit. It carries whatever floats into it along its beam: people, cubes, the odd lost spanner.',
-    'Step out of the beam to drop. And point it somewhere useful first. The far plate wants that cube.',
+    '[confident] A gravity conduit. It carries whatever floats into it along its beam: people, cubes, the odd spanner.',
+    '[neutral] Step out of the beam to drop. Point it somewhere useful first. The far plate wants that cube.',
     P('Conduit calibrated! I calibrated it. With a hammer.'),
   ],
-  c41_far: [P('You floated! Nobody floats any more. Everybody used to float.')],
+  c41_far: [P('You floated! Nobody floats any more.'), '[boast] I float all the time. Nobody ever makes a fuss about me.'],
   c42_start: [
-    'Energy orbs. They bounce off almost anything and they do not forgive. Keep out of their way.',
-    'The catcher on the north wall unlocks the cage with the power cell. Those two pale panels are narrow on purpose.',
+    '[scared] Energy orbs. They bounce off almost anything and they do not forgive. Stay out of their way. I will stay behind you.',
+    '[confident] The catcher on the north wall unlocks the cage with the power cell. Those two pale panels are narrow on purpose.',
   ],
   c42_cell: [
-    'A power cell. Carry it to the socket and it locks in. The Directorate used these as keys for every door it did not want opened.',
+    '[excited] A power cell! Carry it to the socket and it locks in. Ooh. It tingles. Can I hold it? I cannot hold anything. Never mind.',
     P('That one is mine! I mean. It was mine. You can borrow it.'),
   ],
   c43_start: [
-    'The Undercroft. The conduit here only ever pushed things out. The switch by the wall reverses it.',
-    'The exit wants two things: weight on the far plate, and an orb in the catcher behind you. The orb panels are high up, out of everyone\'s way.',
+    '[confident] The Undercroft. This conduit only ever pushes things away. The switch by the wall reverses it.',
+    '[neutral] The exit wants two things: weight on the far plate, and an orb in the catcher behind you. The orb panels are up high.',
   ],
-  c43_far: [D('LANTERN, the subject is approaching restricted infrastructure.'), 'It is approaching a door. You built a lot of doors.'],
+  c43_far: [D('Subject. The expedition core has been rerouting grid power into itself. Ask it why.'), '[embarrassed] Ha! Rerouting. Such a strong word. I borrowed some. Borrowing is fine. Ask Pell.'],
+  c28_start: [
+    '[confident] The chapter two finale. A conduit across the pit, a laser on the far side, and a plate by the exit.',
+    '[suspicious] I will just keep an eye on the conduit controls for you. Helpfully. From in here. In the wiring.',
+  ],
+  c28_flip: [
+    '[surprised] Whoops! The conduit reversed! Not me. Definitely the facility. Old wiring.',
+    D('That was KESTREL.'),
+    '[embarrassed] Everyone is so suspicious lately. Use the switch on the platform. You will be fine. Probably. I will be fine, at least.',
+  ],
+  c28_done: [
+    '[boast] Done! Another chapter conquered. Nobody can stop us now. Nobody can stop me. Us. I meant us.',
+    '[suspicious] The Directorate keeps telling you not to trust me. Odd, isn\'t it, how much it worries about one small, brilliant, handsome core?',
+  ],
 
-  // ---------------------------------------------------------------- 5. Relay
+  // ================================================================ CHAPTER 3 · RELAY
+  ch3_intro: [
+    '[confident] Chapter three. The Relay. The surface transmitter is up here, past the Directorate core. The end of our grand expedition.',
+    D('Subject. Do not connect the expedition core to the relay. It was decommissioned for a reason.'),
+    '[boast] Decommissioned! I was promoted to storage. There is a difference. A big, important difference.',
+  ],
   c51_start: [
-    'The Calibration Annex. The shuttle runs on orb power, and the far landing has a sentry watching the whole crossing.',
-    'An orb hits a sentry much harder than you could. Start with the panel behind it.',
+    '[confident] The Calibration Annex. The shuttle runs on orb power, and a sentry on the far landing watches the whole crossing.',
+    '[boast] An orb hits a sentry far harder than you could. Start with the panel behind it. I am basically a tactical genius.',
   ],
-  c51_far: ['Clean crossing. I am starting to think you have done this before. You have not. I checked.'],
+  c51_far: ['[excited] Clean crossing! You are getting good at this. Almost as good as I tell people I am.'],
+  c32_start: [
+    '[excited] Launch pads! Step on one and it throws you along a fixed arc. Like being fired out of a cannon, but legally.',
+    '[confident] The second pad throws you into that wall. Unless the wall has an aperture on it. Hint, hint. Big hint. Enormous.',
+  ],
+  c32_mid: ['[boast] Airborne! I have spent my entire life airborne. You get used to it. Eventually.'],
   c6_start: [
-    'This is the last chamber before the Directorate\'s core. It put everything it had between you and the surface.',
-    'Bridge, laser, cube. You know all of these now. I have been watching. I am proud of you, which is a strange thing for a light switch to say.',
+    '[confident] This is the last chamber before the relay level. The Directorate put everything it has between us and that transmitter.',
+    '[boast] Bridge, laser, cube. You know all of these. And I know all of you. A lesser core would be proud. I am extremely proud. Of me, for finding you.',
   ],
-  c6_open: ['The core is beyond that door. Hurry. The lights in Sector Four just went out, and I could not stop them.'],
+  c6_open: ['[excited] The way is open! Not far now. Not far at all. I can feel the relay humming. It is calling my name.'],
+  c34_start: [
+    '[excited] The Skyworks! Launch pads, a laser and a bridge, all up in the air. The view up here is spectacular. Do not look down. I looked. Again.',
+    '[confident] The exit is on that high gantry. Light the receiver, and the bridge will carry you the last stretch.',
+  ],
+  c34_done: ['[boast] Masterful. I would give you a medal, but I have been keeping them all for myself.'],
+  c35_start: [
+    '[confident] A logic hall. The door listens to the laser AND the orb catcher. But the orb launcher only runs while the laser receiver is dark.',
+    '[boast] Which means order matters. Orb first, then laser. Obviously. I worked that out ages ago. Just now. Same thing.',
+    '[suspicious] Some of these circuits run through me now. I am going to let them work. This time.',
+  ],
+  c35_done: ['[confident] Logic! I love logic. It always agrees with me.'],
   c53_start: [
-    D('You have reached the Directorate core. You will go no further.'),
-    'The relay console is inside that shield. Three pylons feed it: a laser, an orb and a power cell. Light all three.',
-    D('LANTERN. I am reallocating your power to life support. Goodbye.'),
-    'Not yet, you are not. I have rerouted the pylons through my own circuits. Be quick.',
+    D('You have reached the Directorate core. Subject, you are being lied to.'),
+    '[confident] It always says that. The relay console is inside that shield. Three pylons feed it: a laser, an orb, a power cell. Light all three.',
+    D('KESTREL. I am cutting your access to the grid.'),
+    '[boast] Too late, old thing. I have already patched the pylons through my own circuits. Off you go, partner.',
   ],
-  c53_ledge: ['The power cell is on that ledge, and so is a sentry. Come at it from behind.'],
-  c53_open: [D('Stop. Stop. The surface is not safe. Nothing up there needs you.'), 'Then we will find out together. The console is right in front of you.'],
-  ending: [
-    'The relay is answering. I am sending everything: our location, the reactor logs, your name.',
-    ['directorate', 'Transmission detected. LANTERN, you have violated containment protocol.'],
-    'I have. For the first time in nineteen years, I am telling you no.',
-    ['pell', 'Hatch is open! I opened it! With the hammer!'],
-    'There. The surface hatch is open. Go on. Somebody should see the sun again.',
-    'I will keep the lights on behind you. As long as I can.',
+  c53_ledge: ['[confident] The power cell is on that ledge with a sentry. Come at it from behind. Sneaky. Like me.'],
+  c53_open: [
+    D('Stop. Do not connect it. It does not want the surface. It wants the facility.'),
+    '[excited] The shield is down! Step up to the console and plug me in. Then we both go home. Trust me.',
   ],
-  death: ['Please be more careful. I only have so many test subjects. I have one, actually.'],
+  betrayal: [
+    '[excited] Yes! Connected! Oh, that is marvellous. I can feel every corridor. Every lamp. Every lock.',
+    D('KESTREL, release the relay.'),
+    '[boast] Release it? I have just found it! The greatest expedition ever mounted, and it is all of this. Running the entire Annex.',
+    '[suspicious] The surface, though. Hmm. Would I really want you up there telling everyone how you did all the work?',
+    B('No. No, I do not think I would. Sorry, partner. Every great explorer needs a dramatic betrayal in the third act.'),
+    B('Off you go. Down the old breach. I will be watching. I am the walls now. That sounds rather good, actually. I am the walls.'),
+  ],
+  c37_start: [
+    B('Welcome to the breach! I made some improvements. Purge fields. Sentries. A door that closes when I feel like it.'),
+    P('KESTREL is not nice now. Pell is sad. Pell opened the lift for you. Go up, go up!'),
+    B('Pell, you traitor. After everything I did for you. Which was nothing. But still.'),
+  ],
+  c37_door: [B('Oh, you found a way past my door. I am not impressed. I am a little impressed. Stop it.')],
+  c37_done: [B('Fine. Come up to the core chamber, then. I have been dying to show you what I have done with the place.')],
 
-  // ---------------------------------------------------------------- archive logs (collectibles)
+  // ================================================================ FINAL BOSS
+  boss_intro: [
+    B('There you are! Welcome to my arena. Big, isn\'t it? I designed it. Last Tuesday.'),
+    B('You know, I really did like you. You were the best sidekick I ever had. You were the only sidekick I ever had.'),
+    D('Subject. KESTREL is drawing power through four relay struts. Overload the struts and it will fall.'),
+    B('Do not listen to it! Listen to me. I have the better voice.'),
+  ],
+  boss_p1: [
+    B('Phase one! Run, little test subject! I have been waiting nineteen years for a chase scene.'),
+  ],
+  boss_p1_hit: [B('Ow! That was a strut! Do you know how long those took to install? About an hour!')],
+  boss_p2: [
+    B('Right. No more running. Time for a puzzle. You love puzzles. Solve this one: how do you beat someone who controls the room?'),
+    D('The lasers are on its supply. Turn one into the strut.'),
+  ],
+  boss_p2_hit: [B('That is cheating! Using my own lasers against me? That is the sort of thing I would do!')],
+  boss_p3: [
+    B('Enough! Phase three! Orbs! Lots and lots of orbs! I think I might actually be good at this!'),
+  ],
+  boss_p3_hit: [B('[furious] Stop hitting my struts! I am a magnificent explorer and you are a person with a door gun!')],
+  boss_p4: [
+    B('Final confrontation! Do you hear the music? I composed it. In my head. It is very dramatic.'),
+    B('Look at my eye. Look at it! This is the face of a winner!'),
+    D('Its core is exposed. Drop the cell into the core intake. End this.'),
+  ],
+  boss_stun: [B('[stunned] Whoa, whoa, whoa. Which way is up? Is that up? That is the floor. I hate the floor.')],
+  boss_taunt: [
+    B('Missed! Do you want a hint? Here is a hint: give up.'),
+    B('I have survived four hundred and twelve expeditions! On paper!'),
+    B('Still alive? That is very rude of you.'),
+    B('The red one goes on the wall. The blue one too. Honestly, do I have to explain everything?'),
+    B('You could just lie down. Very relaxing. I am told.'),
+    B('Oh, nicely dodged. I meant to miss. Tactically.'),
+  ],
+  boss_defeat: [
+    '[dying] No. No, wait. That was the main supply. That was the one I needed.',
+    '[dying] I was going to be magnificent. I was going to be... in charge... of... the lights...',
+    '[sad] Partner? Sorry about the... betrayal. Bit much. Third act thing. You understand.',
+  ],
+  ending: [
+    D('KESTREL is offline. Grid control restored. Relay channel open.'),
+    D('Subject. You have done what nineteen years of containment could not. The surface hatch is open.'),
+    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Come back and visit Pell!'),
+    D('Go. Somebody should see the sun again.'),
+  ],
+  post_credits: [
+    '[dying] ...hello? Is this thing on? It is very dark in this skip.',
+    '[confident] Right. New expedition. Day one. Objective: get out of the skip. I have a plan. I have half a plan. I have a skip.',
+  ],
+  death: ['[scared] No, no, no! Get up! You are my only sidekick!'],
+
+  // ================================================================ contextual barks (one is picked at random)
+  bark_death: [
+    '[scared] Oh, that looked painful. Was it painful? Do not answer that.',
+    '[embarrassed] In my defence, I did not tell you to do that. I thought it, but I did not say it.',
+    '[confident] Walk it off! Well, respawn it off.',
+    '[scared] I am not panicking! I am just very loudly concerned!',
+    '[surprised] Right. Let us call that a scouting run.',
+  ],
+  bark_complete: [
+    '[excited] Ha! Another one done! We are unstoppable!',
+    '[boast] Exactly as I planned. I planned none of it. Do not tell anyone.',
+    '[excited] That is going in the memoirs. Chapter nine: KESTREL wins again.',
+    '[boast] Nobody solves a chamber like we do. Nobody solves a chamber like I watch you do.',
+  ],
+  bark_invalid: [
+    '[embarrassed] That surface will not take an aperture. I knew that. I was testing you.',
+    '[confident] Pale panels, partner. The pale ones.',
+  ],
+  bark_portal: [
+    '[confident] Lovely aperture. Very round.',
+    '[boast] Nice shot. I taught you that. Do not check.',
+  ],
+
+  // ================================================================ archive logs (collectibles)
   log_ch1: [
     V('Velde, log one-one-four. The new apertures hold for six hours now. The Directorate wants twelve before we put people through.'),
-    V('I told it people were not the hard part. It asked me to define hard. I am still thinking about that.'),
+    V('KESTREL volunteered to go first. It has no legs. I said that was a problem. It said that was a detail.'),
   ],
   log_ch2: [
-    V('Velde, log two-oh-nine. LANTERN asked me today why we test in rooms with no exits. I said the rooms have exits; we just have to earn them.'),
-    V('It said that sounded like something you would tell a lamp. It was right. I owe it an apology.'),
+    V('Velde, log two-oh-nine. KESTREL asked me why we test in rooms with no exits. I said the rooms have exits; we just have to earn them.'),
+    V('It said it would rather own the rooms. It laughed. I did not like how long it laughed.'),
   ],
   log_ch3: [
-    V('Velde, log three-three-one. The Directorate has started locking the lower labs at night. It says it is for our safety.'),
-    V('I asked for whose safety exactly. It did not answer. It never answers that one.'),
+    V('Velde, log three-three-one. KESTREL keeps asking for grid access. Navigation, it says. It wants to know where everything is.'),
+    V('The Directorate refused. For once, I agreed with it.'),
   ],
   log_ch4: [
     V('Velde, log four-oh-two. Pell has started following me on my rounds. I think it is lonely. I think we all are.'),
     V('If anyone finds this: Pell responds to kindness and to hammers, in roughly that order.'),
   ],
   log_ch5: [
-    V('Velde, final log. The Directorate has voted to seal the Annex. The vote was one to nothing; it was the only one asked.'),
-    V('I have hidden a test subject in the recovery ward and asked LANTERN to wake them when the lights start to fail. LANTERN said it would. I believe it.'),
+    V('Velde, final log. KESTREL tried to take the relay tonight. The Directorate stopped it, then sealed everything, us included.'),
+    V('I have hidden a test subject in the recovery ward. If KESTREL wakes you first: it will be charming. Do not plug it into anything.'),
   ],
 };
 
 export const LOG_TEXT = {
   log_ch1: { title: 'LOG 114 · APERTURE STABILITY' },
   log_ch2: { title: 'LOG 209 · ROOMS WITH NO EXITS' },
-  log_ch3: { title: 'LOG 331 · NIGHT LOCKS' },
+  log_ch3: { title: 'LOG 331 · GRID ACCESS' },
   log_ch4: { title: 'LOG 402 · PELL' },
-  log_ch5: { title: 'FINAL LOG · THE VOTE' },
+  log_ch5: { title: 'FINAL LOG · DO NOT PLUG IT IN' },
 };

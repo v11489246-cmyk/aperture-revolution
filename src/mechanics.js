@@ -469,3 +469,51 @@ export class Sentry extends Cube {
     if (lens) lens.material.color.set(this.state === 'fire' ? 0xffffff : this.state === 'lock' ? 0xff3b30 : 0xaa2a22);
   }
 }
+
+// ---------------------------------------------------------------- launch pad
+// A floor plate that throws the player (or a cube) along a fixed ballistic arc to `target`, with
+// the arc's apex `apex` metres above the higher of the two ends. Apertures along the arc work as
+// usual, so a pad can fire you into a portal. opts.requires gates it on a signal.
+const PAD_G = 15; // must match the player's gravity
+export function ballistic(from, to, apex) {
+  const top = Math.max(from.y, to.y) + apex;
+  const vy = Math.sqrt(2 * PAD_G * (top - from.y));
+  const tUp = vy / PAD_G, tDown = Math.sqrt(2 * (top - to.y) / PAD_G), t = tUp + tDown;
+  return new THREE.Vector3((to.x - from.x) / t, vy, (to.z - from.z) / t);
+}
+export class LaunchPad {
+  constructor(game, world, pos, target, o = {}) {
+    this.game = game; this.world = world; this.pos = v3(pos); this.target = v3(target);
+    this.requires = o.requires || null; this.cool = 0; this.apex = o.apex ?? 3;
+    this.vel = ballistic(new THREE.Vector3(this.pos.x, this.pos.y + 0.1, this.pos.z), this.target, o.apex ?? 3);
+    const m = model('launchPad'); m.position.copy(this.pos);
+    m.rotation.y = Math.atan2(this.vel.x, this.vel.z);
+    world.scene.add(m);
+    this.plate = m.getObjectByName('plate');
+    // no collider: the pad is flush enough to walk over, and a raised rim would snag the controller
+    this.kick = 0; this.launches = 0;
+  }
+  tick(dt) {
+    this.cool = Math.max(0, this.cool - dt);
+    this.kick = Math.max(0, this.kick - dt * 4);
+    if (this.plate) this.plate.position.y = 0.12 + this.kick * 0.25;
+    const on = !this.requires || this.world.signal(this.requires);
+    if (!on || this.cool > 0) return;
+    const pl = this.game.player, p = pl.pos;
+    const feet = p.y - pl.halfHeight - (pl.radius ?? 0.35);
+    if (Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 1.0 && Math.abs(feet - this.pos.y) < 0.35 && pl.vel.y <= 0.5) {
+      // aim from where the player actually stepped on, so the arc always ends at the target
+      pl.vel.copy(ballistic(new THREE.Vector3(p.x, feet, p.z), this.target, this.apex)); pl.grounded = false; pl.coyote = 0; pl.groundPlatform = null;
+      this.fire(); return;
+    }
+    for (const c of this.game.cubes) {
+      if (this.game.held === c || c.locked || c.dissolving > 0) continue;
+      const q = c.pos;
+      if (Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 0.9 && q.y - this.pos.y < 0.9 && q.y > this.pos.y) {
+        const v = ballistic(new THREE.Vector3(q.x, q.y - 0.3, q.z), this.target, this.apex);
+        c.body.setLinvel({ x: v.x, y: v.y, z: v.z }, true); this.fire(); return;
+      }
+    }
+  }
+  fire() { this.cool = 0.6; this.kick = 1; this.launches++; sfx.padLaunch(); }
+}

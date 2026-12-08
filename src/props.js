@@ -516,8 +516,10 @@ export class BridgeEmitter {
 
 // ---------------------------------------------------------------- purge field (removes portals, dissolves cubes)
 export class PurgeField {
-  constructor(game, world, min, max) {
+  // opts.when: active only while that signal is on; opts.unless: active only while it is off
+  constructor(game, world, min, max, opts = {}) {
     this.game = game; this.world = world; this.min = min; this.max = max;
+    this.when = opts.when || null; this.unless = opts.unless || null;
     const sx = max[0] - min[0], sy = max[1] - min[1], sz = max[2] - min[2];
     const thinX = sx < sz;
     const geo = new THREE.PlaneGeometry(thinX ? sz : sx, sy);
@@ -530,6 +532,9 @@ export class PurgeField {
     this.wasIn = false;
   }
   tick() {
+    const active = (!this.when || this.world.signal(this.when)) && (!this.unless || !this.world.signal(this.unless));
+    this.mesh.visible = active;
+    if (!active) { this.wasIn = false; loopVolume(this.id, 'field', 0); return; }
     const pl = this.game.player;
     const inside = inBox(pl.pos, this.min, this.max, pl.radius);
     if (inside && !this.wasIn && (this.game.portals.portals[0].placed || this.game.portals.portals[1].placed)) {

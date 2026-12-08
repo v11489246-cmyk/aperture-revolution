@@ -3,7 +3,7 @@ const { open } = require('./helpers.cjs');
 const out = process.argv[2] || '.';
 (async () => {
   const { browser, page, errs, ev } = await open();
-  const n = await ev(() => window.__game.constructor && document && (window.__game, 15));
+  const n = await ev(() => window.__game.chambers.length);
   for (let i = 0; i < n; i++) {
     const r = await ev(async (i) => {
       const g = window.__game; await T.load(i);

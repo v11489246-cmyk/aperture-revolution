@@ -25,7 +25,7 @@ const DEFAULTS = {
   voiceRate: 1.0,
   musicVolume: 0.5,
   deviceModel: 'supplied',
-  roboticVoice: true,   // synthesized robotic layer under LANTERN, PELL and the Directorate
+  roboticVoice: true,   // synthesized robotic layer under KESTREL, PELL and the Directorate
 };
 
 function read(key) {
@@ -47,17 +47,30 @@ export function saveSettings() {
 export function quality() { return QUALITY_PRESETS[settings.quality]; }
 
 const uniq = (a) => [...new Set(a || [])];
+// Save format v2 (three chapters of eight). v1 saves indexed the old fifteen-chamber list; their
+// positions map onto the new list here (old index -> new index), so progress carries over.
+export const SAVE_VERSION = 2;
+const V1_TO_V2 = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 18, 21];
+function migrate(s) {
+  if ((s.v || 1) >= SAVE_VERSION) return s;
+  const map = (i) => V1_TO_V2[Math.max(0, Math.min(V1_TO_V2.length - 1, i | 0))];
+  const completed = [];
+  for (let i = 0; i < Math.min(s.unlocked ?? s.chamber, 15); i++) completed.push(map(i));
+  // the old finale ended the game; in v2 it is level 3-6 and the story continues past it
+  return { ...s, v: SAVE_VERSION, chamber: map(s.chamber), unlocked: map(s.unlocked ?? s.chamber), finished: false, checkpoint: null, completed };
+}
 export function loadSave() {
-  const s = read(SAVE_KEY);
+  let s = read(SAVE_KEY);
   if (!s || typeof s.chamber !== 'number') return null;
-  return { chamber: s.chamber, unlocked: Math.max(s.unlocked ?? 0, s.chamber), checkpoint: s.checkpoint ?? null, finished: !!s.finished,
-    secrets: uniq(s.secrets), logs: uniq(s.logs), playTime: s.playTime || 0 };
+  if ((s.v || 1) < SAVE_VERSION) { s = migrate(s); write(SAVE_KEY, s); }
+  return { v: SAVE_VERSION, chamber: s.chamber, unlocked: Math.max(s.unlocked ?? 0, s.chamber), checkpoint: s.checkpoint ?? null, finished: !!s.finished,
+    secrets: uniq(s.secrets), logs: uniq(s.logs), completed: uniq(s.completed).sort((a, b) => a - b), playTime: s.playTime || 0 };
 }
 // Merges into the autosave. unlocked only grows; secrets and logs accumulate.
 export function writeSave(data) {
   const prev = loadSave();
   const unlocked = Math.max(prev?.unlocked ?? 0, data.chamber ?? 0, data.unlocked ?? 0);
-  write(SAVE_KEY, { ...prev, ...data, unlocked, secrets: uniq([...(prev?.secrets || []), ...(data.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(data.logs || [])]) });
+  write(SAVE_KEY, { ...prev, ...data, v: SAVE_VERSION, unlocked, completed: uniq([...(prev?.completed || []), ...(data.completed || [])]), secrets: uniq([...(prev?.secrets || []), ...(data.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(data.logs || [])]) });
 }
 export function clearSave() { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SLOT_KEY); } catch {} }
 
@@ -68,6 +81,6 @@ export function loadSlot(i) {
   const slot = readSlots()[i];
   if (!slot) return null;
   const prev = loadSave();
-  write(SAVE_KEY, { ...slot, unlocked: Math.max(prev?.unlocked ?? 0, slot.unlocked ?? 0), secrets: uniq([...(prev?.secrets || []), ...(slot.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(slot.logs || [])]) });
+  write(SAVE_KEY, { ...migrate(slot), completed: uniq([...(prev?.completed || []), ...(migrate(slot).completed || [])]), unlocked: Math.max(prev?.unlocked ?? 0, migrate(slot).unlocked ?? 0), secrets: uniq([...(prev?.secrets || []), ...(slot.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(slot.logs || [])]) });
   return loadSave();
 }

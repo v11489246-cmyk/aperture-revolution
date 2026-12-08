@@ -64,6 +64,7 @@ export const sfx = {
   // mechanical clack of the emitter assembly cycling after each shot
   mechanism() { noise({ dur: 0.05, vol: 0.08, f: 2400, q: 3, delay: 0.03 }); tone({ type: 'square', f0: 210, f1: 140, dur: 0.06, vol: 0.04, delay: 0.05, filter: { type: 'lowpass', f: 1200 } }); noise({ dur: 0.04, vol: 0.05, f: 1600, q: 4, delay: 0.14 }); },
   portalOpen(which) { const b = which === 0 ? 1 : 0.8; tone({ f0: 220 * b, f1: 520 * b, dur: 0.35, vol: 0.12 }); noise({ dur: 0.3, vol: 0.06, f: 500, f1: 2000, delay: 0.02 }); },
+  padLaunch() { noise({ dur: 0.35, vol: 0.16, f: 300, f1: 1800, q: 0.8 }); tone({ type: 'triangle', f0: 90, f1: 420, dur: 0.3, vol: 0.1 }); },
   invalidSurface() { tone({ type: 'square', f0: 260, f1: 180, dur: 0.09, vol: 0.05, filter: { type: 'lowpass', f: 1400 } }); tone({ type: 'square', f0: 180, f1: 120, dur: 0.12, vol: 0.05, delay: 0.1, filter: { type: 'lowpass', f: 1200 } }); },
   fizzle() { noise({ dur: 0.35, vol: 0.18, f: 4000, f1: 300, q: 4 }); tone({ type: 'square', f0: 160, f1: 60, dur: 0.25, vol: 0.05 }); },
   enterPortal() { noise({ dur: 0.4, vol: 0.12, f: 300, f1: 1800, q: 0.7 }); tone({ f0: 140, f1: 330, dur: 0.35, vol: 0.08 }); },
@@ -118,10 +119,21 @@ export const sfx = {
 // layer that plays alongside their speech: a buzzy carrier through a formant band-pass with a
 // ring-modulated shimmer, pulsed on every word (boundary events) and silenced when the line ends.
 let robot = null;
-export function robotVoiceStart({ amount = 0.6, pitch = 1 } = {}) {
+// rough (0..1) adds a soft-clipping wave-shaper for a gravelly, slightly distorted edge.
+function shaperCurve(k) {
+  const n = 512, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+  return c;
+}
+export function robotVoiceStart({ amount = 0.6, pitch = 1, rough = 0 } = {}) {
   if (!ctx) return null;
   robotVoiceStop();
-  const out = ctx.createGain(); out.gain.value = 0; out.connect(sfxBus);
+  const out = ctx.createGain(); out.gain.value = 0;
+  if (rough > 0) {
+    const ws = ctx.createWaveShaper(); ws.curve = shaperCurve(4 + rough * 40); ws.oversample = 'none';
+    const post = ctx.createGain(); post.gain.value = 1 / (1 + rough * 1.5);
+    out.connect(ws); ws.connect(post); post.connect(sfxBus);
+  } else out.connect(sfxBus);
   const carrier = ctx.createOscillator(); carrier.type = 'sawtooth'; carrier.frequency.value = 118 * pitch;
   const ring = ctx.createOscillator(); ring.type = 'square'; ring.frequency.value = 47 * pitch;
   const ringGain = ctx.createGain(); ringGain.gain.value = 0;               // AM depth set below

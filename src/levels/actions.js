@@ -6,6 +6,8 @@
 //   { toast: 'TEXT' }                    show a HUD toast
 //   { secret: 'id' }  { event: 'id' }    record a secret / fire a story event
 //   { ending: true }                     run the campaign ending
+//   { complete: true }                   finish the level (as if the exit lift was reached)
+//   { companionMood: 'mood' }            set KESTREL's base mood
 export function runAction(game, a) {
   if (!a) return;
   if (Array.isArray(a)) { a.forEach(x => runAction(game, x)); return; }
@@ -15,6 +17,8 @@ export function runAction(game, a) {
   if (a.secret) game.foundSecret(a.secret);
   if (a.event) game.storyEvent?.(a.event);
   if (a.ending) game.startEnding();
+  if (a.complete) game.completeChamber();
+  if (a.companionMood) game.companion?.setBase(a.companionMood);
   if (a.say) game.dialogue.play(a.say, a.then ? () => runAction(game, a.then) : undefined);
   else if (a.then) runAction(game, a.then);
 }

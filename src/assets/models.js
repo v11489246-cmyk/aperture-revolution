@@ -249,32 +249,18 @@ export const MODELS = {
     const claw = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.5), M.dark); claw.position.y = -1.45; j2.add(claw);
     root.add(j1);
   } }),
-  // LANTERN's housing: a hanging lamp-like core with a ring of glowing lenses.
-  // LANTERN's core (original design): a hanging hexagonal lantern - glass panes between ribs,
-  // a spinning warm filament inside, and a visor band that brightens while LANTERN talks.
-  lanternCore: () => build('lanternCore', () => [cyl(0.05, 0.05, 2.2, 'gunmetal', 0, 1.45, 0, 0, 0, 0, 8), tor(0.12, 0.03, 'gunmetal', 0, 0.38, 0, 0, 0, 0, 12)],
+  // Launch pad: a sunken ring with chevrons pointing along the throw; the 'plate' child kicks up.
+  launchPad: () => build('launchPad', () => [cyl(1.0, 1.05, 0.12, 'gunmetal', 0, 0.06, 0, 0, 0, 0, 16), tor(0.92, 0.04, 'glowBlue', 0, 0.13, 0, Math.PI / 2, 0, 0, 20),
+    box(0.12, 0.02, 0.36, 'glowBlue', 0, 0.135, 0.7, 0, 0, 0), box(0.3, 0.02, 0.08, 'glowBlue', 0, 0.135, 0.86, 0, 0, 0)],
   { animated: (root) => {
     const M = materials();
-    const body = new THREE.Group(); body.name = 'sway'; body.position.y = 0.3;
-    const part = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0) => { const o = new THREE.Mesh(geo, M[m]); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); body.add(o); return o; };
-    part(new THREE.CylinderGeometry(0.42, 0.62, 0.22, 6), 'dark', 0, -0.12);                       // roof
-    part(new THREE.CylinderGeometry(0.12, 0.42, 0.14, 6), 'gunmetal', 0, 0.04);                      // roof cap
-    part(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 6), 'gunmetal', 0, -0.25);                     // top rim
-    part(new THREE.CylinderGeometry(0.58, 0.58, 0.9, 6, 1, true), 'glass', 0, -0.72);                // panes
-    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; part(new THREE.BoxGeometry(0.07, 0.94, 0.07), 'white', Math.cos(a) * 0.6, -0.72, Math.sin(a) * 0.6, 0, -a); }
-    const visor = part(new THREE.CylinderGeometry(0.64, 0.64, 0.1, 6, 1, true), 'lanternVisor', 0, -0.48); visor.name = 'visor';
-    part(new THREE.CylinderGeometry(0.66, 0.66, 0.05, 6), 'white', 0, -0.41);
-    part(new THREE.CylinderGeometry(0.62, 0.5, 0.12, 6), 'gunmetal', 0, -1.21);                      // base
-    part(new THREE.CylinderGeometry(0.3, 0.08, 0.3, 6), 'dark', 0, -1.42);                           // finial
-    part(new THREE.SphereGeometry(0.07, 8, 6), 'glowWarm', 0, -1.6);
-    const fil = new THREE.Group(); fil.name = 'filament'; fil.userData.spin = [0, 1.2, 0]; fil.position.y = -0.74;
-    fil.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), M.glowWarm));
-    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 20), M.lanternVisor); coil.rotation.x = Math.PI / 2 - 0.4; fil.add(coil);
-    const coil2 = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 20), M.lanternVisor); coil2.rotation.x = Math.PI / 2 + 0.4; fil.add(coil2);
-    body.add(fil);
-    root.add(body);
-    root.traverse(m => { if (m.isMesh && m.userData.sharedGeo === undefined) m.userData.sharedGeo = false; });
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.06, 16), M.white); plate.name = 'plate'; plate.position.y = 0.12; plate.userData.sharedGeo = false;
+    root.add(plate);
   } }),
+  // Observation window: a framed glass pane with a dim control room behind it (wall dressing).
+  observationWindow: (w = 4, h = 2) => build('observationWindow' + w + 'x' + h, () => [box(w + 0.3, 0.15, 0.4, 'gunmetal', 0, -0.075, 0), box(w + 0.3, 0.15, 0.4, 'gunmetal', 0, h + 0.075, 0),
+    box(0.15, h, 0.4, 'gunmetal', -w / 2 - 0.075, h / 2, 0), box(0.15, h, 0.4, 'gunmetal', w / 2 + 0.075, h / 2, 0), box(w, h, 0.04, 'glass', 0, h / 2, 0),
+    box(w, h, 0.05, 'darker', 0, h / 2, -1.2), box(w * 0.6, 0.6, 0.5, 'dark', 0, 0.3, -0.8), box(w * 0.5, 0.25, 0.05, 'glowGreen', 0, 0.75, -0.9)]),
   // The Directorate: a cold monolith of stacked server slabs.
   directorate: () => build('directorate', () => { const p = []; for (let i = 0; i < 6; i++) p.push(box(1.6 - i * 0.12, 0.7, 1.6 - i * 0.12, i % 2 ? 'darker' : 'dark', 0, 0.35 + i * 0.72, 0, 0, i * 0.2, 0), box(1.2 - i * 0.1, 0.05, 0.02, 'glowRed', 0, 0.35 + i * 0.72, 0.81 - i * 0.06, 0, 0, 0)); return p; }),
 };

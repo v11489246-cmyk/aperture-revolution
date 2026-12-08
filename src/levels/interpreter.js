@@ -19,5 +19,10 @@ export function buildChamber(game, world, def) {
     if (name === 'arrival' && !spawn) spawn = r;
   });
   if (!spawn) throw new Error(`Chamber ${def.id}: no spawn point`);
+  // KESTREL floats along with the player in every chamber unless the chamber places it or opts out
+  if (!game.companion && def.companion !== false && !location.search.includes('nocompanion')) {
+    const [x, y, z] = spawn.pos;
+    b.companion([x, y + 1.6, z - 1.5], { follow: true, mood: def.companionMood });
+  }
   return { spawn, gun: def.gun !== false };
 }

@@ -17,7 +17,7 @@ const out = process.argv[2];
     };
   });
   const shot = async (name) => { const info = await page.evaluate(() => { const g = window.__game; g.renderer.info.reset(); g.renderer.info.autoReset = false; g.render(0.016); const i = { calls: g.renderer.info.render.calls, tris: g.renderer.info.render.triangles, passes: g.portals.stats.passes }; g.renderer.info.autoReset = true; return i; }); await page.screenshot({ path: `${out}/${name}.png` }); return info; };
-  await page.evaluate(() => T.load(1));
+  await page.evaluate(() => T.load('L1-2'));
   // camera nearly touching a wall portal: must still see through, not the wall
   await page.evaluate(() => { const g = window.__game; g.portals.place(0, T.V(-9, 1.17, 0), T.V(1, 0, 0), T.V(0, 1, 0), { silent: true }); g.portals.place(1, T.V(9, 1.17, -3), T.V(-1, 0, 0), T.V(0, 1, 0), { silent: true }); g.player.hasGun = true; });
   await page.evaluate(() => { T.set([-8.68, 0, 0], Math.PI / 2, 0); T.run(1); });

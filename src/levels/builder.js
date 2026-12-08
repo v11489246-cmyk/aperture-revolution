@@ -1,9 +1,10 @@
 // Builder: the vocabulary chambers are written in. Every method takes plain data (arrays,
 // numbers, strings, objects), so a chamber definition is just a list of [method, ...args]
 // operations (see interpreter.js). Coordinates: metres, +Y up; yaw 0 faces -Z.
+import { Companion } from '../companion.js';
 import * as THREE from 'three';
 import { Cube, FloorButton, Door, LaserEmitter, LaserReceiver, BridgeEmitter, PurgeField, Hazard, Trigger, Pedestal, ExitLift, Dropper } from '../props.js';
-import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry } from '../mechanics.js';
+import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry, LaunchPad } from '../mechanics.js';
 import { model, collectAnimated } from '../assets/models.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
@@ -108,13 +109,14 @@ export class Builder {
   laser(pos, dir, opts) { return this.world.addEntity(new LaserEmitter(this.game, this.world, pos, dir, opts)); }
   receiver(pos, normal, signal) { const r = new LaserReceiver(this.game, this.world, pos, normal, signal); this.game.receivers.push(r); return this.world.addEntity(r); }
   bridge(pos, dir, up, opts) { return this.world.addEntity(new BridgeEmitter(this.game, this.world, pos, dir, up, opts)); }
-  field(min, max) { return this.world.addEntity(new PurgeField(this.game, this.world, min, max)); }
+  field(min, max, opts) { return this.world.addEntity(new PurgeField(this.game, this.world, min, max, opts)); }
   hazard(min, max, opts) { return this.world.addEntity(new Hazard(this.game, this.world, min, max, opts)); }
   platform(opts) { return this.world.addEntity(new MovingPlatform(this.game, this.world, opts)); }
   conduit(pos, dir, opts) { return this.world.addEntity(new GravityConduit(this.game, this.world, pos, dir, opts)); }
   orb(pos, dir, opts) { return this.world.addEntity(new OrbLauncher(this.game, this.world, pos, dir, opts)); }
   catcher(pos, normal, signal) { return this.world.addEntity(new OrbCatcher(this.game, this.world, pos, normal, signal)); }
   switch(pos, signal, opts) { return this.world.addEntity(new PedestalSwitch(this.game, this.world, pos, signal, opts)); }
+  launchPad(pos, target, opts) { return this.world.addEntity(new LaunchPad(this.game, this.world, pos, target, opts)); }
   logic(opts) { return this.world.addEntity(new Logic(this.game, this.world, opts)); }
   socket(pos, signal) { return this.world.addEntity(new Socket(this.game, this.world, pos, signal)); }
   pedestal(pos) { return this.world.addEntity(new Pedestal(this.game, this.world, pos)); }
@@ -123,6 +125,11 @@ export class Builder {
 
   // ---- triggers (data actions, see actions.js)
   on(min, max, action, opts) { return this.world.addEntity(new Trigger(this.game, min, max, g => runAction(g, action), opts)); }
+  // run an action once, the first time `signal` turns on
+  when(signal, action) {
+    const game = this.game, world = this.world;
+    return world.addEntity({ done: false, tick() { if (!this.done && world.signal(signal)) { this.done = true; runAction(game, action); } } });
+  }
   say(min, max, key) { return this.on(min, max, { say: key }); }
   checkpoint(min, max, spawn) { return this.on(min, max, { checkpoint: spawn }); }
   // A hidden room: entering it counts the secret once per save.
@@ -169,6 +176,8 @@ export class Builder {
     }
   }
 
+  // KESTREL, the companion core: { follow: true|false, mood, scale }
+  companion(pos, opts = {}) { return (this.game.companion = new Companion(this.game, this.world, pos, opts)); }
   portal(index, pos, normal, up = [0, 1, 0]) {
     this.game.portals.place(index, new THREE.Vector3(...pos), new THREE.Vector3(...normal), new THREE.Vector3(...up), { silent: true });
   }

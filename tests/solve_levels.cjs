@@ -1,0 +1,249 @@
+// Scripted start-to-finish solutions for the levels added in the 3x8 campaign restructure and for
+// the final boss. Each step uses only actions a player has (firing apertures at visible surfaces,
+// walking, jumping, using, carrying); positions are teleported only to stand where a player could
+// walk. Run with the preview server up: node tests/solve_levels.cjs [levelId]
+const { open } = require('./helpers.cjs');
+const only = process.argv[2];
+(async () => {
+  const { browser, ev, errs } = await open();
+  let failed = 0;
+  const run = async (name, fn) => {
+    if (only && name !== only) return;
+    const r = await ev(fn);
+    console.log(name, JSON.stringify(r));
+    if (!r.passed) failed++;
+  };
+  await ev(() => {
+    const g = window.__game;
+    // exit reached: the level's ExitLift calls completeChamber; record instead of loading the next
+    g.completeChamber = async () => { window.__completed = g.chamber; };
+    T.reset = () => { window.__completed = -1; };
+    T.done = () => window.__completed === g.chamber;
+    T.v = () => { const v = g.player.vel; return [v.x, v.y, v.z].map(x => +x.toFixed(2)); };
+    T.use = () => g.use();
+    T.sentries = () => g.cubes.filter(c => c.type === 'sentry');
+    T.runTo = (target, n = 600, r = 0.3) => T.walkTo(target, n, r);
+    // drop a redirection cube on a spot; if the signal stays off, pick it up, turn 45 degrees, retry
+    // carry the cube to `spot`, turn it (Z/X, 45-degree steps) so it faces world yaw `yaw`, set it down
+    T.placeFacing = (c, spot, yaw, from = [0, 1]) => {
+      if (g.held !== c) { const p = c.pos; T.walkTo([p.x + from[0] * 1.2, p.y, p.z + from[1] * 1.2], 300, 0.3); if (!T.pickup(c)) return false; }
+      T.walkTo([spot[0] + from[0] * 1.25, spot[1], spot[2] + from[1] * 1.25], 400, 0.15);
+      for (let i = 0; i < 40; i++) { T.lookAt([spot[0], spot[1] + 0.35, spot[2]]); g.input.down = new Set(); g.tick(1 / 60); }
+      const want = yaw - g.player.yaw - Math.PI, step = Math.PI / 4;
+      let turns = Math.round((want - g.heldRot) / step) % 8; if (turns < 0) turns += 8;
+      for (let i = 0; i < turns; i++) g.rotateHeld(1);
+      for (let i = 0; i < 40; i++) { T.lookAt([spot[0], spot[1] + 0.35, spot[2]]); g.input.down = new Set(); g.tick(1 / 60); }
+      g.dropHeld(); T.run(40);
+      return true;
+    };
+    // try each of the eight facings until the signal comes on (a player turning the cube until the beam lands)
+    T.aimCube = (c, spot, sig, from = [0, 1]) => {
+      for (let k = 0; k < 8; k++) { if (!T.placeFacing(c, spot, k * Math.PI / 4, from)) return 'nopick' + k; if (T.sig(sig)) return k; }
+      return -1;
+    };
+    // step forward into whatever is ahead until pred() holds
+    T.stepUntil = (yaw, pred, n = 240) => { g.player.yaw = yaw; g.player.pitch = 0; return T.run(n, ['KeyW'], () => (pred() ? 'stop' : 0)).length; };
+  });
+
+  await run('1-4', async () => {
+    const g = window.__game; await T.load('1-4'); T.reset();
+    const out = {};
+    T.set([8, 0, -8], 0);
+    out.blue = T.fire(0, [8, 1.6, -8], [11.95, 1.5, -8]);              // east wall, floor level
+    out.red = T.fire(1, [8, 1.6, -14], [-11.95, 6.6, -17]);            // gallery wall, over the edge
+    T.walkTo([10.6, 0, -8], 300, 0.2); g.player.yaw = -Math.PI / 2;
+    T.run(120, ['KeyW'], () => (g.player.pos.y > 4 ? 'stop' : 0));      // step into the east aperture
+    T.run(20);
+    out.onGallery = T.p();
+    const c1 = g.cubes[0];
+    T.walkTo([-8, 5, -18.6], 300, 0.2);
+    out.preHold = [T.p(), T.cpos(c1)]; out.held1 = T.pickup(c1);
+    T.walkTo([-5.4, 5, -20], 300, 0.2); T.run(40, ['KeyW']);           // walk off the gallery edge with it
+    T.dropOn([-3, 0, -20]);
+    out.plateA = T.sig('plateA');
+    // back up through the east aperture and fire into the glass room from the gallery
+    T.walkTo([10.6, 0, -8], 600, 0.2); g.player.yaw = -Math.PI / 2; T.run(90, ['KeyW']);
+    T.set([-7, 5, -20], Math.PI / 2);
+    out.blue2 = T.fire(0, [-7, 6.6, -20], [11.95, 2, -22]);
+    out.redAt = T.portals()[1];
+    T.set([-10.3, 5, T.portals()[1][2]], Math.PI / 2);
+    T.run(90, ['KeyW']);                                               // into the gallery-wall aperture
+    out.inGlass = T.p();
+    const c2 = g.cubes[1];
+    out.held2 = T.pickup(c2);
+    T.walkTo([10.6, 0, -22], 300, 0.2); T.lookAt([12, 1.6, -22]); T.run(90, ['KeyW']);
+    out.backOnGallery = T.p();
+    T.walkTo([-5.4, 5, -20], 300, 0.2); T.run(40, ['KeyW']);
+    T.dropOn([3, 0, -20]);
+    out.plateB = T.sig('plateB');
+    T.walkTo([0, 0, -24], 400, 0.3); T.walkTo([0, 0, -32], 400, 0.4);
+    T.run(30);
+    out.end = T.p(); out.passed = T.done() && out.plateA && out.plateB;
+    return out;
+  });
+
+  await run('1-8', async () => {
+    const g = window.__game; await T.load('1-8'); T.reset();
+    const out = {};
+    out.blue = T.fire(0, [0.3, 5, 2], [0.3, 0, 2]);
+    out.red = T.fire(1, [0, 8, 7.9], [0, 0.9, 5]);
+    T.set([0.3, 9, 2], 0);
+    T.run(240);
+    out.landed = T.p();
+    const s = T.sentries()[0];
+    T.walkTo([5, 3, -14], 400, 0.3); T.walkTo([5, 3, -17.5], 300, 0.3);
+    out.heldSentry = T.pickup(s);
+    T.walkTo([5, 3, -13], 200, 0.3);
+    g.dropHeld(); T.run(120);
+    out.sentryOff = s.disabled;
+    T.walkTo([-1.8, 3, -17.5], 400, 0.25);
+    out.atSwitch = T.p(); T.lookAt([-3, 4.1, -17.5]); T.use(); T.run(2);
+    out.gate = T.sig('gate');
+    T.walkTo([0, 3, -20], 200, 0.3); T.walkTo([0, 3, -29], 300, 0.4);
+    T.run(30);
+    out.end = T.p(); out.passed = T.done() && out.sentryOff && out.gate;
+    return out;
+  });
+
+  await run('2-4', async () => {
+    const g = window.__game; await T.load('2-4'); T.reset();
+    const out = {}, c = g.cubes[0];
+    T.walkTo([7, 0, 0], 400, 0.3);
+    out.held = T.pickup(c);
+    out.cubeTurns = T.aimCube(c, [-8, 0, -6], 'rA', [0.7, -0.7]);
+    out.rA = T.sig('rA'); out.cubeAt = T.cpos(c);
+    T.set([0, 0, -12], 0);
+    out.blue = T.fire(0, [0, 1.6, -12], [-13.9, 6, -26]);
+    out.red = T.fire(1, [8, 1.6, -10], [13.9, 1.35, -10]);
+    T.run(10);
+    out.rB = T.sig('rB'); out.bridge = T.sig('bridgeOn');
+    T.walkTo([0, 0, -13.5], 300, 0.3); T.walkTo([0, 0, -24], 600, 0.3); T.walkTo([0, 0, -39.5], 600, 0.4);
+    T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.rA && out.rB;
+    return out;
+  });
+
+  await run('2-8', async () => {
+    const g = window.__game; await T.load('2-8'); T.reset();
+    const out = {};
+    out.blue = T.fire(0, [4, 1.6, -1.5], [7.9, 1.5, 0]);
+    out.red = T.fire(1, [-2, 1.6, -5], [-7.9, 1.5, -30]);
+    T.run(10); out.power = T.sig('power'); out.revBefore = T.sig('rev');
+    T.run(150); out.flipped = T.sig('kflipped'); out.revAfterFlip = T.sig('rev');
+    // climb to the switch: red on the ledge panel, step into the east panel
+    out.blue2 = T.fire(0, [5.5, 1.6, 0.5], [5.5, 1.5, 3.95]);
+    out.red2 = T.fire(1, [6, 1.6, -4], [-7.95, 6.6, -4]);
+    T.set([T.portals()[0][0], 0, 2.6], Math.PI);
+    T.stepUntil(Math.PI, () => g.player.pos.y > 4); T.run(20);
+    out.onLedge = T.p();
+    T.walkTo([-4.9, 5, -4], 300, 0.2); T.lookAt([-6, 6.1, -4]); T.use(); T.run(2);
+    out.sw = T.sig('sw');
+    out.blue3 = T.fire(0, [-5, 6.6, -3], [7.9, 1.5, 0]);
+    out.red3 = T.fire(1, [-5, 6.6, -3], [-7.9, 1.5, -30]);
+    T.run(10); out.p3 = T.portals(); out.powerAgain = T.sig('power'); out.revNow = T.sig('rev');
+    // fetch the cube and ride the conduit
+    T.walkTo([-2, 5, -4], 200, 0.3); T.walkTo([1, 0, -4], 200, 0.4);
+    const c = g.cubes[0];
+    T.walkTo([5.3, 0, 2], 400, 0.3); out.held = T.pickup(c);
+    T.walkTo([3, 0, -4.5], 300, 0.25);
+    let maxZ = 0; T.run(900, [], () => { maxZ = g.player.pos.z; return g.player.pos.z < -30 ? 'stop' : 0; });
+    out.rode = T.p();
+    T.run(60, ['KeyA']); T.run(60);
+    out.landed = T.p(); out.stillHeld = g.held === c;
+    T.dropOn([-4, 0, -30]); out.plate = T.sig('farPlate');
+    T.walkTo([0, 0, -33], 300, 0.3); T.walkTo([0, 0, -41], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.flipped && !out.revAfterFlip && out.sw && out.plate;
+    return out;
+  });
+
+  await run('3-2', async () => {
+    const g = window.__game; await T.load('3-2'); T.reset();
+    const out = {};
+    T.walkTo([0, 0, -4], 400, 0.2); g.player.yaw = 0; T.run(20, ['KeyW']);
+    T.run(150);
+    out.mid = T.p();
+    out.blue = T.fire(0, [2, 1.6, -22], [7.9, 2.5, -24]);
+    out.red = T.fire(1, [6, 1.6, -24], [-7, 7, -35.9]);
+    T.walkTo([0.3, 0, -24], 300, 0.15); g.player.yaw = -Math.PI / 2; T.run(10, ['KeyW']);
+    T.run(200, [], () => (g.player.pos.x < -3 && g.player.pos.y > 4.5 && g.player.grounded ? 'stop' : 0));
+    out.onLedge = T.p();
+    T.walkTo([-4.2, 5, -33], 400, 0.3); T.walkTo([-4.2, 5, -42], 400, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done();
+    return out;
+  });
+
+  await run('3-4', async () => {
+    const g = window.__game; await T.load('3-4'); T.reset();
+    const out = {};
+    out.blue = T.fire(0, [0, 1.6, -1], [-13.95, 1.5, -1]);
+    out.red = T.fire(1, [-12, 1.6, -2], [13.95, 6.5, -2]);
+    T.set([-12.4, 0, T.portals()[0][2]], Math.PI / 2);
+    T.stepUntil(Math.PI / 2, () => g.player.pos.y > 4); T.run(20);
+    out.onShelf = T.p();
+    const c = g.cubes[0];
+    T.walkTo([12, 5, -2], 300, 0.3); out.held = T.pickup(c);
+    T.walkTo([6, 0, -1], 300, 0.4); out.down = T.p(); T.walkTo([-2, 0, -0.5], 400, 0.3); out.prePad = [T.p(), g.held === c];
+    T.walkTo([-2, 0, -2.2], 400, 0.2); g.player.yaw = 0; T.run(20, ['KeyW']);
+    out.fly = []; T.run(150, [], (k) => { if (k % 15 === 0) out.fly.push(T.p().concat([g.held === c])); });
+    out.island = T.p(); out.stillHeld = g.held === c;
+    out.turns = T.aimCube(c, [-2, 0, -22], 'sky');
+    out.sky = T.sig('sky');
+    { const L = g.world.entities.find(e => e.beams && e.result !== undefined); out.cubeAt = T.cpos(c); out.segs = (L.result?.segs || []).map(s => [s.a, s.b].map(v => [v.x, v.y, v.z].map(n => +n.toFixed(1)))); out.pl = T.p(); }
+    T.walkTo([-4.6, 0, -20.8], 300, 0.3); T.walkTo([-4.2, 0, -25.5], 300, 0.3); out.walk = []; for (let i = 0; i < 40; i++) { T.walkTo([-4, 0, -34], 10, 0.3); out.walk.push(T.sig('sky')); }
+    out.walk = out.walk.every(Boolean); T.walkTo([-4, 0, -47], 600, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.sky;
+    return out;
+  });
+
+  await run('3-5', async () => {
+    const g = window.__game; await T.load('3-5'); T.reset();
+    const out = {};
+    out.blue = T.fire(0, [0, 1.6, -14], [-11.95, 2, -14]);
+    out.red = T.fire(1, [-6, 1.6, 0], [-6, 2, 3.95]);
+    T.run(600, [], () => (T.sig('cO') ? 'stop' : 0));
+    out.cO = T.sig('cO');
+    const c = g.cubes[0];
+    T.walkTo([7, 0, -1], 300, 0.3); out.held = T.pickup(c);
+    out.turns = T.aimCube(c, [6, 0, -21], 'rL');
+    out.rL = T.sig('rL'); out.orbOff = !T.sig('orbPower');
+    T.run(10); out.cOStill = T.sig('cO');
+    T.walkTo([0, 0, -26], 400, 0.3); T.walkTo([0, 0, -35], 400, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.cO && out.rL;
+    return out;
+  });
+
+  await run('3-7', async () => {
+    const g = window.__game; await T.load('3-7'); T.reset();
+    const out = {};
+    out.blue = T.fire(0, [-7, 1.6, 0], [-7, 1.5, 3.95]);
+    out.red = T.fire(1, [-7, 1.6, 0], [-6.5, 4.5, -18.05]);
+    T.set([-7, 0, 2.6], Math.PI);
+    T.stepUntil(Math.PI, () => g.player.pos.z < -10); T.run(60);
+    out.behind = T.p();
+    const [s1, s2] = T.sentries();
+    T.walkTo([-4, 0, -17.6], 300, 0.25); out.h1 = T.pickup(s1); T.walkTo([-6, 0, -15], 200, 0.3); g.dropHeld(); T.run(90);
+    T.walkTo([4, 0, -17.6], 400, 0.25); out.h2 = T.pickup(s2); T.walkTo([6, 0, -15], 200, 0.3); g.dropHeld(); T.run(90);
+    out.sentriesOff = [s1.disabled, s2.disabled];
+    T.walkTo([0, 0, -17], 300, 0.3); T.walkTo([0, 0, -22], 300, 0.3);
+    out.portalsAfterField = T.portals();
+    out.blue2 = T.fire(0, [0, 1.6, -22], [-9.95, 2, -26]);
+    out.red2 = T.fire(1, [6, 1.6, -24], [6, 2, -18.65]);
+    T.run(600, [], () => (T.sig('cpow') ? 'stop' : 0));
+    out.cpow = T.sig('cpow');
+    T.walkTo([0, 0, -28.4], 300, 0.2);
+    T.run(600, [], () => (g.player.pos.y > 9.6 ? 'stop' : 0));
+    out.top = T.p();
+    g.player.yaw = 0; T.run(60, ['KeyW']); T.run(30);
+    out.onLedge = T.p();
+    T.walkTo([3, 8, -34.8], 300, 0.2); T.lookAt([3, 9.1, -36]); T.use(); T.run(2);
+    out.kdoor = T.sig('kdoor');
+    T.walkTo([0, 8, -42], 200, 0.3); T.walkTo([0, 8, -51], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.cpow && out.kdoor;
+    return out;
+  });
+
+  console.log(errs.length ? 'ERRORS\n' + errs.join('\n') : 'no page errors');
+  console.log(failed || errs.length ? 'LEVELS FAIL' : 'LEVELS PASS');
+  await browser.close();
+  process.exit(failed || errs.length ? 1 : 0);
+})();
