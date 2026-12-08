@@ -340,6 +340,8 @@ const only = process.argv[2];
     T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]); T.fire(1, [-10, 1.6, -6], [-10, 1.5, -0.05]);   // not the laser route
     const placedBefore = T.portals().filter(Boolean).length;
     live(1500, () => (b.jam.count ? 'stop' : 0));
+    live(600, () => (b.rain.count ? 'stop' : 0));   // ceiling barrage: marks, then a strike where you stood
+    out.barrages = b.rain.count; out.barrageHit = hits.some(h => h[0] === 'rain');
     out.jams = b.jam.count; out.portalsAfterJam = T.portals().filter(Boolean).length; out.placedBefore = placedBefore;
     // dying keeps the phase and the dead strut, respawn at the checkpoint
     out.checkpoint = g.checkpoint.pos;
@@ -347,7 +349,7 @@ const only = process.argv[2];
     g.state = 'playing'; await g.killPlayer('test'); g.state = 'scripted';
     out.afterDeath = { phase: b.phase, pos: T.p(), cableA: b.cables.A.done };
     out.passed = out.telegraph && out.fired > 0 && out.boltHits > 0 && out.slamRing && out.slams > 0 && out.slamHit
-      && out.railFollow && out.phase === 2 && out.stunBlocks && out.jams > 0 && out.portalsAfterJam < placedBefore
+      && out.railFollow && out.barrages > 0 && out.barrageHit && out.phase === 2 && out.stunBlocks && out.jams > 0 && out.portalsAfterJam < placedBefore
       && out.afterDeath.phase === 2 && out.afterDeath.cableA;
     return out;
   });

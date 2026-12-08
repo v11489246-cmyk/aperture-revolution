@@ -21,17 +21,19 @@ const PHASE_LINES = { 1: 'boss_p1', 2: 'boss_p2', 3: 'boss_p3', 4: 'boss_p4' };
 const HIT_LINES = { 1: 'boss_p1_hit', 2: 'boss_p2_hit', 3: 'boss_p3_hit' };
 // per phase: seconds between attacks, bolt speed, bolts per volley, volleys per attack, charge time
 const ATTACK = {
-  1: { every: 1.5, speed: 14, spread: 1, volleys: 2, charge: 0.75 },
-  2: { every: 1.7, speed: 14, spread: 1, volleys: 3, charge: 0.7 },
-  3: { every: 1.7, speed: 15, spread: 3, volleys: 1, charge: 0.6 },
-  4: { every: 1.6, speed: 15, spread: 3, volleys: 1, charge: 0.6 },
+  1: { every: 1.3, speed: 15, spread: 1, volleys: 3, charge: 0.7 },
+  2: { every: 1.5, speed: 15, spread: 3, volleys: 2, charge: 0.65 },
+  3: { every: 1.5, speed: 16, spread: 3, volleys: 2, charge: 0.6 },
+  4: { every: 1.5, speed: 16, spread: 5, volleys: 1, charge: 0.55 },
 };
-const BOLT_DAMAGE = 40;
+const BOLT_DAMAGE = 45;
+// ceiling barrage: seconds between barrages per phase (0 = none), markers, warning time, damage
+const RAIN = { every: { 1: 0, 2: 10, 3: 8, 4: 7 }, marks: { 2: 4, 3: 6, 4: 8 }, warn: 1.1, radius: 1.9, damage: 40 };
 // gantry: rails at x = +-RAIL_X under the ceiling; reach limits for the core
 const RAIL_X = 13.5, RAIL_Y = 19.5, REACH = { x: [-12, 12], z: [-40, -6], y: [2.6, 16] };
 // crane speed (m/s) per phase; how often it jams your apertures (s, 0 = never)
 const CRANE_SPEED = { 1: 7.5, 2: 5, 3: 6, 4: 7.2 };
-const JAM_EVERY = { 1: 0, 2: 12, 3: 16, 4: 11 };
+const JAM_EVERY = { 1: 0, 2: 9, 3: 13, 4: 8 };
 
 export class BossCore {
   // o: { home: [x,y,z], struts: { A: [x,y,z], ... }, cell: [x,y,z], socket: 'signal', checkpoints: {1..4: {pos,yaw}} }
@@ -50,6 +52,9 @@ export class BossCore {
     this.buildGantry(world);
     this.slam = { t: 0, under: 0, cool: 4, active: false, count: 0 };
     this.jam = { t: JAM_EVERY[2] || 12, charge: 0, count: 0 };
+    this.rain = { t: 6, active: false, count: 0, marks: [] };
+    const markGeo = new THREE.RingGeometry(RAIN.radius * 0.8, RAIN.radius, 28), markMat = new THREE.MeshBasicMaterial({ color: 0xff4030, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
+    this.markMeshes = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(markGeo, markMat); m.rotation.x = -Math.PI / 2; m.visible = false; world.scene.add(m); return m; });
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
     this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; world.scene.add(this.ring);
     // cables from each strut up to the gantry rails: they go dark when the strut is overloaded
@@ -120,7 +125,7 @@ export class BossCore {
   begin() {
     if (this.state !== 'dormant') return;
     this.state = 'fight'; this.phase = 1; this.attackT = 4;
-    this.game.regenScale = 0.4;           // health comes back slower in the arena
+    this.game.regenScale = 0.25;          // health comes back much slower in the arena
     this.bar.classList.add('on'); this.updateBar();
     this.game.setCheckpoint(this.o.checkpoints[1]);
     this.game.dialogue.play('boss_intro', () => this.game.dialogue.play(PHASE_LINES[1]));
@@ -141,7 +146,7 @@ export class BossCore {
     sfx.bossHit();
     this.bolts.forEach(b => this.world.scene.remove(b.mesh)); this.bolts = [];
     this.charge = 0; this.chargeOrb.visible = false; this.volleysLeft = 0;
-    this.slam.active = false; this.ring.visible = false; this.jam.charge = 0;
+    this.slam.active = false; this.ring.visible = false; this.jam.charge = 0; this.clearRain();
     this.stun = 3.0; this.setMood('stunned');
     const line = HIT_LINES[this.phase];
     this.phase++;
@@ -165,7 +170,7 @@ export class BossCore {
   defeat() {
     if (this.state !== 'fight') return;
     this.state = 'defeated'; this.health = 0; this.updateBar();
-    this.game.regenScale = 1; this.slam.active = false; this.ring.visible = false;
+    this.game.regenScale = 1; this.slam.active = false; this.ring.visible = false; this.clearRain();
     this.bolts.forEach(b => this.world.scene.remove(b.mesh)); this.bolts = [];
     this.chargeOrb.visible = false;
     this.setMood('dying'); sfx.bossHit(); sfx.powerDown();
@@ -201,7 +206,8 @@ export class BossCore {
       else if (this.phase === 4) target.set(p.x, 6.5, p.z + 2.5);
       else target.set(p.x * 0.45, 11 + Math.sin(this.t * 0.7) * 2, -24 + (p.z + 24) * 0.45);
     }
-    this.crane(target, dt, this.state === 'defeated' ? 2 : (CRANE_SPEED[this.phase] || 5) * (this.stun > 0 ? 0.2 : 1));
+    // enrage: every destroyed strut makes the crane 12 % faster
+    this.crane(target, dt, this.state === 'defeated' ? 2 : (CRANE_SPEED[this.phase] || 5) * (1 + 0.12 * this.hits) * (this.stun > 0 ? 0.2 : 1));
     if (this.state === 'defeated') {
       this.defeatT += dt;
       this.dim = Math.max(0, 1 - this.defeatT / 7);
@@ -230,7 +236,7 @@ export class BossCore {
       }
     }
     if (this.volleysLeft > 0 && (this.volleyT -= dt) <= 0) { this.fire(A); this.volleysLeft--; this.volleyT = 0.28; }
-    if (live) { this.updateSlam(dt); this.updateJam(dt); }
+    if (live) { this.updateSlam(dt); this.updateJam(dt); this.updateRain(dt); }
     this.updateBolts(dt);
   }
 
@@ -281,6 +287,46 @@ export class BossCore {
       }
     }
     if (S.t > 1.7) { S.active = false; S.cool = this.phase === 4 ? 6.5 : 5; S.under = 0; this.ring.visible = false; this.setMood(this.phase === 4 ? 'furious' : 'hostile'); }
+  }
+
+  // Ceiling barrage: red marks around you (one where you stand), then bolts fall from the gantry.
+  updateRain(dt) {
+    const every = RAIN.every[this.phase], Rn = this.rain;
+    if (!every) return;
+    if (!Rn.active) {
+      if ((Rn.t -= dt) > 0 || this.slam.active) return;
+      const p = this.game.player.pos, n = RAIN.marks[this.phase];
+      Rn.active = true; Rn.w = 0; Rn.marks = [];
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, r = i === 0 ? 0 : 2 + Math.random() * 4.5;
+        const x = THREE.MathUtils.clamp(p.x + Math.cos(a) * r, -19, 19), z = THREE.MathUtils.clamp(p.z + Math.sin(a) * r, -43, -1);
+        const y = this.floorAt(x, z, p.y);
+        Rn.marks.push(new THREE.Vector3(x, y, z));
+        const m = this.markMeshes[i]; m.position.set(x, y + 0.06, z); m.visible = true;
+      }
+      sfx.bossCharge();
+      return;
+    }
+    Rn.w += dt;
+    const pulse = 0.5 + 0.5 * Math.abs(Math.sin(Rn.w * 16));
+    this.markMeshes.forEach(m => m.visible && m.scale.setScalar(0.6 + 0.4 * Math.min(1, Rn.w / RAIN.warn) + 0.05 * pulse));
+    if (Rn.w >= RAIN.warn) {
+      const p = this.game.player.pos;
+      let hit = false;
+      for (const m of Rn.marks) {
+        this.game.effects?.burst(m, UP, 0xb4ff3a, 12);
+        if (!hit && Math.hypot(p.x - m.x, p.z - m.z) < RAIN.radius && Math.abs(p.y - 0.87 - m.y) < 1.6) hit = true;
+      }
+      if (hit) this.game.damagePlayer(RAIN.damage, 'rain');
+      sfx.bossFire(); Rn.count++;
+      this.clearRain(); Rn.t = every;
+    }
+  }
+  clearRain() { this.rain.active = false; this.markMeshes?.forEach(m => (m.visible = false)); }
+  // floor height under a point (ledges count), for barrage marks
+  floorAt(x, z, fallback) {
+    const R = this.game.R, hit = this.world.physics.castRay(new R.Ray({ x, y: 18, z }, { x: 0, y: -1, z: 0 }), 30, true, R.QueryFilterFlags.EXCLUDE_DYNAMIC | R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.game.player.collider);
+    return hit ? 18 - hit.timeOfImpact : Math.max(0, fallback - 0.87);
   }
 
   // Aperture jam: every few seconds (phases 2-4) it flares and shuts one of your apertures.
@@ -342,7 +388,7 @@ export class BossCore {
     const top = RAIL_Y - 3.2, bottom = this.root.position.y + 0.55 * this.root.scale.x;
     this.shaft.scale.y = Math.max(0.05, top - bottom);
     this.clamp.position.y = bottom;
-    const warn = this.charge > 0 || this.slam.active || this.jam.charge > 0;
+    const warn = this.charge > 0 || this.slam.active || this.jam.charge > 0 || this.rain.active;
     this.trolleyLamp.material.color.set(this.state === 'defeated' ? 0x202020 : warn && Math.sin(this.t * 30) > 0 ? 0xff3a2a : 0x6dff6a);
     if (this.jam.charge > 0) this.parts.eye.state.glitch = 0.5;
     // face the player; a defeated core slumps
