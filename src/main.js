@@ -90,12 +90,13 @@ class Dialogue {
     if (settings.voice && synth && window.SpeechSynthesisUtterance) {
       try {
         const u = new SpeechSynthesisUtterance(text);
-        u.pitch = sp.pitch; u.rate = sp.rate * (settings.voiceRate || 1);
+        const cp = sp.core ? (settings.corePitch ?? 1) : 1, cr = sp.core ? (settings.coreRough ?? 1) : 1;
+        u.pitch = Math.min(2, sp.pitch * cp); u.rate = sp.rate * (settings.voiceRate || 1);
         u.volume = settings.masterVolume * (settings.sfxVolume ?? 1);
         const v = voiceFor(sp); if (v) u.voice = v;
         const robo = (settings.roboticVoice ?? true) ? (sp.robot || 0) : 0;
         if (robo) {
-          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch, rough: sp.rough || 0, carrier: sp.carrier });
+          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch * cp, rough: Math.min(1, (sp.rough || 0) * cr), carrier: sp.carrier });
           u.onboundary = (e) => { if (!e.name || e.name === 'word') robotVoiceWord(); };
         }
         this.speaking = true;

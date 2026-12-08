@@ -98,24 +98,27 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 
 | Module | Status | Notes |
 | --- | --- | --- |
-| 5 chapters × 3 chambers, increasing difficulty | Done | All 15 verified by solve tests |
+| 3 chapters × exactly 8 levels (24) with fixed slot roles: intro, new mechanic, combine, larger chamber, advanced, multi-stage, difficult, finale | Done | Enforced at load; each level has a scripted solve or traversal test. See CAMPAIGN_STRUCTURE.md |
 | Checkpoints | Done | Trigger volumes; R returns to the last one |
 | Autosave and continue | Done | `ar.save.v2`; ui.cjs tests continue |
 | Manual save / load slots (3, pause menu) | Done | |
-| Chapter select with unlocks | Done | Unlocked chambers only |
+| Chapter select: name, description, 8 slots (completed / unlocked / locked), chapter progress, overall % | Done | Any unlocked level can be replayed; save v2 records completed levels and migrates v1 saves |
 | Secrets: 5 hidden rooms with archive logs, tracked in an extras summary | Done | |
 | Environmental storytelling | Done | Logs, dressing, signage |
-| Finale and ending sequence, then credits | Done | 5-3 test reaches the ending trigger |
+| Final boss (3-8): 4 phases, each beaten with a portal puzzle; telegraphed attacks, stuns, checkpoints | Done | See BOSS_STATUS.md; the `3-8` and `3-8-attacks` tests pass |
+| Ending: boss power-down, ending dialogue, credits, post-credits scene | Done | The `3-8` test reaches credits and post-credits and checks the save has `finished` |
 
 ## 4. Story and characters (`src/story.js`)
 
 | Module | Status | Notes |
 | --- | --- | --- |
-| Original characters: LANTERN, THE DIRECTORATE, PELL, DR. VELDE | Done | All writing is original |
+| Original characters: KESTREL (companion, later the boss), THE DIRECTORATE, PELL, DR. VELDE | Done | All writing is original. KESTREL replaces LANTERN everywhere; see COMPANION_STATUS.md |
+| KESTREL companion: procedural model, LED pixel eye (6 iris shapes, rectangular pupil, lids, eye tracking), 13 moods, independent arms, floating follow, mood-tagged lines, contextual barks | Done | Exported GLB in `src/assets/models/kestrel.glb` |
+| Story arc: friendly companion → betrayal (3-6) → hostile (3-7) → boss (3-8) | Done | |
 | Dialogue sequences, chapter interstitials, trigger-driven lines | Done | |
 | Subtitles with speaker colours and size setting | Done | |
 | Voice placeholders (Web Speech API per-speaker pitch and rate, tone fallback) | Done (placeholder) | Real recordings can replace them later |
-| Dialogue controls (subtitles on/off, voice on/off, rate) | Done | |
+| Dialogue controls (subtitles on/off, voice on/off, rate, KESTREL pitch and roughness) | Done | |
 
 ## 5. Graphics and audio
 
@@ -152,7 +155,7 @@ All of the following are **Done**:
 | --- | --- | --- |
 | Three.js + Vite + JavaScript + Rapier | Done | |
 | Separate modules, documented | Done | README → Architecture |
-| Reusable puzzle components and a data-driven level system | Done | Chambers are op lists in `src/levels/chapterN.js`; adding one needs no engine change |
+| Reusable puzzle components and a data-driven level system | Done | Levels are op lists in `src/levels/*.js`, composed into chapters by `src/levels/index.js` |
 | Graphics presets incl. low-performance mode (default Low) | Done | |
 | No memory leaks across chamber loads | Done | Six load cycles over three chambers kept 149 geometries / 19 textures constant |
 | Error handling | Done | Chamber build wrapped in try/catch; startup failure message; WebGL context loss pauses and reloads into the autosave (tested with `WEBGL_lose_context`) |
@@ -164,6 +167,6 @@ All of the following are **Done**:
 - Hand-modelled glTF props and richer texture sets (largest gap; see ASSET_INVENTORY.md).
 - Recorded, licensed voice acting to replace the speech-synthesis placeholders.
 - A ride-along elevator sequence between chapters.
-- More chambers per chapter. The structure supports any number; 15 are built and verified.
+- Human play-testing of all 24 levels and of boss difficulty. Only scripted solves have been run.
 - Profiling on actual Celeron Chromebook hardware.
 - Gamepad support.

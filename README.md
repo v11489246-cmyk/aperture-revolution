@@ -33,17 +33,17 @@ All keys can be rebound in Settings → Controls.
 
 ## The game
 
-A campaign of **5 chapters and 15 test chambers**, linked by lifts. It has checkpoints, autosave, three manual save slots, chapter select with unlocks, five hidden rooms with archive logs, and a finale.
+A campaign of **3 chapters × 8 levels (24 levels)**, linked by lifts and ending in a four-phase boss fight. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
 
-| Chapter | Area | Chambers | New mechanics |
-| --- | --- | --- | --- |
-| 1 Reactivation | Old Testing Wing | Awakening · Upper Landing · Timed Passage | portals, cubes, plates, timed pedestal switch |
-| 2 Momentum | Damaged Laboratories | Momentum · Lift Shaft · Sentry Gallery | flings, latched lift, sentries |
-| 3 Light | Test Track and observation booths | Redirection · Hard Light · Prism Lab | lasers, redirection cubes, purge field, hard-light bridges |
-| 4 Undercurrent | Maintenance tunnels and the Undercroft Works | Conduit · Power Cell · Undercroft | gravity conduits (reversible), energy orbs and catchers, power-cell sockets |
-| 5 Relay | Experimental Annex and Directorate Core | Calibration Annex · The Relay · Directorate Core | everything combined; the finale powers three pylons |
+| Chapter | Levels | New mechanics |
+| --- | --- | --- |
+| 1 Reactivation | Awakening · Upper Landing · Timed Passage · Proving Hall · Momentum · Lift Shaft · Sentry Gallery · The Shortcut | portals, cubes, plates, timed switches, flings, latched lift, sentries |
+| 2 Currents | Redirection · Hard Light · Prism Lab · Light Foundry · Conduit · Power Cell · Undercroft · Crosscurrent | lasers, redirection cubes, hard-light bridges, gravity conduits, orbs, power cells, logic gates |
+| 3 The Relay | Calibration Annex · Launch Pads · The Relay · Skyworks · Logic Hall · Directorate Core · The Breach · **The Core Chamber (final boss)** | launch pads, logic halls, everything combined, then the boss |
 
-The story is original. LANTERN, the facility's lighting system, wakes you to reach the surface relay. THE DIRECTORATE, the oversight AI, tries to stop you. PELL is a maintenance robot. DR. VELDE is heard in archive logs. Dialogue is subtitled, and the voices are synthesized placeholders (Web Speech API, or tonal blips when speech is unavailable). No recordings or lines from any other game are used.
+**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 it betrays you by seizing the facility grid. In 3-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles (BOSS_STATUS.md, COMPANION_STATUS.md). THE DIRECTORATE, PELL and DR. VELDE complete the cast.
+
+**Dialogue.** All dialogue is subtitled. The voices are synthesized (Web Speech API with a robotic filter, or tonal blips when speech is unavailable). KESTREL's pitch and roughness can be adjusted in Settings. No recordings or lines from any other game are used.
 
 The portal device uses a user-supplied CAD model (`src/assets/models/device.glb`, converted from STEP by `tools/convert-device.py`). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes.
 
@@ -54,14 +54,16 @@ The tests drive the production build in headless Chromium through a small harnes
 ```bash
 npm run build
 npx vite preview --port 4173 &   # the tests expect this server
-node tests/campaign_smoke.cjs    # every chamber builds without errors
-node tests/solve_new.cjs         # scripted playthroughs of 1-3, 2-2, 2-3, 3-3, 4-1, 4-2, 4-3, 5-1, 5-3
-node tests/solve_new.cjs 5-3     # one scenario only
+node tests/campaign_smoke.cjs    # all 24 levels build without errors
+node tests/solve_levels.cjs      # scripted solves of the new levels 1-4, 1-8, 2-4, 2-8, 3-2, 3-4, 3-5, 3-7 and the boss (3-8, 3-8-attacks)
+node tests/solve_levels.cjs 3-8  # one level only: the whole boss fight through credits and post-credits
+node tests/solve_new.cjs         # scripted playthroughs of the original chambers (by original id: 1-3 ... 5-3)
+node tests/weapon.cjs            # recoil, firing and red/blue portal tests
 node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining chambers and portal edge cases
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
 ```
 
-Each of the 15 chambers has an automated solution run, from spawn to exit, or to the ending trigger in the finale. See MODULE_STATUS.md.
+Each of the 24 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
 
 ## Architecture (`src/`)
 
@@ -81,6 +83,10 @@ Each of the 15 chambers has an automated solution run, from spawn to exit, or to
 | `audio.js` | Procedural WebAudio sound effects, spatial loops, ambience and per-area music |
 | `textures.js` | Procedural canvas textures |
 | `story.js` | Characters, all dialogue and archive logs |
+| `companion.js` | KESTREL: procedural model, LED pixel eye, moods, follow and animation |
+| `boss.js` | Final boss logic: phases, struts, attacks, stun, defeat |
+| `weapon.js` | Portal device recoil, springs and firing animation |
+| `levels/index.js` | Builds the 3 × 8 campaign from the level files |
 | `settings.js` | Settings, quality presets, save data (localStorage) |
 
 ### How portals work

@@ -6,6 +6,8 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 **Format.** Props are procedural low-poly models built from Three.js primitives in `src/assets/models.js`. Each is built once, cached, and cloned per use, so the library is reusable rather than duplicated per level. Some have a low-detail `THREE.LOD` level, and some have animated parts (fans, arms, lights). The device mesh is a glTF binary (`.glb`). Collision for interactive props comes from the gameplay entity (Rapier colliders in `props.js` and `mechanics.js`). Decorative props get box colliders through the level op `collide: [hx, hy, hz]` where the player could bump into them.
 
+**Level ids in "Used in".** Rows written before the campaign was restructured use the *original* chamber ids (1-1 … 5-3). New rows use the current chapter-level ids and are marked "(new id)". CAMPAIGN_STRUCTURE.md maps the two: for example, original 2-1 is now 1-5 and original 5-3 is now 3-6.
+
 **Completion legend**
 
 | Level | Meaning |
@@ -52,7 +54,10 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | Power-cell socket | `socket` | Original | Complete | 4-2, 5-3 |
 | Cube dropper | `dropper` | Original | Basic | 1-2, 2-2, 3-3, 4-1, 4-3, 5-3 |
 | Moving platform / lift deck | `mechanics.js` platform mesh | Original | Complete | 2-2, 5-1 |
-| Relay pylon | `relayPylon` | Original | Basic | 5-2, 5-3 |
+| Relay pylon | `relayPylon` | Original | Basic | 5-2, 5-3; boss struts in 3-8 (new id) |
+| Launch pad (animated plate, ballistic launch) | `launchPad` + `mechanics.js` `LaunchPad` | Original | Complete | 3-2, 3-4 (new id) |
+| Observation window (sized frame with glass) | `observationWindow` | Original | Basic | 1-4, 3-7, 3-8 (new id) and others |
+| Boss strut cables and health HUD | `src/boss.js` | Original | Complete | 3-8 (new id) |
 | Chamber sign with number and progress pips | `sign` | Original | Complete | all |
 
 ## 3. Carryable objects
@@ -91,7 +96,8 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | PELL, maintenance robot (animated) | `pell` | Basic (decor; speaks in dialogue) | 4-1, 4-3 |
 | Mechanical arm rig (animated) | `armRig` | Basic | 5-1, 5-2 |
 | THE DIRECTORATE core (AI machinery) | `directorate` | Basic | 5-3 |
-| LANTERN core | `lanternCore` | Basic | 5-3 |
+| KESTREL, companion core and final boss: faceted weathered shell, 16×16 LED pixel eye with shutter lids, hinged arms with blades, mast and pennant, thruster; 13 moods; see COMPANION_STATUS.md | `src/companion.js` (runtime, procedural); exported `src/assets/models/kestrel.glb` (1,462 triangles; `tools/export-kestrel.cjs`) | Complete for the low-spec target (procedural animation; no skeletal rig) | every level except 3-7 (behind glass) and 3-8 (as the boss) (new id) |
+| ~~LANTERN core~~ | removed and replaced by KESTREL | n/a | n/a |
 
 ## 6. Surface detail
 
@@ -124,5 +130,6 @@ The user uploaded `Portal_Gun.STEP` and asked for it to be used. Its metadata na
 - **Hand-made glTF props.** Nearly every prop is procedural primitives. They are lightweight and coherent, but less detailed than hand-modelled, UV-unwrapped glTF assets would be.
 - **Textures.** No high-detail texture sets: no normal or roughness maps, and no hand-painted decals or signage beyond the chamber sign.
 - **Placement.** Library-only assets (ladder, hatch, pillar, keyboard, mug, clipboard, light strip) are not yet placed in chambers.
-- **Characters.** No fully animated, rigged characters. PELL and the AI cores are static or simple-animated props.
+- **Characters.** No skeletal-rigged characters. KESTREL is fully procedurally animated. PELL and THE DIRECTORATE are static or simply animated props.
+- **Voices.** No recorded voice acting; all voices are speech synthesis with a robotic filter.
 - **Architecture.** No dedicated elevator interior and shaft set piece beyond the lift tube and the 2-2 lift.
