@@ -20,7 +20,7 @@ export default {
         ['box', [3.2, 0, -28], [4.8, 3, -27.9], 'white'],                  // north panel B
         ['catcher', [4, 0.5, 3.6], [0, 0, -1], 'orb51'],
         ['sentry', [-4, 0.5, -23], { yaw: 0, signal: 'sentry51' }],
-        ['platform', { points: [[0, -0.15, -5.5], [0, -0.15, -18.5]], size: [3, 0.3, 3], speed: 2.2, wait: 1.6, requires: 'orb51' }],
+        ['platform', { points: [[0, -0.14, -5.0], [0, -0.14, -19.0]], size: [3, 0.3, 3], speed: 2.2, wait: 1.6, requires: 'orb51' }],
         ['door', [0, 0, -28.25], { axis: 'x', requires: ['orb51'] }],
         ['departure', 0, 0, -28, 7],
         ['decor', 'armRig', [6, 8.7, -12], 0],
@@ -114,9 +114,9 @@ export default {
         ['cube', [-11.5, 5.4, -22], { type: 'cell' }],
         ['sentry', [-10, 5.5, -18], { yaw: PI / 2 }],
         ['socket', [-6, 0, -6], 'pyl3'],
-        ['decor', 'relayPylon', [-8, 0, -4], 0],
+        ['decor', 'relayPylon', [-6, 0, -8.4], 0],
         // white panels for getting around
-        ['box', [-13.9, 0, -8], [-14, 4, -2], 'white'],
+        ['box', [-14, 0, -8], [-13.9, 4, -2], 'white'],
         ['box', [8, 0, 3.9], [12, 4, 4], 'white'],
         // the relay console inside the shield
         ['decor', 'controlPanel', [0, 0, -14], PI],

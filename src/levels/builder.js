@@ -16,7 +16,8 @@ export class Builder {
     world.animated = world.animated || [];
   }
 
-  box(min, max, type = 'metal', opts) { this.world.box(min, max, type, opts); }
+  // corners may be given in any order
+  box(a, b, type = 'metal', opts) { this.world.box(a.map((v, i) => Math.min(v, b[i])), a.map((v, i) => Math.max(v, b[i])), type, opts); }
 
   // Rotated static box (angled panels). rot: Euler angles in radians.
   rbox(center, size, rot, type = 'white') {

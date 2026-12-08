@@ -254,7 +254,7 @@ export class PortalSystem {
     // Wall portals settle onto a floor just below them so they can be walked into.
     if (Math.abs(normal.y) < 0.3) {
       const c2 = center.clone();
-      for (let k = 0; k < 14; k++) {
+      for (let k = 0; k < 40; k++) {                 // up to 2 m: shots aimed at eye level still land
         c2.addScaledVector(up, -0.05);
         if (check(c2) !== 0) break;
         center.copy(c2);
@@ -350,7 +350,11 @@ export class PortalSystem {
       const approach = Math.max(0, -vn) * dt * 2;
       const cz = p.toLocal(center, _v).z;
       if (ent.inside[i]) {
-        if (closest > 0.75 + approach || cz < -FRAME_DEPTH - 0.5) ent.inside[i] = false;
+        // also leave once well clear of the opening sideways: two portals on one wall plane would
+        // otherwise keep the far one's surface non-solid wherever the body touches that plane
+        const lc = p.toLocal(center, _v);
+        const away = Math.abs(lc.x) > PW + radius + 0.6 || Math.abs(lc.y) > PH + radius + 1.2;
+        if (closest > 0.75 + approach || cz < -FRAME_DEPTH - 0.5 || away) ent.inside[i] = false;
         continue;
       }
       if (closest > 0.3 + approach || cz < -0.05) continue;

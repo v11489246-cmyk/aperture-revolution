@@ -132,24 +132,30 @@ export class GravityConduit {
     if (sig !== this.sig) { this.sig = sig; this.segs = segs; this.rebuild(); }
     if (!segs.length) return;
     // pull entities
-    const apply = (pos) => {
-      for (const s of this.segs) {
+    // An entity keeps riding the segment it is already in where beams cross (a beam bent back
+    // across itself by apertures would otherwise drag it backwards at the crossing).
+    const apply = (pos, prefer = -1) => {
+      const order = prefer >= 0 && prefer < this.segs.length ? [prefer, ...this.segs.keys()] : this.segs.keys();
+      for (const i of order) {
+        const s = this.segs[i];
         const ab = _v.subVectors(s.b, s.a); const len = ab.length(); if (len < 0.05) continue;
         const t = _v2.subVectors(pos, s.a).dot(ab) / (len * len);
         if (t < -0.02 || t > 1.02) continue;
         const closest = s.a.clone().addScaledVector(ab, THREE.MathUtils.clamp(t, 0, 1));
         const off = closest.clone().sub(pos);
         if (off.length() > this.radius) continue;
-        return { dir: rev ? s.dir.clone().negate() : s.dir.clone(), toAxis: off, speed: this.speed };
+        return { dir: rev ? s.dir.clone().negate() : s.dir.clone(), toAxis: off, speed: this.speed, seg: i };
       }
       return null;
     };
     const pl = this.game.player;
-    const pf = apply(pl.pos);
+    const pf = apply(pl.pos, this.plSeg ?? -1);
+    this.plSeg = pf ? pf.seg : -1;
     if (pf) pl.funnel = pf;
     for (const c of this.game.cubes) {
       if (this.game.held === c || c.locked) continue;
-      const f = apply(c.pos);
+      const f = apply(c.pos, c.funnelSeg ?? -1);
+      c.funnelSeg = f ? f.seg : -1;
       if (!f) continue;
       c.funnel = true;
       c.body.setGravityScale(0, true);
@@ -401,7 +407,13 @@ export class Sentry extends Cube {
     this.id = 'sentry' + (uid++);
   }
   // Set down after being carried: sentries can't balance on their own and tip over.
-  tumble(dir) { this.body.applyTorqueImpulse({ x: -dir.z * 1.6, y: 0, z: dir.x * 1.6 }, true); }
+  // (horizontal part only: dropping one while looking down must still tip it). The push is scaled
+  // by mass and applied at the top edge, so a sentry set straight down on the floor tips as well.
+  tumble(dir) {
+    const l = Math.hypot(dir.x, dir.z) || 1, x = dir.x / l, z = dir.z / l;
+    const m = this.body.mass(), t = this.body.translation(), top = this.half[1] * 0.9;
+    this.body.applyImpulseAtPoint({ x: x * m * 1.4, y: 0, z: z * m * 1.4 }, { x: t.x, y: t.y + top, z: t.z }, true);
+  }
   knock(dir) { this.body.applyImpulse({ x: dir.x * 8, y: 3, z: dir.z * 8 }, true); this.body.applyTorqueImpulse({ x: 2, y: 0, z: 1 }, true); }
   tick(dt) {
     super.tick(dt);

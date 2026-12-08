@@ -69,7 +69,7 @@ export default {
         // lift
         ['button', [-4, 0, -3], 'liftPlate'],
         ['logic', { op: 'latch', inputs: ['liftPlate'], output: 'liftOn' }],
-        ['platform', { points: [[0, 0.15, -6.5], [0, 7.85, -6.5]], size: [3, 0.3, 3], speed: 1.6, wait: 2.2, requires: 'liftOn' }],
+        ['platform', { points: [[0, -0.14, -6.5], [0, 7.85, -6.5]], size: [3, 0.3, 3], speed: 1.6, wait: 3.0, requires: 'liftOn' }],
         ['decor', 'truss', [-1.7, 6, -5.0], PI / 2, { args: [12], rot: [0, 0, PI / 2] }],
         ['button', [0, 8, -11], 'topPlate'],
         ['door', [0, 8, -14.25], { axis: 'x', requires: ['topPlate'] }],

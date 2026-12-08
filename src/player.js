@@ -179,7 +179,25 @@ export class Player {
     if (this.grounded && this.vel.y <= 0 && !this.inside[0] && !this.inside[1]) this.controller.enableSnapToGround(0.25);
     else this.controller.disableSnapToGround();
     this.controller.computeColliderMovement(this.collider, desired, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.filter());
-    const mv = this.controller.computedMovement();
+    let mv = this.controller.computedMovement();
+    // Edge snag: a capsule resting on a ledge corner inside the controller's skin can be refused all
+    // horizontal motion even though the only contact is underfoot. Retry lifted by the skin height.
+    const hWant = Math.hypot(desired.x, desired.z);
+    if (this.grounded && hWant > 1e-3 && Math.hypot(mv.x, mv.z) < hWant * 0.1) {
+      let support = false, wall = false;
+      for (let k = 0; k < this.controller.numComputedCollisions(); k++) {
+        const c = this.controller.computedCollision(k);
+        if (!c) continue;
+        if (c.normal1.y > 0.7) support = true; else if (Math.abs(c.normal1.y) < 0.5) wall = true;
+      }
+      if (support && !wall) {
+        const lifted = { x: desired.x, y: desired.y + 0.03, z: desired.z };
+        this.controller.computeColliderMovement(this.collider, lifted, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.filter());
+        const m2 = this.controller.computedMovement();
+        if (Math.hypot(m2.x, m2.z) > Math.hypot(mv.x, mv.z) + 1e-4) mv = m2;
+        else this.controller.computeColliderMovement(this.collider, desired, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.filter());
+      }
+    }
     const wasGrounded = this.grounded;
     const fallSpeed = -this.vel.y;
     this.grounded = this.controller.computedGrounded();
@@ -201,6 +219,12 @@ export class Player {
       if (!wasGrounded && fallSpeed > 3) { sfx.land(fallSpeed / 4); this.landDip = Math.min(0.22, fallSpeed * 0.012); }
     }
     this.pos.x += mv.x; this.pos.y += mv.y; this.pos.z += mv.z;
+    // the controller sees the platform's collider one step late; keep the feet on the deck
+    const gp = this.groundPlatform;
+    if (gp?.size) {
+      const top = gp.pos.y + gp.size[1] / 2, minY = top + this.halfHeight + RADIUS + 0.02;
+      if (this.pos.y < minY && Math.abs(this.pos.x - gp.pos.x) < gp.size[0] / 2 + RADIUS && Math.abs(this.pos.z - gp.pos.z) < gp.size[2] / 2 + RADIUS) this.pos.y = minY;
+    }
     this.body.setNextKinematicTranslation(this.pos);
 
     // footsteps + view bob

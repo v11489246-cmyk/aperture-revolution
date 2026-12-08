@@ -20,7 +20,7 @@ async function open(url = 'http://localhost:4173/') {
       fire(i, from, to) { const d = T.aim(from, to); return g.portals.fire(i, V(from), d, d); },
       portals() { return g.portals.portals.map(p => p.placed ? [p.pos.x, p.pos.y, p.pos.z].map(v => +v.toFixed(2)) : null); },
       sig(n) { return !!g.world.signals.get(n); },
-      ent(cls) { return g.world.entities.filter(e => e.constructor.name === cls); },
+      ent(pred) { return g.world.entities.filter(pred); },
       cube(i = 0) { return g.cubes[i]; },
       placeCube(c, pos, yaw = 0) { c.body.setTranslation({ x: pos[0], y: pos[1], z: pos[2] }, true); c.body.setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true); },
       cpos(c) { const p = c.pos; return [p.x, p.y, p.z].map(v => +v.toFixed(2)); },
@@ -29,12 +29,25 @@ async function open(url = 'http://localhost:4173/') {
         for (let k = 0; k < n; k++) {
           const p = g.player.pos, dx = target[0] - p.x, dz = target[2] - p.z;
           if (Math.hypot(dx, dz) < r) return k;
-          g.player.yaw = Math.atan2(-dx, -dz);
-          g.input.down = new Set(['KeyW', ...extra]); g.tick(1 / 60);
+          // turn like a player would (max ~6 rad/s) so a carried object can follow the view
+          const want = Math.atan2(-dx, -dz); let dy = want - g.player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          g.player.yaw += Math.max(-0.1, Math.min(0.1, dy));
+          g.input.down = new Set(Math.abs(dy) < 0.6 ? ['KeyW', ...extra] : extra); g.tick(1 / 60);
         }
         g.input.down = new Set(); return -1;
       },
       chamber() { return g.chamber; },
+      // look straight at a point (yaw/pitch from the eye)
+      lookAt(t) { const e = g.player.eye(); const dx = t[0] - e.x, dy = t[1] - e.y, dz = t[2] - e.z; g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = Math.atan2(dy, Math.hypot(dx, dz)); },
+      // carry the held object over a target and let go (held objects float 1.7 m along the view ray)
+      dropOn(t, from = null) {
+        const d = 1.25; const p = g.player.pos; let dx = p.x - t[0], dz = p.z - t[2]; const L = Math.hypot(dx, dz) || 1;
+        if (from) { dx = from[0]; dz = from[1]; } else { dx /= L; dz /= L; }
+        T.walkTo([t[0] + dx * d, t[1], t[2] + dz * d], 400, 0.15);
+        for (let k = 0; k < 40; k++) { T.lookAt([t[0], t[1] + 0.35, t[2]]); g.input.down = new Set(); g.tick(1 / 60); }
+        g.dropHeld(); T.run(60);
+      },
+      pickup(c) { const p = c.pos; T.lookAt([p.x, p.y, p.z]); g.use(); return g.held === c; },
     };
   });
   return { browser, page, errs, ev: (f, a) => page.evaluate(f, a) };
