@@ -928,8 +928,13 @@ class Game {
     this.sway.multiplyScalar(Math.exp(-dt * 10));
     const pl = this.player, hv = pl.vel ? Math.hypot(pl.vel.x, pl.vel.z) : 0;
     const pose = this.weaponPose = this.weapon.update(dt, { speed: Math.min(1, hv / 6), bob: pl.bob, held: !!this.held, sway: this.sway });
-    this.device.position.set(pose.x, pose.y, pose.z);
-    this.device.rotation.set(pose.rx, pose.ry, pose.rz);
+    // keep the device at the same place on screen whatever the window shape: the pose is authored
+    // for a 16:9-ish window; narrower windows (a tall browser panel, a phone) pull it in towards the
+    // centre, shrink it a little and turn it to face more forward so it never slides off the edge
+    const fit = Math.min(1, this.vmCam.aspect / 1.7);
+    this.device.position.set(pose.x * fit, pose.y * (0.85 + 0.15 * fit), pose.z);
+    this.device.rotation.set(pose.rx, pose.ry * (0.4 + 0.6 * fit), pose.rz);
+    this.device.scale.setScalar(0.72 + 0.28 * fit);
     if (this.barrel) { this.barrel.position.z = -pose.barrel; this.barrel.scale.set(1 + (pose.prong - 1) * 0.2, 1 + (pose.prong - 1) * 0.2, 1); }
     this.coil.material.color.copy(PORTAL_COLORS[this.lastFired]).multiplyScalar(Math.min(2.2, pose.glow));
     const fs = this.flashSprite;
