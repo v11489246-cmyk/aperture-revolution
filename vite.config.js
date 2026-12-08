@@ -1,6 +1,8 @@
 // Relative asset paths so the build runs from any folder or host (including a hosted artifact).
 // The device model is embedded as a lazily loaded base64 chunk ('virtual:device-glb'), because
 // some hosts (such as artifact pages) don't serve .glb files.
+// `vite build --mode single` makes one self-contained bundle in dist-single/ that
+// tools/inline-single.mjs folds into a single offline HTML file (npm run build:single).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -15,4 +17,11 @@ const deviceGlb = {
   },
 };
 
-export default { base: './', plugins: [deviceGlb] };
+export default ({ mode }) => ({
+  base: './',
+  plugins: [deviceGlb],
+  build: mode === 'single'
+    ? { outDir: 'dist-single', cssCodeSplit: false, assetsInlineLimit: Infinity, modulePreload: false,
+        chunkSizeWarningLimit: 8000, rollupOptions: { output: { inlineDynamicImports: true } } }
+    : { chunkSizeWarningLimit: 4000 },
+});

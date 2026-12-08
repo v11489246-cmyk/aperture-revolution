@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "build:single": "vite build --mode single && node tools/inline-single.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.17.3",

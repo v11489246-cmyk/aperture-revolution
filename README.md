@@ -11,7 +11,10 @@ npm install
 npm run dev        # development server
 npm run build      # production build in dist/
 npm run preview    # serve the production build
+npm run build:single   # one offline file: release/aperture-revolution.html
 ```
+
+`release/aperture-revolution.html` is the whole game in a single file (about 3.4 MB). Download it and double-click it to play in Chrome, with no server or install. Progress saves in the browser.
 
 ## Controls
 
