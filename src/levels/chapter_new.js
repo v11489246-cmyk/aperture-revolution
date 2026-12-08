@@ -278,7 +278,10 @@ const logicHall = {
     ['receiver', [6, 0.5, -27.6], [0, 0, 1], 'rL'],
     ['cube', [8, 0.4, 0], { type: 'redirect' }],
     ['dropper', [8, 9.3, 0]],
-    ['door', [0, 0, -28.25], { axis: 'x', requires: ['rL', 'cO'] }],
+    // once the beam has landed the receiver latches, so walking through the beam on the way out
+    // doesn't slam the door
+    ['logic', { op: 'latch', inputs: ['rL'], output: 'rLatched' }],
+    ['door', [0, 0, -28.25], { axis: 'x', requires: ['rLatched', 'cO'] }],
     ['departure', 0, 0, -28, 7],
     ['light', [0, 8.5, -4], 0xdfe8ff, 32, 22], ['light', [0, 8.5, -20], 0xdfe8ff, 30, 22],
     ['lamp', -6, 10, -6, 2.4, 0.5], ['lamp', 6, 10, -6, 2.4, 0.5], ['lamp', 0, 10, -20, 2.4, 0.5],

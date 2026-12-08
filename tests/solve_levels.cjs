@@ -242,6 +242,95 @@ const only = process.argv[2];
     return out;
   });
 
+  // Final boss: all four phases by portal puzzles, the defeat, the ending, credits, post-credits.
+  await run('3-8', async () => {
+    const g = window.__game; await T.load('3-8'); T.reset();
+    const out = {}, b = g.boss;
+    b.passive = true;                                                   // attacks are checked separately below
+    T.walkTo([0, 0, -4], 400, 0.3);
+    out.p1 = b.phase;
+    // phase 1: south panel x -16 -> west panel above the ledge, then the overload switch
+    out.b1 = T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]);
+    out.r1 = T.fire(1, [8, 1.6, -24], [-19.95, 8.0, -24]);
+    T.walkTo([-16, 0, -2.2], 300, 0.2); T.set([-16, 0, -2.2], Math.PI); T.run(10);
+    T.stepUntil(Math.PI, () => g.player.pos.y > 5); T.run(40);
+    out.onLedge = T.p();
+    T.walkTo([-15.9, 6, -21], 300, 0.2); T.lookAt([-17, 7.1, -21]); T.use(); T.run(4);
+    out.p2 = b.phase; out.stun = b.stun > 0;
+    T.walkTo([-11, 0, -21], 300, 0.3); T.run(60);
+    // phase 2: the east laser into the west panel, out of the south panel into strut B
+    out.b2 = T.fire(0, [-12, 1.6, -13], [-19.95, 1.5, -10]);
+    out.r2 = T.fire(1, [12, 1.6, -6], [12, 1.5, -0.05]);
+    T.walkTo([5, 0, -6], 300, 0.3); T.run(20);
+    out.p3 = b.phase;
+    out.laserOff = !T.sig('phase2');
+    // phase 3: the orb down the west side, through the south panel x -10 and the west panel z -34.5
+    out.b3 = T.fire(0, [-6, 1.6, -6], [-10, 1.5, -0.05]);
+    out.r3 = T.fire(1, [-12, 1.6, -30], [-19.95, 1.5, -34.5]);
+    T.walkTo([5, 0, -15], 300, 0.3);
+    T.run(1500, [], () => (b.phase === 4 ? 'stop' : 0));
+    out.p4 = b.phase;
+    out.cell = g.cubes.some(c => c.type === 'cell');
+    out.coreY = +b.pos.y.toFixed(1);
+    // phase 4: up onto the east ledge, carry the cell into the core intake
+    out.b4 = T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]);
+    out.r4 = T.fire(1, [-8, 1.6, -24], [19.95, 8.0, -24]);
+    T.walkTo([-16, 0, -2.2], 300, 0.2); T.set([-16, 0, -2.2], Math.PI); T.run(10);
+    T.stepUntil(Math.PI, () => g.player.pos.y > 5); T.run(40);
+    out.onEast = T.p();
+    const cell = g.cubes.find(c => c.type === 'cell');
+    if (!cell) { out.passed = false; return out; }
+    T.walkTo([16, 6, -24], 300, 0.25);
+    out.heldCell = T.pickup(cell);
+    T.walkTo([11, 0, -21], 400, 0.3); T.run(60);
+    T.dropOn([0, 0, -18]); T.run(20);
+    out.intake = T.sig('coreIntake'); out.state = b.state;
+    out.healthHUD = document.querySelectorAll('#bossbar .pips i.on').length;
+    // defeat: eye dims, lights power down, then the ending dialogue and the credits
+    for (let i = 0; i < 40 && !b.endingStarted; i++) { g.dialogue.skip(); T.run(30); }
+    out.dim = +b.dim.toFixed(2); out.endingStarted = !!b.endingStarted;
+    for (let i = 0; i < 10; i++) { g.dialogue.skip(); await new Promise(r => setTimeout(r, 50)); }
+    await new Promise(r => setTimeout(r, 1500));
+    out.credits = g.state === 'credits' && !document.querySelector('#credits').classList.contains('hidden');
+    out.finished = JSON.parse(localStorage.getItem('ar.save.v2') || '{}').finished;
+    g.uiAction('back');
+    out.postcredits = g.state === 'postcredits' && !document.querySelector('#postcredits').classList.contains('hidden');
+    await new Promise(r => setTimeout(r, 3000));
+    out.pcLine = document.querySelector('#postcredits .line').textContent.slice(0, 30);
+    g.uiAction('postcredits-done');
+    out.passed = out.p1 === 1 && out.p2 === 2 && out.p3 === 3 && out.p4 === 4 && out.intake && out.state === 'defeated'
+      && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
+    return out;
+  });
+
+  // Boss attack mechanics (in live play state): telegraph -> bolt -> damage; stun blocks attacks;
+  // dying resumes at the phase checkpoint with overloaded struts kept.
+  await run('3-8-attacks', async () => {
+    const g = window.__game; await T.load('3-8'); T.reset();
+    const out = {}, b = g.boss;
+    T.walkTo([0, 0, -4], 400, 0.3);
+    g.state = 'playing'; g.input.down = new Set();
+    T.set([0, 0, -12], 0);
+    let charged = false, fired = 0, hp = 100;
+    for (let i = 0; i < 600 && !fired; i++) { g.tick(1 / 60); if (b.charge > 0) charged = true; fired = b.shots; }
+    out.telegraph = charged; out.fired = fired;
+    for (let i = 0; i < 240; i++) { g.tick(1 / 60); hp = Math.min(hp, g.player.health); }
+    out.minHealth = Math.round(hp);
+    // stun: no charge while stunned
+    g.state = 'scripted';
+    b.overload('A');
+    g.state = 'playing';
+    let chargedWhileStunned = false;
+    for (let i = 0; i < 150; i++) { g.tick(1 / 60); if (b.stun > 0 && b.charge > 0) chargedWhileStunned = true; }
+    out.phase = b.phase; out.stunBlocks = !chargedWhileStunned;
+    out.checkpoint = g.checkpoint.pos;
+    await g.killPlayer('test');
+    out.afterDeath = { phase: b.phase, pos: T.p(), cableA: b.cables.A.done };
+    g.state = 'scripted';
+    out.passed = out.telegraph && out.fired > 0 && out.minHealth < 100 && out.phase === 2 && out.stunBlocks && out.afterDeath.phase === 2 && out.afterDeath.cableA;
+    return out;
+  });
+
   console.log(errs.length ? 'ERRORS\n' + errs.join('\n') : 'no page errors');
   console.log(failed || errs.length ? 'LEVELS FAIL' : 'LEVELS PASS');
   await browser.close();

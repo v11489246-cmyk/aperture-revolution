@@ -18,6 +18,7 @@ import { LINES, SPEAKERS, LOG_TEXT } from './story.js';
 import { makeDeviceModel, LaserEmitter } from './props.js';
 import { Input, ACTIONS, bindings, setBinding, resetBindings, labelFor } from './input.js';
 import { WeaponAnimator, makeMuzzleFlash } from './weapon.js';
+import { EyeDisplay } from './companion.js';
 
 const STEP = 1 / 60;
 const $ = (s) => document.querySelector(s);
@@ -402,10 +403,12 @@ class Game {
       case 'settings': this.settingsReturn = this.state === 'paused' ? 'pause' : 'title'; this.syncSettings(); this.show('#settings'); break;
       case 'credits': this.creditsReturn = 'title'; $('#credits-eyebrow').textContent = 'CREDITS'; this.show('#credits'); break;
       case 'back':
+        if (this.state === 'credits' && this.postCreditsPending) { this.postCreditsPending = false; this.postCredits(); break; }
         if (this.settingsReturn === 'pause' && !$('#settings').classList.contains('hidden')) { this.show('#pause'); this.settingsReturn = null; }
         else this.showTitle();
         break;
       case 'reset-save': if (confirm('Erase all saved progress?')) { clearSave(); this.toast('PROGRESS ERASED'); } break;
+      case 'postcredits-done': $('#postcredits').classList.add('hidden'); this.pcEye = null; this.showTitle(); break;
       case 'resume': this.resume(); break;
       case 'checkpoint': this.resume(); this.respawnAtCheckpoint(); break;
       case 'restart': this.resume(); this.loadChamber(this.chamber); break;
@@ -519,7 +522,7 @@ class Game {
     stopLoops();
     if (this.held) this.held = null;
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
-    this.cubes = []; this.receivers = []; this.companion = null;
+    this.cubes = []; this.receivers = []; this.companion = null; this.boss = null;
     const def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);
     // per-area surface materials (cached per theme, shared by every chamber in that area)
@@ -615,9 +618,42 @@ class Game {
       $('#hud').classList.add('hidden');
       $('#credits-eyebrow').textContent = 'THE SURFACE · THANK YOU FOR PLAYING';
       this.show('#credits');
+      this.postCreditsPending = true;
       this.ending = false;
       setTimeout(() => this.fade(0), 300);
     });
+  }
+  // Post-credits: black screen, one dim green eye flickering back on, two lines
+  postCredits() {
+    this.state = 'postcredits';
+    this.show(null);
+    const el = $('#postcredits'), line = el.querySelector('.line');
+    el.classList.remove('hidden', 'done'); line.textContent = '';
+    el.querySelector('canvas')?.remove();
+    const eye = this.pcEye = new EyeDisplay();
+    Object.assign(eye.state, { iris: 'ring', pupil: [2, 1], open: 0.2, bright: 0.05, glitch: 0.5 });
+    el.prepend(eye.canvas);
+    let t = 0, last = performance.now();
+    const loop = (now) => {
+      if (this.pcEye !== eye) return;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+      eye.state.bright = Math.min(0.9, Math.max(0.05, (t - 1.5) * 0.3)) * (Math.random() < 0.06 ? 0.3 : 1);
+      eye.state.open = Math.min(0.75, 0.2 + Math.max(0, t - 2) * 0.12);
+      if (t > 9) { eye.state.iris = 'squint'; eye.state.pupil = [4, 2]; eye.state.glitch = 0.1; }
+      eye.update(dt);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const lines = LINES.post_credits || [];
+    const say = (i) => {
+      if (this.pcEye !== eye) return;
+      if (i >= lines.length) { el.classList.add('done'); return; }
+      const text = String(lines[i]).replace(/^\[\w+\]\s*/, '');
+      line.textContent = text;
+      this.dialogue.speak(text, SPEAKERS.kestrel); this.dialogue.speaking = false;
+      setTimeout(() => say(i + 1), Math.max(3500, text.length * 75));
+    };
+    setTimeout(() => say(0), 2500);
   }
   foundSecret(id) {
     const s = loadSave();
@@ -663,6 +699,7 @@ class Game {
       this.companion.anchor.set(0, 2.6, -15.2);
       this.companion.setBase('hostile');
     }
+    if (id === 'bossBegin') this.boss?.begin();
   }
   flashReticle() {
     const r = $('#reticle'); if (!r) return;
@@ -870,6 +907,7 @@ class Game {
       this.companion.talking = !!talking;
       this.companion.update(dt, this.camera.position);
     }
+    if (this.boss) this.boss.update(dt, this.camera.position);
     if (this.world.flicker) for (const f of this.world.flicker) {
       // broken-ballast flicker: mostly steady, occasional dips
       const n = Math.sin(this.time * 13 + f.seed) * Math.sin(this.time * 3.1 + f.seed * 2);

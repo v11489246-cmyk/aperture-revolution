@@ -220,6 +220,10 @@ export const LINES = {
   c37_done: [B('Fine. Come up to the core chamber, then. I have been dying to show you what I have done with the place.')],
 
   // ================================================================ FINAL BOSS
+  boss_arrive: [
+    D('Subject. This is the core chamber. KESTREL is in the grid. Something has to take it out of it.'),
+    D('There is a checkpoint at the arena mouth. Use it.'),
+  ],
   boss_intro: [
     B('There you are! Welcome to my arena. Big, isn\'t it? I designed it. Last Tuesday.'),
     B('You know, I really did like you. You were the best sidekick I ever had. You were the only sidekick I ever had.'),

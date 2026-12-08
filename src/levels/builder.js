@@ -2,6 +2,7 @@
 // numbers, strings, objects), so a chamber definition is just a list of [method, ...args]
 // operations (see interpreter.js). Coordinates: metres, +Y up; yaw 0 faces -Z.
 import { Companion } from '../companion.js';
+import { BossCore } from '../boss.js';
 import * as THREE from 'three';
 import { Cube, FloorButton, Door, LaserEmitter, LaserReceiver, BridgeEmitter, PurgeField, Hazard, Trigger, Pedestal, ExitLift, Dropper } from '../props.js';
 import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry, LaunchPad } from '../mechanics.js';
@@ -118,6 +119,8 @@ export class Builder {
   switch(pos, signal, opts) { return this.world.addEntity(new PedestalSwitch(this.game, this.world, pos, signal, opts)); }
   launchPad(pos, target, opts) { return this.world.addEntity(new LaunchPad(this.game, this.world, pos, target, opts)); }
   logic(opts) { return this.world.addEntity(new Logic(this.game, this.world, opts)); }
+  // final boss (src/boss.js): one per chamber, reachable as game.boss
+  boss(opts) { return this.world.addEntity(new BossCore(this.game, this.world, opts)); }
   socket(pos, signal) { return this.world.addEntity(new Socket(this.game, this.world, pos, signal)); }
   pedestal(pos) { return this.world.addEntity(new Pedestal(this.game, this.world, pos)); }
   exit(pos) { return this.world.addEntity(new ExitLift(this.game, this.world, pos)); }

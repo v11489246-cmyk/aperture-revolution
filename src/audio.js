@@ -93,6 +93,11 @@ export const sfx = {
   orbCatch() { tone({ f0: 330, f1: 660, dur: 0.4, vol: 0.07 }); tone({ f0: 495, f1: 990, dur: 0.4, vol: 0.05, delay: 0.12 }); },
   sentryAlert() { tone({ type: 'square', f0: 880, f1: 880, dur: 0.08, vol: 0.05, filter: { type: 'lowpass', f: 2000 } }); tone({ type: 'square', f0: 1320, f1: 1320, dur: 0.1, vol: 0.05, delay: 0.1, filter: { type: 'lowpass', f: 2000 } }); },
   sentryShot() { noise({ dur: 0.05, vol: 0.12, f: 2600, q: 1.5 }); },
+  // final boss: rising charge whine, bolt release, strut overload, facility power-down
+  bossCharge() { tone({ type: 'sawtooth', f0: 180, f1: 1400, dur: 0.8, vol: 0.09, filter: { type: 'lowpass', f: 2600 } }); noise({ dur: 0.8, vol: 0.05, f: 600, f1: 4000, q: 2 }); },
+  bossFire() { tone({ type: 'square', f0: 1200, f1: 200, dur: 0.22, vol: 0.09, filter: { type: 'lowpass', f: 3000 } }); noise({ dur: 0.18, vol: 0.1, f: 2400, f1: 600 }); },
+  bossHit() { noise({ dur: 0.9, vol: 0.22, f: 1800, f1: 90, q: 0.7 }); tone({ type: 'sawtooth', f0: 520, f1: 60, dur: 0.9, vol: 0.1, filter: { type: 'lowpass', f: 1500 } }); },
+  powerDown() { tone({ type: 'sawtooth', f0: 240, f1: 18, dur: 5, vol: 0.12, filter: { type: 'lowpass', f: 700 } }); noise({ dur: 4, vol: 0.08, f: 400, f1: 60, q: 0.6 }); },
   sentryDown() { tone({ type: 'triangle', f0: 600, f1: 90, dur: 0.6, vol: 0.06 }); },
   secret() { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, f1: f, dur: 0.25, vol: 0.05, delay: i * 0.09 })); },
   voice(seed = 0, len = 1, robotic = 0) {

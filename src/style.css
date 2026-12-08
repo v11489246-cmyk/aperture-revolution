@@ -112,3 +112,20 @@ input[type=range] { accent-color: #ff4a42; }
 #reticle.invalid .dot { animation: retDot .35s ease-out; }
 @keyframes retInvalid { 0%,100% { transform: translate(-50%, -50%); } 20% { transform: translate(calc(-50% - 4px), -50%); } 40% { transform: translate(calc(-50% + 4px), -50%); } 60% { transform: translate(calc(-50% - 2px), -50%); } 80% { transform: translate(calc(-50% + 2px), -50%); } }
 @keyframes retDot { 0% { fill: #bbb; opacity: 1; r: 4; } 100% { fill: #fff; } }
+
+/* final boss health: four relay struts */
+#bossbar { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .6s; font-size: 12px; letter-spacing: .3em; color: #b9ff9a; text-shadow: 0 1px 6px #000; }
+#bossbar.on { opacity: 1; }
+#bossbar .name { font-size: 15px; letter-spacing: .5em; margin-bottom: 6px; }
+#bossbar .pips { display: flex; gap: 6px; justify-content: center; }
+#bossbar .pips i { width: 70px; height: 9px; border: 1px solid #6dff6a; background: transparent; transition: background .3s; }
+#bossbar .pips i.on { background: #7dff5a; box-shadow: 0 0 10px #5dff4a; }
+#bossbar .phase { margin-top: 6px; font-size: 10px; color: #ff9a8a; }
+
+/* post-credits: a dark room and one dim eye */
+#postcredits { position: fixed; inset: 0; z-index: 30; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+#postcredits.hidden { display: none; }
+#postcredits canvas { width: 160px; height: 160px; image-rendering: pixelated; border-radius: 50%; box-shadow: 0 0 40px #1d5a1a; }
+#postcredits .line { max-width: 640px; min-height: 3em; text-align: center; color: #cfe9c9; font-size: 18px; }
+#postcredits button { opacity: 0; transition: opacity 1s; }
+#postcredits.done button { opacity: 1; }
