@@ -12,7 +12,12 @@
     <!-- In-game HUD -->
     <div id="hud" class="hidden">
       <div id="reticle">
-        <span class="half left"></span><span class="dot"></span><span class="half right"></span>
+        <!-- two split arcs: left = blue aperture, right = red; each fills in once that aperture is open -->
+        <svg viewBox="-20 -20 40 40" width="40" height="40" aria-hidden="true">
+          <path class="half left"  d="M -3.5 -13.5 A 9 14 -18 0 0 1.5 13.8" />
+          <path class="half right" d="M 3.5 13.5 A 9 14 -18 0 0 -1.5 -13.8" />
+          <circle class="dot" cx="0" cy="0" r="1.3" />
+        </svg>
       </div>
       <div id="prompt"></div>
       <div id="subtitle"><span class="speaker"></span><span class="text"></span></div>
@@ -32,14 +37,14 @@
         <nav class="menu">
           <button data-act="continue" id="btn-continue">Continue</button>
           <button data-act="new">New Game</button>
-          <button data-act="chapters">Select Chamber</button>
+          <button data-act="chapters">Chapter Select</button>
           <button data-act="settings">Settings</button>
           <button data-act="credits">Credits</button>
         </nav>
         <div id="chapters" class="panel hidden"></div>
-        <p class="foot">WASD move · Mouse look · Space jump · Ctrl/C crouch · LMB/RMB (or Q/F) portals · E use · R reset · Esc pause</p>
+        <p class="foot">WASD move · Shift sprint · Space jump · Ctrl/C crouch · LMB/RMB (or Q/F) apertures · E use · Z/X or wheel rotate held · R reset · Esc pause · all keys rebindable in Settings</p>
       </div>
-      <div class="title-art"><div class="ring blue"></div><div class="ring orange"></div></div>
+      <div class="title-art"><div class="ring blue"></div><div class="ring red"></div></div>
     </div>
 
     <!-- Pause menu -->
@@ -54,6 +59,8 @@
           <button data-act="settings">Settings</button>
           <button data-act="quit">Quit to Title</button>
         </nav>
+        <div class="eyebrow" style="margin-top:14px">SAVE SLOTS</div>
+        <div id="slots"></div>
       </div>
     </div>
 
@@ -72,12 +79,25 @@
           <label>Master volume <output></output><input type="range" name="masterVolume" min="0" max="1" step="0.05"></label>
           <label>Effects volume <output></output><input type="range" name="sfxVolume" min="0" max="1" step="0.05"></label>
           <label>Ambience volume <output></output><input type="range" name="ambienceVolume" min="0" max="1" step="0.05"></label>
+          <label>Music volume <output></output><input type="range" name="musicVolume" min="0" max="1" step="0.05"></label>
+          <label>Voice speed <output></output><input type="range" name="voiceRate" min="0.6" max="1.6" step="0.05"></label>
+          <label class="check"><input type="checkbox" name="voice"> Synthesized voices (placeholder)</label>
+          <label>Subtitle size
+            <select name="subtitleSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
+          </label>
+          <label>Device model
+            <select name="deviceModel"><option value="supplied">Supplied model</option><option value="original">Original rig</option></select>
+            <small style="grid-column:1/3;color:#6d7f8a">Applies after reloading the page.</small>
+          </label>
           <label class="check"><input type="checkbox" name="subtitles"> Subtitles</label>
           <label class="check"><input type="checkbox" name="viewBob"> View bobbing</label>
           <label class="check"><input type="checkbox" name="showFps"> Show FPS</label>
         </form>
+        <div class="eyebrow" style="margin-top:12px">CONTROLS <small id="bind-capture" style="color:#ffb347"></small></div>
+        <div id="bindings"></div>
         <nav class="menu row">
           <button data-act="back">Back</button>
+          <button data-act="reset-binds">Reset Controls</button>
           <button data-act="reset-save" class="danger">Erase Progress</button>
         </nav>
       </div>
@@ -89,9 +109,19 @@
         <div class="eyebrow" id="credits-eyebrow">CREDITS</div>
         <h2>Aperture Revolution</h2>
         <p>An original first-person portal puzzle game made with Three.js, Rapier and Vite.</p>
-        <p>Story, chambers, textures and sound are original and generated procedurally in the browser. The game is inspired by the portal puzzle genre and uses no assets, code, recordings or dialogue from any commercial game.</p>
+        <p>Story, characters, chambers, textures, music and sound are original and generated procedurally in the browser. No code, recordings or dialogue from any commercial game are used.</p>
+        <p class="small">Device model: "Portal Gun.STEP" (SolidWorks export, author credited as "ION", 2011), supplied by the project owner and converted to glTF. Third-party asset; no licence is stated in the file. Select "Original rig" in Settings to use the project's own design.</p>
         <p class="small">Three.js (MIT) · Rapier physics (Apache-2.0) · Vite (MIT)</p>
         <nav class="menu"><button data-act="back">Back</button></nav>
+      </div>
+    </div>
+
+    <!-- Archive logs -->
+    <div id="logs" class="screen hidden">
+      <div class="panel-box wide">
+        <div class="eyebrow">ARCHIVE LOGS</div>
+        <div id="logs-list"></div>
+        <nav class="menu"><button data-act="logs-back">Back</button></nav>
       </div>
     </div>
 

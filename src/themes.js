@@ -2,8 +2,8 @@
 // surface textures, fog, light colours, ambient particles, flicker and music mood.
 export const THEMES = {
   clean: {
-    label: 'Test Track', fog: [0x1b232a, 16, 52], sky: 0xe6eef4, ground: 0x93a5b1, hemi: 1.9,
-    key: 0xfff2e0, keyI: 1.1, lamp: 0xdfe8ff, particles: null, flicker: 0, music: 'calm',
+    label: 'Test Track', fog: [0x20282e, 22, 70], sky: 0xf2f6fa, ground: 0x7d8a93, hemi: 2.1,
+    key: 0xf4f8ff, keyI: 1.3, lamp: 0xe8f0ff, particles: null, flicker: 0, music: 'calm',
   },
   old: {
     label: 'Old Testing Wing', fog: [0x2a2418, 12, 44], sky: 0xf2e2c0, ground: 0x6d6250, hemi: 1.6,
@@ -22,7 +22,7 @@ export const THEMES = {
     key: 0xff9e5c, keyI: 0.9, lamp: 0xffa060, particles: 'embers', flicker: 0.1, music: 'industrial',
   },
   experimental: {
-    label: 'Experimental Annex', fog: [0x0f1724, 14, 56], sky: 0xd8ecff, ground: 0x2e3f5a, hemi: 1.8,
+    label: 'Experimental Annex', fog: [0x121a26, 18, 64], sky: 0xe4f1ff, ground: 0x34465f, hemi: 2.0,
     key: 0xcfe6ff, keyI: 1.1, lamp: 0xbfe2ff, particles: 'motes', flicker: 0, music: 'tense',
   },
   finale: {

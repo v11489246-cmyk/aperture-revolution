@@ -1,0 +1,23 @@
+// Level interpreter: turns a chamber definition (plain data) into a live chamber.
+//
+// A chamber definition looks like:
+//   { id: '2-1', name: 'Momentum', theme: 'damaged', gun: true,
+//     spawn: { pos: [x,y,z], yaw }          // optional if an 'arrival' op provides one
+//     ops: [ ['hall', {...}], ['cube', [x,y,z], { type: 'redirect' }], ['on', min, max, { say: 'key' }], ... ] }
+//
+// Each op is [builderMethod, ...args]; see builder.js for the vocabulary. Adding a chamber is
+// adding data to a chapter file - no engine changes. Unknown ops raise a descriptive error.
+import { Builder } from './builder.js';
+
+export function buildChamber(game, world, def) {
+  const b = new Builder(game, world, def);
+  let spawn = def.spawn || null;
+  def.ops.forEach((op, i) => {
+    const [name, ...args] = op;
+    if (typeof b[name] !== 'function') throw new Error(`Chamber ${def.id}: unknown op "${name}" at index ${i}`);
+    const r = b[name](...args);
+    if (name === 'arrival' && !spawn) spawn = r;
+  });
+  if (!spawn) throw new Error(`Chamber ${def.id}: no spawn point`);
+  return { spawn, gun: def.gun !== false };
+}

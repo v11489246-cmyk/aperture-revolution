@@ -392,7 +392,7 @@ export class Socket {
 export class Sentry extends Cube {
   constructor(game, world, pos, o = {}) {
     super(game, world, pos, { ...o, type: 'sentry' });
-    this.state = 'idle'; this.lock = 0; this.disabled = false;
+    this.state = 'idle'; this.lock = 0; this.disabled = false; this.signal = o.signal || null;
     const M = new THREE.LineBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0.7 });
     this.sight = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, 1)]), M);
     this.sight.userData.ownMaterial = true;
@@ -400,6 +400,8 @@ export class Sentry extends Cube {
     world.scene.add(this.sight);
     this.id = 'sentry' + (uid++);
   }
+  // Set down after being carried: sentries can't balance on their own and tip over.
+  tumble(dir) { this.body.applyTorqueImpulse({ x: -dir.z * 1.6, y: 0, z: dir.x * 1.6 }, true); }
   knock(dir) { this.body.applyImpulse({ x: dir.x * 8, y: 3, z: dir.z * 8 }, true); this.body.applyTorqueImpulse({ x: 2, y: 0, z: 1 }, true); }
   tick(dt) {
     super.tick(dt);
@@ -410,6 +412,7 @@ export class Sentry extends Cube {
       this.disabled = true; this.state = 'off'; sfx.sentryDown(); this.game.events?.('sentryDown');
     }
     if (upright && this.disabled && up.y > 0.95) this.disabled = false; // set back upright: reactivates
+    if (this.signal) this.world.signals.set(this.signal, this.disabled);
     const lens = this.mesh.userData.lens;
     if (this.disabled || this.game.held === this || this.dissolving > 0 || this.game.state !== 'playing') {
       this.state = 'idle'; this.lock = 0; this.sight.visible = false;
@@ -435,7 +438,7 @@ export class Sentry extends Cube {
       this.sight.visible = true;
       this.sight.material.opacity = this.state === 'fire' ? 1 : 0.35 + Math.sin(this.lock * 30) * 0.2;
       if (this.state === 'fire') {
-        this.game.damagePlayer(42 * dt, 'sentry');
+        this.game.damagePlayer(80 * dt, 'sentry');
         if (Math.random() < dt * 14) sfx.sentryShot();
       }
     } else {

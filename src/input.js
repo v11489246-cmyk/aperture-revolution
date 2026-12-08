@@ -11,7 +11,7 @@ export const ACTIONS = [
   ['crouch', 'Crouch', ['ControlLeft', 'KeyC']],
   ['sprint', 'Sprint', ['ShiftLeft', 'ShiftRight']],
   ['portal0', 'Blue portal', ['Mouse0', 'KeyQ']],
-  ['portal1', 'Orange portal', ['Mouse2', 'KeyF']],
+  ['portal1', 'Red portal', ['Mouse2', 'KeyF']],
   ['use', 'Use / pick up', ['KeyE', '']],
   ['rotL', 'Rotate held object left', ['KeyZ', 'WheelUp']],
   ['rotR', 'Rotate held object right', ['KeyX', 'WheelDown']],

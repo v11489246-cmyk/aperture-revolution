@@ -584,7 +584,8 @@ export class ExitLift {
 
 // Cube dispenser tube on the ceiling (visual) + respawn point for its cube.
 export class Dropper {
-  constructor(game, world, pos) {
+  constructor(game, world, pos, opts = {}) {
+    if (opts.visual === false) return;
     const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.2, 16, 1, true), game.materials.glass);
     tube.position.set(pos[0], pos[1], pos[2]);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.3, 16), game.materials.trim);

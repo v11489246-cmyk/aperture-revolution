@@ -162,8 +162,9 @@ export class Player {
     if (this.funnel) {
       // inside a gravity conduit: drift along its axis, pulled towards the centre line, no gravity
       const f = this.funnel;
-      const target = f.dir.clone().multiplyScalar(f.speed).add(f.toAxis.multiplyScalar(4));
-      target.addScaledVector(wish, wishSpeed * 0.3);
+      // centring pull is gentle enough that steering (or jumping) out of the beam always works
+      const target = f.dir.clone().multiplyScalar(f.speed).add(f.toAxis.multiplyScalar(2));
+      target.addScaledVector(wish, wishSpeed * 0.8);
       this.vel.lerp(target, 1 - Math.exp(-dt * 4));
       this.grounded = false;
     } else {

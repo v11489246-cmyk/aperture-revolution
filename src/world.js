@@ -96,7 +96,7 @@ export class GameWorld {
   dispose() {
     this.scene.traverse(o => {
       if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose();
-      if (o.material && o.userData.ownMaterial) [].concat(o.material).forEach(m => m.dispose());
+      if (o.material && o.userData.ownMaterial) [].concat(o.material).forEach(m => { if (m.userData.ownMap) m.map?.dispose(); m.dispose(); });
     });
     this.entities.forEach(e => e.dispose?.());
     this.physics.free();

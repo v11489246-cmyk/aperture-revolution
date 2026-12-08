@@ -2,42 +2,72 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
-import { settings, saveSettings, quality, loadSave, writeSave, clearSave } from './settings.js';
-import { initAudio, sfx, stopLoops, setListener } from './audio.js';
-import { makeTextures } from './textures.js';
+import { settings, saveSettings, quality, loadSave, writeSave, clearSave, readSlots, writeSlot, loadSlot } from './settings.js';
+import { initAudio, sfx, stopLoops, setListener, setMusic } from './audio.js';
+import { makeTextures, themeTextures } from './textures.js';
+import { theme as themeDef } from './themes.js';
+import { AmbientParticles } from './fx.js';
+import { animateModels } from './assets/models.js';
 import { GameWorld, makeMaterials } from './world.js';
 import { PortalSystem, PORTAL_COLORS, PW, PH } from './portals.js';
 import { Player } from './player.js';
-import { Builder, CHAMBERS } from './levels.js';
-import { LINES, SPEAKER, CHAMBER_NAMES } from './story.js';
+import { CHAMBERS, CHAPTERS, SECRET_IDS, LOG_IDS } from './levels/index.js';
+import { buildChamber } from './levels/interpreter.js';
+import { LINES, SPEAKERS, LOG_TEXT } from './story.js';
 import { makeDeviceModel, LaserEmitter } from './props.js';
-import { Input } from './input.js';
+import { Input, ACTIONS, bindings, setBinding, resetBindings, labelFor } from './input.js';
 
 const STEP = 1 / 60;
 const $ = (s) => document.querySelector(s);
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 
+// Subtitled dialogue queue. Lines are strings (LANTERN) or [speakerId, text]. Voices are placeholders:
+// the Web Speech API reads the line when available and enabled, otherwise tonal blips play.
 class Dialogue {
-  constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.played = new Set(); this.el = $('#subtitle'); }
+  constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.el = $('#subtitle'); }
   play(key, onDone) {
     const lines = LINES[key];
-    if (!lines) return;
-    lines.forEach((text, i) => this.queue.push({ text, key, done: i === lines.length - 1 ? onDone : null }));
+    if (!lines) { onDone?.(); return; }
+    lines.forEach((l, i) => {
+      const [who, text] = Array.isArray(l) ? l : ['lantern', l];
+      this.queue.push({ text, who, key, done: i === lines.length - 1 ? onDone : null });
+    });
     if (!this.current) this.next();
   }
   next() {
     if (this.current?.done) this.current.done();
+    if (this.current) this.stopVoice();
     this.current = this.queue.shift() || null;
     if (!this.current) { this.el.classList.remove('on'); return; }
-    this.timer = Math.max(2.6, this.current.text.length * 0.058);
-    this.el.querySelector('.speaker').textContent = SPEAKER;
+    const sp = SPEAKERS[this.current.who] || SPEAKERS.lantern;
+    this.timer = Math.max(2.6, this.current.text.length * 0.058) / Math.max(0.5, settings.voiceRate || 1);
+    const name = this.el.querySelector('.speaker');
+    name.textContent = sp.name; name.style.color = sp.color;
     this.el.querySelector('.text').textContent = this.current.text;
+    this.el.dataset.size = settings.subtitleSize || 'medium';
     this.el.classList.toggle('on', settings.subtitles);
-    sfx.voice(this.current.text.length, this.current.text.length / 40);
+    this.speak(this.current.text, sp);
   }
+  speak(text, sp) {
+    const synth = window.speechSynthesis;
+    if (settings.voice && synth && window.SpeechSynthesisUtterance) {
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.pitch = sp.pitch; u.rate = sp.rate * (settings.voiceRate || 1);
+        u.volume = settings.masterVolume * (settings.sfxVolume ?? 1);
+        synth.speak(u);
+        // speech usually runs longer than the reading timer: hold the line until it ends
+        this.timer = Math.max(this.timer, 1.5);
+        u.onend = () => { if (this.current && this.current.text === text) this.timer = Math.min(this.timer, 0.6); };
+        return;
+      } catch { /* fall back to blips */ }
+    }
+    sfx.voice(text.length, text.length / 40);
+  }
+  stopVoice() { try { window.speechSynthesis?.cancel(); } catch {} }
   update(dt) { if (this.current && (this.timer -= dt) <= 0) this.next(); }
   skip() { if (this.current) this.next(); }
-  clear() { this.queue = []; this.current = null; this.el.classList.remove('on'); }
+  clear() { this.stopVoice(); this.queue = []; this.current = null; this.el.classList.remove('on'); }
 }
 
 class Effects {
@@ -165,12 +195,21 @@ class Game {
     this.vmCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 10);
     this.vmScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2));
     const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(1, 2, 1); this.vmScene.add(d);
-    this.device = makeDeviceModel();
-    this.device.scale.setScalar(0.75);
+    // this.device is a wrapper the viewmodel animation moves; its child is either the procedural
+    // rig (fallback, always available immediately) or the user-supplied device model once loaded.
+    this.device = new THREE.Group();
     this.device.position.set(0.24, -0.22, -0.5);
-    this.device.rotation.y = 0.06;
-    this.coil = this.device.getObjectByName('coil');
     this.vmScene.add(this.device);
+    const rig = makeDeviceModel();
+    rig.scale.setScalar(0.75); rig.rotation.y = 0.06;
+    this.device.add(rig);
+    this.coil = rig.getObjectByName('coil');
+    if (settings.deviceModel !== 'original') loadDeviceModel().then(m => {
+      if (!m) return;
+      this.device.remove(rig);
+      this.device.add(m.root);
+      this.coil = { material: m.glow };
+    });
     this.sway = new THREE.Vector2();
   }
 
@@ -180,7 +219,7 @@ class Game {
     const inp = this.input;
     const gameKeys = new Set(['Space', 'ControlLeft', 'ControlRight', 'ShiftLeft', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Tab']);
     document.addEventListener('keydown', (e) => {
-      if (inp.capture) { e.preventDefault(); if (e.code !== 'Escape') inp.press(e.code); else inp.capture = null; return; }
+      if (inp.capture) { e.preventDefault(); if (e.code !== 'Escape') inp.press(e.code); else { inp.capture = null; $('#bind-capture').textContent = ''; this.renderBindings(); } return; }
       if (this.state === 'paused' && (e.code === 'KeyP' || e.code === 'Escape') && $('#settings').classList.contains('hidden') && !e.repeat) { this.resume(); return; }
       if (this.state !== 'playing') return;
       if (gameKeys.has(e.code) || e.ctrlKey) e.preventDefault();
@@ -196,7 +235,7 @@ class Game {
       this.sway.x += mx * 0.0004; this.sway.y += my * 0.0004;
     });
     document.addEventListener('mousedown', (e) => {
-      if (inp.capture && e.target.closest('#bind-capture, .bind')) { e.preventDefault(); inp.press('Mouse' + e.button); return; }
+      if (inp.capture && e.target.closest('#settings')) { e.preventDefault(); inp.press('Mouse' + e.button); return; }
       if (this.state !== 'playing' || e.target !== canvas) return;
       if (document.pointerLockElement !== canvas) { this.lockPointer(); return; }
       inp.press('Mouse' + e.button);
@@ -259,7 +298,7 @@ class Game {
         if (out) out.textContent = el.name === 'fov' ? settings.fov + '°' : (+settings[el.name]).toFixed(2);
       }
     };
-    this.syncSettings = sync;
+    this.syncSettings = () => { sync(); this.renderBindings(); };
     form.addEventListener('input', (e) => {
       const el = e.target;
       settings[el.name] = el.type === 'checkbox' ? el.checked : (el.type === 'range' ? +el.value : el.value);
@@ -288,10 +327,34 @@ class Game {
       case 'checkpoint': this.resume(); this.respawnAtCheckpoint(); break;
       case 'restart': this.resume(); this.loadChamber(this.chamber); break;
       case 'quit': this.quitToTitle(); break;
+      case 'reset-binds': resetBindings(); this.renderBindings(); break;
+      case 'bind': this.captureBinding(el.dataset.action, +el.dataset.slot, el); break;
+      case 'save-slot': this.saveToSlot(+el.dataset.index); break;
+      case 'load-slot': this.loadFromSlot(+el.dataset.index); break;
+      case 'logs': this.showLogs(); break;
+      case 'logs-back': this.show('#title'); $('#chapters').classList.remove('hidden'); break;
     }
   }
+  renderBindings() {
+    const b = bindings();
+    $('#bindings').innerHTML = ACTIONS.map(([id, label]) => `<div class="bind-row"><span>${label}</span>` +
+      [0, 1].map(k => `<button type="button" class="bind" data-act="bind" data-action="${id}" data-slot="${k}">${labelFor(b[id][k])}</button>`).join('') + '</div>').join('');
+  }
+  captureBinding(action, slot, el) {
+    el.classList.add('listening'); el.textContent = 'press…';
+    $('#bind-capture').textContent = 'Press a key, mouse button or wheel · Esc cancels';
+    this.input.capture = (code) => { setBinding(action, slot, code); $('#bind-capture').textContent = ''; this.renderBindings(); };
+  }
   show(sel) {
-    for (const s of ['#title', '#pause', '#settings', '#credits']) $(s).classList.toggle('hidden', s !== sel);
+    for (const s of ['#title', '#pause', '#settings', '#credits', '#logs']) $(s)?.classList.toggle('hidden', s !== sel);
+  }
+  showLogs() {
+    const s = loadSave();
+    const found = new Set(s?.logs || []);
+    $('#logs-list').innerHTML = LOG_IDS.map((id, i) => found.has(id)
+      ? `<article><h3>${LOG_TEXT[id]?.title || id}</h3>${(LINES[id] || []).map(t => `<p>${t}</p>`).join('')}</article>`
+      : `<article class="locked"><h3>LOG ${i + 1} — NOT RECOVERED</h3></article>`).join('');
+    this.show('#logs');
   }
   showTitle() {
     this.state = 'title';
@@ -306,8 +369,17 @@ class Game {
   renderChapters() {
     const s = loadSave();
     const unlocked = s ? s.unlocked : 0;
-    $('#chapters').innerHTML = CHAMBER_NAMES.map((n, i) =>
-      `<button data-act="chapter" data-index="${i}" ${i > unlocked ? 'disabled' : ''}><b>${String(i + 1).padStart(2, '0')}</b>${i > unlocked ? 'LOCKED' : n}</button>`).join('');
+    $('#chapters').innerHTML = CHAPTERS.map(ch => {
+      const items = ch.chambers.map(c => {
+        const i = c.number - 1, locked = i > unlocked;
+        return `<button data-act="chapter" data-index="${i}" ${locked ? 'disabled' : ''}><b>${c.id}</b>${locked ? 'LOCKED' : c.name}</button>`;
+      }).join('');
+      return `<div class="chapter-group"><div class="chapter-title">CHAPTER ${ch.id} · ${ch.title.toUpperCase()}</div>${items}</div>`;
+    }).join('') + this.extrasSummary(s);
+  }
+  extrasSummary(s) {
+    const secrets = s ? s.secrets.length : 0, logs = s ? s.logs.length : 0;
+    return `<div class="extras-line">SECRETS ${secrets} / ${SECRET_IDS.length} · ARCHIVE LOGS ${logs} / ${LOG_IDS.length}${logs ? ' · <button data-act="logs">READ LOGS</button>' : ''}</div>`;
   }
   toast(text) {
     const t = $('#toast'); t.textContent = text; t.classList.add('on');
@@ -330,7 +402,9 @@ class Game {
   pause() {
     if (this.state !== 'playing') return;
     this.state = 'paused';
-    $('#pause-chamber').textContent = `${String(this.chamber + 1).padStart(2, '0')} · ${CHAMBER_NAMES[this.chamber]}`;
+    const d = CHAMBERS[this.chamber];
+    $('#pause-chamber').textContent = `CHAPTER ${d.chapter} · ${d.chapterTitle.toUpperCase()} — ${d.id} ${d.name}`;
+    this.renderSlots();
     this.show('#pause');
     this.input.clear();
   }
@@ -353,15 +427,18 @@ class Game {
     this.dialogue.clear();
     stopLoops();
     if (this.held) this.held = null;
-    if (this.world) { this.player.detach(); this.world.dispose(); }
+    if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
     this.cubes = []; this.receivers = [];
     const def = CHAMBERS[index];
+    const th = this.themeDef = themeDef(def.theme);
+    // per-area surface materials (cached per theme, shared by every chamber in that area)
+    this.materials = this.themeMaterials(def.theme);
     const world = this.world = new GameWorld(RAPIER, this.textures, this.materials);
     const scene = world.scene;
-    scene.background = new THREE.Color(def.fog[0]);
-    scene.fog = new THREE.Fog(def.fog[0], def.fog[1], def.fog[2]);
-    scene.add(new THREE.HemisphereLight(0xe6eef4, def.ambient, 1.9));
-    const key = this.keyLight = new THREE.DirectionalLight(0xfff2e0, 1.1);
+    scene.background = new THREE.Color(th.fog[0]);
+    scene.fog = new THREE.Fog(th.fog[0], th.fog[1], th.fog[2]);
+    scene.add(new THREE.HemisphereLight(th.sky, th.ground, th.hemi));
+    const key = this.keyLight = new THREE.DirectionalLight(th.key, th.keyI);
     key.position.set(-6, 14, 8);
     key.castShadow = quality().shadows;
     key.shadow.mapSize.set(1024, 1024);
@@ -369,9 +446,17 @@ class Game {
     scene.add(key, key.target);
     this.portals.attach(world);
     this.player.hasGun = false;
-    const res = def.build(new Builder(this, world));
+    let res;
+    try {
+      res = buildChamber(this, world, def);
+    } catch (err) {
+      console.error(err);
+      this.state = 'title'; this.showTitle(); this.toast('CHAMBER FAILED TO LOAD');
+      return;
+    }
     world.finalize();
     world.entities.sort((a, b) => (b instanceof LaserEmitter) - (a instanceof LaserEmitter));
+    if (th.particles) { this.particles = new AmbientParticles(th.particles, quality()); scene.add(this.particles.points); }
     this.chamber = index;
     this.spawn = res.spawn;
     this.checkpoint = checkpoint || res.spawn;
@@ -379,6 +464,7 @@ class Game {
     this.player.hasGun = res.gun;
     this.hurtLevel = 0;
     writeSave({ chamber: index, checkpoint: checkpoint || null });
+    setMusic(th.music);
     $('#hud').classList.remove('hidden');
     $('#reticle').classList.toggle('nogun', !this.player.hasGun);
     this.acc = 0;
@@ -388,11 +474,22 @@ class Game {
     this.renderer.compile(scene, this.camera);
     await this.fade(0);
     this.showCard();
+    if (def.intro && !checkpoint) this.dialogue.play(def.intro);
+  }
+  themeMaterials(name) {
+    this.themeMats ||= {};
+    if (!this.themeMats[name]) {
+      const m = makeMaterials(themeTextures(name, this.textures));
+      for (const mat of Object.values(m)) mat.userData.shared = true;
+      this.themeMats[name] = m;
+    }
+    return this.themeMats[name];
   }
   showCard() {
     const c = $('#card');
-    c.querySelector('.num').textContent = String(this.chamber + 1).padStart(2, '0') + ' / ' + String(CHAMBERS.length).padStart(2, '0');
-    c.querySelector('.name').textContent = CHAMBER_NAMES[this.chamber].toUpperCase();
+    const d = CHAMBERS[this.chamber];
+    c.querySelector('.num').textContent = `CHAPTER ${d.chapter} · ${d.chapterTitle.toUpperCase()} · ${d.id}`;
+    c.querySelector('.name').textContent = d.name.toUpperCase();
     c.classList.add('on');
     clearTimeout(this.cardTimer); this.cardTimer = setTimeout(() => c.classList.remove('on'), 3500);
   }
@@ -425,6 +522,42 @@ class Game {
       this.ending = false;
       setTimeout(() => this.fade(0), 300);
     });
+  }
+  foundSecret(id) {
+    const s = loadSave();
+    if (s?.secrets.includes(id)) return;
+    writeSave({ chamber: this.chamber, secrets: [id] });
+    sfx.secret();
+    const n = loadSave().secrets.length;
+    this.toast(`SECRET FOUND · ${n} / ${SECRET_IDS.length}`);
+  }
+  foundLog(id) {
+    writeSave({ chamber: this.chamber, logs: [id] });
+    sfx.secret();
+    const n = loadSave().logs.length;
+    this.toast(`ARCHIVE LOG RECOVERED · ${n} / ${LOG_IDS.length}`);
+    this.dialogue.play(id);
+  }
+  // manual save slots
+  renderSlots() {
+    const el = $('#slots'); if (!el) return;
+    const slots = readSlots();
+    el.innerHTML = slots.map((sl, i) => {
+      const label = sl ? `${CHAMBERS[sl.chamber]?.id ?? '?'} ${CHAMBERS[sl.chamber]?.name ?? ''} · ${new Date(sl.savedAt).toLocaleString()}` : 'EMPTY';
+      return `<div class="slot"><span>SLOT ${i + 1} — ${label}</span><button data-act="save-slot" data-index="${i}">SAVE</button><button data-act="load-slot" data-index="${i}" ${sl ? '' : 'disabled'}>LOAD</button></div>`;
+    }).join('');
+  }
+  saveToSlot(i) {
+    const s = loadSave() || {};
+    writeSlot(i, { ...s, chamber: this.chamber, checkpoint: this.checkpoint === this.spawn ? null : this.checkpoint });
+    this.renderSlots(); this.toast(`SAVED TO SLOT ${i + 1}`);
+  }
+  async loadFromSlot(i) {
+    const s = loadSlot(i);
+    if (!s) return;
+    this.show(null);
+    await this.loadChamber(s.chamber, s.checkpoint);
+    this.lockPointer();
   }
   giveGun() {
     this.player.hasGun = true;
@@ -500,6 +633,7 @@ class Game {
     if (!c) return;
     this.held = null;
     c.body.setGravityScale(1, true);
+    if (c.tumble) c.tumble(this.player.forward());
     const lv = c.body.linvel();
     const max = 6, sp = Math.hypot(lv.x, lv.y, lv.z);
     if (sp > max) c.body.setLinvel({ x: lv.x / sp * max, y: lv.y / sp * max, z: lv.z / sp * max }, true);
@@ -601,6 +735,14 @@ class Game {
     setListener(this.camera.position, _v.set(0, 0, -1).applyQuaternion(this.camera.quaternion), new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion));
     this.portals.update(dt);
     this.effects.update(dt);
+    this.time = (this.time || 0) + dt;
+    if (this.particles) this.particles.update(dt, this.camera);
+    if (this.world.animated?.length) animateModels(this.world.animated, dt, this.time, this.camera.position);
+    if (this.world.flicker) for (const f of this.world.flicker) {
+      // broken-ballast flicker: mostly steady, occasional dips
+      const n = Math.sin(this.time * 13 + f.seed) * Math.sin(this.time * 3.1 + f.seed * 2);
+      f.l.intensity = f.base * (n > 1 - f.amount ? 0.35 + Math.random() * 0.3 : 1);
+    }
     for (const c of this.cubes) c.render();
     // HUD
     const halves = document.querySelectorAll('#reticle .half');
@@ -641,6 +783,58 @@ class Game {
     if (p.textContent !== text) p.textContent = text;
   }
 }
+
+// Loads the supplied device model (public/models/device.glb, converted from the STEP file in
+// tools/convert-device.py). Parts are coloured by role; the core glows in the last portal colour.
+async function loadDeviceModel() {
+  try {
+    const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/device.glb');
+    const white = new THREE.MeshLambertMaterial({ color: 0xeceeee });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x2a3034 });
+    const grey = new THREE.MeshLambertMaterial({ color: 0x8c949a });
+    const glow = new THREE.MeshBasicMaterial({ color: 0x5cc8ff });
+    const debug = location.search.includes('deviceparts');
+    // merge the CAD parts per material role: 29 parts become 4 draw calls
+    const byRole = {};
+    let k = 0;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      for (const name of Object.keys(geo.attributes)) if (name !== 'position') geo.deleteAttribute(name);
+      geo.computeVertexNormals();
+      const role = debug ? 'dbg' + k++ : (DEVICE_PART_ROLES[o.name] || 'dark');
+      (byRole[role] ||= []).push(geo);
+    });
+    const { mergeGeometries } = await import('three/examples/jsm/utils/BufferGeometryUtils.js');
+    const model = new THREE.Group();
+    for (const [role, geos] of Object.entries(byRole)) {
+      const mat = role.startsWith('dbg') ? new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL((+role.slice(3) * 0.137) % 1, 0.8, 0.5) })
+        : role === 'white' ? white : role === 'glow' ? glow : role === 'grey' ? grey : dark;
+      const mesh = new THREE.Mesh(geos.length > 1 ? mergeGeometries(geos) : geos[0], mat);
+      mesh.frustumCulled = false; mesh.name = role;
+      model.add(mesh);
+    }
+    gltf.scene = model;
+    const root = new THREE.Group();
+    // the CAD model's emitter faces +Z; turn it to face the view direction (-Z)
+    gltf.scene.rotation.y = Math.PI;
+    gltf.scene.scale.setScalar(0.52);
+    gltf.scene.position.set(0.02, 0.06, -0.06);
+    root.add(gltf.scene);
+    return { root, glow };
+  } catch (err) {
+    console.warn('Device model unavailable, using the built-in rig', err);
+    return null;
+  }
+}
+// Part roles for the supplied model (part numbers are the STEP solids in file order).
+const DEVICE_PART_ROLES = {
+  part5: 'white', part6: 'white', part7: 'white', part11: 'white',
+  part10: 'grey', part3: 'grey', part4: 'grey', part8: 'grey', part9: 'grey', part14: 'grey', part20: 'grey', part26: 'grey',
+  part1: 'glow', part2: 'glow',
+};
 
 function makeBridgeTexture() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 64;

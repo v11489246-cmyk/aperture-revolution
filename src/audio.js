@@ -1,7 +1,7 @@
 // Procedurally synthesised sound effects and ambience (WebAudio, no sample files).
 import { settings, onSettingsChange } from './settings.js';
 
-let ctx = null, master, sfxBus, ambBus, noiseBuf;
+let ctx = null, master, sfxBus, ambBus, musicBus, noiseBuf;
 const loops = new Map();
 
 export function initAudio() {
@@ -12,18 +12,21 @@ export function initAudio() {
   master = ctx.createGain();
   sfxBus = ctx.createGain();
   ambBus = ctx.createGain();
-  sfxBus.connect(master); ambBus.connect(master); master.connect(ctx.destination);
+  musicBus = ctx.createGain();
+  sfxBus.connect(master); ambBus.connect(master); musicBus.connect(master); master.connect(ctx.destination);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   applyVolumes();
   startAmbience();
+  if (pendingMood) setMusic(pendingMood);
 }
 function applyVolumes() {
   if (!ctx) return;
   master.gain.value = settings.masterVolume;
   sfxBus.gain.value = settings.sfxVolume;
   ambBus.gain.value = settings.ambienceVolume * 0.5;
+  musicBus.gain.value = (settings.musicVolume ?? 0.5) * 0.35;
 }
 onSettingsChange(applyVolumes);
 
@@ -174,4 +177,52 @@ export function setListener(pos, fwd, up) {
 export function stopLoops() {
   for (const l of loops.values()) { try { l.o.stop(); l.g.disconnect(); } catch {} }
   loops.clear();
+}
+
+// ---------------------------------------------------------------- procedural music
+// Original generative score: a slow pad walking a chord progression plus a sparse arpeggio, both
+// derived from a per-area mood. Nothing is sampled; every note is synthesized at runtime.
+const MOODS = {
+  calm:       { root: 57, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [4, 7, 11]], bar: 6, arp: 0.5, wave: 'triangle', cut: 1400 },
+  nostalgic:  { root: 55, scale: [0, 2, 3, 7, 8], chords: [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]], bar: 7, arp: 0.35, wave: 'triangle', cut: 1100 },
+  uneasy:     { root: 52, scale: [0, 1, 3, 6, 7], chords: [[0, 3, 6], [1, 5, 8], [0, 3, 7], [6, 9, 13]], bar: 8, arp: 0.25, wave: 'sawtooth', cut: 700 },
+  industrial: { root: 45, scale: [0, 3, 5, 6, 7, 10], chords: [[0, 7, 10], [5, 12, 15], [3, 10, 13], [0, 6, 12]], bar: 4, arp: 0.6, wave: 'square', cut: 600 },
+  tense:      { root: 50, scale: [0, 2, 3, 5, 7, 8], chords: [[0, 3, 7], [3, 7, 10], [8, 12, 15], [7, 11, 14]], bar: 5, arp: 0.55, wave: 'sawtooth', cut: 900 },
+  finale:     { root: 48, scale: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]], bar: 4, arp: 0.8, wave: 'sawtooth', cut: 1300 },
+};
+let pendingMood = null, music = null;
+const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+export function setMusic(mood) {
+  pendingMood = mood;
+  if (!ctx) return;
+  if (music?.mood === mood) return;
+  stopMusic();
+  const M = MOODS[mood]; if (!M) return;
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(musicBus);
+  out.gain.setTargetAtTime(1, ctx.currentTime, 2);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = M.cut; lp.connect(out);
+  const voices = [0, 1, 2].map(() => { const o = ctx.createOscillator(); o.type = M.wave; const g = ctx.createGain(); g.gain.value = 0.05; o.connect(g); g.connect(lp); o.start(); return o; });
+  let bar = 0;
+  const step = () => {
+    const ch = M.chords[bar % M.chords.length], t = ctx.currentTime;
+    voices.forEach((o, i) => o.frequency.setTargetAtTime(midi(M.root + ch[i] - 12), t, 0.8));
+    // arpeggio: a few soft plucks per bar drawn from the scale
+    const notes = Math.round(M.bar * M.arp * 2);
+    for (let k = 0; k < notes; k++) {
+      if (Math.random() > 0.75) continue;
+      const deg = M.scale[(Math.random() * M.scale.length) | 0] + (Math.random() < 0.3 ? 12 : 0);
+      tone({ type: 'sine', f0: midi(M.root + 12 + deg), f1: midi(M.root + 12 + deg), dur: 1.2, vol: 0.05, attack: 0.01, delay: (k / notes) * M.bar, bus: out });
+    }
+    bar++;
+  };
+  step();
+  const timer = setInterval(step, M.bar * 1000);
+  music = { mood, out, voices, timer };
+}
+export function stopMusic() {
+  if (!music) return;
+  const m = music; music = null;
+  clearInterval(m.timer);
+  m.out.gain.setTargetAtTime(0, ctx.currentTime, 0.6);
+  setTimeout(() => { m.voices.forEach(o => { try { o.stop(); } catch {} }); m.out.disconnect(); }, 2500);
 }

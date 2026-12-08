@@ -35,7 +35,7 @@ const out = process.argv[2];
   await shot('c1_after');
 
   // ---- 2. fling in chamber 3
-  await ev(() => T.load(2));
+  await ev(() => T.load(3));
   const pl = await ev(() => [T.aimFire(0, [-2, 5, 0.3], [-2, 0, 0.3]), T.aimFire(1, [-7.9, 8, 0], [-5.0, 0.9, 0]), T.portals()]);
   console.log('C3 portals:', JSON.stringify(pl));
   await ev(() => T.set([-11, 10, 0], -Math.PI / 2, -0.9));
@@ -66,7 +66,7 @@ const out = process.argv[2];
   await shot('c2_cube_straddle');
 
   // ---- 4. bridge through portals in chamber 5
-  await ev(() => T.load(4));
+  await ev(() => T.load(7));
   const p5 = await ev(() => [T.aimFire(0, [4, 1.5, 0], [7.6, 1.2, 0]), T.aimFire(1, [-4, 1.5, -2], [-4, 1.2, 4]), T.portals()]);
   const r5 = await ev(() => { T.run(3); const b = window.__game.world.entities.find(e => e.segments); return { segs: b.segments.length, ends: b.segments.map(s => [s.a.toArray().map(v => +v.toFixed(1)), s.b.toArray().map(v => +v.toFixed(1))]) }; });
   console.log('C5 portals:', JSON.stringify(p5), 'bridge:', JSON.stringify(r5));

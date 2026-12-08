@@ -22,35 +22,54 @@ function speckle(g, s, n, alpha, light = false) {
 
 // One texture tile == 2m x 2m of surface (UVs are world-space / 2).
 export function makeTextures() {
+  // Portal-able panels: big, bright, slightly bevelled squares with thin dark seams - the surface
+  // should read as "you can shoot this" from across a room.
   const white = canvasTex(256, (g, s) => {
-    g.fillStyle = '#e4e6e3'; g.fillRect(0, 0, s, s);
-    speckle(g, s, 900, 0.06);
-    g.strokeStyle = '#9da3a5'; g.lineWidth = 3;
-    for (let i = 0; i <= 2; i++) { g.beginPath(); g.moveTo(i * s / 2, 0); g.lineTo(i * s / 2, s); g.stroke(); g.beginPath(); g.moveTo(0, i * s / 2); g.lineTo(s, i * s / 2); g.stroke(); }
-    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1;
-    for (let i = 0; i < 2; i++) { g.beginPath(); g.moveTo(i * s / 2 + 3, 3); g.lineTo(i * s / 2 + 3, s); g.stroke(); }
+    const h = s / 2;
+    for (let py = 0; py < 2; py++) for (let px = 0; px < 2; px++) {
+      const x = px * h, y = py * h;
+      const grad = g.createLinearGradient(x, y, x + h, y + h);
+      const tint = 238 - ((px + py * 2) * 7) % 10;
+      grad.addColorStop(0, `rgb(${tint + 8},${tint + 9},${tint + 9})`); grad.addColorStop(1, `rgb(${tint - 10},${tint - 9},${tint - 8})`);
+      g.fillStyle = grad; g.fillRect(x, y, h, h);
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + 3, y + 3, h - 6, 2); g.fillRect(x + 3, y + 3, 2, h - 6);
+      g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(x + 3, y + h - 5, h - 6, 2); g.fillRect(x + h - 5, y + 3, 2, h - 6);
+    }
+    speckle(g, s, 500, 0.035);
+    g.fillStyle = '#5e6569';
+    for (let i = 0; i <= 2; i++) { g.fillRect(i * h - 1.5, 0, 3, s); g.fillRect(0, i * h - 1.5, s, 3); }
   });
+  // Non-portal surfaces: dark charcoal plating with vertical seams and vent slots.
   const metal = canvasTex(256, (g, s) => {
-    g.fillStyle = '#454d53'; g.fillRect(0, 0, s, s);
-    speckle(g, s, 1500, 0.15); speckle(g, s, 600, 0.05, true);
-    g.fillStyle = '#2c3236';
-    for (let y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
-    g.fillStyle = '#555e63';
-    for (let y = 0; y < s; y += 32) for (let x = 8; x < s; x += 64) { g.beginPath(); g.arc(x + ((y / 32) % 2) * 32, y + 16, 2.5, 0, 7); g.fill(); }
-    g.fillStyle = 'rgba(140,90,40,.07)'; // faint rust stains
-    for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, 6 + Math.random() * 14, 3 + Math.random() * 6, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#30363a'; g.fillRect(0, 0, s, s);
+    speckle(g, s, 1400, 0.14); speckle(g, s, 500, 0.04, true);
+    for (let x = 0; x < s; x += 64) {
+      const grad = g.createLinearGradient(x, 0, x + 64, 0);
+      grad.addColorStop(0, 'rgba(255,255,255,.05)'); grad.addColorStop(0.5, 'rgba(255,255,255,0)'); grad.addColorStop(1, 'rgba(0,0,0,.12)');
+      g.fillStyle = grad; g.fillRect(x, 0, 64, s);
+      g.fillStyle = '#1b1f22'; g.fillRect(x, 0, 3, s);
+    }
+    g.fillStyle = '#1b1f22'; g.fillRect(0, s / 2 - 2, s, 4);
+    g.fillStyle = '#4a5358';
+    for (let x = 0; x < s; x += 64) for (const y of [10, s / 2 + 10]) { g.fillRect(x + 8, y, 4, 4); g.fillRect(x + 52, y, 4, 4); }
+    g.fillStyle = '#15191b';
+    for (let k = 0; k < 5; k++) g.fillRect(150, 200 + k * 9, 40, 4);
   });
   const floor = canvasTex(256, (g, s) => {
-    g.fillStyle = '#5d6569'; g.fillRect(0, 0, s, s);
-    speckle(g, s, 2000, 0.12);
-    g.strokeStyle = '#3f4649'; g.lineWidth = 4;
+    g.fillStyle = '#3d4448'; g.fillRect(0, 0, s, s);
+    speckle(g, s, 2400, 0.12); speckle(g, s, 400, 0.05, true);
+    g.strokeStyle = '#25292c'; g.lineWidth = 4;
     for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * s / 4, 0); g.lineTo(i * s / 4, s); g.stroke(); g.beginPath(); g.moveTo(0, i * s / 4); g.lineTo(s, i * s / 4); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(i * s / 4 + 3, 3); g.lineTo(i * s / 4 + s / 4 - 3, 3); g.stroke(); }
   });
   const whiteFloor = canvasTex(256, (g, s) => {
-    g.fillStyle = '#c9ccc9'; g.fillRect(0, 0, s, s);
-    speckle(g, s, 1400, 0.09);
-    g.strokeStyle = '#8e9496'; g.lineWidth = 3;
-    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * s / 4, 0); g.lineTo(i * s / 4, s); g.stroke(); g.beginPath(); g.moveTo(0, i * s / 4); g.lineTo(s, i * s / 4); g.stroke(); }
+    g.fillStyle = '#dadddb'; g.fillRect(0, 0, s, s);
+    speckle(g, s, 900, 0.07);
+    const q = s / 4;
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = `rgba(0,0,0,${((x + y) % 2) * 0.03})`; g.fillRect(x * q, y * q, q, q); }
+    g.fillStyle = '#7d8487';
+    for (let i = 0; i <= 4; i++) { g.fillRect(i * q - 1.5, 0, 3, s); g.fillRect(0, i * q - 1.5, s, 3); }
   });
   const hazard = canvasTex(128, (g, s) => {
     g.fillStyle = '#d8a31c'; g.fillRect(0, 0, s, s);

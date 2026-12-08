@@ -1,6 +1,7 @@
 // Persistent player settings and save progress (localStorage).
 const SETTINGS_KEY = 'ar.settings.v1';
-const SAVE_KEY = 'ar.save.v1';
+const SAVE_KEY = 'ar.save.v2';   // v2: 15-chamber campaign, secrets and logs
+const SLOT_KEY = 'ar.slots.v1';
 
 export const QUALITY_PRESETS = {
   low:    { renderScale: 0.7,  portalScale: 0.5,  recursion: 1, shadows: false, antialias: false, pixelRatioCap: 1, maxLights: 2 },
@@ -19,6 +20,11 @@ const DEFAULTS = {
   showFps: false,
   subtitles: true,
   viewBob: true,
+  subtitleSize: 'medium',
+  voice: true,          // synthesized speech placeholder for dialogue (Web Speech API)
+  voiceRate: 1.0,
+  musicVolume: 0.5,
+  deviceModel: 'supplied',
 };
 
 function read(key) {
@@ -39,14 +45,28 @@ export function saveSettings() {
 }
 export function quality() { return QUALITY_PRESETS[settings.quality]; }
 
+const uniq = (a) => [...new Set(a || [])];
 export function loadSave() {
   const s = read(SAVE_KEY);
   if (!s || typeof s.chamber !== 'number') return null;
-  return { chamber: s.chamber, unlocked: Math.max(s.unlocked ?? 0, s.chamber), checkpoint: s.checkpoint ?? null, finished: !!s.finished };
+  return { chamber: s.chamber, unlocked: Math.max(s.unlocked ?? 0, s.chamber), checkpoint: s.checkpoint ?? null, finished: !!s.finished,
+    secrets: uniq(s.secrets), logs: uniq(s.logs), playTime: s.playTime || 0 };
 }
+// Merges into the autosave. unlocked only grows; secrets and logs accumulate.
 export function writeSave(data) {
   const prev = loadSave();
-  const unlocked = Math.max(prev?.unlocked ?? 0, data.chamber, data.unlocked ?? 0);
-  write(SAVE_KEY, { ...prev, ...data, unlocked });
+  const unlocked = Math.max(prev?.unlocked ?? 0, data.chamber ?? 0, data.unlocked ?? 0);
+  write(SAVE_KEY, { ...prev, ...data, unlocked, secrets: uniq([...(prev?.secrets || []), ...(data.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(data.logs || [])]) });
 }
-export function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch {} }
+export function clearSave() { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SLOT_KEY); } catch {} }
+
+// Manual save slots (pause menu). Each slot stores a full snapshot of the autosave plus a label.
+export function readSlots() { const s = read(SLOT_KEY); return Array.isArray(s) ? s.concat([null, null, null]).slice(0, 3) : [null, null, null]; }
+export function writeSlot(i, data) { const s = readSlots(); s[i] = { ...data, savedAt: Date.now() }; write(SLOT_KEY, s); }
+export function loadSlot(i) {
+  const slot = readSlots()[i];
+  if (!slot) return null;
+  const prev = loadSave();
+  write(SAVE_KEY, { ...slot, unlocked: Math.max(prev?.unlocked ?? 0, slot.unlocked ?? 0), secrets: uniq([...(prev?.secrets || []), ...(slot.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(slot.logs || [])]) });
+  return loadSave();
+}

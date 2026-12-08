@@ -199,6 +199,11 @@ export const MODELS = {
   } }),
   steamVent: () => build('steamVent', () => [box(0.6, 0.06, 0.6, 'gunmetal', 0, 0.03), ...Array.from({ length: 5 }, (_, i) => box(0.5, 0.02, 0.04, 'dark', 0, 0.065, -0.2 + i * 0.1))]),
 
+  // Archive log slate: a hand-held data tablet that hovers where a log can be collected.
+  dataSlate: () => build('dataSlate', () => [box(0.34, 0.46, 0.04, 'gunmetal'), box(0.3, 0.38, 0.01, 'screenBlue', 0, 0.02, 0.021), box(0.36, 0.04, 0.05, 'glowCyan', 0, -0.25, 0)]),
+  // Relay pylon: a power column for the finale; its glow strip is a named mesh so it can light up.
+  relayPylon: () => build('relayPylon', () => [cyl(0.6, 0.8, 0.4, 'dark', 0, 0.2, 0, 0, 0, 0, 12), cyl(0.3, 0.4, 3.2, 'white', 0, 2.0, 0, 0, 0, 0, 12), tor(0.45, 0.06, 'gunmetal', 0, 1.2, 0, Math.PI / 2, 0, 0, 16), tor(0.42, 0.06, 'gunmetal', 0, 2.6, 0, Math.PI / 2, 0, 0, 16), cyl(0.5, 0.35, 0.3, 'dark', 0, 3.7, 0, 0, 0, 0, 12)]),
+
   // ---------------- characters & machines (original designs)
   // Pell: a small wheeled maintenance robot with one lens and a folding arm.
   pell: () => build('pell', () => [box(0.5, 0.36, 0.6, 'hazard', 0, 0.38), box(0.52, 0.06, 0.62, 'dark', 0, 0.2), cyl(0.12, 0.12, 0.08, 'rubber', -0.28, 0.12, 0.2, 0, 0, Math.PI / 2), cyl(0.12, 0.12, 0.08, 'rubber', 0.28, 0.12, 0.2, 0, 0, Math.PI / 2),

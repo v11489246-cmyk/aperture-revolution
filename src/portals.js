@@ -8,7 +8,7 @@ export const PW = 0.62;          // portal half-width (m)
 export const PH = 1.12;          // portal half-height (m)
 export const FRAME_DEPTH = 1.9;  // how far behind the surface an object may extend while passing through
 const TUBE_DEPTH = 0.32;         // recessed render volume, keeps the view intact when the near plane crosses the surface
-export const PORTAL_COLORS = [new THREE.Color(0x2f9bff), new THREE.Color(0xff8a1f)];
+export const PORTAL_COLORS = [new THREE.Color(0x2f9bff), new THREE.Color(0xff2a2a)];
 
 const ROT_Y_180 = new THREE.Matrix4().makeRotationY(Math.PI);
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
@@ -52,9 +52,14 @@ const surfaceFrag = /* glsl */`
     }
     // glowing inner edge on the front face only (not on the recessed tube walls)
     float front = step(-0.002, vLocal.z);
-    float edge = smoothstep(0.80, 1.0, r) * front;
-    float flick = 0.85 + 0.15 * sin(time * 7.0 + r * 20.0);
-    col = mix(col, color * 1.4 * flick, edge * 0.85);
+    // energetic rim: a band whose inner boundary ripples around the ellipse, with a hot core line
+    float ang = atan(vLocal.y, vLocal.x);
+    float wob = 0.035 * sin(ang * 9.0 + time * 4.0) + 0.025 * sin(ang * 17.0 - time * 6.5) + 0.02 * sin(ang * 31.0 + time * 9.0);
+    float edge = smoothstep(0.80 + wob, 0.97, r) * front;
+    float core = smoothstep(0.93, 0.985, r) * front;
+    float flick = 0.85 + 0.15 * sin(time * 7.0 + ang * 5.0);
+    col = mix(col, color * 1.5 * flick, edge * 0.9);
+    col = mix(col, mix(color, vec3(1.0), 0.55), core * 0.8);
     col = mix(color, col, open);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
