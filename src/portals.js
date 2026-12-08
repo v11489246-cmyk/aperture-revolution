@@ -273,7 +273,12 @@ export class PortalSystem {
     p.openT = silent ? 1 : 0;
     this.rebuildColliders(p);
     this.game.onPortalChanged?.(index, oldMatrix, wasLinked);
-    if (!silent) sfx.portalOpen(index);
+    if (!silent) {
+      sfx.portalOpen(index);
+      // impact: coloured burst and ring on the surface, plus a short surface light pulse
+      this.game.effects?.burst(pos, normal, PORTAL_COLORS[index], 16);
+      this.game.effects?.spark(pos, normal, PORTAL_COLORS[index]);
+    }
   }
 
   close(index, { silent = false } = {}) {
@@ -290,8 +295,11 @@ export class PortalSystem {
   closeAll(silent = false) { this.close(0, { silent }); this.close(1, { silent }); }
 
   failAt(point, index, normal) {
-    sfx.fizzle();
-    if (point) this.game.effects?.spark(point, normal, PORTAL_COLORS[index]);
+    sfx.fizzle(); sfx.invalidSurface();
+    if (point) {
+      this.game.effects?.spark(point, normal, PORTAL_COLORS[index]);
+      this.game.effects?.burst(point, normal, 0xdddddd, 10);
+    }
     return false;
   }
 

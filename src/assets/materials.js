@@ -68,7 +68,7 @@ export function materials() {
     screenAmber: new THREE.MeshBasicMaterial({ map: screenTexture('#ffb347') }),
     screenOff: L({ color: 0x0b0f12 }),
     glowBlue: new THREE.MeshBasicMaterial({ color: 0x5cc8ff }),
-    glowOrange: new THREE.MeshBasicMaterial({ color: 0xff9a3c }),
+    glowOrange: new THREE.MeshBasicMaterial({ color: 0xff5034 }), // warm indicator lamp, red-shifted so nothing reads as an orange portal,
     glowRed: new THREE.MeshBasicMaterial({ color: 0xff3b30 }),
     glowGreen: new THREE.MeshBasicMaterial({ color: 0x49e07a }),
     glowWhite: new THREE.MeshBasicMaterial({ color: 0xf4f7ff }),

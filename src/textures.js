@@ -149,7 +149,7 @@ export function makeTextures() {
 }
 
 // Text sign texture for chamber placards.
-export function signTexture(lines, accent = '#e0782f') {
+export function signTexture(lines, accent = '#e0402f') {
   return canvasTex(256, (g, s) => {
     g.fillStyle = '#eceeeb'; g.fillRect(0, 0, s, s);
     g.fillStyle = '#20262a'; g.fillRect(14, 14, s - 28, 6);

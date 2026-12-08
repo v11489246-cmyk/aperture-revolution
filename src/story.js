@@ -34,7 +34,7 @@ export const LINES = {
     'Chapter four. We are going under the track, into maintenance and the Undercroft Works. It is hot, loud, and I can barely see.',
     P('Hello! Hello. Rounds. Doing rounds. Pipe seventeen: leaking. Pipe eighteen: also leaking.'),
     'That is Pell. Pell has been doing maintenance rounds alone for nineteen years. Say hello to Pell.',
-    P('Hello, walking person! Conduits are fixed. Mostly. Please do not touch the orange ones.'),
+    P('Hello, walking person! Conduits are fixed. Mostly. Please do not touch the red ones.'),
   ],
   ch5_intro: [
     'Chapter five. The Experimental Annex, and past it, the relay. This is the part the Directorate cares about most.',

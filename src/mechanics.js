@@ -122,7 +122,7 @@ export class GravityConduit {
     const on = !this.requires || this.world.signal(this.requires);
     const rev = !!(this.reverse && this.world.signal(this.reverse));
     this.mat.uniforms.time.value += dt * (rev ? -1 : 1);
-    this.mat.uniforms.tint.value.set(rev ? 0xffa64a : 0x5cc8ff);
+    this.mat.uniforms.tint.value.set(rev ? 0xff5a4a : 0x5cc8ff);
     let segs = [];
     if (on) {
       const r = traceBeam(this.game, this.origin, this.dir, { kind: 'bridge', maxSeg: 4, maxLen: 60 });
@@ -313,7 +313,7 @@ export class PedestalSwitch {
     this.cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.07, 16), new THREE.MeshLambertMaterial({ color: 0xd8302a, emissive: 0x3a0806 }));
     this.cap.userData.ownMaterial = true;
     this.cap.rotation.x = -0.3; this.cap.position.set(0, 1.2, 0.03);
-    this.strip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.7, 0.01), new THREE.MeshBasicMaterial({ color: 0xffa640 }));
+    this.strip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.7, 0.01), new THREE.MeshBasicMaterial({ color: 0xff4a42 }));
     this.strip.userData.ownMaterial = true;
     this.strip.position.set(0, 0.56, 0.155); this.strip.rotation.x = -0.04;
     this.capRoot.add(this.cap, this.strip);
@@ -339,7 +339,7 @@ export class PedestalSwitch {
     this.world.signals.set(this.signal, this.on);
     this.cap.position.y = this.on ? 1.18 : 1.2;
     this.cap.material.emissive.set(this.on ? 0x7a140c : 0x3a0806);
-    this.strip.material.color.set(this.on ? 0x49e07a : 0xffa640);
+    this.strip.material.color.set(this.on ? 0x49e07a : 0xff4a42);
   }
 }
 

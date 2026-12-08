@@ -157,7 +157,7 @@ export class Player {
     }
     if (this.jumpBuffer > 0 && (this.grounded || this.coyote > 0) && !this.funnel) {
       this.vel.y = JUMP_V; this.grounded = false; this.coyote = 0; this.jumpBuffer = 0;
-      sfx.jump();
+      sfx.jump(); this.game?.weapon?.jump();
     }
     if (this.funnel) {
       // inside a gravity conduit: drift along its axis, pulled towards the centre line, no gravity
@@ -216,7 +216,7 @@ export class Player {
     if (desired.y > 0 && mv.y < desired.y * 0.5) this.vel.y = Math.min(this.vel.y, Math.max(0, mv.y / dt));
     if (this.grounded && this.vel.y < 0) {
       this.vel.y = 0;
-      if (!wasGrounded && fallSpeed > 3) { sfx.land(fallSpeed / 4); this.landDip = Math.min(0.22, fallSpeed * 0.012); }
+      if (!wasGrounded && fallSpeed > 3) { sfx.land(fallSpeed / 4); this.game?.weapon?.land(fallSpeed / 4); this.landDip = Math.min(0.22, fallSpeed * 0.012); }
     }
     this.pos.x += mv.x; this.pos.y += mv.y; this.pos.z += mv.z;
     // the controller sees the platform's collider one step late; keep the feet on the deck

@@ -17,10 +17,11 @@ import { buildChamber } from './levels/interpreter.js';
 import { LINES, SPEAKERS, LOG_TEXT } from './story.js';
 import { makeDeviceModel, LaserEmitter } from './props.js';
 import { Input, ACTIONS, bindings, setBinding, resetBindings, labelFor } from './input.js';
+import { WeaponAnimator, makeMuzzleFlash } from './weapon.js';
 
 const STEP = 1 / 60;
 const $ = (s) => document.querySelector(s);
-const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _c = new THREE.Color();
 
 // Subtitled dialogue queue. Lines are strings (LANTERN) or [speakerId, text]. Voices are placeholders:
 // the Web Speech API reads the line when available and enabled, otherwise tonal blips play.
@@ -87,6 +88,16 @@ class Dialogue {
   clear() { this.stopVoice(); this.queue = []; this.current = null; this.el.classList.remove('on'); }
 }
 
+let _dot = null;
+function dotTexture() {
+  if (_dot) return _dot;
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.4, 'rgba(255,255,255,0.8)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 32, 32);
+  return (_dot = new THREE.CanvasTexture(c));
+}
+
 class Effects {
   constructor(game) { this.game = game; this.items = []; this.geo = new THREE.RingGeometry(0.2, 0.32, 24); }
   spark(point, normal, color) {
@@ -106,7 +117,7 @@ class Effects {
       vel.push(d.multiplyScalar(2 + Math.random() * 3));
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({ color, size: 0.08, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const mat = new THREE.PointsMaterial({ color, size: 0.07, map: dotTexture(), alphaTest: 0.01, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     const m = new THREE.Points(geo, mat); m.frustumCulled = false;
     this.game.world.scene.add(m);
     this.items.push({ m, t: 0, vel, points: true });
@@ -231,12 +242,18 @@ class Game {
     rig.scale.setScalar(0.75); rig.rotation.y = 0.06;
     this.device.add(rig);
     this.coil = rig.getObjectByName('coil');
+    this.barrel = rig.getObjectByName('barrel');
+    this.muzzle = new THREE.Vector3(0, 0, -0.26);
+    this.flashSprite = makeMuzzleFlash();
+    this.device.add(this.flashSprite);
     if (settings.deviceModel !== 'original') loadDeviceModel().then(m => {
       if (!m) return;
       this.device.remove(rig);
       this.device.add(m.root);
       this.coil = { material: m.glow };
+      this.barrel = m.barrel; this.muzzle.copy(m.muzzle);
     });
+    this.weapon = new WeaponAnimator();
     this.sway = new THREE.Vector2();
   }
 
@@ -489,6 +506,9 @@ class Game {
     this.checkpoint = checkpoint || res.spawn;
     this.player.attach(world, this.checkpoint);
     this.player.hasGun = res.gun;
+    // muzzle flash light (medium/high only: an extra per-pixel light is too much for the low preset)
+    this.muzzleLight = null;
+    if (quality().maxLights > 2) { this.muzzleLight = new THREE.PointLight(0xffffff, 0, 7, 1.8); world.scene.add(this.muzzleLight); }
     this.hurtLevel = 0;
     writeSave({ chamber: index, checkpoint: checkpoint || null });
     setMusic(th.music);
@@ -586,8 +606,14 @@ class Game {
     await this.loadChamber(s.chamber, s.checkpoint);
     this.lockPointer();
   }
+  flashReticle() {
+    const r = $('#reticle'); if (!r) return;
+    r.classList.remove('invalid'); void r.offsetWidth; r.classList.add('invalid');
+  }
+
   giveGun() {
     this.player.hasGun = true;
+    this.weapon.startDeploy();
     $('#reticle').classList.remove('nogun');
     this.world.signals.set('gun', true);
     sfx.activate();
@@ -624,11 +650,18 @@ class Game {
     if (this.fireCooldown > 0 || this.state !== 'playing') return;
     if (this.held) { this.dropHeld(); return; }
     this.fireCooldown = 0.28;
-    this.recoil = 1; this.lastFired = index;
-    sfx.shoot(index);
+    this.lastFired = index;
+    this.weapon.fire(index, PORTAL_COLORS[index]);
+    sfx.shoot(index); sfx.mechanism();
     const origin = this.player.eye();
     const dir = this.player.forward();
-    this.portals.fire(index, origin, dir, dir);
+    this.shots = (this.shots || 0) + 1;
+    // coloured burst just in front of the muzzle, in world space
+    const right = _v.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    const mz = this.camera.position.clone().addScaledVector(dir, 0.7).addScaledVector(right, 0.18).addScaledVector(this.camera.up, -0.12);
+    this.effects.burst(mz, dir, PORTAL_COLORS[index], 8);
+    const ok = this.portals.fire(index, origin, dir, dir);
+    if (!ok) { this.weapon.invalid(); this.invalidShots = (this.invalidShots || 0) + 1; this.flashReticle(); }
   }
   use() {
     if (this.held) { this.dropHeld(); return; }
@@ -759,6 +792,8 @@ class Game {
   render(dt) {
     const alpha = this.acc / STEP;
     this.player.updateCamera(this.camera, Math.min(1, alpha));
+    // visual-only recoil kick on the camera: applied after the aim is read, never written back to the player
+    if (this.weapon?.camKick) { this.camera.rotateX(this.weapon.camKick); this.camera.updateMatrixWorld(true); }
     setListener(this.camera.position, _v.set(0, 0, -1).applyQuaternion(this.camera.quaternion), new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion));
     this.portals.update(dt);
     this.effects.update(dt);
@@ -785,11 +820,21 @@ class Game {
     // viewmodel
     this.device.visible = this.player.hasGun;
     this.sway.multiplyScalar(Math.exp(-dt * 10));
-    this.recoil = Math.max(0, this.recoil - dt * 6);
-    const bob = this.player.bob;
-    this.device.position.set(0.22 - this.sway.x * 0.5, -0.2 + this.sway.y * 0.5 + bob * 0.6 - (this.held ? 0.05 : 0), -0.5 + this.recoil * 0.06);
-    this.device.rotation.set(this.recoil * 0.12 + 0.03, 0.1 + this.sway.x, 0);
-    this.coil.material.color.copy(PORTAL_COLORS[this.lastFired]);
+    const pl = this.player, hv = pl.vel ? Math.hypot(pl.vel.x, pl.vel.z) : 0;
+    const pose = this.weaponPose = this.weapon.update(dt, { speed: Math.min(1, hv / 6), bob: pl.bob, held: !!this.held, sway: this.sway });
+    this.device.position.set(pose.x, pose.y, pose.z);
+    this.device.rotation.set(pose.rx, pose.ry, pose.rz);
+    if (this.barrel) { this.barrel.position.z = -pose.barrel; this.barrel.scale.set(1 + (pose.prong - 1) * 0.2, 1 + (pose.prong - 1) * 0.2, 1); }
+    this.coil.material.color.copy(PORTAL_COLORS[this.lastFired]).multiplyScalar(Math.min(2.2, pose.glow));
+    const fs = this.flashSprite;
+    fs.position.copy(this.muzzle).add(_v.set(0, 0, -0.05));
+    fs.material.color.copy(PORTAL_COLORS[this.lastFired]).lerp(_c.set(0xffffff), 0.35);
+    fs.material.opacity = pose.flash; fs.scale.setScalar(0.001 + pose.flash * 0.22); fs.material.rotation = pose.flash * 2;
+    if (this.muzzleLight) {
+      this.muzzleLight.intensity = pose.flash * 6;
+      this.muzzleLight.color.copy(PORTAL_COLORS[this.lastFired]);
+      this.muzzleLight.position.copy(this.camera.position).addScaledVector(_v.set(0, 0, -1).applyQuaternion(this.camera.quaternion), 0.8);
+    }
 
     const r = this.renderer;
     this.portals.render(r, this.world.scene, this.camera);
@@ -837,16 +882,28 @@ async function loadDeviceModel() {
       for (const name of Object.keys(geo.attributes)) if (name !== 'position') geo.deleteAttribute(name);
       geo.computeVertexNormals();
       const role = debug ? 'dbg' + k++ : (DEVICE_PART_ROLES[o.name] || 'dark');
+      geo.computeBoundingBox();
       (byRole[role] ||= []).push(geo);
     });
     const { mergeGeometries } = await import('three/examples/jsm/utils/BufferGeometryUtils.js');
     const model = new THREE.Group();
-    for (const [role, geos] of Object.entries(byRole)) {
+    // the emitter end (+Z in the CAD file) is split off as a 'barrel' group that slides on recoil
+    const zs = Object.values(byRole).flat().map(g => g.boundingBox);
+    const zMin = Math.min(...zs.map(b => b.min.z)), zMax = Math.max(...zs.map(b => b.max.z));
+    const frontZ = zMin + (zMax - zMin) * 0.72;
+    const barrel = new THREE.Group(); barrel.name = 'barrel'; model.add(barrel);
+    const split = {};
+    for (const [role, geos] of Object.entries(byRole)) for (const g of geos) {
+      const front = (g.boundingBox.min.z + g.boundingBox.max.z) / 2 > frontZ;
+      (split[role + (front ? '|front' : '')] ||= []).push(g);
+    }
+    for (const [key, geos] of Object.entries(split)) {
+      const [role, front] = key.split('|');
       const mat = role.startsWith('dbg') ? new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL((+role.slice(3) * 0.137) % 1, 0.8, 0.5) })
         : role === 'white' ? white : role === 'glow' ? glow : role === 'grey' ? grey : dark;
       const mesh = new THREE.Mesh(geos.length > 1 ? mergeGeometries(geos) : geos[0], mat);
       mesh.frustumCulled = false; mesh.name = role;
-      model.add(mesh);
+      (front ? barrel : model).add(mesh);
     }
     gltf.scene = model;
     const root = new THREE.Group();
@@ -855,7 +912,10 @@ async function loadDeviceModel() {
     gltf.scene.scale.setScalar(0.52);
     gltf.scene.position.set(0.02, 0.06, -0.06);
     root.add(gltf.scene);
-    return { root, glow };
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const muzzle = new THREE.Vector3((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2 + 0.01, box.min.z);
+    return { root, glow, barrel, muzzle };
   } catch (err) {
     console.warn('Device model unavailable, using the built-in rig', err);
     return null;

@@ -297,7 +297,7 @@ export class Door {
       world.scene.add(m);
     }
     this.lamps = this.requires.map((_, k) => {
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xd8692a }));
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xd8402a }));
       lamp.userData.ownMaterial = true;
       const off = (k - (this.requires.length - 1) / 2) * 0.3;
       lamp.position.copy(this.pos).addScaledVector(along, off).y += this.h + 0.15;
@@ -327,7 +327,7 @@ export class Door {
     if (want !== this.isOpen) { this.isOpen = want; sfx.door(want); }
     this.open = THREE.MathUtils.clamp(this.open + (want ? dt : -dt) * 1.6, 0, 1);
     this.place();
-    this.lamps.forEach((l, k) => { const c = sigs[k] ? 0x37b6e8 : 0xd8692a; l.material.color.set(c); l.userData.twin.material = l.material; });
+    this.lamps.forEach((l, k) => { const c = sigs[k] ? 0x37b6e8 : 0xd8402a; l.material.color.set(c); l.userData.twin.material = l.material; });
   }
 }
 
@@ -646,7 +646,9 @@ export function makeDeviceModel() {
   const prongs = new THREE.Group();
   for (const a of [0, 2.1, 4.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.12), dark); p.position.set(Math.cos(a) * 0.075, Math.sin(a) * 0.075, -0.32); prongs.add(p); }
   const grip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.15, 0.07), dark); grip.position.set(0, -0.11, 0.1); grip.rotation.x = 0.35;
-  g.add(shell, core, muzzle, coil, prongs, grip);
+  const barrel = new THREE.Group(); barrel.name = 'barrel';
+  barrel.add(muzzle, coil, prongs);
+  g.add(shell, core, barrel, grip);
   return g;
 }
 
