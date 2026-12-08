@@ -1,11 +1,11 @@
 // Small procedural canvas textures (original artwork, generated at load; 128-256px to save memory).
 import * as THREE from 'three';
 
-function canvasTex(size, draw, repeat = true) {
+function canvasTex(size, draw, repeat = true, srgb = true) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d'); draw(g, size);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 2;
   t.generateMipmaps = true;
@@ -20,41 +20,87 @@ function speckle(g, s, n, alpha, light = false) {
   }
 }
 
+function rnd(seed) { let s = seed; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+
+// ---------------------------------------------------------------- wall styles
+// Dark non-portal walls: quilted, padded square cushions with deep seams (shading baked into the
+// colour map so it reads even on the Low preset, plus a matching normal map for lamps to catch).
+// Pale portal walls: a grid of slightly mottled square tiles with thin dark grooves.
+const PAD_N = 2, TILE_N = 4;            // per 2 m texture tile: 1 m cushions / 0.5 m tiles
+function padHeight(u, v) {               // u, v in [0,1) within one cushion -> 0..1 puffy pillow
+  const dx = Math.min(u, 1 - u) * 2, dy = Math.min(v, 1 - v) * 2;     // 0 at the crease, 1 centre
+  const sx = Math.min(1, dx / 0.55), sy = Math.min(1, dy / 0.55);      // wide, rounded shoulders
+  const ease = (t) => Math.sin(t * Math.PI / 2) ** 0.8;
+  return ease(sx) * ease(sy);
+}
+function tileHeight(u, v) {
+  const e = Math.min(u, 1 - u, v, 1 - v);
+  return e < 0.012 ? 0 : e < 0.03 ? (e - 0.012) / 0.018 : 1;           // narrow groove, small bevel
+}
+// Normal map (tangent space) from a height function sampled per cell of an n x n grid.
+function normalTex(size, n, hfn, strength) {
+  return canvasTex(size, (g, s) => {
+    const img = g.createImageData(s, s), d = img.data, cell = s / n, e = 1 / cell;
+    const h = (x, y) => { const cx = ((x / cell) % 1 + 1) % 1, cy = ((y / cell) % 1 + 1) % 1; return hfn(cx, cy); };
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+      const dx = (h(x + 1, y) - h(x - 1, y)) * strength, dy = (h(x, y + 1) - h(x, y - 1)) * strength;
+      const l = Math.hypot(dx, dy, 1), i = (y * s + x) * 4;
+      d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }, true, false);
+}
+// colours as [r,g,b]
+function drawPadded(g, s, { base = [54, 62, 71], seam = [12, 14, 17], gloss = 0.24, seed = 2 } = {}) {
+  const img = g.createImageData(s, s), d = img.data, cell = s / PAD_N, r = rnd(seed);
+  const vary = []; for (let k = 0; k < PAD_N * PAD_N; k++) vary.push(0.9 + r() * 0.18);
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell), u = x / cell - cx, v = y / cell - cy;
+    const hgt = padHeight(u, v);
+    // light from the upper left: brighten faces tilted that way, darken the lower right
+    const sl = (padHeight(Math.max(0, u - 0.015), v) - padHeight(Math.min(0.999, u + 0.015), v)) + (padHeight(u, Math.max(0, v - 0.015)) - padHeight(u, Math.min(0.999, v + 0.015)));
+    const shade = (0.5 + 0.5 * hgt) * vary[cy * PAD_N + cx] + sl * 2.4;
+    const spec = Math.max(0, sl) * gloss * 320 + Math.max(0, 1 - Math.hypot(u - 0.36, v - 0.34) * 2.6) ** 2 * gloss * 70;
+    const i = (y * s + x) * 4, t = hgt;
+    for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, (seam[c] + (base[c] - seam[c]) * Math.min(1, t * 3)) * shade + spec);
+    d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  speckle(g, s, 500, 0.05, true);
+}
+function drawTiles(g, s, { base = [214, 218, 219], seam = '#4f575c', vary = 10, mottle = 0.05, seed = 4 } = {}) {
+  const step = s / TILE_N, r = rnd(seed);
+  for (let y = 0; y < TILE_N; y++) for (let x = 0; x < TILE_N; x++) {
+    const k = (r() - 0.5) * vary;
+    const grad = g.createLinearGradient(x * step, y * step, x * step + step, y * step + step);
+    grad.addColorStop(0, `rgb(${base[0] + k + 6},${base[1] + k + 6},${base[2] + k + 6})`);
+    grad.addColorStop(1, `rgb(${base[0] + k - 8},${base[1] + k - 8},${base[2] + k - 7})`);
+    g.fillStyle = grad; g.fillRect(x * step, y * step, step, step);
+  }
+  // concrete-like mottling
+  for (let i = 0; i < 70; i++) {
+    const x = r() * s, y = r() * s, rad = 6 + r() * 26, dark = r() < 0.5;
+    const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+    grd.addColorStop(0, dark ? `rgba(60,66,70,${mottle})` : `rgba(255,255,255,${mottle})`); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  speckle(g, s, 700, 0.05);
+  for (let i = 0; i <= TILE_N; i++) {
+    g.fillStyle = seam; g.fillRect(i * step - 1.5, 0, 3, s); g.fillRect(0, i * step - 1.5, s, 3);
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(i * step + 1.5, 0, 1, s); g.fillRect(0, i * step + 1.5, s, 1);
+  }
+}
+const hex = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let _normals = null;
+export function wallNormals() {
+  return _normals ||= { metal: normalTex(256, PAD_N, padHeight, 14), white: normalTex(256, TILE_N, tileHeight, 6) };
+}
+
 // One texture tile == 2m x 2m of surface (UVs are world-space / 2).
 export function makeTextures() {
-  // Portal-able panels: big, bright, slightly bevelled squares with thin dark seams - the surface
-  // should read as "you can shoot this" from across a room.
-  const white = canvasTex(256, (g, s) => {
-    const h = s / 2;
-    for (let py = 0; py < 2; py++) for (let px = 0; px < 2; px++) {
-      const x = px * h, y = py * h;
-      const grad = g.createLinearGradient(x, y, x + h, y + h);
-      const tint = 238 - ((px + py * 2) * 7) % 10;
-      grad.addColorStop(0, `rgb(${tint + 8},${tint + 9},${tint + 9})`); grad.addColorStop(1, `rgb(${tint - 10},${tint - 9},${tint - 8})`);
-      g.fillStyle = grad; g.fillRect(x, y, h, h);
-      g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + 3, y + 3, h - 6, 2); g.fillRect(x + 3, y + 3, 2, h - 6);
-      g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(x + 3, y + h - 5, h - 6, 2); g.fillRect(x + h - 5, y + 3, 2, h - 6);
-    }
-    speckle(g, s, 500, 0.035);
-    g.fillStyle = '#5e6569';
-    for (let i = 0; i <= 2; i++) { g.fillRect(i * h - 1.5, 0, 3, s); g.fillRect(0, i * h - 1.5, s, 3); }
-  });
-  // Non-portal surfaces: dark charcoal plating with vertical seams and vent slots.
-  const metal = canvasTex(256, (g, s) => {
-    g.fillStyle = '#30363a'; g.fillRect(0, 0, s, s);
-    speckle(g, s, 1400, 0.14); speckle(g, s, 500, 0.04, true);
-    for (let x = 0; x < s; x += 64) {
-      const grad = g.createLinearGradient(x, 0, x + 64, 0);
-      grad.addColorStop(0, 'rgba(255,255,255,.05)'); grad.addColorStop(0.5, 'rgba(255,255,255,0)'); grad.addColorStop(1, 'rgba(0,0,0,.12)');
-      g.fillStyle = grad; g.fillRect(x, 0, 64, s);
-      g.fillStyle = '#1b1f22'; g.fillRect(x, 0, 3, s);
-    }
-    g.fillStyle = '#1b1f22'; g.fillRect(0, s / 2 - 2, s, 4);
-    g.fillStyle = '#4a5358';
-    for (let x = 0; x < s; x += 64) for (const y of [10, s / 2 + 10]) { g.fillRect(x + 8, y, 4, 4); g.fillRect(x + 52, y, 4, 4); }
-    g.fillStyle = '#15191b';
-    for (let k = 0; k < 5; k++) g.fillRect(150, 200 + k * 9, 40, 4);
-  });
+  // Portal-able panels: pale square tiles with thin grooves. Non-portal: dark padded cushions.
+  const white = canvasTex(256, (g, s) => drawTiles(g, s));
+  const metal = canvasTex(256, (g, s) => drawPadded(g, s));
   const floor = canvasTex(256, (g, s) => {
     g.fillStyle = '#3d4448'; g.fillRect(0, 0, s, s);
     speckle(g, s, 2400, 0.12); speckle(g, s, 400, 0.05, true);
@@ -105,7 +151,6 @@ export function signTexture(lines, accent = '#e0782f') {
 // ---------------------------------------------------------------- area themes
 // Each theme gets its own variants of the four structural surfaces. Generated lazily, cached.
 const themeCache = new Map();
-function rnd(seed) { let s = seed; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
 
 function tiles(g, s, n, base, seam, opts = {}) {
   g.fillStyle = base; g.fillRect(0, 0, s, s);
@@ -142,39 +187,39 @@ function drips(g, s, n, color, seed = 9) {
 const THEME_TEX = {
   clean: null, // uses the original textures
   old: {
-    white: (g, s) => { tiles(g, s, 4, '#d9cfb4', '#8a7f68', { vary: '120,90,40', speckleA: 0.08 }); stains(g, s, 6, 'rgba(120,90,40,.18)', 30); },
+    white: (g, s) => { drawTiles(g, s, { base: [212, 204, 182], seam: '#7a705c', vary: 16, mottle: 0.08 }); stains(g, s, 6, 'rgba(120,90,40,.18)', 30); },
     wfloor: (g, s) => { tiles(g, s, 4, '#c8bfa6', '#7a705c', { vary: '90,70,30' }); },
-    metal: (g, s) => { g.fillStyle = '#4c5a4f'; g.fillRect(0, 0, s, s); speckle(g, s, 1500, 0.15); g.fillStyle = '#3a453c'; for (let x = 0; x < s; x += 64) g.fillRect(x, 0, 4, s); g.fillStyle = '#6f7d72'; for (let y = 12; y < s; y += 48) for (let x = 10; x < s; x += 64) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } stains(g, s, 5, 'rgba(110,70,30,.25)', 26); },
+    metal: (g, s) => { drawPadded(g, s, { base: [70, 84, 72], seam: [16, 20, 16], gloss: 0.12 }); stains(g, s, 5, 'rgba(110,70,30,.25)', 26); },
     floor: (g, s) => { const n = 8, st = s / n; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) { g.fillStyle = (x + y) % 2 ? '#3b3a35' : '#6b675b'; g.fillRect(x * st, y * st, st, st); } speckle(g, s, 1800, 0.14); stains(g, s, 8, 'rgba(20,15,5,.3)', 30); },
   },
   damaged: {
-    white: (g, s) => { tiles(g, s, 2, '#cfd0cb', '#868b8c', { speckleA: 0.1 }); stains(g, s, 10, 'rgba(70,60,40,.3)', 40); cracks(g, s, 6); drips(g, s, 10, 'rgba(80,60,30,.15)'); },
+    white: (g, s) => { drawTiles(g, s, { base: [200, 201, 196], seam: '#6f7475', vary: 18, mottle: 0.1 }); stains(g, s, 10, 'rgba(70,60,40,.3)', 40); cracks(g, s, 6); drips(g, s, 10, 'rgba(80,60,30,.15)'); },
     wfloor: (g, s) => { tiles(g, s, 4, '#b8b9b2', '#7b8081'); stains(g, s, 10, 'rgba(50,40,20,.28)', 34); cracks(g, s, 4, 8); },
-    metal: (g, s) => { g.fillStyle = '#3c3a36'; g.fillRect(0, 0, s, s); speckle(g, s, 2000, 0.2); stains(g, s, 14, 'rgba(140,80,30,.35)', 34); drips(g, s, 14, 'rgba(120,60,20,.25)'); g.fillStyle = '#2a2826'; for (let y = 0; y < s; y += 32) g.fillRect(0, y, s, 3); },
+    metal: (g, s) => { drawPadded(g, s, { base: [58, 55, 50], seam: [14, 12, 10], gloss: 0.1, seed: 5 }); stains(g, s, 14, 'rgba(140,80,30,.3)', 34); drips(g, s, 14, 'rgba(120,60,20,.22)'); cracks(g, s, 5, 4); },
     floor: (g, s) => { tiles(g, s, 4, '#4f5251', '#2f3233', { speckle: 2400, speckleA: 0.18 }); stains(g, s, 12, 'rgba(10,10,5,.4)', 40); cracks(g, s, 8, 11); },
   },
   maintenance: {
-    white: (g, s) => { tiles(g, s, 2, '#d3d6d2', '#8d9496'); stains(g, s, 4, 'rgba(60,60,40,.18)', 30); },
+    white: (g, s) => { drawTiles(g, s, { base: [206, 210, 206], seam: '#737a7c' }); stains(g, s, 4, 'rgba(60,60,40,.18)', 30); },
     wfloor: (g, s) => { tiles(g, s, 4, '#bfc2bd', '#808688'); },
-    metal: (g, s) => { g.fillStyle = '#6a6a64'; g.fillRect(0, 0, s, s); speckle(g, s, 3000, 0.15); speckle(g, s, 1500, 0.08, true); g.strokeStyle = 'rgba(40,40,40,.4)'; g.lineWidth = 2; for (let y = 0; y < s; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke(); } stains(g, s, 8, 'rgba(30,30,20,.3)', 40); },
+    metal: (g, s) => { drawPadded(g, s, { base: [92, 92, 86], seam: [22, 22, 20], gloss: 0.14 }); stains(g, s, 8, 'rgba(30,30,20,.3)', 40); },
     floor: (g, s) => { g.fillStyle = '#25292b'; g.fillRect(0, 0, s, s); g.fillStyle = '#596166'; for (let i = 0; i < s; i += 16) { g.fillRect(i, 0, 5, s); g.fillRect(0, i, s, 5); } speckle(g, s, 800, 0.2); },
   },
   industrial: {
-    white: (g, s) => { tiles(g, s, 2, '#cbccc6', '#7d8183'); stains(g, s, 8, 'rgba(90,60,30,.25)', 34); drips(g, s, 8, 'rgba(90,50,20,.2)'); },
+    white: (g, s) => { drawTiles(g, s, { base: [198, 199, 192], seam: '#6c7072', vary: 14 }); stains(g, s, 8, 'rgba(90,60,30,.25)', 34); drips(g, s, 8, 'rgba(90,50,20,.2)'); },
     wfloor: (g, s) => { tiles(g, s, 4, '#b2b3ab', '#74797a'); stains(g, s, 6, 'rgba(60,40,20,.3)', 30); },
-    metal: (g, s) => { g.fillStyle = '#5a3f2c'; g.fillRect(0, 0, s, s); speckle(g, s, 2500, 0.25); stains(g, s, 18, 'rgba(170,90,40,.35)', 30); stains(g, s, 10, 'rgba(20,10,5,.4)', 40, 7); g.fillStyle = 'rgba(30,20,10,.6)'; for (let x = 0; x < s; x += 85) g.fillRect(x, 0, 5, s); },
+    metal: (g, s) => { drawPadded(g, s, { base: [88, 62, 44], seam: [22, 14, 8], gloss: 0.12 }); stains(g, s, 14, 'rgba(170,90,40,.3)', 30); },
     floor: (g, s) => { g.fillStyle = '#3b3e40'; g.fillRect(0, 0, s, s); speckle(g, s, 2000, 0.2); g.strokeStyle = '#2a2c2e'; g.lineWidth = 2; for (let y = 0; y < s; y += 16) for (let x = (y / 16 % 2) * 16; x < s; x += 32) { g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + 10, y + 12); g.stroke(); } stains(g, s, 8, 'rgba(10,8,5,.4)', 40); },
   },
   experimental: {
-    white: (g, s) => { tiles(g, s, 2, '#f1f4f6', '#9fb3bf', { seamW: 2 }); g.strokeStyle = 'rgba(80,200,255,.35)'; g.lineWidth = 1; g.strokeRect(6, 6, s / 2 - 12, s / 2 - 12); },
+    white: (g, s) => { drawTiles(g, s, { base: [236, 241, 244], seam: '#8ea4b1', vary: 6, mottle: 0.03 }); g.strokeStyle = 'rgba(80,200,255,.35)'; g.lineWidth = 1; g.strokeRect(6, 6, s / 2 - 12, s / 2 - 12); },
     wfloor: (g, s) => { tiles(g, s, 4, '#dfe5e8', '#93a6b0', { seamW: 2 }); },
-    metal: (g, s) => { g.fillStyle = '#1d2329'; g.fillRect(0, 0, s, s); speckle(g, s, 600, 0.1, true); g.fillStyle = 'rgba(90,210,255,.55)'; for (let y = 0; y < s; y += 64) g.fillRect(0, y, s, 2); for (let x = 0; x < s; x += 128) g.fillRect(x, 0, 2, s); },
+    metal: (g, s) => { drawPadded(g, s, { base: [30, 38, 46], seam: [6, 8, 10], gloss: 0.3 }); g.fillStyle = 'rgba(90,210,255,.45)'; for (let y = 0; y < s; y += 128) g.fillRect(0, y, s, 2); },
     floor: (g, s) => { tiles(g, s, 4, '#2a3138', '#151a1e', { speckle: 600, speckleA: 0.1 }); },
   },
   finale: {
-    white: (g, s) => { tiles(g, s, 2, '#d6d9da', '#7f8b92'); stains(g, s, 4, 'rgba(120,20,20,.12)', 50); },
+    white: (g, s) => { drawTiles(g, s, { base: [210, 214, 216], seam: '#6b777e' }); stains(g, s, 4, 'rgba(120,20,20,.12)', 50); },
     wfloor: (g, s) => { tiles(g, s, 4, '#c6cacc', '#7a858b'); },
-    metal: (g, s) => { g.fillStyle = '#16191c'; g.fillRect(0, 0, s, s); speckle(g, s, 800, 0.08, true); g.fillStyle = 'rgba(255,60,50,.5)'; for (let y = 0; y < s; y += 64) g.fillRect(0, y, s, 2); },
+    metal: (g, s) => { drawPadded(g, s, { base: [26, 29, 33], seam: [6, 6, 8], gloss: 0.28 }); g.fillStyle = 'rgba(255,60,50,.45)'; for (let y = 0; y < s; y += 128) g.fillRect(0, y, s, 2); },
     floor: (g, s) => { tiles(g, s, 4, '#24272a', '#101214', { speckle: 1200, speckleA: 0.15 }); },
   },
 };

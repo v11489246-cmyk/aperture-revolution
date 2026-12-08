@@ -18,8 +18,8 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Source | Completion | Used in |
 | --- | --- | --- | --- | --- |
-| Test chamber wall panels: white, portal-compatible, bevelled 2×2 | `src/textures.js` (`white`), `src/world.js` | Original procedural texture | Complete | all |
-| Dark metal panels, not portal-compatible, with seams | `src/textures.js` (`metal`) | Original | Complete | all |
+| Portal-compatible walls: pale square tiles (0.5 m) with thin grooves, mottling, groove normal map | `src/textures.js` (`drawTiles`, `tileHeight`) | Original procedural texture | Complete | all (re-tinted per area) |
+| Non-portal walls: dark quilted, padded cushions (1 m) with pinched creases, baked sheen and a normal map | `src/textures.js` (`drawPadded`, `padHeight`) | Original procedural texture | Complete | all (re-tinted per area) |
 | Floors: grate and white tile | `src/textures.js` (`floor`, `whiteFloor`) | Original | Complete | all |
 | Ceiling lamps | `builder.lamp` (light material) | Original | Complete | all |
 | Glass partitions | `world.box(..., 'glass')` | Original | Complete | 2-2, 5-3, 3-x booths |

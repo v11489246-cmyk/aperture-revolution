@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { quality } from './settings.js';
+import { wallNormals } from './textures.js';
 
 export const SURF = {
   white:  { portalable: true,  mat: 'white' },
@@ -118,10 +119,12 @@ export function worldUV(g, scale) {
 
 export function makeMaterials(tex) {
   const M = (o) => new THREE.MeshLambertMaterial(o);
+  // padded cushions and tile grooves catch the lamps on Medium/High; Low relies on baked shading
+  const N = quality().normalMaps ? wallNormals() : null;
   return {
-    white: M({ map: tex.white }),
+    white: M({ map: tex.white, ...(N && { normalMap: N.white, normalScale: new THREE.Vector2(0.6, 0.6) }) }),
     wfloor: M({ map: tex.whiteFloor }),
-    metal: M({ map: tex.metal }),
+    metal: M({ map: tex.metal, ...(N && { normalMap: N.metal, normalScale: new THREE.Vector2(1, 1) }) }),
     floor: M({ map: tex.floor }),
     hazard: M({ map: tex.hazard }),
     dark: M({ color: 0x1d2327 }),
