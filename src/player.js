@@ -8,7 +8,7 @@ const RADIUS = 0.3;
 const HH_STAND = 0.55, HH_CROUCH = 0.2;          // capsule half-heights (total 1.7m / 1.0m)
 const EYE_STAND = 0.62, EYE_CROUCH = 0.28;       // eye height above capsule centre
 const GRAVITY = 15, TERMINAL = 42;
-const WALK = 5.2, CROUCH_SPEED = 2.4, ACCEL = 11, AIR_ACCEL = 14, AIR_CAP = 0.9, FRICTION = 7, STOP = 1.5;
+const WALK = 5.2, SPRINT = 7.6, CROUCH_SPEED = 2.4, ACCEL = 11, AIR_ACCEL = 14, AIR_CAP = 0.9, FRICTION = 7, STOP = 1.5;
 const JUMP_V = 5.6;
 const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -63,6 +63,7 @@ export class Player {
     this.pos.set(spawn.pos[0], spawn.pos[1] + HH_STAND + RADIUS + 0.02, spawn.pos[2]);
     this.vel.set(0, 0, 0);
     this.yaw = spawn.yaw ?? 0; this.pitch = 0; this.rollQ.identity();
+    this.funnel = null; this.groundPlatform = null; this.landDip = 0;
     this.inside = [false, false];
     this.health = 100;
     this.eyeOffset = this.eyeVisual = EYE_STAND;
@@ -135,7 +136,7 @@ export class Player {
     if (input.back) wish.sub(fwd);
     if (input.right) wish.add(right);
     if (input.left) wish.sub(right);
-    const wishSpeed = wish.lengthSq() > 0 ? (this.crouched ? CROUCH_SPEED : WALK) : 0;
+    const wishSpeed = wish.lengthSq() > 0 ? (this.crouched ? CROUCH_SPEED : (input.sprint ? SPRINT : WALK)) : 0;
     if (wishSpeed) wish.normalize();
 
     if (input.jumpPressed) this.jumpBuffer = 0.15;
@@ -154,15 +155,26 @@ export class Player {
     } else {
       accelerate(this.vel, wish, Math.min(wishSpeed, AIR_CAP), AIR_ACCEL, dt);
     }
-    if (this.jumpBuffer > 0 && (this.grounded || this.coyote > 0)) {
+    if (this.jumpBuffer > 0 && (this.grounded || this.coyote > 0) && !this.funnel) {
       this.vel.y = JUMP_V; this.grounded = false; this.coyote = 0; this.jumpBuffer = 0;
       sfx.jump();
     }
-    this.vel.y = Math.max(-TERMINAL, this.vel.y - GRAVITY * dt);
+    if (this.funnel) {
+      // inside a gravity conduit: drift along its axis, pulled towards the centre line, no gravity
+      const f = this.funnel;
+      const target = f.dir.clone().multiplyScalar(f.speed).add(f.toAxis.multiplyScalar(4));
+      target.addScaledVector(wish, wishSpeed * 0.3);
+      this.vel.lerp(target, 1 - Math.exp(-dt * 4));
+      this.grounded = false;
+    } else {
+      this.vel.y = Math.max(-TERMINAL, this.vel.y - GRAVITY * dt);
+    }
 
     // ---- portal zone + collision ----
     this.game.portals.updateInside(this, this.pos, this.capsuleEnds(), RADIUS, this.vel, dt);
     const desired = this.vel.clone().multiplyScalar(dt);
+    // ride moving platforms: add the platform's motion for this tick
+    if (this.groundPlatform) desired.add(this.groundPlatform.delta);
     if (this.grounded && this.vel.y <= 0 && !this.inside[0] && !this.inside[1]) this.controller.enableSnapToGround(0.25);
     else this.controller.disableSnapToGround();
     this.controller.computeColliderMovement(this.collider, desired, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.filter());
@@ -170,12 +182,22 @@ export class Player {
     const wasGrounded = this.grounded;
     const fallSpeed = -this.vel.y;
     this.grounded = this.controller.computedGrounded();
+    this.groundPlatform = null;
+    if (this.grounded) {
+      for (let k = 0; k < this.controller.numComputedCollisions(); k++) {
+        const c = this.controller.computedCollision(k);
+        if (c && c.collider && c.normal1.y > 0.6) {
+          const m = this.world.getMeta(c.collider);
+          if (m?.kind === 'platform') { this.groundPlatform = m.owner; break; }
+        }
+      }
+    }
     if (Math.abs(desired.x) > 1e-5 && Math.abs(mv.x) < Math.abs(desired.x) - 1e-4) this.vel.x = mv.x / dt;
     if (Math.abs(desired.z) > 1e-5 && Math.abs(mv.z) < Math.abs(desired.z) - 1e-4) this.vel.z = mv.z / dt;
     if (desired.y > 0 && mv.y < desired.y * 0.5) this.vel.y = Math.min(this.vel.y, Math.max(0, mv.y / dt));
     if (this.grounded && this.vel.y < 0) {
       this.vel.y = 0;
-      if (!wasGrounded && fallSpeed > 3) sfx.land(fallSpeed / 4);
+      if (!wasGrounded && fallSpeed > 3) { sfx.land(fallSpeed / 4); this.landDip = Math.min(0.22, fallSpeed * 0.012); }
     }
     this.pos.x += mv.x; this.pos.y += mv.y; this.pos.z += mv.z;
     this.body.setNextKinematicTranslation(this.pos);
@@ -190,6 +212,7 @@ export class Player {
     const bobTarget = this.grounded && settings.viewBob ? Math.sin(this.stepPhase * 2) * Math.min(1, hs / WALK) * 0.035 : 0;
     this.bob = THREE.MathUtils.lerp(this.bob, bobTarget, 1 - Math.exp(-dt * 12));
 
+    this.landDip = (this.landDip || 0) * Math.exp(-dt * 9);
     this.rollQ.slerp(_q.identity(), 1 - Math.exp(-dt * 5));
   }
 
@@ -244,7 +267,7 @@ export class Player {
   updateCamera(camera, alpha) {
     if (this.teleported) { this.prevEye.copy(this.curEye); this.teleported = false; }
     const base = _v.copy(this.prevEye).lerp(this.curEye, alpha);
-    base.y += (this.eyeVisual - this.eyeOffset) + this.bob;
+    base.y += (this.eyeVisual - this.eyeOffset) + this.bob - (this.landDip || 0);
     camera.position.copy(base);
     this.cameraQuatRaw(this.camQuat);
     camera.quaternion.copy(this.camQuat);

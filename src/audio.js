@@ -77,6 +77,17 @@ export const sfx = {
   activate() { tone({ f0: 440, f1: 880, dur: 0.25, vol: 0.06 }); },
   deactivate() { tone({ f0: 660, f1: 330, dur: 0.25, vol: 0.05 }); },
   elevator() { noise({ dur: 2.5, vol: 0.08, f: 120, f1: 300, q: 0.5, attack: 0.5 }); tone({ type: 'triangle', f0: 55, f1: 70, dur: 2.5, vol: 0.1, attack: 0.4 }); },
+  click() { tone({ type: 'square', f0: 1200, f1: 900, dur: 0.04, vol: 0.05, filter: { type: 'lowpass', f: 3000 } }); },
+  tick() { tone({ type: 'square', f0: 1800, f1: 1800, dur: 0.025, vol: 0.035, filter: { type: 'bandpass', f: 1800, q: 4 } }); },
+  lock() { noise({ dur: 0.15, vol: 0.14, f: 1400, f1: 500, q: 2 }); tone({ type: 'square', f0: 120, f1: 90, dur: 0.18, vol: 0.06, delay: 0.05, filter: { type: 'lowpass', f: 800 } }); },
+  orbLaunch() { tone({ f0: 200, f1: 900, dur: 0.3, vol: 0.08 }); noise({ dur: 0.25, vol: 0.06, f: 900, f1: 3000 }); },
+  orbBounce() { tone({ f0: 700, f1: 420, dur: 0.12, vol: 0.06 }); },
+  orbExplode() { noise({ dur: 0.6, vol: 0.18, f: 2500, f1: 120, q: 0.8 }); tone({ type: 'sawtooth', f0: 400, f1: 50, dur: 0.5, vol: 0.06, filter: { type: 'lowpass', f: 1200 } }); },
+  orbCatch() { tone({ f0: 330, f1: 660, dur: 0.4, vol: 0.07 }); tone({ f0: 495, f1: 990, dur: 0.4, vol: 0.05, delay: 0.12 }); },
+  sentryAlert() { tone({ type: 'square', f0: 880, f1: 880, dur: 0.08, vol: 0.05, filter: { type: 'lowpass', f: 2000 } }); tone({ type: 'square', f0: 1320, f1: 1320, dur: 0.1, vol: 0.05, delay: 0.1, filter: { type: 'lowpass', f: 2000 } }); },
+  sentryShot() { noise({ dur: 0.05, vol: 0.12, f: 2600, q: 1.5 }); },
+  sentryDown() { tone({ type: 'triangle', f0: 600, f1: 90, dur: 0.6, vol: 0.06 }); },
+  secret() { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, f1: f, dur: 0.25, vol: 0.05, delay: i * 0.09 })); },
   voice(seed = 0, len = 1) {
     // Original "voice" of the facility AI: soft vocoded blips, no recordings.
     if (!ctx) return;
@@ -116,6 +127,49 @@ export function loopVolume(id, kind, vol) {
     l = { g, o }; loops.set(id, l);
   }
   l.g.gain.setTargetAtTime(Math.max(0, vol) * 0.05, ctx.currentTime, 0.08);
+}
+// True spatial loops: an oscillator through a PannerNode positioned in world space. The listener
+// follows the camera (setListener). vol is a 0..1 activity level; distance falloff is the panner's.
+const LOOP_KINDS = {
+  laser: ['sawtooth', 180, 700], field: ['triangle', 520, 900], bridge: ['sine', 240, 900],
+  motor: ['sawtooth', 70, 300], funnel: ['triangle', 110, 600], orb: ['sine', 420, 1600], fan: ['sawtooth', 48, 220],
+  hum: ['sine', 60, 200], steam: ['noise', 900, 2500],
+};
+export function loopAt(id, kind, pos, vol) {
+  if (!ctx) return;
+  let l = loops.get(id);
+  if (!l) {
+    const [type, freq, cut] = LOOP_KINDS[kind] || LOOP_KINDS.bridge;
+    const g = ctx.createGain(); g.gain.value = 0;
+    let src;
+    if (type === 'noise') { src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true; }
+    else { src = ctx.createOscillator(); src.type = type; src.frequency.value = freq; }
+    const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut;
+    let pan = null;
+    if (ctx.createPanner) {
+      pan = ctx.createPanner(); pan.panningModel = 'equalpower'; pan.distanceModel = 'inverse';
+      pan.refDistance = 2; pan.maxDistance = 40; pan.rolloffFactor = 1.2;
+    }
+    src.connect(fl); fl.connect(g);
+    if (pan) { g.connect(pan); pan.connect(sfxBus); } else g.connect(sfxBus);
+    src.start();
+    l = { g, o: src, pan }; loops.set(id, l);
+  }
+  if (l.pan && pos) {
+    if (l.pan.positionX) { l.pan.positionX.value = pos.x; l.pan.positionY.value = pos.y; l.pan.positionZ.value = pos.z; }
+    else l.pan.setPosition(pos.x, pos.y, pos.z);
+  }
+  // the panner already attenuates with distance; keep a soft gate so silent loops cost nothing audible
+  l.g.gain.setTargetAtTime(vol > 0 ? Math.min(1, vol * 2) * 0.06 : 0, ctx.currentTime, 0.08);
+}
+export function setListener(pos, fwd, up) {
+  if (!ctx) return;
+  const L = ctx.listener;
+  if (L.positionX) {
+    L.positionX.value = pos.x; L.positionY.value = pos.y; L.positionZ.value = pos.z;
+    L.forwardX.value = fwd.x; L.forwardY.value = fwd.y; L.forwardZ.value = fwd.z;
+    L.upX.value = up.x; L.upY.value = up.y; L.upZ.value = up.z;
+  } else { L.setPosition(pos.x, pos.y, pos.z); L.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z); }
 }
 export function stopLoops() {
   for (const l of loops.values()) { try { l.o.stop(); l.g.disconnect(); } catch {} }

@@ -3,10 +3,41 @@
 import * as THREE from 'three';
 import { sfx, loopVolume } from './audio.js';
 import { PW, PH } from './portals.js';
+import { model } from './assets/models.js';
+import { materials } from './assets/materials.js';
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const UP = new THREE.Vector3(0, 1, 0);
 const CUBE_HALF = 0.32;
+// collision half-extents per carryable type
+const HALF = { standard: [0.32, 0.32, 0.32], redirect: [0.32, 0.32, 0.32], cell: [0.2, 0.34, 0.2], sentry: [0.2, 0.45, 0.17] };
+const CUBE_GEO = {};
+function cubeGeometry(type) {
+  if (CUBE_GEO[type]) return CUBE_GEO[type];
+  const parts = [];
+  const h = HALF[type];
+  parts.push(new THREE.BoxGeometry(h[0] * 2 - 0.04, h[1] * 2 - 0.04, h[2] * 2 - 0.04));
+  if (type === 'standard' || type === 'redirect') {
+    // raised corner bumpers make the cube read well at low resolution
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
+      const b = new THREE.BoxGeometry(0.17, 0.17, 0.17); b.translate(x * 0.25, y * 0.25, z * 0.25); parts.push(b);
+    }
+  }
+  const merged = mergeGeos(parts);
+  CUBE_GEO[type] = merged;
+  return merged;
+}
+function mergeGeos(list) {
+  const out = list.map(g => { const n = g.toNonIndexed(); g.dispose(); return n; });
+  const pos = [], nor = [], uv = [];
+  for (const g of out) { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); g.dispose(); }
+  const m = new THREE.BufferGeometry();
+  m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  m.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  m.userData.shared = true;
+  return m;
+}
 
 function v3(a) { return a instanceof THREE.Vector3 ? a.clone() : new THREE.Vector3(a[0], a[1], a[2]); }
 function inBox(p, min, max, pad = 0) {
@@ -19,12 +50,16 @@ export class Cube {
     const R = game.R;
     this.game = game; this.world = world;
     this.type = opts.type || 'standard';
+    this.half = HALF[this.type] || HALF.standard;
+    this.radius = Math.max(...this.half);
     this.home = v3(pos);
+    this.homeYaw = opts.yaw || 0;
     this.inside = [false, false];
     this.prev = new THREE.Vector3();
     this.body = world.physics.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pos[0], pos[1], pos[2])
+      .setRotation({ x: 0, y: Math.sin(this.homeYaw / 2), z: 0, w: Math.cos(this.homeYaw / 2) })
       .setCcdEnabled(true).setAngularDamping(0.4).setLinearDamping(0.05).setCanSleep(true));
-    this.collider = world.physics.createCollider(R.ColliderDesc.cuboid(CUBE_HALF, CUBE_HALF, CUBE_HALF)
+    this.collider = world.physics.createCollider(R.ColliderDesc.cuboid(...this.half)
       .setDensity(60).setFriction(0.7).setRestitution(0.05)
       .setActiveHooks(R.ActiveHooks.FILTER_CONTACT_PAIRS), this.body);
     world.setMeta(this.collider, { kind: 'cube', owner: this });
@@ -37,21 +72,34 @@ export class Cube {
   }
   makeMesh(tex) {
     const g = new THREE.Group();
-    const mat = new THREE.MeshLambertMaterial({ map: tex.cube, clippingPlanes: [] });
-    const box = new THREE.Mesh(new THREE.BoxGeometry(CUBE_HALF * 2, CUBE_HALF * 2, CUBE_HALF * 2), mat);
-    box.castShadow = true; box.userData.ownMaterial = true;
-    g.add(box); g.userData.mat = mat;
+    if (this.type === 'sentry') {
+      // shared model materials can't take per-instance clip planes; sentries are drawn unclipped
+      const m = model('sentry'); m.position.y = -0.05; g.add(m);
+      g.userData.mat = null; g.userData.lens = m.getObjectByName('lens');
+      return g;
+    }
+    const mat = new THREE.MeshLambertMaterial({ map: this.type === 'cell' ? null : tex.cube, color: this.type === 'cell' ? 0xdfe3e0 : 0xffffff, clippingPlanes: [] });
+    const body = new THREE.Mesh(cubeGeometry(this.type), mat);
+    body.castShadow = true; body.userData.ownMaterial = true; body.userData.sharedGeo = true;
+    g.add(body); g.userData.mat = mat;
     if (this.type === 'redirect') {
       // lens on the +Z face shows where a laser will be re-emitted
       const lensMat = new THREE.MeshBasicMaterial({ color: 0xff5a4a, clippingPlanes: [] });
-      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.08, 14), lensMat);
-      lens.rotation.x = Math.PI / 2; lens.position.z = CUBE_HALF + 0.02; lens.userData.ownMaterial = true;
+      const lens = new THREE.Mesh(LENS_GEO, lensMat);
+      lens.rotation.x = Math.PI / 2; lens.position.z = CUBE_HALF + 0.02; lens.userData.ownMaterial = true; lens.userData.sharedGeo = true;
       g.add(lens); g.userData.lensMat = lensMat;
-      mat.color.set(0xd0c6bd);
+      mat.color.set(0xd8cbbd);
+    }
+    if (this.type === 'cell') {
+      // power cell: glowing core visible through slots
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x6dff9c, clippingPlanes: [] });
+      const core = new THREE.Mesh(CELL_CORE, coreMat); core.userData.ownMaterial = true; core.userData.sharedGeo = true;
+      g.add(core); g.userData.lensMat = coreMat;
     }
     return g;
   }
   setClip(group, plane) {
+    if (!group.userData.mat) return;
     const planes = plane ? [plane] : [];
     group.userData.mat.clippingPlanes = planes;
     if (group.userData.lensMat) group.userData.lensMat.clippingPlanes = planes;
@@ -64,8 +112,11 @@ export class Cube {
     this.prev.set(t.x, t.y, t.z);
     const lv = this.body.linvel();
     const vel = new THREE.Vector3(lv.x, lv.y, lv.z);
-    this.game.portals.updateInside(this, this.prev, [this.prev], CUBE_HALF + 0.04, vel, dt);
+    this.game.portals.updateInside(this, this.prev, [this.prev], this.radius + 0.04, vel, dt);
     if (this.inside[0] || this.inside[1]) this.body.wakeUp();
+    // gravity conduits switch gravity off while they hold the cube; restore when released
+    if (this.funnel) this.inFunnel = true;
+    else if (this.inFunnel) { this.inFunnel = false; this.body.setGravityScale(1, true); }
     if (this.dissolving > 0) {
       this.dissolving -= dt;
       if (this.dissolving <= 0) this.respawn();
@@ -85,7 +136,7 @@ export class Cube {
     const nav = new THREE.Vector3(av.x, av.y, av.z).applyQuaternion(q);
     // keep the cube within the exit opening
     const j = 1 - i;
-    if (sys.portals[j].signedDistance(cur) < CUBE_HALF * 1.8) cur.add(sys.clampIntoOpening(j, [cur], CUBE_HALF + 0.05));
+    if (sys.portals[j].signedDistance(cur) < this.radius * 1.8) cur.add(sys.clampIntoOpening(j, [cur], this.radius + 0.05));
     this.body.setTranslation(cur, true);
     this.body.setRotation(rot, true);
     this.body.setLinvel(nlv, true);
@@ -98,7 +149,7 @@ export class Cube {
     this.dissolving = 0;
     if (this.game.held === this) this.game.dropHeld();
     this.body.setTranslation(this.home, true);
-    this.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    this.body.setRotation({ x: 0, y: Math.sin(this.homeYaw / 2), z: 0, w: Math.cos(this.homeYaw / 2) }, true);
     this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
     this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     this.inside = [false, false];
@@ -132,6 +183,9 @@ export class Cube {
     this.clone.visible = true;
   }
 }
+
+const LENS_GEO = new THREE.CylinderGeometry(0.16, 0.2, 0.08, 14);
+const CELL_CORE = (() => { const g = new THREE.CylinderGeometry(0.12, 0.12, 0.6, 10); return g; })();
 
 // ---------------------------------------------------------------- floor button
 export class FloorButton {

@@ -1,0 +1,37 @@
+const { chromium } = require('playwright');
+const out = process.argv[2];
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const errs = [];
+  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await page.goto('http://localhost:4173/');
+  await page.waitForFunction(() => window.__game && window.__game.state === 'title', null, { timeout: 30000 });
+  await page.click('button[data-act=new]');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 30000 });
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(800); await page.keyboard.up('KeyW');
+  const p = await page.evaluate(() => window.__game.player.pos.toArray().map(v => +v.toFixed(2)));
+  console.log('walked to', p);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  console.log('state after Esc:', await page.evaluate(() => window.__game.state));
+  await page.screenshot({ path: `${out}/ui_pause.png` });
+  await page.click('#pause button[data-act=settings]');
+  await page.screenshot({ path: `${out}/ui_settings.png` });
+  await page.selectOption('select[name=quality]', 'medium');
+  await page.click('#settings button[data-act=back]');
+  console.log('back to', await page.evaluate(() => [window.__game.state, !document.querySelector('#pause').classList.contains('hidden')]));
+  await page.click('#pause button[data-act=quit]');
+  console.log('title visible', await page.evaluate(() => !document.querySelector('#title').classList.contains('hidden')), 'continue enabled', await page.evaluate(() => !document.querySelector('#btn-continue').disabled));
+  await page.click('button[data-act=chapters]');
+  await page.screenshot({ path: `${out}/ui_chapters.png` });
+  await page.click('button[data-act=continue]');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 30000 });
+  console.log('continued chamber', await page.evaluate(() => window.__game.chamber));
+  // measure frame cost in software GL (relative indicator only)
+  const fps = await page.evaluate(async () => { const g = window.__game; const t0 = performance.now(); let n = 0; await new Promise(r => { const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); return (n / 3).toFixed(1); });
+  console.log('swiftshader fps (software rendering, pessimistic):', fps);
+  console.log('errors:', errs.join('\n'));
+  await browser.close();
+})();

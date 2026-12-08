@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
 import { settings, saveSettings, quality, loadSave, writeSave, clearSave } from './settings.js';
-import { initAudio, sfx, stopLoops } from './audio.js';
+import { initAudio, sfx, stopLoops, setListener } from './audio.js';
 import { makeTextures } from './textures.js';
 import { GameWorld, makeMaterials } from './world.js';
 import { PortalSystem, PORTAL_COLORS, PW, PH } from './portals.js';
@@ -11,6 +11,7 @@ import { Player } from './player.js';
 import { Builder, CHAMBERS } from './levels.js';
 import { LINES, SPEAKER, CHAMBER_NAMES } from './story.js';
 import { makeDeviceModel, LaserEmitter } from './props.js';
+import { Input } from './input.js';
 
 const STEP = 1 / 60;
 const $ = (s) => document.querySelector(s);
@@ -35,6 +36,7 @@ class Dialogue {
     sfx.voice(this.current.text.length, this.current.text.length / 40);
   }
   update(dt) { if (this.current && (this.timer -= dt) <= 0) this.next(); }
+  skip() { if (this.current) this.next(); }
   clear() { this.queue = []; this.current = null; this.el.classList.remove('on'); }
 }
 
@@ -47,8 +49,32 @@ class Effects {
     this.game.world.scene.add(m);
     this.items.push({ m, t: 0 });
   }
+  // short-lived additive particle burst (sparks, orb impacts); one Points object per burst
+  burst(point, normal, color, count = 10) {
+    const n = Math.min(count, 24), pos = new Float32Array(n * 3), vel = [];
+    const nrm = normal || _v.set(0, 1, 0);
+    for (let i = 0; i < n; i++) {
+      pos.set([point.x, point.y, point.z], i * 3);
+      const d = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().addScaledVector(nrm, 0.8).normalize();
+      vel.push(d.multiplyScalar(2 + Math.random() * 3));
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color, size: 0.08, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const m = new THREE.Points(geo, mat); m.frustumCulled = false;
+    this.game.world.scene.add(m);
+    this.items.push({ m, t: 0, vel, points: true });
+  }
   update(dt) {
     this.items = this.items.filter(it => {
+      if (it.points) {
+        it.t += dt;
+        const a = it.m.geometry.attributes.position;
+        for (let i = 0; i < it.vel.length; i++) { it.vel[i].y -= 9 * dt; a.setXYZ(i, a.getX(i) + it.vel[i].x * dt, a.getY(i) + it.vel[i].y * dt, a.getZ(i) + it.vel[i].z * dt); }
+        a.needsUpdate = true;
+        it.m.material.opacity = Math.max(0, 1 - it.t / 0.6);
+        if (it.t > 0.6) { it.m.parent?.remove(it.m); it.m.geometry.dispose(); it.m.material.dispose(); return false; }
+        return true;
+      }
       it.t += dt;
       it.m.scale.setScalar(1 + it.t * 6);
       it.m.material.opacity = Math.max(0, 1 - it.t / 0.4);
@@ -62,7 +88,7 @@ class Game {
   constructor() {
     this.R = RAPIER;
     this.state = 'loading';
-    this.keys = new Set();
+    this.input = new Input();
     this.jumpQueued = false;
     this.cubes = []; this.receivers = [];
     this.held = null;
@@ -70,7 +96,7 @@ class Game {
     this.acc = 0; this.fireCooldown = 0;
     this.hurtLevel = 0;
     this.fps = { frames: 0, t: 0 };
-    this.recoil = 0; this.lastFired = 0;
+    this.recoil = 0; this.lastFired = 0; this.heldRot = 0;
   }
 
   async init() {
@@ -151,33 +177,36 @@ class Game {
   // ------------------------------------------------------------ input
   bindInput() {
     const canvas = this.renderer.domElement;
+    const inp = this.input;
+    const gameKeys = new Set(['Space', 'ControlLeft', 'ControlRight', 'ShiftLeft', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Tab']);
     document.addEventListener('keydown', (e) => {
-      if (this.state === 'paused' && e.code === 'KeyP') { this.resume(); return; }
+      if (inp.capture) { e.preventDefault(); if (e.code !== 'Escape') inp.press(e.code); else inp.capture = null; return; }
+      if (this.state === 'paused' && (e.code === 'KeyP' || e.code === 'Escape') && $('#settings').classList.contains('hidden') && !e.repeat) { this.resume(); return; }
       if (this.state !== 'playing') return;
-      if (['Space', 'ControlLeft', 'ControlRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) e.preventDefault();
-      if (e.code === 'Space' && !e.repeat) this.jumpQueued = true;
-      if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (document.pointerLockElement) document.exitPointerLock(); this.pause(); return; }
-      if (e.code === 'KeyE' && !e.repeat) this.use();
-      if (e.code === 'KeyR' && !e.repeat) this.killPlayer('reset', true);
-      if (e.code === 'KeyQ' && !e.repeat && this.player.hasGun) this.fire(0); // keyboard alternatives for touchpads
-      if (e.code === 'KeyF' && !e.repeat && this.player.hasGun) this.fire(1);
-      this.keys.add(e.code);
+      if (gameKeys.has(e.code) || e.ctrlKey) e.preventDefault();
+      if (e.code === 'Escape' && !e.repeat) { if (document.pointerLockElement) document.exitPointerLock(); this.pause(); return; }
+      if (!e.repeat) inp.press(e.code);
     });
-    document.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => this.keys.clear());
+    document.addEventListener('keyup', (e) => inp.release(e.code));
+    addEventListener('blur', () => inp.clear());
     document.addEventListener('mousemove', (e) => {
       if (this.state !== 'playing' || document.pointerLockElement !== canvas) return;
       const mx = THREE.MathUtils.clamp(e.movementX, -200, 200), my = THREE.MathUtils.clamp(e.movementY, -200, 200);
       this.player.look(mx, my);
       this.sway.x += mx * 0.0004; this.sway.y += my * 0.0004;
     });
-    canvas.addEventListener('mousedown', (e) => {
-      if (this.state !== 'playing') return;
+    document.addEventListener('mousedown', (e) => {
+      if (inp.capture && e.target.closest('#bind-capture, .bind')) { e.preventDefault(); inp.press('Mouse' + e.button); return; }
+      if (this.state !== 'playing' || e.target !== canvas) return;
       if (document.pointerLockElement !== canvas) { this.lockPointer(); return; }
-      if (!this.player.hasGun) return;
-      if (e.button === 0) this.fire(0);
-      if (e.button === 2) this.fire(1);
+      inp.press('Mouse' + e.button);
     });
+    document.addEventListener('mouseup', (e) => inp.release('Mouse' + e.button));
+    addEventListener('wheel', (e) => {
+      const code = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
+      if (inp.capture) { inp.press(code); return; }
+      if (this.state === 'playing') { inp.press(code); inp.release(code); }
+    }, { passive: true });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement !== canvas && this.state === 'playing') this.pause();
@@ -187,13 +216,26 @@ class Game {
     const c = this.renderer.domElement;
     try { const p = c.requestPointerLock(); if (p?.catch) p.catch(() => {}); } catch { /* ignored */ }
   }
+  // Discrete actions, handled once per frame so short presses are never missed.
+  processActions() {
+    const inp = this.input;
+    if (inp.pressed('pause')) { if (document.pointerLockElement) document.exitPointerLock(); this.pause(); return; }
+    if (inp.pressed('jump')) this.jumpQueued = true;
+    if (inp.pressed('use')) this.use();
+    if (inp.pressed('reset')) this.killPlayer('reset', true);
+    if (inp.pressed('skip')) this.dialogue.skip();
+    if (inp.pressed('rotL')) this.rotateHeld(1);
+    if (inp.pressed('rotR')) this.rotateHeld(-1);
+    if (this.player.hasGun) {
+      if (inp.pressed('portal0')) this.fire(0);
+      if (inp.pressed('portal1')) this.fire(1);
+    } else { inp.pressed('portal0'); inp.pressed('portal1'); }
+  }
   inputSnapshot() {
-    const k = this.keys;
+    const i = this.input;
     const s = {
-      forward: k.has('KeyW') || k.has('ArrowUp'), back: k.has('KeyS') || k.has('ArrowDown'),
-      left: k.has('KeyA') || k.has('ArrowLeft'), right: k.has('KeyD') || k.has('ArrowRight'),
-      crouch: k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC'),
-      jumpPressed: this.jumpQueued,
+      forward: i.held('forward'), back: i.held('back'), left: i.held('left'), right: i.held('right'),
+      crouch: i.held('crouch'), sprint: i.held('sprint'), jumpPressed: this.jumpQueued,
     };
     this.jumpQueued = false;
     return s;
@@ -290,7 +332,7 @@ class Game {
     this.state = 'paused';
     $('#pause-chamber').textContent = `${String(this.chamber + 1).padStart(2, '0')} · ${CHAMBER_NAMES[this.chamber]}`;
     this.show('#pause');
-    this.keys.clear();
+    this.input.clear();
   }
   resume() {
     this.show(null);
@@ -435,12 +477,23 @@ class Game {
     const hit = this.world.physics.castRay(new R.Ray(origin, dir), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
       (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame' && m.kind !== 'trigger'; });
     const m = hit && this.world.getMeta(hit.collider);
-    if (m?.kind === 'cube' && m.owner.dissolving <= 0) {
+    if (m?.kind === 'switch') { m.owner.press(); return; }
+    if (m?.kind === 'cube' && m.owner.dissolving <= 0 && !m.owner.locked) {
       this.held = m.owner;
+      // keep the cube's current facing relative to the player
+      const r = this.held.body.rotation();
+      const cubeYaw = new THREE.Euler().setFromQuaternion(new THREE.Quaternion(r.x, r.y, r.z, r.w), 'YXZ').y;
+      this.heldRot = Math.round((cubeYaw - this.player.yaw - Math.PI) / (Math.PI / 4)) * (Math.PI / 4);
       this.held.body.setGravityScale(0, true);
       this.held.body.wakeUp();
       sfx.pickup();
     } else sfx.denied();
+  }
+  // Rotate the carried object about the vertical axis in 45° steps (aims redirection cubes precisely).
+  rotateHeld(dir) {
+    if (!this.held) return;
+    this.heldRot = (this.heldRot + dir * Math.PI / 4) % (Math.PI * 2);
+    sfx.step();
   }
   dropHeld() {
     const c = this.held;
@@ -457,7 +510,7 @@ class Game {
     if (!c) return;
     const eye = this.player.eye(), fwd = this.player.forward();
     const raw = eye.clone().addScaledVector(fwd, 1.7);
-    const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.player.yaw + Math.PI);
+    const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.player.yaw + Math.PI + this.heldRot);
     let aim = raw, rot = yawQ;
     const pos = c.pos.clone();
     let best = pos.distanceTo(raw);
@@ -505,10 +558,15 @@ class Game {
     const input = this.inputSnapshot();
     for (const r of this.receivers) r.preTick();
     for (const c of this.cubes) c.lit = false;
+    // early entities (moving platforms, gravity conduits) run before the player so the
+    // controller sees this step's platform motion and conduit forces
+    this.player.funnel = null;
+    for (const c of this.cubes) c.funnel = false;
+    for (const e of this.world.entities) if (e.early) e.tick(dt);
     this.player.tick(dt, input);
     this.updateHeld();
     for (const c of this.cubes) c.tick(dt);
-    for (const e of this.world.entities) e.tick(dt);
+    for (const e of this.world.entities) if (!e.early) e.tick(dt);
     this.world.physics.step(undefined, this.hooks);
     this.player.postStep();
     for (const c of this.cubes) c.postStep();
@@ -526,6 +584,7 @@ class Game {
     if (!this.world) return;
     const running = this.state === 'playing' || this.state === 'dead';
     if (running) {
+      if (this.state === 'playing') this.processActions();
       this.acc += dt;
       let steps = 0;
       while (this.acc >= STEP && steps < 5) { this.tick(STEP); this.acc -= STEP; steps++; }
@@ -539,6 +598,7 @@ class Game {
   render(dt) {
     const alpha = this.acc / STEP;
     this.player.updateCamera(this.camera, Math.min(1, alpha));
+    setListener(this.camera.position, _v.set(0, 0, -1).applyQuaternion(this.camera.quaternion), new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion));
     this.portals.update(dt);
     this.effects.update(dt);
     for (const c of this.cubes) c.render();
@@ -573,7 +633,9 @@ class Game {
       const R = RAPIER;
       const hit = this.world.physics.castRay(new R.Ray(this.player.eye(), this.player.forward()), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
         (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame'; });
-      if (hit && this.world.getMeta(hit.collider)?.kind === 'cube') text = 'E  PICK UP';
+      const m = hit && this.world.getMeta(hit.collider);
+      if (m?.kind === 'cube' && !m.owner.locked) text = m.owner.type === 'sentry' ? 'E  PICK UP SENTRY' : m.owner.type === 'cell' ? 'E  PICK UP POWER CELL' : 'E  PICK UP';
+      else if (m?.kind === 'switch') text = m.owner.toggle ? 'E  TOGGLE SWITCH' : 'E  PRESS SWITCH';
     }
     const p = $('#prompt');
     if (p.textContent !== text) p.textContent = text;
