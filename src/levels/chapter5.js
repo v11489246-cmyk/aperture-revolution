@@ -110,7 +110,7 @@ export default {
         // pylon 3: power cell from the high west ledge (aperture up), seated in the socket
         ['box', [-14, 0, -24], [-9, 5, -16], 'floor'],
         ['box', [-14, 5, -24], [-13.9, 11, -16], 'white'],
-        ['decor', 'railing', [-9.05, 5, -20], PI / 2, { args: [8] }],
+        ['decor', 'railing', [-9.05, 5, -20], PI / 2, { args: [8], collide: [4, 0.55, 0.05] }],
         ['cube', [-11.5, 5.4, -22], { type: 'cell' }],
         ['sentry', [-10, 5.5, -18], { yaw: PI / 2 }],
         ['socket', [-6, 0, -6], 'pyl3'],

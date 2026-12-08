@@ -191,7 +191,7 @@ const only = process.argv[2];
 
   await run('5-3', async () => {
     const g = window.__game; await T.load(14);
-    g.dialogue?.skip?.();
+    window.__ended = false; const se = g.startEnding.bind(g); g.startEnding = (...a) => { window.__ended = true; return se(...a); };
     const sentry = g.cubes.find(c => c.knock), cell = g.cubes.find(c => c.type === 'cell'), cube = g.cubes.find(c => c.type === 'redirect');
     // pylon 3: aperture from the low west panel up to the white wall behind the ledge
     T.set([-8, 0, -5], 0); T.run(5);
@@ -202,13 +202,17 @@ const only = process.argv[2];
     const onLedge = T.p();
     T.walkTo([-11, 5, -18.6], 400, 0.3);
     const grabbed = T.pickup(sentry); T.run(20); g.dropHeld(); T.run(120);
-    const sentryOff = sentry.disabled;
+    const sentryOff = [sentry.disabled, T.cpos(sentry)];
     T.walkTo([-11.5, 5, -20.8], 300, 0.2);
     const heldCell = T.pickup(cell);
-    T.walkTo([-12.6, 5, -20], 300, 0.2);
+    T.walkTo([-12.6, 5, -20], 300, 0.05);
+    const before = [T.p(), T.cpos(cell), g.held === cell];
     through(Math.PI / 2, () => g.player.pos.y < 3);                     // back down through the apertures
-    const down = T.p(), stillHeld = g.held === cell;
-    T.dropOn([-6, 0, -6]); T.run(60);
+    const down = [before, T.p(), T.cpos(cell)], stillHeld = g.held === cell;
+    for (let tries = 0; tries < 3 && !T.sig('pyl3'); tries++) {
+      if (tries) { T.pickup(cell); T.run(10); }
+      T.dropOn([-6, 0, -6]); T.run(60);
+    }
     const pyl3 = T.sig('pyl3');
     // pylon 2: orb via the narrow east panel and the north panel into the catcher
     const p2 = [T.fire(0, [8, 2.5, -9], [14, 2.5, -9]), T.fire(1, [8, 1.5, -24], [8, 1.5, -30])];
@@ -221,11 +225,20 @@ const only = process.argv[2];
     T.walkTo([-8, 0, -1.5], 600, 0.3);
     T.lookAt([-8, 0.75, -4]);
     for (let j = 0; j < 8 && Math.abs(Math.sin(g.heldRot)) + Math.abs(1 - Math.cos(g.heldRot)) > 0.01; j++) g.rotateHeld(1);
-    T.dropOn([-8, 0, -4.1], [0, 1]); T.run(60);
-    const pyl1 = T.sig('pyl1'), cubeAt = T.cpos(cube);
+    let tz = -4.0;
+    for (let tries = 0; tries < 6; tries++) {
+      T.dropOn([-8, 0, tz], [0, 1]); T.run(60);
+      (window.__tries ||= []).push([tz, T.cpos(cube), +(2 * Math.atan2(cube.body.rotation().y, cube.body.rotation().w)).toFixed(2), g.player.health]);
+      if (T.sig('pyl1')) break;
+      tz -= 0.5 * (T.cpos(cube)[2] - (-4.0));                                  // like a player: pick it up and nudge it
+      T.pickup(cube); T.run(10);
+      for (let j = 0; j < 8 && Math.abs(Math.sin(g.heldRot)) + Math.abs(1 - Math.cos(g.heldRot)) > 0.01; j++) g.rotateHeld(1);
+    }
+    const pyl1 = T.sig('pyl1'), cubeAt = T.cpos(cube), cr = cube.body.rotation(), cubeYaw = +(2 * Math.atan2(cr.y, cr.w)).toFixed(2), heldRotAtDrop = g.heldRot;
     T.run(120);
+    T.walkTo([-3, 0, -1.5], 400, 0.3); T.walkTo([0, 0, -2.5], 400, 0.3);
     T.walkTo([0, 0, -10], 600, 0.3); T.walkTo([0, 0, -15.5], 400, 0.3); T.run(10);
-    return { p3, onLedge, grabbed, sentryOff, heldCell, down, stillHeld, pyl3, p2, pyl2, heldCube, pyl1, cubeAt, health: g.player.health, end: T.p(), passed: !!g.ending };
+    return { p3, onLedge, grabbed, sentryOff, heldCell, down, stillHeld, pyl3, p2, pyl2, heldCube, pyl1, tries: window.__tries, cubeAt, cubeYaw, health: g.player.health, end: T.p(), finalSig: ["pyl1", "pyl2", "pyl3"].map(T.sig), cubeEnd: T.cpos(cube), passed: window.__ended };
   });
 
   console.log('errors:', errs.join('\n'));

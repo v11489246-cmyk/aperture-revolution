@@ -6,6 +6,7 @@ import { PW, PH } from './portals.js';
 import { model } from './assets/models.js';
 import { materials } from './assets/materials.js';
 
+const _snapQ = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const UP = new THREE.Vector3(0, 1, 0);
 const CUBE_HALF = 0.32;
@@ -117,6 +118,22 @@ export class Cube {
     // gravity conduits switch gravity off while they hold the cube; restore when released
     if (this.funnel) this.inFunnel = true;
     else if (this.inFunnel) { this.inFunnel = false; this.body.setGravityScale(1, true); }
+    // Aim assist: a redirection cube resting upright eases its yaw to the nearest 45°, so a beam
+    // set by hand lands on receivers across the room instead of missing by a few degrees.
+    if (this.type === 'redirect' && this.game.held !== this && !this.funnel && vel.lengthSq() < 0.04) {
+      const r = this.body.rotation();
+      _snapQ.set(r.x, r.y, r.z, r.w);
+      const upY = 1 - 2 * (r.x * r.x + r.z * r.z);
+      if (upY > 0.985) {
+        const yaw = new THREE.Euler().setFromQuaternion(_snapQ, 'YXZ').y;
+        const goal = Math.round(yaw / (Math.PI / 4)) * (Math.PI / 4);
+        if (Math.abs(goal - yaw) > 0.002) {
+          const ny = yaw + (goal - yaw) * Math.min(1, dt * 6);
+          this.body.setRotation({ x: 0, y: Math.sin(ny / 2), z: 0, w: Math.cos(ny / 2) }, true);
+          this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+        }
+      }
+    }
     if (this.dissolving > 0) {
       this.dissolving -= dt;
       if (this.dissolving <= 0) this.respawn();

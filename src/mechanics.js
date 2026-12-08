@@ -410,7 +410,8 @@ export class Sentry extends Cube {
   // (horizontal part only: dropping one while looking down must still tip it). The push is scaled
   // by mass and applied at the top edge, so a sentry set straight down on the floor tips as well.
   tumble(dir) {
-    const l = Math.hypot(dir.x, dir.z) || 1, x = dir.x / l, z = dir.z / l;
+    // tip sideways: whatever the player is facing (a wall, a railing) can't prop it back up
+    const l = Math.hypot(dir.x, dir.z) || 1, x = -dir.z / l, z = dir.x / l;
     const m = this.body.mass(), t = this.body.translation(), top = this.half[1] * 0.9;
     this.body.applyImpulseAtPoint({ x: x * m * 1.4, y: 0, z: z * m * 1.4 }, { x: t.x, y: t.y + top, z: t.z }, true);
   }
