@@ -117,8 +117,28 @@ export const MODELS = {
     ...[0, 1, 2, 3].map(k => box(0.12, 0.5, 0.12, 'dark', Math.cos(k * Math.PI / 2 + 0.78) * 1.2, Math.sin(k * Math.PI / 2 + 0.78) * 1.2, -0.05))]),
   orbLauncher: () => build('orbLauncher', () => [box(1.0, 1.0, 0.5, 'white', 0, 0, -0.25), box(1.06, 0.12, 0.55, 'dark', 0, 0.5, -0.25), box(1.06, 0.12, 0.55, 'dark', 0, -0.5, -0.25), cyl(0.3, 0.38, 0.25, 'dark', 0, 0, 0.06, Math.PI / 2, 0, 0, 14), tor(0.3, 0.04, 'glowPurple', 0, 0, 0.19)]),
   orbCatcher: () => build('orbCatcher', () => [box(1.1, 1.1, 0.3, 'white', 0, 0, -0.1), cyl(0.42, 0.34, 0.3, 'dark', 0, 0, 0.06, Math.PI / 2, 0, 0, 14), tor(0.42, 0.05, 'gunmetal', 0, 0, 0.2), box(1.16, 0.12, 0.34, 'dark', 0, 0.55, -0.1), box(1.16, 0.12, 0.34, 'dark', 0, -0.55, -0.1)]),
-  floorButton: () => build('floorButton', () => [cyl(1.0, 1.08, 0.14, 'dark', 0, 0.07, 0, 0, 0, 0, 24), tor(0.86, 0.04, 'gunmetal', 0, 0.15, 0, Math.PI / 2, 0, 0, 24), ...[0, 1, 2, 3].map(k => box(0.3, 0.1, 0.12, 'hazard', Math.cos(k * Math.PI / 2) * 0.95, 0.09, Math.sin(k * Math.PI / 2) * 0.95, 0, -k * Math.PI / 2, 0))]),
-  pedestal: () => build('pedestal', () => [cyl(0.18, 0.28, 0.06, 'dark', 0, 0.03, 0, 0, 0, 0, 12), cyl(0.06, 0.08, 0.9, 'white', 0, 0.5, 0, 0, 0, 0, 10), cyl(0.16, 0.12, 0.12, 'white', 0, 1.0, 0, 0, 0, 0, 12), cyl(0.1, 0.1, 0.04, 'dark', 0, 1.07, 0, 0, 0, 0, 12)]),
+  // Floor button frame (original design): square base plate, octagonal collar, three hydraulic
+  // pistons. The pad and its status lights are separate meshes animated by FloorButton.
+  floorButton: () => build('floorButton', () => [
+    box(2.1, 0.06, 2.1, 'gunmetal', 0, 0.03),
+    box(2.0, 0.02, 2.0, 'dark', 0, 0.07),
+    cyl(1.0, 1.06, 0.16, 'darker', 0, 0.12, 0, 0, Math.PI / 8, 0, 8),
+    cyl(0.86, 0.86, 0.04, 'gunmetal', 0, 0.21, 0, 0, Math.PI / 8, 0, 8),
+    ...[0, 1, 2].flatMap(k => { const a = k * Math.PI * 2 / 3 + Math.PI / 6, x = Math.cos(a), z = Math.sin(a); return [
+      box(0.34, 0.16, 0.26, 'rubber', x * 0.98, 0.14, z * 0.98, 0, -a, 0),
+      cyl(0.05, 0.05, 0.3, 'steel', x * 1.0, 0.22, z * 1.0, 0, 0, Math.PI / 2 - 0.35, 8),
+      cyl(0.075, 0.075, 0.12, 'gunmetal', x * 1.07, 0.16, z * 1.07, 0, 0, 0, 8)]; }),
+  ]),
+  // Pedestal switch (original design): footed base, tapered square column, angled head. The red
+  // button and the status strip are separate meshes animated by PedestalSwitch.
+  pedestal: () => build('pedestal', () => [
+    cyl(0.3, 0.34, 0.06, 'darker', 0, 0.03, 0, 0, 0, 0, 16),
+    ...[0, 1, 2, 3].map(k => box(0.12, 0.05, 0.3, 'rubber', Math.cos(k * Math.PI / 2 + Math.PI / 4) * 0.3, 0.025, Math.sin(k * Math.PI / 2 + Math.PI / 4) * 0.3, 0, -(k * Math.PI / 2 + Math.PI / 4) + Math.PI / 2, 0)),
+    cyl(0.13, 0.17, 0.95, 'white', 0, 0.54, 0, 0, Math.PI / 4, 0, 4),
+    cyl(0.155, 0.13, 0.1, 'gunmetal', 0, 1.06, 0, 0, Math.PI / 4, 0, 4),
+    box(0.27, 0.06, 0.27, 'white', 0, 1.13, 0.0, -0.3, 0, 0),
+    cyl(0.1, 0.1, 0.03, 'darker', 0, 1.17, 0.02, -0.3, 0, 0, 16),
+  ]),
   fieldPost: (h = 3.4) => build('fieldPost' + h, () => [box(0.3, h, 0.3, 'white', 0, h / 2), box(0.12, h - 0.4, 0.06, 'glowCyan', 0, h / 2, 0.15), box(0.36, 0.2, 0.36, 'dark', 0, 0.1), box(0.36, 0.2, 0.36, 'dark', 0, h - 0.1)]),
   dropper: () => build('dropper', () => [cyl(0.66, 0.66, 1.4, 'glass', 0, 0, 0, 0, 0, 0, 14), cyl(0.85, 0.85, 0.35, 'white', 0, 0.85, 0, 0, 0, 0, 14), tor(0.68, 0.06, 'dark', 0, -0.7, 0, Math.PI / 2), cyl(0.3, 0.3, 0.6, 'gunmetal', 0, 1.3, 0)]),
   socket: () => build('socket', () => [box(1.0, 0.25, 1.0, 'dark', 0, 0.125), box(0.8, 0.05, 0.8, 'gunmetal', 0, 0.27), ...[0, 1, 2, 3].map(k => box(0.14, 0.5, 0.14, 'white', (k & 1 ? 1 : -1) * 0.42, 0.5, (k & 2 ? 1 : -1) * 0.42))]),

@@ -47,8 +47,8 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | Hard-light bridge projector and bridge | `bridgeProjector` + `props.js` bridge | Original | Complete | 3-2, 3-3, 5-2 |
 | Gravity conduit projector and swirl beam | `funnelProjector` + `mechanics.js` | Original | Complete | 4-1, 4-3 |
 | Energy orb launcher, catcher, orb | `orbLauncher`, `orbCatcher` | Original | Complete | 4-2, 4-3, 5-1, 5-3 |
-| Floor buttons / pressure plates | `floorButton` | Original | Complete | 1-2, 2-2, 3-2, 4-1, 4-3 |
-| Pedestal switch (timed / toggle) | `pedestal` | Original | Complete | 1-1, 1-3, 4-3 |
+| Floor buttons / pressure plates: octagonal collar, three pistons, ribbed red pad that sinks, status lights blue→green | `floorButton` + `props.js` `FloorButton` | Original | Complete | 1-2, 2-2, 3-2, 4-1, 4-3 |
+| Pedestal switch (timed / toggle): footed base, tapered square column, angled red push-button, amber→green status strip | `pedestal` + `mechanics.js` `PedestalSwitch` | Original | Complete | 1-1, 1-3, 4-3 |
 | Power-cell socket | `socket` | Original | Complete | 4-2, 5-3 |
 | Cube dropper | `dropper` | Original | Basic | 1-2, 2-2, 3-3, 4-1, 4-3, 5-3 |
 | Moving platform / lift deck | `mechanics.js` platform mesh | Original | Complete | 2-2, 5-1 |
@@ -59,7 +59,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Source | Completion | Used in |
 | --- | --- | --- | --- | --- |
-| Weighted storage cube | `props.js` `cubeGeometry('standard')` | Original | Complete | 1-2, 2-2, 3-2, 4-1, 4-3 |
+| Weighted test cube: pale panels, dark edge rails, recessed face inset with a glowing light slot | `props.js` `cubeGeometry('standard')`, `textures.js` `cubeFace` | Original | Complete | 1-2, 2-2, 3-2, 4-1, 4-3 |
 | Redirection cube (lens) | `cubeGeometry('redirect')` | Original | Complete | 3-1, 3-3, 5-2, 5-3 |
 | Power cell | `cubeGeometry('cell')` | Original | Complete | 4-2, 5-3 |
 | Archive data slate (collectible) | `dataSlate` | Original | Complete | 1-3, 2-2, 3-1, 4-2, 5-2 |

@@ -122,17 +122,30 @@ export function makeTextures() {
     g.fillStyle = '#222';
     for (let i = -s; i < s * 2; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 16, 0); g.lineTo(i + 16 - s, s); g.lineTo(i - s, s); g.fill(); }
   });
-  const cube = canvasTex(128, (g, s) => {
-    g.fillStyle = '#8f9599'; g.fillRect(0, 0, s, s);
-    g.fillStyle = '#c3c8ca'; g.fillRect(12, 12, s - 24, s - 24);
-    g.fillStyle = '#555c60'; g.fillRect(0, 0, 18, 18); g.fillRect(s - 18, 0, 18, 18); g.fillRect(0, s - 18, 18, 18); g.fillRect(s - 18, s - 18, 18, 18);
-    g.strokeStyle = '#6b7276'; g.lineWidth = 6; g.beginPath(); g.arc(s / 2, s / 2, 26, 0, 7); g.stroke();
-    g.fillStyle = '#4fa6d6'; g.beginPath(); g.arc(s / 2, s / 2, 12, 0, 7); g.fill();
-  }, false);
+  // Test cube face (original design): pale panel with a dark border, a recessed inset with four
+  // corner bolts and a horizontal light slot. cubeGlow is the matching emissive mask.
+  const cubeFace = (g, s, glow) => {
+    const k = s / 128;
+    g.fillStyle = glow ? '#000' : '#30373b'; g.fillRect(0, 0, s, s);                 // edge border
+    if (!glow) {
+      const grd = g.createLinearGradient(0, 0, s, s); grd.addColorStop(0, '#e4e7e6'); grd.addColorStop(1, '#b9bfc0');
+      g.fillStyle = grd; g.fillRect(10 * k, 10 * k, s - 20 * k, s - 20 * k);
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(10 * k, 10 * k, s - 20 * k, 2 * k);
+      g.fillStyle = '#4b5357'; g.fillRect(30 * k, 30 * k, s - 60 * k, s - 60 * k);       // inset
+      g.fillStyle = '#272d30'; g.fillRect(33 * k, 33 * k, s - 66 * k, s - 66 * k);
+      g.fillStyle = '#8f979b';
+      for (const [x, y] of [[38, 38], [86, 38], [38, 86], [86, 86]]) { g.beginPath(); g.arc(x * k + 2 * k, y * k + 2 * k, 3 * k, 0, 7); g.fill(); }
+      speckle(g, s, 260, 0.06);
+    }
+    g.fillStyle = glow ? '#7ff0ff' : '#56d8ef'; g.fillRect(46 * k, 58 * k, s - 92 * k, 12 * k); // light slot
+    if (glow) { g.fillStyle = 'rgba(127,240,255,.35)'; g.fillRect(42 * k, 54 * k, s - 84 * k, 20 * k); }
+  };
+  const cube = canvasTex(128, (g, s) => cubeFace(g, s, false), false);
+  const cubeGlow = canvasTex(128, (g, s) => cubeFace(g, s, true), false);
   const panelSign = canvasTex(256, (g, s) => {
     g.fillStyle = '#e9ebe8'; g.fillRect(0, 0, s, s);
   }, false);
-  return { white, metal, floor, whiteFloor, hazard, cube, panelSign };
+  return { white, metal, floor, whiteFloor, hazard, cube, cubeGlow, panelSign };
 }
 
 // Text sign texture for chamber placards.

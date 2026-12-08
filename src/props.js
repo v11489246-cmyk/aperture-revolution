@@ -19,9 +19,14 @@ function cubeGeometry(type) {
   const h = HALF[type];
   parts.push(new THREE.BoxGeometry(h[0] * 2 - 0.04, h[1] * 2 - 0.04, h[2] * 2 - 0.04));
   if (type === 'standard' || type === 'redirect') {
-    // raised corner bumpers make the cube read well at low resolution
-    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
-      const b = new THREE.BoxGeometry(0.17, 0.17, 0.17); b.translate(x * 0.25, y * 0.25, z * 0.25); parts.push(b);
+    // dark rails along all twelve edges (UVs pinned to the texture's dark border)
+    const L = h[0] * 2 + 0.02, t = 0.07, o = h[0] - 0.012;
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      for (const [sx, sy, sz, x, y, z] of [[L, t, t, 0, a * o, b * o], [t, L, t, a * o, 0, b * o], [t, t, L, a * o, b * o, 0]]) {
+        const r = new THREE.BoxGeometry(sx, sy, sz); r.translate(x, y, z);
+        const uv = r.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.02, 0.02);
+        parts.push(r);
+      }
     }
   }
   const merged = mergeGeos(parts);
@@ -79,7 +84,9 @@ export class Cube {
       g.userData.mat = null; g.userData.lens = m.getObjectByName('lens');
       return g;
     }
-    const mat = new THREE.MeshLambertMaterial({ map: this.type === 'cell' ? null : tex.cube, color: this.type === 'cell' ? 0xdfe3e0 : 0xffffff, clippingPlanes: [] });
+    const isCube = this.type !== 'cell';
+    const mat = new THREE.MeshLambertMaterial({ map: isCube ? tex.cube : null, color: isCube ? 0xffffff : 0xdfe3e0,
+      ...(isCube && { emissive: 0xffffff, emissiveMap: tex.cubeGlow, emissiveIntensity: this.type === 'redirect' ? 0.0 : 0.9 }), clippingPlanes: [] });
     const body = new THREE.Mesh(cubeGeometry(this.type), mat);
     body.castShadow = true; body.userData.ownMaterial = true; body.userData.sharedGeo = true;
     g.add(body); g.userData.mat = mat;
@@ -210,13 +217,27 @@ export class FloorButton {
     this.game = game; this.world = world; this.signal = signal;
     this.pos = v3(pos); this.cubeOnly = !!opts.cubeOnly; this.pressed = false;
     const R = game.R;
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.14, 24), game.materials.trim);
-    base.position.copy(this.pos).y += 0.07;
-    this.top = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.75, 0.1, 24), new THREE.MeshLambertMaterial({ color: 0xd8692a, emissive: 0x3a1200 }));
+    const frame = model('floorButton'); frame.position.copy(this.pos);
+    // ribbed red pad (sinks when pressed) and three status lights on the collar
+    const padGeo = new THREE.CylinderGeometry(0.74, 0.78, 0.12, 24);
+    this.top = new THREE.Mesh(padGeo, new THREE.MeshLambertMaterial({ color: 0xc4322a, emissive: 0x2a0503 }));
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 6, 24), this.top.material); rib.rotation.x = Math.PI / 2; rib.position.y = 0.065;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 16), this.top.material); cap.position.y = 0.07;
+    this.top.add(rib, cap);
     this.top.userData.ownMaterial = true;
-    this.top.position.copy(this.pos).y += 0.18;
-    world.scene.add(base, this.top);
-    const col = world.physics.createCollider(R.ColliderDesc.cylinder(0.08, 1.0).setTranslation(this.pos.x, this.pos.y + 0.08, this.pos.z), world.fixedBody);
+    this.top.position.copy(this.pos).y += 0.26;
+    this.lightMat = new THREE.MeshBasicMaterial({ color: 0x5cc8ff }); this.lightMat.userData = {};
+    this.lights = new THREE.Group();
+    for (let k = 0; k < 3; k++) {
+      const a = k * Math.PI * 2 / 3 - Math.PI / 6;
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.06), this.lightMat);
+      l.position.set(Math.cos(a) * 0.9, 0.235, Math.sin(a) * 0.9); l.rotation.y = -a + Math.PI / 2;
+      this.lights.add(l);
+    }
+    this.lights.position.copy(this.pos);
+    this.lights.children[0].userData.ownMaterial = true;
+    world.scene.add(frame, this.top, this.lights);
+    const col = world.physics.createCollider(R.ColliderDesc.cylinder(0.11, 1.0).setTranslation(this.pos.x, this.pos.y + 0.11, this.pos.z), world.fixedBody);
     world.setMeta(col, { kind: 'static', portalable: false });
   }
   tick() {
@@ -231,10 +252,10 @@ export class FloorButton {
     }
     if (down !== this.pressed) { this.pressed = down; down ? sfx.buttonDown() : sfx.buttonUp(); }
     this.world.signals.set(this.signal, this.pressed || this.world.signals.get(this.signal + ':or') || false);
-    const ty = this.pos.y + (this.pressed ? 0.12 : 0.18);
+    const ty = this.pos.y + (this.pressed ? 0.19 : 0.26);
     this.top.position.y += (ty - this.top.position.y) * 0.3;
-    this.top.material.color.set(this.pressed ? 0x37b6e8 : 0xd8692a);
-    this.top.material.emissive.set(this.pressed ? 0x0a3550 : 0x3a1200);
+    this.top.material.emissive.set(this.pressed ? 0x5a0c06 : 0x2a0503);
+    this.lightMat.color.set(this.pressed ? 0x49e07a : 0x5cc8ff);
   }
 }
 

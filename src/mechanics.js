@@ -308,12 +308,18 @@ export class PedestalSwitch {
     this.pos = v3(pos); this.duration = o.duration ?? 4; this.toggle = !!o.toggle;
     this.mesh = model('pedestal'); this.mesh.position.copy(this.pos); this.mesh.rotation.y = o.yaw || 0;
     world.scene.add(this.mesh);
-    this.cap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.06, 12), new THREE.MeshBasicMaterial({ color: 0xff4a3a }));
+    // red push-button on the angled head, and a status strip down the column front
+    this.capRoot = new THREE.Group(); this.capRoot.position.copy(this.pos); this.capRoot.rotation.y = o.yaw || 0;
+    this.cap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.07, 16), new THREE.MeshLambertMaterial({ color: 0xd8302a, emissive: 0x3a0806 }));
     this.cap.userData.ownMaterial = true;
-    this.cap.position.copy(this.pos).y += 1.11;
-    world.scene.add(this.cap);
+    this.cap.rotation.x = -0.3; this.cap.position.set(0, 1.2, 0.03);
+    this.strip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.7, 0.01), new THREE.MeshBasicMaterial({ color: 0xffa640 }));
+    this.strip.userData.ownMaterial = true;
+    this.strip.position.set(0, 0.56, 0.155); this.strip.rotation.x = -0.04;
+    this.capRoot.add(this.cap, this.strip);
+    world.scene.add(this.capRoot);
     const R = game.R;
-    const col = world.physics.createCollider(R.ColliderDesc.cylinder(0.56, 0.2).setTranslation(this.pos.x, this.pos.y + 0.56, this.pos.z), world.fixedBody);
+    const col = world.physics.createCollider(R.ColliderDesc.cylinder(0.62, 0.2).setTranslation(this.pos.x, this.pos.y + 0.62, this.pos.z), world.fixedBody);
     world.setMeta(col, { kind: 'switch', owner: this });
     this.timer = 0; this.on = false; this.lastTick = 0;
   }
@@ -331,8 +337,9 @@ export class PedestalSwitch {
       if (this.timer <= 0) this.on = false;
     }
     this.world.signals.set(this.signal, this.on);
-    this.cap.material.color.set(this.on ? 0x49e07a : 0xff4a3a);
-    this.cap.position.y = this.pos.y + (this.on ? 1.09 : 1.11);
+    this.cap.position.y = this.on ? 1.18 : 1.2;
+    this.cap.material.emissive.set(this.on ? 0x7a140c : 0x3a0806);
+    this.strip.material.color.set(this.on ? 0x49e07a : 0xffa640);
   }
 }
 
