@@ -3,9 +3,10 @@
 // operations (see interpreter.js). Coordinates: metres, +Y up; yaw 0 faces -Z.
 import { Companion } from '../companion.js';
 import { BossCore } from '../boss.js';
+import { PellBot } from '../pell.js';
 import * as THREE from 'three';
 import { Cube, FloorButton, Door, LaserEmitter, LaserReceiver, BridgeEmitter, PurgeField, Hazard, Trigger, Pedestal, ExitLift, Dropper } from '../props.js';
-import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry, LaunchPad } from '../mechanics.js';
+import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry, LaunchPad, BreachPlug } from '../mechanics.js';
 import { model, collectAnimated } from '../assets/models.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
@@ -119,6 +120,10 @@ export class Builder {
   switch(pos, signal, opts) { return this.world.addEntity(new PedestalSwitch(this.game, this.world, pos, signal, opts)); }
   launchPad(pos, target, opts) { return this.world.addEntity(new LaunchPad(this.game, this.world, pos, target, opts)); }
   logic(opts) { return this.world.addEntity(new Logic(this.game, this.world, opts)); }
+  // a wall section that blows out when `signal` turns on
+  breachWall(min, max, signal) { return this.world.addEntity(new BreachPlug(this.game, this.world, min, max, signal)); }
+  // PELL, who hides from KESTREL: pell(pos, { hide: [x,y,z], yaw })
+  pell(pos, opts) { return this.world.addEntity(new PellBot(this.game, this.world, pos, opts)); }
   // final boss (src/boss.js): one per chamber, reachable as game.boss
   boss(opts) { return this.world.addEntity(new BossCore(this.game, this.world, opts)); }
   socket(pos, signal) { return this.world.addEntity(new Socket(this.game, this.world, pos, signal)); }
@@ -181,6 +186,13 @@ export class Builder {
 
   // KESTREL, the companion core: { follow: true|false, mood, scale }
   companion(pos, opts = {}) { return (this.game.companion = new Companion(this.game, this.world, pos, opts)); }
+  // WREN, the blue-eyed maintenance core: flies free (no crane), keeps to your left
+  wren(pos, opts = {}) {
+    return (this.game.wren = new Companion(this.game, this.world, pos, {
+      name: 'wren', hang: false, side: -1, mood: 'neutral', ...opts,
+      style: { eye: 'blue', tint: 0xd6e2ee, mast: false, smooth: true },
+    }));
+  }
   portal(index, pos, normal, up = [0, 1, 0]) {
     this.game.portals.place(index, new THREE.Vector3(...pos), new THREE.Vector3(...normal), new THREE.Vector3(...up), { silent: true });
   }

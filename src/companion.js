@@ -10,6 +10,11 @@ import { quality } from './settings.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const GREEN = [77, 255, 106], GREEN_HOT = [170, 255, 120], DIM = [8, 34, 14];
+// Eye palettes: KESTREL's green, WREN's blue. on / hot (bright) / dim LED colours, plus glow tint.
+export const EYE_PALETTES = {
+  green: { on: GREEN, hot: GREEN_HOT, dim: DIM, glow: [0.3, 1, 0.42], hex: 0x4dff6a },
+  blue: { on: [70, 170, 255], hot: [160, 220, 255], dim: [6, 18, 40], glow: [0.3, 0.7, 1], hex: 0x4aaaff },
+};
 
 // ------------------------------------------------------------------ textures
 function shellTexture() {
@@ -45,7 +50,8 @@ function shellTexture() {
 // The eye: a 16x16 LED matrix drawn into a small canvas (nearest filtering keeps it crisp).
 const N = 16, CELL = 4;
 export class EyeDisplay {
-  constructor() {
+  constructor(palette = EYE_PALETTES.green) {
+    this.pal = palette;
     this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = N * CELL;
     this.g = this.canvas.getContext('2d');
     this.tex = new THREE.CanvasTexture(this.canvas);
@@ -59,7 +65,7 @@ export class EyeDisplay {
   draw() {
     const s = this.state, g = this.g;
     const cx = 7.5 + s.lx * 2.2, cy = 7.5 + s.ly * 2.2;
-    const hot = s.bright > 1.2, on = hot ? GREEN_HOT : GREEN;
+    const hot = s.bright > 1.2, on = hot ? this.pal.hot : this.pal.on, DIM = this.pal.dim;
     const b = Math.min(1, s.bright);
     g.fillStyle = '#020604'; g.fillRect(0, 0, N * CELL, N * CELL);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -98,17 +104,20 @@ export class EyeDisplay {
 
 // ------------------------------------------------------------------ model
 let shellTex = null;
-export function makeCompanionModel() {
+// style: { eye: 'green' | 'blue', tint: shell colour multiplier, mast: pennant mast (KESTREL only),
+//          halo: ring antenna (WREN) }
+export function makeCompanionModel(style = {}) {
   shellTex ||= shellTexture();
-  const shell = new THREE.MeshLambertMaterial({ map: shellTex, flatShading: true });
+  const pal = EYE_PALETTES[style.eye || 'green'];
+  const shell = new THREE.MeshLambertMaterial({ map: shellTex, flatShading: style.smooth ? false : true, color: style.tint ?? 0xffffff });
   const metal = new THREE.MeshLambertMaterial({ color: 0x3a3f44 });
   const dark = new THREE.MeshLambertMaterial({ color: 0x1c2024 });
   const brass = new THREE.MeshLambertMaterial({ color: 0x8a7a4a });
   const cable = new THREE.MeshLambertMaterial({ color: 0x23272a });
   const cableRed = new THREE.MeshLambertMaterial({ color: 0x7a2a24 });
-  const eye = new EyeDisplay();
+  const eye = new EyeDisplay(pal);
   const eyeMat = new THREE.MeshBasicMaterial({ map: eye.tex });
-  const glow = new THREE.MeshBasicMaterial({ color: 0x4dff6a });
+  const glow = new THREE.MeshBasicMaterial({ color: pal.hex });
   const pennantMat = new THREE.MeshLambertMaterial({ color: 0x3f7f4a, side: THREE.DoubleSide });
 
   const root = new THREE.Group(); root.name = 'kestrel';
@@ -148,25 +157,31 @@ export function makeCompanionModel() {
     const blade = add(fin, new THREE.ConeGeometry(0.04, 0.22, 4), dark, side * 0.03, -0.24, 0, Math.PI); blade.name = 'blade'; blade.scale.setScalar(0.01);
     arms.push({ hinge, fin, blade, side });
   }
-  // mast with a frayed pennant
+  // mast with a frayed pennant (KESTREL), or a glowing halo antenna (WREN)
   const mast = new THREE.Group(); mast.name = 'mast'; mast.position.set(-0.12, 0.38, -0.08); body.add(mast);
-  add(mast, new THREE.CylinderGeometry(0.008, 0.012, 0.36, 5), metal, 0, 0.18, 0);
-  add(mast, new THREE.SphereGeometry(0.02, 6, 4), glow, 0, 0.37, 0);
   const pg = new THREE.PlaneGeometry(0.16, 0.08, 4, 1); pg.translate(0.08, 0, 0);
   const pennant = add(mast, pg, pennantMat, 0, 0.3, 0); pennant.name = 'pennant';
+  if (style.mast === false) {
+    pennant.visible = false; mast.position.set(0, 0.4, 0);
+    add(mast, new THREE.CylinderGeometry(0.01, 0.01, 0.12, 5), metal, 0, 0.06, 0);
+    add(mast, new THREE.TorusGeometry(0.11, 0.012, 5, 20), glow, 0, 0.14, 0, Math.PI / 2);
+  } else {
+    add(mast, new THREE.CylinderGeometry(0.008, 0.012, 0.36, 5), metal, 0, 0.18, 0);
+    add(mast, new THREE.SphereGeometry(0.02, 6, 4), glow, 0, 0.37, 0);
+  }
   // exposed cables from the back into the shell, a belly thruster with a glow
   const tube = (pts, mat) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); add(body, new THREE.TubeGeometry(cv, 10, 0.014, 5), mat); };
   tube([[0.1, 0.25, -0.33], [0.22, 0.32, -0.44], [0.36, 0.12, -0.36], [0.4, 0.02, -0.2]], cable);
   tube([[-0.05, 0.22, -0.36], [-0.2, 0.3, -0.46], [-0.37, 0.1, -0.33], [-0.42, 0.0, -0.18]], cableRed);
   add(body, new THREE.BoxGeometry(0.2, 0.14, 0.08), metal, 0, 0.12, -0.39);                       // rear service hatch
   add(body, new THREE.CylinderGeometry(0.1, 0.07, 0.1, 8), dark, 0, -0.42, 0);
-  const jet = add(body, new THREE.CylinderGeometry(0.06, 0.02, 0.12, 8), new THREE.MeshBasicMaterial({ color: 0x4dff6a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }), 0, -0.52, 0); jet.name = 'jet';
+  const jet = add(body, new THREE.CylinderGeometry(0.06, 0.02, 0.12, 8), new THREE.MeshBasicMaterial({ color: pal.hex, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }), 0, -0.52, 0); jet.name = 'jet';
   // Merge every static mesh into one mesh per material within each moving group (body, frame
   // parts, lids, arm hinges, fins, mast): ~50 parts become ~14 draw calls.
   const keep = new Set([panel, pennant, jet, ...arms.map(a => a.blade)]);
   for (const g of [body, lidTop, lidBot, mast, ...arms.flatMap(a => [a.hinge, a.fin])]) bake(g, keep);
   root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.sharedGeo = false; } });
-  return { root, body, eye, eyeMat, lidTop, lidBot, arms, pennant, jet, glow, mast };
+  return { root, body, eye, eyeMat, lidTop, lidBot, arms, pennant, jet, glow, mast, pal };
 }
 
 // Merge `group`'s static meshes (its own children and those of plain sub-groups such as the eye
@@ -215,19 +230,21 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4
 export class Companion {
   constructor(game, world, pos, opts = {}) {
     this.game = game; this.world = world;
-    this.parts = makeCompanionModel();
+    this.parts = makeCompanionModel(opts.style);
     this.root = this.parts.root;
     this.root.scale.setScalar(opts.scale || 1);
+    this.name = opts.name || 'kestrel';
     this.pos = new THREE.Vector3(...pos); this.vel = new THREE.Vector3();
     this.anchor = this.pos.clone();
     this.follow = opts.follow !== false;
+    this.side = opts.side ?? 1; this.dist = opts.dist ?? 2.4; this.lift = opts.lift ?? 1.3;
     this.root.position.copy(this.pos);
     world.scene.add(this.root);
     this.mood = 'neutral'; this.moodTimer = 0; this.baseMood = opts.mood || 'neutral';
     this.cur = { open: 0.85, arms: 0.15, tilt: 0, spin: 0, shake: 0, bright: 1, blades: 0 };
     this.t = Math.random() * 10; this.yaw = 0; this.blink = 2 + Math.random() * 3; this.spinAngle = 0;
     // its green glow light costs a per-pixel light; skipped on the low preset
-    this.light = opts.light === false || quality().maxLights <= 2 ? null : world.pointLight(0x4dff6a, 3, 4, this.pos);
+    this.light = opts.light === false || quality().maxLights <= 2 ? null : world.pointLight(this.parts.pal.hex, 3, 4, this.pos);
     this.lookTarget = null; this.setMood(this.baseMood);
     this.hanger = opts.hang === false ? null : new CeilingHanger(game, world);
   }
@@ -251,7 +268,8 @@ export class Companion {
     // movement: drift to a point beside and ahead of the player, at eye height plus a bit
     if (this.follow && this.game.player?.world === this.world) {
       const pl = this.game.player, yaw = pl.yaw;
-      const want = _a.set(pl.pos.x - Math.sin(yaw) * 2.4 + Math.cos(yaw) * 1.8, pl.pos.y + 1.3, pl.pos.z - Math.cos(yaw) * 2.4 - Math.sin(yaw) * 1.8);
+      const sd = 1.8 * this.side, fw = this.dist;
+      const want = _a.set(pl.pos.x - Math.sin(yaw) * fw + Math.cos(yaw) * sd, pl.pos.y + this.lift, pl.pos.z - Math.cos(yaw) * fw - Math.sin(yaw) * sd);
       // keep line of sight from the player's head to the target: stop short of walls
       const head = _b.set(pl.pos.x, pl.pos.y + 0.6, pl.pos.z);
       const dir = want.clone().sub(head); const L = dir.length();
@@ -313,7 +331,7 @@ export class Companion {
     for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, Math.sin(this.t * 8 - x * 30) * x * 0.25); }
     pa.needsUpdate = true;
     P.jet.scale.y = 0.8 + Math.sin(this.t * 30) * 0.15 + c.bright * 0.2;
-    P.glow.color.setRGB(0.3 * c.bright, Math.min(1, c.bright), 0.42 * c.bright);
+    const gl = P.pal.glow; P.glow.color.setRGB(Math.min(1, gl[0] * c.bright), Math.min(1, gl[1] * c.bright), Math.min(1, gl[2] * c.bright));
     if (this.light) { this.light.position.copy(r.position); this.light.intensity = 2 + c.bright * 2.5; }
     P.eye.update(dt);
   }

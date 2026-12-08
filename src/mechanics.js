@@ -517,3 +517,38 @@ export class LaunchPad {
   }
   fire() { this.cool = 0.6; this.kick = 1; this.launches++; sfx.padLaunch(); }
 }
+
+// ---------------------------------------------------------------- breakable wall plug
+// A section of wall that blows out when `signal` turns on (WREN's escape hole in the final arena):
+// the collider is removed and the slab is replaced by a ragged frame and a scatter of debris.
+export class BreachPlug {
+  constructor(game, world, min, max, signal) {
+    this.game = game; this.world = world; this.signal = signal; this.open = false;
+    const R = game.R, c = min.map((v, i) => (v + max[i]) / 2), h = min.map((v, i) => (max[i] - v) / 2);
+    this.col = world.physics.createCollider(R.ColliderDesc.cuboid(...h).setTranslation(...c), world.fixedBody);
+    world.setMeta(this.col, { kind: 'static', portalable: false, type: 'metal' });
+    this.mesh = new THREE.Mesh(new THREE.BoxGeometry(h[0] * 2, h[1] * 2, h[2] * 2), game.materials.metal);
+    this.mesh.position.set(...c); world.scene.add(this.mesh);
+    this.c = c; this.h = h;
+  }
+  tick() {
+    if (this.open || !this.world.signal(this.signal)) return;
+    this.open = true;
+    this.world.physics.removeCollider(this.col, true);
+    this.mesh.visible = false;
+    // debris chunks thrown into the arena, and a scorched ragged rim
+    const mat = new THREE.MeshLambertMaterial({ color: 0x3a3634 }); mat.userData.shared = false;
+    for (let i = 0; i < 14; i++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.2 + Math.random() * 0.5, 0.1 + Math.random() * 0.3, 0.2 + Math.random() * 0.5), mat);
+      m.userData.ownMaterial = true;
+      m.position.set(this.c[0] - 0.8 - Math.random() * 3, 0.1, this.c[2] + (Math.random() - 0.5) * 4);
+      m.rotation.set(Math.random(), Math.random() * 3, Math.random());
+      this.world.scene.add(m);
+    }
+    const rim = new THREE.MeshBasicMaterial({ color: 0xff7a3a }); rim.userData.shared = false;
+    for (const [dy, dz, sy, sz] of [[this.h[1], 0, 0.12, this.h[2] * 2.2], [0, this.h[2], this.h[1] * 2, 0.12], [0, -this.h[2], this.h[1] * 2, 0.12]]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, sy, sz), rim); m.userData.ownMaterial = true;
+      m.position.set(this.c[0] - this.h[0] - 0.02, this.c[1] + dy, this.c[2] + dz); this.world.scene.add(m);
+    }
+  }
+}

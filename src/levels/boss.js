@@ -13,6 +13,9 @@
 //   Phase 4 Final   - the core drops and opens its intake. A power cell appears on the east ledge
 //                     (reach it like the west ledge: south panel x -16 -> east wall panel z -24).
 //                     Seat it in the intake socket under the core (coreIntake): KESTREL goes down.
+//   Escape          - emergency power brings it back. WREN blows the plug out of the east wall (z -6)
+//                     and leads you down a tunnel too narrow for the core; its rails end at the wall.
+//                     Reaching the tunnel's end runs the ending.
 const PI = Math.PI;
 const CP = { pos: [0, 0, -3], yaw: 0 };
 
@@ -23,7 +26,17 @@ export default {
   intro: 'boss_arrive',
   ops: [
     ['arrival', 0, 0, 0, 7],
-    ['hall', { x: [-20, 20], y: [0, 20], z: [-44, 0], ceil: 'dark', gaps: { s: [{ c: 0, w: 3.2, y1: 3.4 }] } }],
+    ['hall', { x: [-20, 20], y: [0, 20], z: [-44, 0], ceil: 'dark', gaps: { s: [{ c: 0, w: 3.2, y1: 3.4 }], e: [{ c: -6, w: 2.4, y0: 0, y1: 2.8 }] } }],
+    // ---- the escape: a plugged hole in the east wall and the narrow tunnel behind it
+    ['breachWall', [20, 0, -7.2], [20.5, 2.8, -4.8], 'breach'],
+    ['hall', { x: [20.5, 36], y: [0, 3.4], z: [-7.5, -4.5], w: null }],
+    ['light', [28, 2.9, -6], 0xffa060, 10, 10],
+    ['lamp', 25, 3.4, -6, 1.2, 0.4], ['lamp', 30, 3.4, -6, 1.2, 0.4],
+    ['decor', 'liftTube', [34.4, 0, -6], 0],
+    ['decor', 'pipeBundle', [27, 3.0, -4.75], 0, { args: [12] }],
+    ['on', [32, 0, -7.5], [36, 3.4, -4.5], { event: 'escape' }],
+    // PELL works by the north wall and hides behind the generator whenever KESTREL is about
+    ['pell', [-6, 0, -38], { hide: [-18.6, 0, -43.2], yaw: PI, range: 16 }],
 
     // ---- ledges (west: strut A switch; east: phase 4 power cell)
     ['box', [-20, 0, -30], [-14, 6, -18], 'floor'],
@@ -55,6 +68,7 @@ export default {
       cell: [17, 6.6, -24],
       socket: 'coreIntake',
       checkpoints: { 1: CP, 2: CP, 3: CP, 4: { pos: [0, 0, -8], yaw: 0 } },
+      breach: { x: 20.25, z: -6 },
     }],
     ['on', [-20, 0, -44], [20, 20, -1.5], { event: 'bossBegin' }],
 
@@ -69,8 +83,8 @@ export default {
     ['decor', 'cableRun', [-19.8, 15, -22], PI / 2, { args: [40] }],
     ['decor', 'cableRun', [19.8, 15, -22], -PI / 2, { args: [40] }],
     ['decor', 'generator', [-17.5, 0, -41], 0.3, { collide: [1.1, 1, 0.9] }],
-    ['decor', 'serverRack', [17.8, 0, -3], -PI / 2, { collide: [0.4, 1.1, 0.6] }],
-    ['decor', 'serverRack', [17.8, 0, -5], -PI / 2, { collide: [0.4, 1.1, 0.6] }],
+    ['decor', 'serverRack', [17.8, 0, -41], -PI / 2, { collide: [0.4, 1.1, 0.6] }],
+    ['decor', 'serverRack', [17.8, 0, -42.6], -PI / 2, { collide: [0.4, 1.1, 0.6] }],
     ['decor', 'debris', [6, 0, -14], 1.2],
     ['decor', 'debris', [-7, 0, -30], 0.4],
     ['decor', 'hangingWires', [-6, 20, -20], 0],

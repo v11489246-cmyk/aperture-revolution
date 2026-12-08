@@ -129,3 +129,6 @@ input[type=range] { accent-color: #ff4a42; }
 #postcredits .line { max-width: 640px; min-height: 3em; text-align: center; color: #cfe9c9; font-size: 18px; }
 #postcredits button { opacity: 0; transition: opacity 1s; }
 #postcredits.done button { opacity: 1; }
+
+#bossbar.reboot .pips i.on { animation: rebootPip .4s steps(2) infinite; background: #ff6a4a; border-color: #ff6a4a; box-shadow: 0 0 12px #ff4a2a; }
+@keyframes rebootPip { 50% { opacity: .2; } }

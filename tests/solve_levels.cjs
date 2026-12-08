@@ -286,7 +286,17 @@ const only = process.argv[2];
     T.dropOn([0, 0, -18]); T.run(20);
     out.intake = T.sig('coreIntake'); out.state = b.state;
     out.healthHUD = document.querySelectorAll('#bossbar .pips i.on').length;
-    // defeat: eye dims, lights power down, then the ending dialogue and the credits
+    // defeat: eye dims and the lights power down... then emergency power brings KESTREL back
+    for (let i = 0; i < 40 && b.state !== 'rebooted'; i++) { g.dialogue.skip(); T.run(30); }
+    out.rebooted = b.state === 'rebooted'; out.wren = !!g.wren && g.wren.name === 'wren';
+    out.breachOpen = T.sig('breach');
+    out.pellHides = (g.pells || []).reduce((n, pl) => n + pl.hides, 0);   // times PELL ran for cover during the fight
+    // WREN's hole in the east wall, then the tunnel the core cannot follow into
+    T.walkTo([17, 0, -6], 400, 0.3); T.walkTo([24, 0, -6], 300, 0.3);
+    out.inTunnel = T.p(); out.wrenAhead = g.wren ? +(g.wren.pos.x).toFixed(1) : null;
+    T.walkTo([34, 0, -6], 400, 0.3); T.run(10);
+    out.escaped = b.state === 'escaped';
+    out.coreX = +b.pos.x.toFixed(1);                                    // stopped at the end of its rails
     for (let i = 0; i < 40 && !b.endingStarted; i++) { g.dialogue.skip(); T.run(30); }
     out.dim = +b.dim.toFixed(2); out.endingStarted = !!b.endingStarted;
     for (let i = 0; i < 10; i++) { g.dialogue.skip(); await new Promise(r => setTimeout(r, 50)); }
@@ -299,7 +309,7 @@ const only = process.argv[2];
     out.pcLine = document.querySelector('#postcredits .line').textContent.slice(0, 30);
     g.uiAction('postcredits-done');
     out.passed = out.p1 === 1 && out.p2 === 2 && out.p3 === 3 && out.p4 === 4 && out.intake && out.state === 'defeated'
-      && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
+      && out.pellHides > 0 && out.rebooted && out.wren && out.breachOpen && out.escaped && out.coreX <= 13.6 && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
     return out;
   });
 

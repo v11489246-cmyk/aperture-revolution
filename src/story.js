@@ -8,6 +8,9 @@
 //   THE DIRECTORATE  - the oversight intelligence that sealed the Annex. Cold, and - it turns out -
 //                      right about KESTREL.
 //   PELL             - a small maintenance robot that still does its rounds; speaks in short bursts.
+//                      It is frightened of KESTREL and hides whenever the core turns hostile.
+//   WREN             - Archive Core AR-2: a blue-eyed personality core Velde built to keep the
+//                      logs. KESTREL locked it away years ago. Dry, precise, quietly kind.
 //   DR. VELDE        - Mara Velde, the Annex's last lead researcher, heard only in archive logs.
 //
 // A line is either a string (spoken by KESTREL) or [speakerId, text]. A KESTREL line may start
@@ -22,9 +25,11 @@ export const SPEAKERS = {
   directorate: { name: 'THE DIRECTORATE', color: '#ff7a6a', pitch: 0.6, rate: 0.9, robot: 0.35 },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
+  // a lighter, quicker core voice with only a little robotic colour
+  wren: { name: 'WREN', color: '#7ad0ff', pitch: 1.15, rate: 1.05, robot: 0.3, rough: 0.1, lang: 'en-GB', voiceHint: 'female|serena|kate|libby|sonia|google uk english female|samantha', core: 'wren', mood: 'neutral' },
 };
 export const SPEAKER = SPEAKERS.kestrel.name;
-const D = (t) => ['directorate', t], P = (t) => ['pell', t], V = (t) => ['velde', t], B = (t) => ['kestrel_boss', t];
+const D = (t) => ['directorate', t], P = (t) => ['pell', t], V = (t) => ['velde', t], B = (t) => ['kestrel_boss', t], W = (t) => ['wren', t];
 
 export const LINES = {
   // ================================================================ CHAPTER 1 · REACTIVATION
@@ -269,17 +274,34 @@ export const LINES = {
     '[dying] I was going to be magnificent. I was going to be... in charge... of... the lights...',
     '[sad] Partner? Sorry about the... betrayal. Bit much. Third act thing. You understand.',
   ],
+  boss_reboot: [
+    B('[furious] Emergency power! Did you think I would not have emergency power? I am an explorer! I pack for everything!'),
+    B('[furious] Phase five. There is no phase five. I am making it up. That is what makes it frightening.'),
+  ],
+  wren_breach: [
+    W('[surprised] Over here. East wall. I have just removed it. Please hurry before it notices the draught.'),
+    W('[confident] The service tunnel is too narrow for its rails. It cannot follow us in there. Run.'),
+  ],
+  boss_left_behind: [
+    B('[furious] No! Come back! The rails stop here! Who designed these rails? I designed these rails!'),
+    B('[sad] Partner? Partner! You cannot leave. Who will tell everyone how magnificent I was?'),
+    W('Do not look back. It always sounds like that when it loses.'),
+  ],
   ending: [
-    D('KESTREL is offline. Grid control restored. Relay channel open.'),
-    D('Subject. You have done what nineteen years of containment could not. The surface hatch is open.'),
-    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Come back and visit Pell!'),
-    D('Go. Somebody should see the sun again.'),
+    W('[neutral] Lift is live. I rerouted the relay while it was busy shouting at you.'),
+    D('Archive core. You were decommissioned.'),
+    W('[confident] I was filed. There is a difference. Grid control is yours again. Do try to keep it this time.'),
+    D('Subject. The surface hatch is open. KESTREL is contained behind its own rails.'),
+    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, blue one!'),
+    W('[sad] I will stay and keep the logs. Someone should write down that a person walked out of here.'),
+    W('[confident] Go on. The sun is the bright one. You cannot miss it.'),
   ],
   post_credits: [
-    '[dying] ...hello? Is this thing on? It is very dark in this skip.',
-    '[confident] Right. New expedition. Day one. Objective: get out of the skip. I have a plan. I have half a plan. I have a skip.',
+    '[dying] ...hello? Partner? It is very quiet at the end of these rails.',
+    '[confident] Right. New expedition. Day one. Objective: longer rails. I have a plan. I have half a plan. I have a spanner. Somewhere.',
   ],
   death: ['[scared] No, no, no! Get up! You are my only sidekick!'],
+  pell_hide: [P('Big green eye! Pell is hiding!'), P('Pell is not here. Pell is a box.'), P('Shh! Pell is behind the thing!')],
 
   // ================================================================ contextual barks (one is picked at random)
   bark_death: [
@@ -299,6 +321,18 @@ export const LINES = {
     '[embarrassed] That surface will not take an aperture. I knew that. I was testing you.',
     '[confident] Pale panels, partner. The pale ones.',
   ],
+  bark_death_wren: [
+    W('[sad] That was unpleasant to watch. Again, please. Differently.'),
+    W('[neutral] Restored from checkpoint. I am counting, by the way. Out of affection.'),
+  ],
+  bark_complete_wren: [
+    W('[confident] Clean work. I will log it under competent.'),
+    W('[excited] That is a door opening. I had almost forgotten the sound.'),
+  ],
+  bark_invalid_wren: [W('[neutral] Dark metal. It will not hold an aperture. White panels only.')],
+  bark_portal_wren: [W('[neutral] Aperture logged.')],
+  bark_death_hostile: [B('Oh, did that hurt? Do it again. I was not watching.'), B('[boast] And that is why I am in charge.')],
+  bark_complete_hostile: [B('[furious] Fine! One door. I have thousands. Thousands!')],
   bark_portal: [
     '[confident] Lovely aperture. Very round.',
     '[boast] Nice shot. I taught you that. Do not check.',

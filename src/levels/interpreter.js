@@ -22,7 +22,12 @@ export function buildChamber(game, world, def) {
   // KESTREL floats along with the player in every chamber unless the chamber places it or opts out
   if (!game.companion && def.companion !== false && !location.search.includes('nocompanion')) {
     const [x, y, z] = spawn.pos;
-    b.companion([x, y + 1.6, z - 1.5], { follow: true, mood: def.companionMood });
+    b.companion([x, y + 1.6, z - 1.5], { follow: true, mood: def.companionMood, ...(def.companionOpts || {}) });
+  }
+  // WREN travels with you from the moment she is freed (chapter 4)
+  if (def.wren && !game.wren) {
+    const [x, y, z] = spawn.pos;
+    b.wren([x - 1, y + 1.4, z - 1.5], { follow: true, mood: def.wrenMood || 'neutral' });
   }
   return { spawn, gun: def.gun !== false };
 }

@@ -15,6 +15,7 @@ import { makeCompanionModel, MOODS } from './companion.js';
 import { Cube } from './props.js';
 import { model } from './assets/models.js';
 import { sfx } from './audio.js';
+import { Companion } from './companion.js';
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const PHASE_LINES = { 1: 'boss_p1', 2: 'boss_p2', 3: 'boss_p3', 4: 'boss_p4' };
@@ -179,10 +180,45 @@ export class BossCore {
     this.game.dialogue.play('boss_defeat', () => { this.dialogueDone = true; });
   }
 
+  // Emergency power: KESTREL comes back on and hunts you; WREN blows a hole in the arena wall and
+  // shows you the way out. The tunnel is too narrow for the core and its rails stop at the wall.
+  reboot() {
+    this.rebootStarted = true; this.state = 'rebooted'; this.dim = 1; this.health = 1;
+    this.setMood('furious'); sfx.bossCharge(); this.attackT = 2.5; this.slam.cool = 3;
+    this.bar.classList.add('reboot'); this.updateBar();
+    this.game.dialogue.clear();
+    this.game.dialogue.play('boss_reboot', () => this.game.dialogue.play('wren_breach'));
+    this.game.toast('EMERGENCY POWER · GET OUT');
+    // the breach: the plug in the east wall blows out and WREN flies in through it
+    const B = this.o.breach;
+    this.world.signals.set('breach', true);
+    this.game.effects?.burst(new THREE.Vector3(B.x, 1.4, B.z), new THREE.Vector3(-1, 0, 0), 0xffb070, 40);
+    sfx.orbExplode();
+    this.wren = new Companion(this.game, this.world, [B.x + 2, 1.6, B.z], { name: 'wren', hang: false, follow: false, side: -1, mood: 'surprised', style: { eye: 'blue', tint: 0xd6e2ee, mast: false, smooth: true } });
+    this.wren.anchor.set(B.x - 1.5, 1.8, B.z);
+    this.game.wren = this.wren;
+    this.game.setCheckpoint(this.o.checkpoints[4]);
+  }
+  // WREN waits at the hole until you are close, then leads you down the tunnel
+  updateWren() {
+    const w = this.wren, p = this.game.player.pos, B = this.o.breach;
+    if (!w) return;
+    if (Math.hypot(p.x - B.x, p.z - B.z) < 7) { w.follow = false; w.anchor.set(Math.max(B.x + 2, p.x + 3), 1.7, B.z); }
+  }
+  escape() {
+    if (this.state !== 'rebooted') return;
+    this.state = 'escaped';
+    this.charge = 0; this.chargeOrb.visible = false; this.volleysLeft = 0; this.slam.active = false; this.ring.visible = false; this.clearRain();
+    this.bolts.forEach(b => this.world.scene.remove(b.mesh)); this.bolts = [];
+    this.game.regenScale = 1; this.bar.classList.remove('on');
+    this.game.dialogue.clear();
+    this.game.dialogue.play('boss_left_behind', () => { this.endingStarted = true; this.game.startEnding(); });
+  }
+
   updateBar() {
     const pips = this.bar.querySelectorAll('i');
     pips.forEach((p, i) => p.classList.toggle('on', i < this.health));
-    this.bar.querySelector('.phase').textContent = this.state === 'defeated' ? 'OFFLINE' : `PHASE ${this.phase} · ${['', 'CHASE', 'PUZZLE', 'ATTACK', 'FINAL CONFRONTATION'][this.phase] || ''}`;
+    this.bar.querySelector('.phase').textContent = this.state === 'defeated' ? 'OFFLINE' : this.state === 'rebooted' ? 'EMERGENCY POWER · ESCAPE' : `PHASE ${this.phase} · ${['', 'CHASE', 'PUZZLE', 'ATTACK', 'FINAL CONFRONTATION'][this.phase] || ''}`;
   }
 
   tick(dt) {
@@ -199,7 +235,9 @@ export class BossCore {
     const p = this.game.player.pos;
     let target = _v.copy(this.home);
     if (this.state === 'defeated') target.set(this.pos.x, 4, this.pos.z);
+    else if (this.state === 'escaped') target.set(12, 3 + Math.sin(this.t * 6) * 0.6, THREE.MathUtils.clamp(this.o.breach.z, -40, -6));   // strains at the end of its rails
     else if (this.slam.active) target.set(this.slam.x, this.slam.t > 0.9 ? 2.6 : 8, this.slam.z);
+    else if (this.state === 'rebooted') target.set(p.x, 5.5, p.z + 1.5);
     else if (this.state === 'fight' && this.stun <= 0) {
       // phase 1 and 4: ride the rails to stay over you; 2 and 3: patrol the arena centre, shadowing you
       if (this.phase === 1) target.set(p.x, 10, p.z + 2.5);
@@ -207,19 +245,23 @@ export class BossCore {
       else target.set(p.x * 0.45, 11 + Math.sin(this.t * 0.7) * 2, -24 + (p.z + 24) * 0.45);
     }
     // enrage: every destroyed strut makes the crane 12 % faster
-    this.crane(target, dt, this.state === 'defeated' ? 2 : (CRANE_SPEED[this.phase] || 5) * (1 + 0.12 * this.hits) * (this.stun > 0 ? 0.2 : 1));
+    const speed = this.state === 'defeated' ? 2 : this.state === 'rebooted' || this.state === 'escaped' ? 9.5 : (CRANE_SPEED[this.phase] || 5) * (1 + 0.12 * this.hits) * (this.stun > 0 ? 0.2 : 1);
+    this.crane(target, dt, speed);
     if (this.state === 'defeated') {
+      // it goes dark... then emergency power brings it back for one last try
       this.defeatT += dt;
-      this.dim = Math.max(0, 1 - this.defeatT / 7);
-      if (this.dialogueDone && this.defeatT > 7 && !this.endingStarted) { this.endingStarted = true; this.game.startEnding(); }
+      this.dim = Math.max(0.1, 1 - this.defeatT / 4);
+      if (this.dialogueDone && this.defeatT > 4.5 && !this.rebootStarted) this.reboot();
       return;
     }
+    if (this.state === 'escaped') { this.updateBolts(dt); return; }
+    if (this.state === 'rebooted') this.updateWren();
     if (this.stun > 0) {
       this.stun -= dt;
       if (this.stun <= 0) { this.setMood(this.phase === 4 ? 'furious' : 'hostile'); this.attackT = 2.5; }
       return;
     }
-    if (this.state !== 'fight') return;
+    if (this.state !== 'fight' && this.state !== 'rebooted') return;
     // attacks only while the game is being played (not in menus, cutscenes or scripted tests)
     const live = this.game.state === 'playing' && !this.passive;
     const A = ATTACK[this.phase];
@@ -411,6 +453,7 @@ export class BossCore {
     if (this.charge > 0) { this.eyePoint(this.chargeOrb.position); this.chargeOrb.scale.setScalar(0.3 + this.charge * 1.4); }
     // facility power follows the core when it dies
     if (this.state === 'defeated') for (const l of this.world.scene.children) if (l.isLight && l !== this.light) { l.userData.base ??= l.intensity; l.intensity = l.userData.base * (0.25 + 0.75 * this.dim); }
+    if (this.state === 'rebooted' || this.state === 'escaped') for (const l of this.world.scene.children) if (l.isLight && l !== this.light) { l.userData.base ??= l.intensity; l.intensity = l.userData.base * (Math.random() < 0.08 ? 0.15 : 0.45); }
     P.eye.update(dt);
   }
   dispose() { this.bar.remove(); this.game.regenScale = 1; }

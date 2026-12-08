@@ -71,12 +71,14 @@ class Dialogue {
   }
   next() {
     if (this.current?.done) this.current.done();
-    if (this.current && SPEAKERS[this.current.who]?.core && this.game.companion && !this.queue.length) this.game.companion.setMood(this.game.companion.baseMood);
+    const prevCore = this.current && this.game.coreFor(SPEAKERS[this.current.who]);
+    if (prevCore && !this.queue.length) prevCore.setMood(prevCore.baseMood);
     if (this.current) this.stopVoice();
     this.current = this.queue.shift() || null;
     if (!this.current) { this.el.classList.remove('on'); return; }
     const sp = SPEAKERS[this.current.who] || SPEAKERS.kestrel;
-    if (sp.core && this.game.companion) this.game.companion.setMood(this.current.mood || (sp.mood || 'neutral'), this.current.mood ? 0 : 0);
+    const core = this.game.coreFor(sp);
+    if (core) core.setMood(this.current.mood || (sp.mood || 'neutral'), 0);
     this.timer = Math.max(2.6, this.current.text.length * 0.058) / Math.max(0.5, settings.voiceRate || 1);
     const name = this.el.querySelector('.speaker');
     name.textContent = sp.name; name.style.color = sp.color;
@@ -112,6 +114,12 @@ class Dialogue {
   stopVoice() { robotVoiceStop(); this.speaking = false; try { window.speechSynthesis?.cancel(); } catch {} }
   // One random line from a pool, only when nothing else is being said; cooldown per pool.
   bark(key, cooldown = 12) {
+    // after the betrayal the friendly pools are wrong: WREN answers when she is with you, otherwise
+    // a hostile KESTREL gets its own variant of the pool
+    const g = this.game, hostile = g.companion && /hostile|furious/.test(g.companion.baseMood);
+    if (g.wren && LINES[key + '_wren'] && (!hostile || Math.random() < 0.6)) key += '_wren';
+    else if (hostile && LINES[key + '_hostile']) key += '_hostile';
+    else if (hostile && /^bark_/.test(key)) return false;
     const pool = LINES[key]; if (!pool || this.current) return false;
     const now = performance.now() / 1000; this.cool ||= {};
     if (now < (this.cool[key] || 0)) return false;
@@ -515,6 +523,8 @@ class Game {
 
   // ------------------------------------------------------------ chambers
   // level lookup: 'L2-1' = original chamber id (legacyId), '1-5' = chapter-level id
+  // the on-screen core a speaker belongs to: WREN for 'wren', KESTREL (the companion) for the others
+  coreFor(sp) { if (!sp?.core) return null; return sp.core === 'wren' ? this.wren : this.companion; }
   levelIndex(id) { return CHAMBERS.findIndex(c => (id[0] === 'L' ? c.legacyId === id.slice(1) : c.id === id)); }
   async loadChamber(index, checkpoint = null) {
     if (typeof index === 'string') index = this.levelIndex(index);
@@ -524,7 +534,7 @@ class Game {
     stopLoops();
     if (this.held) this.held = null;
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
-    this.cubes = []; this.receivers = []; this.companion = null; this.boss = null; this.regenScale = 1;
+    this.cubes = []; this.receivers = []; this.companion = null; this.wren = null; this.boss = null; this.pells = []; this.regenScale = 1;
     const def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);
     // per-area surface materials (cached per theme, shared by every chamber in that area)
@@ -702,6 +712,7 @@ class Game {
       this.companion.setBase('hostile');
     }
     if (id === 'bossBegin') this.boss?.begin();
+    if (id === 'escape') this.boss?.escape();
   }
   flashReticle() {
     const r = $('#reticle'); if (!r) return;
@@ -732,7 +743,8 @@ class Game {
     this.dropHeld();
     await this.fade(1);
     this.respawnAtCheckpoint(true);
-    if (!quiet && !this.deathLine) { this.deathLine = true; this.dialogue.play('death'); }
+    const hostileCore = this.companion && /hostile|furious/.test(this.companion.baseMood);
+    if (!quiet && !this.deathLine && !hostileCore && !this.wren) { this.deathLine = true; this.dialogue.play('death'); }
     else if (!quiet) this.dialogue.bark('bark_death', 20);
     this.companion?.setMood('scared', 2.5);
     this.state = 'playing';
@@ -760,7 +772,7 @@ class Game {
     const mz = this.camera.position.clone().addScaledVector(dir, 0.7).addScaledVector(right, 0.18).addScaledVector(this.camera.up, -0.12);
     this.effects.burst(mz, dir, PORTAL_COLORS[index], 8);
     const ok = this.portals.fire(index, origin, dir, dir);
-    if (!ok) { this.weapon.invalid(); this.invalidShots = (this.invalidShots || 0) + 1; this.flashReticle(); if (this.invalidShots % 3 === 0) this.dialogue.bark('bark_invalid', 40); this.companion?.setMood('embarrassed', 1.5); }
+    if (!ok) { this.weapon.invalid(); this.invalidShots = (this.invalidShots || 0) + 1; this.flashReticle(); if (this.invalidShots % 3 === 0) this.dialogue.bark('bark_invalid', 40); if (this.companion && !/hostile|furious/.test(this.companion.baseMood)) this.companion.setMood('embarrassed', 1.5); }
     else if (Math.random() < 0.08) this.dialogue.bark('bark_portal', 45);
   }
   use() {
@@ -903,13 +915,16 @@ class Game {
     if (this.particles) this.particles.update(dt, this.camera);
     if (this.world.animated?.length) animateModels(this.world.animated, dt, this.time, this.camera.position);
     // KESTREL: motion, eye and moods; its eye brightens while it talks
-    if (this.companion) {
-      const talking = this.dialogue.current && SPEAKERS[this.dialogue.current.who]?.core;
-      this.companion.parts.eye.state.glitch = Math.max(MOODS_GLITCH(this.companion), talking && this.dialogue.speaking && Math.random() < 0.15 ? 0.15 : 0);
-      this.companion.talking = !!talking;
-      this.companion.update(dt, this.camera.position);
+    const speaker = this.dialogue.current && SPEAKERS[this.dialogue.current.who];
+    for (const core of [this.companion, this.wren]) {
+      if (!core) continue;
+      const talking = this.coreFor(speaker) === core;
+      core.parts.eye.state.glitch = Math.max(MOODS_GLITCH(core), talking && this.dialogue.speaking && Math.random() < 0.15 ? 0.15 : 0);
+      core.talking = talking;
+      core.update(dt, this.camera.position);
     }
     if (this.boss) this.boss.update(dt, this.camera.position);
+    for (const p of this.pells || []) p.update(dt);
     if (this.world.flicker) for (const f of this.world.flicker) {
       // broken-ballast flicker: mostly steady, occasional dips
       const n = Math.sin(this.time * 13 + f.seed) * Math.sin(this.time * 3.1 + f.seed * 2);
