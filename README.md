@@ -19,23 +19,46 @@ npm run preview    # serve the production build
 | --- | --- |
 | Move / look | WASD (or arrows) / mouse |
 | Jump / crouch | Space / Ctrl or C |
-| Blue / orange portal | Left / right click (or Q / F on a touchpad) |
+| Blue / red portal | Left / right click (or Q / F on a touchpad) |
+| Rotate carried object | Z / X |
+| Sprint | Shift |
 | Pick up / drop | E |
 | Reset to checkpoint | R |
-| Pause | Esc or P |
+| Pause (save / load, restart, settings) | Esc or P |
+
+All keys can be rebound in Settings → Controls.
 
 ## The game
 
-Six connected test chambers, linked by lifts, with checkpoints and saved progress:
+A campaign of **5 chapters and 15 test chambers**, linked by lifts. It has checkpoints, autosave, three manual save slots, chapter select with unlocks, five hidden rooms with archive logs, and a finale.
 
-1. **Awakening**: walk through pre-placed portals and collect the Displacement Rig.
-2. **Upper Landing**: portal onto a ledge and carry a cube through a portal to a floor button.
-3. **Momentum**: drop into a floor portal and launch off an angled panel across a coolant pit.
-4. **Redirection**: fetch a redirection cube and bend a laser into a receiver. A purge field guards the exit.
-5. **Hard Light**: send a light bridge through your portals and carry a cube across.
-6. **The Relay**: combine the bridge, a redirection cube and a laser, then reach the surface relay.
+| Chapter | Area | Chambers | New mechanics |
+| --- | --- | --- | --- |
+| 1 Reactivation | Old Testing Wing | Awakening · Upper Landing · Timed Passage | portals, cubes, plates, timed pedestal switch |
+| 2 Momentum | Damaged Laboratories | Momentum · Lift Shaft · Sentry Gallery | flings, latched lift, sentries |
+| 3 Light | Test Track and observation booths | Redirection · Hard Light · Prism Lab | lasers, redirection cubes, purge field, hard-light bridges |
+| 4 Undercurrent | Maintenance tunnels and the Undercroft Works | Conduit · Power Cell · Undercroft | gravity conduits (reversible), energy orbs and catchers, power-cell sockets |
+| 5 Relay | Experimental Annex and Directorate Core | Calibration Annex · The Relay · Directorate Core | everything combined; the finale powers three pylons |
 
-The facility AI, LANTERN, speaks through subtitles and synthesized tones (there are no voice recordings).
+The story is original. LANTERN, the facility's lighting system, wakes you to reach the surface relay. THE DIRECTORATE, the oversight AI, tries to stop you. PELL is a maintenance robot. DR. VELDE is heard in archive logs. Dialogue is subtitled, and the voices are synthesized placeholders (Web Speech API, or tonal blips when speech is unavailable). No recordings or lines from any other game are used.
+
+The portal device uses a user-supplied CAD model (`public/models/device.glb`, converted from STEP by `tools/convert-device.py`). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes.
+
+## Testing
+
+The tests drive the production build in headless Chromium through a small harness (`tests/helpers.cjs`).
+
+```bash
+npm run build
+npx vite preview --port 4173 &   # the tests expect this server
+node tests/campaign_smoke.cjs    # every chamber builds without errors
+node tests/solve_new.cjs         # scripted playthroughs of 1-3, 2-2, 2-3, 3-3, 4-1, 4-2, 4-3, 5-1, 5-3
+node tests/solve_new.cjs 5-3     # one scenario only
+node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining chambers and portal edge cases
+node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
+```
+
+Each of the 15 chambers has an automated solution run, from spawn to exit, or to the ending trigger in the finale. See MODULE_STATUS.md.
 
 ## Architecture (`src/`)
 
@@ -44,12 +67,17 @@ The facility AI, LANTERN, speaks through subtitles and synthesized tones (there 
 | `main.js` | Bootstrap, fixed 60 Hz simulation loop with an interpolated camera, chamber flow, UI, save |
 | `player.js` | Kinematic character controller: Source-style acceleration and air control (keeps flings), crouch with headroom check, roll correction after a portal |
 | `portals.js` | Portal placement (fit/bump onto one flat surface, overlap avoidance, settling onto the floor), rendering, traversal helpers |
-| `props.js` | Cubes (standard/redirection), buttons, doors, lasers, receivers, bridges, purge fields, hazards, triggers, lifts |
-| `levels.js` | Level builder (batched static geometry) and the six chamber definitions |
+| `props.js` | Cubes (standard/redirection/cell), buttons, doors, lasers, receivers, bridges, purge fields, hazards, triggers, lifts |
+| `mechanics.js` | Moving platforms, gravity conduits, energy-orb launchers and catchers, pedestal switches, logic gates (and/or/not/xor/latch/delay/hold), sockets, sentries |
+| `levels/` | Data-driven chambers: `chapterN.js` hold op lists, `builder.js` turns ops into geometry and entities, `interpreter.js` builds a chamber, `actions.js` runs trigger actions |
+| `themes.js` | Per-area fog, lighting, lamp colour and flicker, particles, music mood |
+| `fx.js` | Ambient particles (dust, steam, embers, motes), bursts |
+| `input.js` | Key bindings and rebinding |
+| `assets/` | Procedural low-poly model library (about 60 props) and shared materials |
 | `world.js` | Scene, physics world, collider metadata, merged static meshes |
-| `audio.js` | Procedural WebAudio sound effects and ambience |
+| `audio.js` | Procedural WebAudio sound effects, spatial loops, ambience and per-area music |
 | `textures.js` | Procedural canvas textures |
-| `story.js` | Dialogue and chamber names |
+| `story.js` | Characters, all dialogue and archive logs |
 | `settings.js` | Settings, quality presets, save data (localStorage) |
 
 ### How portals work
@@ -73,14 +101,8 @@ The facility AI, LANTERN, speaks through subtitles and synthesized tones (there 
 - Textures are 128–256 px canvases. Audio is synthesized, so there are no assets to download.
 - Physics runs at a fixed 60 Hz with at most 5 catch-up steps per frame.
 
-## Development plan / status
+## Status
 
-- [x] Stage 1: movement, mouse look, jumping, crouching, collision
-- [x] Stage 2: portal placement on valid surfaces, rendering, momentum-preserving traversal (player and cubes)
-- [x] Stage 3: cubes, buttons, doors, lasers, light bridges, purge fields
-- [x] Stage 4: six connected chambers, checkpoints, progression
-- [x] Stage 5: original environments, lighting, synthesized sound, original story
-- [x] Stage 6: title screen, pause menu, settings, save/continue, chamber select
-- [ ] Next: measure on real Celeron hardware, then add more chambers, aerial faith plates, gels, and gamepad support
+MODULE_STATUS.md lists every module, whether it is done, and how it was tested. ASSET_INVENTORY.md lists every asset.
 
 `aperture-revolution-starter.zip` is the original uploaded prototype, kept for reference. Its code has been extracted and developed in `src/`.

@@ -135,6 +135,16 @@ class Game {
     this.renderer = new THREE.WebGLRenderer({ antialias: q.antialias, powerPreference: 'high-performance', stencil: false });
     this.renderer.autoClear = false;
     this.renderer.localClippingEnabled = true;
+    // Low-memory devices can lose the GPU context (tab switching, memory pressure). Pause with a
+    // notice instead of freezing; when the context returns, reload into the autosave.
+    this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      if (this.state === 'playing') this.pause();
+      const el = $('#loading');
+      el.innerHTML = '<div style="max-width:520px;text-align:center;line-height:1.6">The graphics device was reset.<br><small>Waiting for it to come back… Your progress is saved.</small></div>';
+      el.classList.remove('hidden');
+    });
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
     this.renderer.shadowMap.enabled = q.shadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     $('#app').appendChild(this.renderer.domElement);

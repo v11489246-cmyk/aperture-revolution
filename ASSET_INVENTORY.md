@@ -1,0 +1,128 @@
+# Asset Inventory
+
+Every asset the game uses, where it lives, how complete it is, and which chambers use it.
+
+**Sources.** Every asset is original, generated in code at runtime, except one: the portal device mesh, a user-supplied CAD file (see the licensing note below). Nothing was extracted or copied from Portal, Portal 2, Portal: Revolution or any other game. Designs follow the general "clinical test facility" genre: pale panels, dark metal, hazard trim, glowing emitters. They do not reproduce any specific proprietary model, texture or logo.
+
+**Format.** Props are procedural low-poly models built from Three.js primitives in `src/assets/models.js`. Each is built once, cached, and cloned per use, so the library is reusable rather than duplicated per level. Some have a low-detail `THREE.LOD` level, and some have animated parts (fans, arms, lights). The device mesh is a glTF binary (`.glb`). Collision for interactive props comes from the gameplay entity (Rapier colliders in `props.js` and `mechanics.js`). Decorative props get box colliders through the level op `collide: [hx, hy, hz]` where the player could bump into them.
+
+**Completion legend**
+
+| Level | Meaning |
+| --- | --- |
+| Complete | Final detail for the low-spec target: proper scale, materials, used in levels |
+| Basic | Recognisable and functional, but would benefit from more detail or a hand-made glTF |
+| Library only | Built and available, but not yet placed in any chamber |
+
+## 1. Facility architecture
+
+| Asset | File | Source | Completion | Used in |
+| --- | --- | --- | --- | --- |
+| Test chamber wall panels: white, portal-compatible, bevelled 2×2 | `src/textures.js` (`white`), `src/world.js` | Original procedural texture | Complete | all |
+| Dark metal panels, not portal-compatible, with seams | `src/textures.js` (`metal`) | Original | Complete | all |
+| Floors: grate and white tile | `src/textures.js` (`floor`, `whiteFloor`) | Original | Complete | all |
+| Ceiling lamps | `builder.lamp` (light material) | Original | Complete | all |
+| Glass partitions | `world.box(..., 'glass')` | Original | Complete | 2-2, 5-3, 3-x booths |
+| Observation window frame | `models.js` `windowFrame` | Original | Basic | Chapter 3 |
+| Doors and frames, with requirement lamps | `props.js` `Door` | Original | Complete | all chambers with exits |
+| Lift / elevator tube (arrival) | `models.js` `liftTube` | Original | Basic | 1-2 to 5-3 |
+| Exit lift, triggers the transition | `props.js` exit + `builder.departure` | Original | Complete | all |
+| Pillars, I-beams, trusses | `pillar`, `ibeam`, `truss` | Original | Basic | 2-2, 4-2, 4-3 (`pillar` library only) |
+| Catwalks and railings | `catwalk`, `railing` | Original | Basic | Chapters 1–5 |
+| Ventilation: grilles, ducts, wall fans (animated) | `ventGrille`, `duct`, `wallFan` | Original | Basic | most chambers |
+| Pipes, elbows, pipe bundles, cable runs | `pipe`, `pipeElbow`, `pipeBundle`, `cableRun` | Original | Basic | most chambers |
+| Ladder, hatch | `ladder`, `hatch` | Original | Library only | none |
+| Damaged panels, debris, hanging wires, puddles, vines | `brokenPanel`, `debris`, `hangingWires`, `puddle`, `vines` | Original | Basic | Chapters 1–2 |
+| Coolant pits | `builder.pit` | Original | Complete | 2-1, 3-2, 4-1, 4-3, 5-1, 5-2 |
+
+## 2. Portal and testing equipment
+
+| Asset | File | Source | Completion | Used in |
+| --- | --- | --- | --- | --- |
+| Portal device (default) | `public/models/device.glb`, from `tools/convert-device.py` | **User-supplied CAD (STEP), see note** | Complete (merged into 4 meshes by material role) | first-person view, all |
+| Portal device ("Original rig" setting) | `src/main.js` procedural rig | Original | Complete | optional setting |
+| Portal surfaces: animated interior, wobbling rim, open animation | `src/portals.js` shaders | Original | Complete | all |
+| Purge field (emancipation-style equivalent) | `props.js` field + `fieldPost` | Original design | Complete | 3-1 |
+| Laser emitter and receiver | `laserEmitter`, `laserReceiver` | Original | Complete | 3-1, 3-3, 5-2, 5-3 |
+| Hard-light bridge projector and bridge | `bridgeProjector` + `props.js` bridge | Original | Complete | 3-2, 3-3, 5-2 |
+| Gravity conduit projector and swirl beam | `funnelProjector` + `mechanics.js` | Original | Complete | 4-1, 4-3 |
+| Energy orb launcher, catcher, orb | `orbLauncher`, `orbCatcher` | Original | Complete | 4-2, 4-3, 5-1, 5-3 |
+| Floor buttons / pressure plates | `floorButton` | Original | Complete | 1-2, 2-2, 3-2, 4-1, 4-3 |
+| Pedestal switch (timed / toggle) | `pedestal` | Original | Complete | 1-1, 1-3, 4-3 |
+| Power-cell socket | `socket` | Original | Complete | 4-2, 5-3 |
+| Cube dropper | `dropper` | Original | Basic | 1-2, 2-2, 3-3, 4-1, 4-3, 5-3 |
+| Moving platform / lift deck | `mechanics.js` platform mesh | Original | Complete | 2-2, 5-1 |
+| Relay pylon | `relayPylon` | Original | Basic | 5-2, 5-3 |
+| Chamber sign with number and progress pips | `sign` | Original | Complete | all |
+
+## 3. Carryable objects
+
+| Asset | File | Source | Completion | Used in |
+| --- | --- | --- | --- | --- |
+| Weighted storage cube | `props.js` `cubeGeometry('standard')` | Original | Complete | 1-2, 2-2, 3-2, 4-1, 4-3 |
+| Redirection cube (lens) | `cubeGeometry('redirect')` | Original | Complete | 3-1, 3-3, 5-2, 5-3 |
+| Power cell | `cubeGeometry('cell')` | Original | Complete | 4-2, 5-3 |
+| Archive data slate (collectible) | `dataSlate` | Original | Complete | 1-3, 2-2, 3-1, 4-2, 5-2 |
+
+## 4. Props and furniture
+
+| Asset | File | Completion | Used in |
+| --- | --- | --- | --- |
+| Desk, chair | `desk`, `chair` | Basic | 1-3, 3-3 |
+| Lab bench | `labBench` | Basic | 2-1, 2-2, 3-3, 5-1 |
+| CRT terminal, monitor | `crt`, `monitor` | Basic | 1-1, 1-3, 2-2, 5-1 |
+| Keyboard, mug, clipboard | `keyboard`, `mug`, `clipboard` | Library only | none |
+| Whiteboard | `whiteboard` | Basic | 1-3, 3-3 |
+| Filing cabinet, shelf | `cabinet`, `shelf` | Basic | 1-1, 1-3, 2-3, 3-1 |
+| Server rack | `serverRack` | Basic | 2-2, 4-2, 5-1, 5-3 |
+| Control panel | `controlPanel` | Basic | 4-2, 5-3 |
+| Generator (animated fan) | `generator` | Basic | 4-2, 4-3 |
+| Crates, barrels, toolbox | `crate`, `barrel`, `toolbox` | Basic | Chapters 1, 2, 4 |
+| Security camera | `securityCamera` | Basic | 8 chambers |
+| Steam vent (with particles) | `steamVent` | Basic | 2-1, 4-1, 4-3 |
+| Warning beacon (animated) | `beacon` | Basic | 4-2 |
+| Light cage, light strip | `lightCage`, `lightStrip` | Basic / library only | 1-3, 4-1 |
+
+## 5. Characters and mechanical entities
+
+| Asset | File | Completion | Used in |
+| --- | --- | --- | --- |
+| Sentry (original turret equivalent: lens, legs, sight line) | `sentry` + `mechanics.js` `Sentry` | Complete (AI, aiming, damage, tipping) | 2-3, 5-1, 5-3 |
+| PELL, maintenance robot (animated) | `pell` | Basic (decor; speaks in dialogue) | 4-1, 4-3 |
+| Mechanical arm rig (animated) | `armRig` | Basic | 5-1, 5-2 |
+| THE DIRECTORATE core (AI machinery) | `directorate` | Basic | 5-3 |
+| LANTERN core | `lanternCore` | Basic | 5-3 |
+
+## 6. Surface detail
+
+| Detail | How it is done | Completion |
+| --- | --- | --- |
+| Wear, dirt, rust, scratches, stains | Per-theme procedural canvas textures (`themes.js` + `textures.js`) | Basic: tinting and noise, not hand-painted |
+| Cracked / damaged panels | `brokenPanel` model; damaged theme | Basic |
+| Exposed wiring | `hangingWires`, `cableRun` | Basic |
+| Animated fans, warning lights, moving parts | `animateModels` (`spin`, `blink` userData) | Complete |
+| Fog, dust, steam, embers, motes | `themes.js`, `fx.js` `AmbientParticles` | Complete |
+
+## 7. Audio
+
+All sound is synthesized at runtime with WebAudio in `src/audio.js`. There are no audio files.
+
+| Asset | Completion |
+| --- | --- |
+| Effects: portal shots and opens, steps, jumps, landings, cube pick-up and drop, buttons, doors, lasers, orbs, sentries, secrets | Complete (procedural) |
+| Spatial loops (laser hum, conduit, orb, platform motor) via PannerNode | Complete |
+| Ambience per area | Complete (procedural) |
+| Music: per-mood chord pad and arpeggio, original | Basic (procedural, short loops) |
+| Voices | Placeholder: Web Speech API synthesis or tone blips. Replace with licensed recordings later. |
+
+## Licensing note: the portal device mesh
+
+The user uploaded `Portal_Gun.STEP` and asked for it to be used. Its metadata names an author ("ION") and no licence. The design resembles a commercial game prop. It is fine for private play and development. **Before any public distribution, confirm you are authorised to redistribute this model.** Otherwise switch the default to the original rig (Settings → Device model: Original rig) and remove `public/models/device.glb`.
+
+## What is still missing (the library is not complete)
+
+- **Hand-made glTF props.** Nearly every prop is procedural primitives. They are lightweight and coherent, but less detailed than hand-modelled, UV-unwrapped glTF assets would be.
+- **Textures.** No high-detail texture sets: no normal or roughness maps, and no hand-painted decals or signage beyond the chamber sign.
+- **Placement.** Library-only assets (ladder, hatch, pillar, keyboard, mug, clipboard, light strip) are not yet placed in chambers.
+- **Characters.** No fully animated, rigged characters. PELL and the AI cores are static or simple-animated props.
+- **Architecture.** No dedicated elevator interior and shaft set piece beyond the lift tube and the 2-2 lift.
