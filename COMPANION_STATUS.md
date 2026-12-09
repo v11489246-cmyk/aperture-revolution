@@ -64,6 +64,10 @@ Each mood sets:
 - **Floating follow:**
   - KESTREL keeps 2.4 m ahead of the player, 1.8 m to the side and 1.3 m up, with smooth spring motion.
   - A ray cast stops it short of walls.
+- **Fixed ceiling rails:**
+  - In every roofed hall at least 5 m wide and 5 m tall, a static rail runs along the long axis, 1.2 m from the side wall, just under the ceiling (`buildRails` in `src/companion.js`; halls come from `world.halls`, recorded by the builder).
+  - KESTREL's hanger slides along the rail to the point nearest the player plus 1.5 m ahead, so it stays high and to the side instead of blocking the view.
+  - If a divider wall crosses a hall, the rail can pass through it.
 - **Body motion:**
   - The body turns to face the player or a look target.
   - It tilts when boasting, shakes when scared, spins when excited, and wobbles when stunned.

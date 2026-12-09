@@ -224,7 +224,7 @@ export const MOODS = {
   dying:      { iris: 'ring',   open: 0.25, pupil: [2, 1], arms: -1.1, bright: 0.25, glitch: 0.4 },
 };
 
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 // The floating companion. In 'follow' mode it hovers near the player inside the chamber, stopping
 // short of walls (ray cast against static geometry); in 'anchor' mode it hovers at a fixed point.
 export class Companion {
@@ -247,6 +247,9 @@ export class Companion {
     this.light = opts.light === false || quality().maxLights <= 2 ? null : world.pointLight(this.parts.pal.hex, 3, 4, this.pos);
     this.lookTarget = null; this.setMood(this.baseMood);
     this.hanger = opts.hang === false ? null : new CeilingHanger(game, world);
+    // following cores ride fixed rails along the room ceilings, by the side wall, instead of
+    // hovering in front of the player
+    this.rails = this.follow && this.hanger ? buildRails(world, this.side) : [];
   }
   // mood for `dur` seconds (then back to the base mood); dur 0 = until changed
   setMood(m, dur = 0) {
@@ -266,7 +269,21 @@ export class Companion {
     c.open += (d.open - c.open) * k; c.arms += (d.arms - c.arms) * k; c.tilt += ((d.tilt || 0) - c.tilt) * k;
     c.shake += ((d.shake || 0) - c.shake) * k; c.bright += (d.bright - c.bright) * k; c.blades += ((d.blades || 0) - c.blades) * (1 - Math.exp(-dt * 3));
     // movement: drift to a point beside and ahead of the player, at eye height plus a bit
-    if (this.follow && this.game.player?.world === this.world) {
+    if (this.follow && this.rails.length && this.game.player?.world === this.world) {
+      // pick the rail of the hall nearest the player, slide to the point level with them (a little ahead)
+      const pl = this.game.player, p = pl.pos;
+      let best = null, bd = Infinity;
+      for (const r of this.rails) {
+        const h = r.hall, dx = Math.max(h.x0 - p.x, 0, p.x - h.x1), dz = Math.max(h.z0 - p.z, 0, p.z - h.z1), dy = Math.max(h.y0 - p.y - 0.5, 0, p.y - h.y1);
+        const d = dx + dz + dy * 2;
+        if (d < bd) { bd = d; best = r; }
+      }
+      const r = best, ahead = _b.set(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw)).multiplyScalar(1.5).add(p);
+      const ab = _a.subVectors(r.b, r.a), t = THREE.MathUtils.clamp(_c.subVectors(ahead, r.a).dot(ab) / ab.lengthSq(), 0, 1);
+      this.anchor.copy(r.a).addScaledVector(ab, t);
+      this.anchor.y = Math.min(r.y - 1.0, Math.max(p.y + 2.4, r.y - 3.2));
+      this.rail = r;
+    } else if (this.follow && this.game.player?.world === this.world) {
       const pl = this.game.player, yaw = pl.yaw;
       const sd = 1.8 * this.side, fw = this.dist;
       const want = _a.set(pl.pos.x - Math.sin(yaw) * fw + Math.cos(yaw) * sd, pl.pos.y + this.lift, pl.pos.z - Math.cos(yaw) * fw - Math.sin(yaw) * sd);
@@ -286,7 +303,12 @@ export class Companion {
     this.pos.addScaledVector(this.vel, Math.min(dt, 0.05));
     if (this.pos.distanceToSquared(this.anchor) > 400) this.pos.copy(this.anchor);   // teleported away: catch up instantly
     // it hangs from the ceiling crane: never rise into the trolley
-    if (this.hanger) {
+    if (this.hanger && this.rail && this.follow) {
+      // on a fixed rail: the room rail is drawn already; the hanger draws only trolley and arm
+      this.hanger.ceil = this.rail.y + 0.14; this.hanger.open = true; this.hanger.found = true;
+      const maxY = this.rail.y - 0.8 * this.root.scale.x;
+      if (this.pos.y > maxY) { this.pos.y = maxY; this.vel.y = Math.min(0, this.vel.y); }
+    } else if (this.hanger) {
       this.hanger.probe(this.pos, dt);
       const maxY = this.hanger.ceil - 0.95 * this.root.scale.x;
       if (this.pos.y > maxY) { this.pos.y = maxY; this.vel.y = Math.min(0, this.vel.y); }
@@ -344,6 +366,30 @@ export class Companion {
 // telescoping arm down to the core. Ceiling height and the walls are found by ray casts, so it fits
 // every room without per-level data. Open shafts with no ceiling in reach get a long hanging cable.
 const _up = new THREE.Vector3(0, 1, 0), _px = new THREE.Vector3(1, 0, 0), _nx = new THREE.Vector3(-1, 0, 0);
+// Fixed ceiling rails, one per roofed hall big enough to need one (at least 5 m wide and tall):
+// along the hall's long axis, 1.2 m in from the wall on the core's side, just under the ceiling.
+function buildRails(world, side) {
+  const rails = [];
+  const metal = new THREE.MeshLambertMaterial({ color: 0x41474c }), hazard = new THREE.MeshLambertMaterial({ color: 0xd2a024 }), steel = new THREE.MeshLambertMaterial({ color: 0x858d93 });
+  for (const h of world.halls || []) {
+    const w = h.x1 - h.x0, l = h.z1 - h.z0;
+    if (Math.min(w, l) < 5 || h.y1 - h.y0 < 5) continue;
+    const alongZ = l >= w, y = h.y1 - 0.15;
+    const a = alongZ ? new THREE.Vector3(side > 0 ? h.x1 - 1.2 : h.x0 + 1.2, y, h.z1 - 1) : new THREE.Vector3(h.x0 + 1, y, h.z0 + 1.2);
+    const b = alongZ ? new THREE.Vector3(a.x, y, h.z0 + 1) : new THREE.Vector3(h.x1 - 1, y, a.z);
+    const len = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(0.5);
+    const g = new THREE.Group(); g.position.copy(mid); if (!alongZ) g.rotation.y = Math.PI / 2;
+    const add = (geo, mat, yy, zz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(0, yy, zz); m.userData.ownMaterial = true; g.add(m); return m; };
+    add(new THREE.BoxGeometry(0.34, 0.22, len), metal, 0);
+    add(new THREE.BoxGeometry(0.36, 0.04, len), hazard, -0.12);
+    add(new THREE.BoxGeometry(0.6, 0.3, 0.3), steel, 0, len / 2 - 0.15);
+    add(new THREE.BoxGeometry(0.6, 0.3, 0.3), steel, 0, -len / 2 + 0.15);
+    world.scene.add(g);
+    rails.push({ a, b, y, hall: h });
+  }
+  return rails;
+}
+
 class CeilingHanger {
   constructor(game, world) {
     this.game = game; this.world = world;

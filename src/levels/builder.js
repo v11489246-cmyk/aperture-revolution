@@ -69,6 +69,7 @@ export class Builder {
   // Room interior x0..x1, y0..y1, z0..z1. Walls n (z0), s (z1), w (x0), e (x1). null skips a side.
   hall({ x, y, z, floor = 'floor', ceil = 'metal', n = 'metal', s = 'metal', w = 'metal', e = 'metal', gaps = {} }) {
     const [x0, x1] = x, [y0, y1] = y, [z0, z1] = z;
+    if (ceil) (this.world.halls ||= []).push({ x0, x1, y0, y1, z0, z1 });   // companion rails run along roofed halls
     if (floor) this.box([x0 - T, y0 - T, z0 - T], [x1 + T, y0, z1 + T], floor);
     if (ceil) this.box([x0 - T, y1, z0 - T], [x1 + T, y1 + T, z1 + T], ceil);
     this.wall('x', z0, -1, x0 - T, x1 + T, y0, y1, n, gaps.n);

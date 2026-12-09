@@ -170,8 +170,69 @@ class Effects {
     this.game.world.scene.add(m);
     this.items.push({ m, t: 0, vel, points: true });
   }
+  // Energy shot: a bright bolt with a flickering, tapering trail and two spinning field rings races
+  // from the muzzle to the hit point (~70 m/s), then sparks on impact (no ring on the wall).
+  shot(from, to, color, normal) {
+    const dir = to.clone().sub(from), dist = dir.length(); if (dist < 0.05) return;
+    dir.divideScalar(dist);
+    const col = new THREE.Color(color);
+    const g = new THREE.Group(); g.position.copy(from);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const add = (o) => { o.frustumCulled = false; g.add(o); return o; };
+    const trailMat = new THREE.ShaderMaterial({
+      uniforms: { color: { value: col }, time: { value: 0 }, fade: { value: 1 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 color; uniform float time; uniform float fade; varying vec2 vUv;
+        void main(){ float head = pow(vUv.y, 1.6); float bands = 0.55 + 0.45 * sin(vUv.y * 40.0 - time * 60.0 + vUv.x * 12.566);
+          float edge = 1.0 - abs(vUv.x - 0.5) * 0.6; float a = head * bands * edge * fade;
+          gl_FragColor = vec4(mix(color, vec3(1.0), head * 0.5) * a * 1.6, a); }`,
+    });
+    const trailGeo = new THREE.CylinderGeometry(0.03, 0.09, 1, 10, 1, true); trailGeo.translate(0, -0.5, 0);   // tip at the origin, tail down -Y
+    const trail = add(new THREE.Mesh(trailGeo, trailMat));
+    const dot = dotTexture();
+    const halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    halo.scale.setScalar(0.55);
+    const core = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    core.scale.setScalar(0.2);
+    const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const ringGeo = new THREE.TorusGeometry(0.16, 0.012, 4, 20); ringGeo.rotateX(Math.PI / 2);
+    const rings = [add(new THREE.Mesh(ringGeo, ringMat)), add(new THREE.Mesh(ringGeo, ringMat))];
+    this.game.world.scene.add(g);
+    this.items.push({ shot: true, g, trail, trailMat, halo, core, rings, ringMat, ringGeo, trailGeo, from: from.clone(), dir, dist, d: 0, t: 0, done: -1, to: to.clone(), normal, color });
+  }
+  updateShot(it, dt) {
+    const SPEED = 70, TRAIL = 3.2;
+    it.t += dt;
+    it.trailMat.uniforms.time.value = it.t;
+    if (it.done < 0) {
+      it.d = Math.min(it.dist, it.d + SPEED * dt);
+      it.g.position.copy(it.from).addScaledVector(it.dir, it.d);
+      if (it.d >= it.dist) { it.done = 0; it.rings.forEach(r => { r.visible = false; }); this.burst(it.to, it.normal, it.color, 14); }
+    } else it.done += dt;
+    // the trail stretches out behind the bolt (never past the muzzle), then drains into the impact
+    const len = Math.max(0.01, Math.min(TRAIL, it.d) * (it.done < 0 ? 1 : Math.max(0, 1 - it.done / 0.14)));
+    it.trail.scale.set(1, len, 1);
+    const k = it.done < 0 ? 1 : Math.max(0, 1 - it.done / 0.18);
+    it.trailMat.uniforms.fade.value = k;
+    it.halo.material.opacity = k; it.core.material.opacity = k; it.ringMat.opacity = 0.85 * k;
+    it.halo.scale.setScalar(0.5 + Math.sin(it.t * 50) * 0.08);
+    it.rings.forEach((r, i) => {
+      const ph = it.t * 22 + i * Math.PI;
+      r.position.y = -0.25 - i * 0.35 - (Math.sin(ph) * 0.5 + 0.5) * 0.3;
+      r.rotation.y = ph; r.rotation.x = Math.sin(ph * 0.7) * 0.4;
+      r.scale.setScalar(1 + 0.4 * Math.sin(ph * 1.3 + i));
+    });
+    if (it.done > 0.2) {
+      it.g.parent?.remove(it.g);
+      it.trailGeo.dispose(); it.ringGeo.dispose(); it.trailMat.dispose(); it.ringMat.dispose(); it.halo.material.dispose(); it.core.material.dispose();
+      return false;
+    }
+    return true;
+  }
   update(dt) {
     this.items = this.items.filter(it => {
+      if (it.shot) return this.updateShot(it, dt);
       if (it.points) {
         it.t += dt;
         const a = it.m.geometry.attributes.position;
@@ -296,9 +357,6 @@ class Game {
     this.muzzle = new THREE.Vector3(0, 0, -0.26);
     this.flashSprite = makeMuzzleFlash();
     this.device.add(this.flashSprite);
-    // the player's right arm and gloved hand, gripping the device from underneath
-    this.arm = makeViewArm(); this.arm.position.set(0, 0.008, -0.085);
-    this.device.add(this.arm);
     if (settings.deviceModel !== 'original') loadDeviceModel().then(m => {
       if (!m) return;
       this.device.remove(rig);
@@ -782,6 +840,15 @@ class Game {
     const right = _v.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
     const mz = this.camera.position.clone().addScaledVector(dir, 0.7).addScaledVector(right, 0.18).addScaledVector(this.camera.up, -0.12);
     this.effects.burst(mz, dir, PORTAL_COLORS[index], 8);
+    // the energy shot flies from the muzzle to whatever the aim ray hits
+    {
+      const R = RAPIER;
+      const hit = this.world.physics.castRayAndGetNormal(new R.Ray(origin, dir), 120, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
+        (col) => { const m = this.world.getMeta(col); return !m || (m.kind !== 'trigger' && m.kind !== 'frame'); });
+      const end = origin.clone().addScaledVector(dir, hit ? hit.timeOfImpact : 60);
+      const nrm = hit ? new THREE.Vector3(hit.normal.x, hit.normal.y, hit.normal.z) : dir.clone().negate();
+      this.effects.shot(mz.clone().addScaledVector(dir, 0.15), end, PORTAL_COLORS[index], nrm);
+    }
     const ok = this.portals.fire(index, origin, dir, dir);
     if (!ok) { this.weapon.invalid(); this.invalidShots = (this.invalidShots || 0) + 1; this.flashReticle(); if (this.invalidShots % 3 === 0) this.dialogue.bark('bark_invalid', 40); if (this.companion && !/hostile|furious/.test(this.companion.baseMood)) this.companion.setMood('embarrassed', 1.5); }
     else if (Math.random() < 0.08) this.dialogue.bark('bark_portal', 45);
@@ -1062,37 +1129,6 @@ async function loadDeviceModel() {
     return null;
   }
 }
-// First-person arm: sleeve, cuff, glove with a palm under the device's rear and fingers curled up
-// round its left side, thumb along the right. Original design; a handful of low-poly primitives.
-function makeViewArm() {
-  const g = new THREE.Group(); g.name = 'arm';
-  const sleeveM = new THREE.MeshStandardMaterial({ color: 0x4d5a66, roughness: 0.92, metalness: 0 });
-  const cuffM = new THREE.MeshStandardMaterial({ color: 0x23292e, roughness: 0.7, metalness: 0.15 });
-  const gloveM = new THREE.MeshStandardMaterial({ color: 0x1c1e21, roughness: 0.85, metalness: 0 });
-  const add = (geo, mat, pos, rot = [0, 0, 0]) => { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.rotation.set(...rot); m.frustumCulled = false; g.add(m); return m; };
-  const limb = (geo, mat, a, b) => {   // a cylinder/capsule (built along Y) stretched between two points
-    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
-    const m = add(geo, mat, A.clone().addScaledVector(d, 0.5).toArray());
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    return m;
-  };
-  // forearm from the wrist (under the grip) back, down and right out of view
-  limb(new THREE.CylinderGeometry(0.046, 0.06, 0.6, 14), sleeveM, [0.045, -0.085, 0.11], [0.22, -0.44, 0.52]);
-  limb(new THREE.CylinderGeometry(0.049, 0.049, 0.04, 14), cuffM, [0.047, -0.088, 0.115], [0.056, -0.106, 0.135]);
-  // back of the hand / palm under the shell
-  add(new THREE.CapsuleGeometry(0.03, 0.05, 4, 10), gloveM, [0.02, -0.058, 0.065], [Math.PI / 2, 0, 0.15]);
-  // four fingers: knuckle segment under the shell, then curled up its left side
-  const fing = new THREE.CapsuleGeometry(0.0105, 0.035, 3, 8), tip = new THREE.CapsuleGeometry(0.0098, 0.03, 3, 8);
-  for (let i = 0; i < 4; i++) {
-    const z = 0.022 + i * 0.024;
-    limb(fing, gloveM, [0.0, -0.062, z], [-0.058, -0.05, z]);
-    limb(tip, gloveM, [-0.068, -0.044, z], [-0.083, -0.002, z]);
-  }
-  // thumb along the right side
-  limb(new THREE.CapsuleGeometry(0.012, 0.045, 3, 8), gloveM, [0.06, -0.05, 0.08], [0.088, -0.02, 0.02]);
-  return g;
-}
-
 // The textured HD device model (tools/convert-hd-gun.py): keep its PBR material, make the glass
 // core glow in the last portal colour, centre it, point the emitter down -Z and size it to the
 // viewmodel slot the previous model used (about 0.41 m long).
