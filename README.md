@@ -45,7 +45,7 @@ A campaign of **4 chapters × 8 levels (32 levels)**, linked by lifts and ending
 
 **Dialogue.** All dialogue is subtitled. The voices are synthesized (Web Speech API with a robotic filter, or tonal blips when speech is unavailable). KESTREL's pitch and roughness can be adjusted in Settings. No recordings or lines from any other game are used.
 
-The portal device uses a user-supplied CAD model (`src/assets/models/device.glb`, converted from STEP by `tools/convert-device.py`). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes.
+The portal device uses a user-supplied fan-made textured model (`src/assets/models/device.glb`, converted from "HD Portal Gun.blend" by `tools/convert-hd-gun.py`, with trademark decals painted out). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes.
 
 ## Testing
 

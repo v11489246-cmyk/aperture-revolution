@@ -302,6 +302,12 @@ class Game {
       this.device.add(m.root);
       this.coil = { material: m.glow };
       this.barrel = m.barrel; this.muzzle.copy(m.muzzle);
+      // PBR metal needs something to reflect: a small generated room environment, viewmodel only
+      if (m.pbr) import('three/examples/jsm/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
+        const pm = new THREE.PMREMGenerator(this.renderer);
+        this.vmScene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+        pm.dispose();
+      });
     });
     this.weapon = new WeaponAnimator();
     this.sway = new THREE.Vector2();
@@ -994,6 +1000,9 @@ async function loadDeviceModel() {
     const [{ GLTFLoader }, { default: b64 }, { mergeGeometries, toCreasedNormals }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('virtual:device-glb'), import('three/examples/jsm/utils/BufferGeometryUtils.js')]);
     const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const gltf = await new GLTFLoader().parseAsync(bin.buffer, '');
+    // the textured HD model (one PBR mesh plus a glass core) has its own path; the older CAD
+    // conversion (separate untextured solids) is still handled below
+    if (gltf.scene.getObjectByName('portal_gun')) return buildTexturedDevice(gltf);
     // glossy white shell, satin grey metal, near-black inner barrel, glowing core (Phong: cheap highlights)
     const white = new THREE.MeshPhongMaterial({ color: 0xf2f3f2, specular: 0x9a9a9a, shininess: 70 });
     const dark = new THREE.MeshPhongMaterial({ color: 0x23282b, specular: 0x555b60, shininess: 40 });
@@ -1049,6 +1058,34 @@ async function loadDeviceModel() {
     return null;
   }
 }
+// The textured HD device model (tools/convert-hd-gun.py): keep its PBR material, make the glass
+// core glow in the last portal colour, centre it, point the emitter down -Z and size it to the
+// viewmodel slot the previous model used (about 0.41 m long).
+const DEVICE_YAW = Math.PI, DEVICE_LEN = 0.41;
+function buildTexturedDevice(gltf) {
+  const src = gltf.scene;
+  const glow = new THREE.MeshBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.88, depthWrite: false });
+  src.traverse(o => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    if (o.name.includes('glass')) { o.material = glow; o.renderOrder = 2; }
+    else if (o.material) { o.material.envMapIntensity = 0.9; }
+  });
+  const model = new THREE.Group(); model.add(src);
+  model.rotation.y = DEVICE_YAW;
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const k = DEVICE_LEN / size.z;
+  const root = new THREE.Group();
+  model.scale.setScalar(k); model.position.set(-c.x * k + 0.02, -c.y * k + 0.06, -c.z * k - 0.06);
+  root.add(model);
+  const barrel = new THREE.Group(); barrel.name = 'barrel'; root.add(barrel);   // single mesh: recoil moves the whole device
+  root.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(root);
+  const muzzle = new THREE.Vector3((b2.min.x + b2.max.x) / 2, (b2.min.y + b2.max.y) / 2 + 0.01, b2.min.z);
+  return { root, glow, barrel, muzzle, pbr: true };
+}
+
 // Part roles for the supplied model (part numbers are the STEP solids in file order).
 const DEVICE_PART_ROLES = {
   part5: 'white', part6: 'white', part7: 'white', part11: 'white',

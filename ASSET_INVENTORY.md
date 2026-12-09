@@ -2,7 +2,7 @@
 
 Every asset the game uses, where it lives, how complete it is, and which chambers use it.
 
-**Sources.** Every asset is original, generated in code at runtime, except one: the portal device mesh, a user-supplied CAD file (see the licensing note below). Nothing was extracted or copied from Portal, Portal 2, Portal: Revolution or any other game. Designs follow the general "clinical test facility" genre: pale panels, dark metal, hazard trim, glowing emitters. They do not reproduce any specific proprietary model, texture or logo.
+**Sources.** Every asset is original, generated in code at runtime, except one: the portal device mesh, a user-supplied textured model (see the licensing note below). Nothing was extracted or copied from Portal, Portal 2, Portal: Revolution or any other game. Designs follow the general "clinical test facility" genre: pale panels, dark metal, hazard trim, glowing emitters. They do not reproduce any specific proprietary model, texture or logo.
 
 **Format.** Props are procedural low-poly models built from Three.js primitives in `src/assets/models.js`. Each is built once, cached, and cloned per use, so the library is reusable rather than duplicated per level. Some have a low-detail `THREE.LOD` level, and some have animated parts (fans, arms, lights). The device mesh is a glTF binary (`.glb`). Collision for interactive props comes from the gameplay entity (Rapier colliders in `props.js` and `mechanics.js`). Decorative props get box colliders through the level op `collide: [hx, hy, hz]` where the player could bump into them.
 
@@ -41,7 +41,8 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Source | Completion | Used in |
 | --- | --- | --- | --- | --- |
-| Portal device (default) | `src/assets/models/device.glb`, from `tools/convert-device.py` | **User-supplied CAD (STEP), see note** | Complete: meshed finely from the STEP and decimated to about 36,000 triangles; creased normals keep the CAD's hard edges; glossy Phong materials; merged into a few meshes by material role | first-person view, all |
+| Portal device (default) | `src/assets/models/device.glb`, from `tools/convert-hd-gun.py` (source: "HD Portal Gun.blend") | **User-supplied fan-made model, see note** | Complete: one 9,167-polygon PBR mesh (colour, normal, packed metalness/roughness maps, 1024 px JPEG) plus a glass core that glows in the last portal colour; lit by a small generated room environment in the viewmodel only; about 0.9 MB | first-person view, all |
+| Portal device (previous CAD conversion) | `tools/convert-device.py` from `Portal_Gun.STEP` | User-supplied CAD | Superseded; the loader still accepts this older untextured format | not shipped |
 | Portal device ("Original rig" setting) | `src/main.js` procedural rig | Original | Complete | optional setting |
 | Portal surfaces: animated interior, wobbling rim, open animation | `src/portals.js` shaders | Original | Complete | all |
 | Purge field (emancipation-style equivalent) | `props.js` field + `fieldPost` | Original design | Complete | 3-1 |
@@ -128,7 +129,9 @@ All sound is synthesized at runtime with WebAudio in `src/audio.js`. There are n
 
 ## Licensing note: the portal device mesh
 
-The user uploaded `Portal_Gun.STEP` and asked for it to be used. Its metadata names an author ("ION") and no licence. The design resembles a commercial game prop. It is fine for private play and development. **Before any public distribution, confirm you are authorised to redistribute this model.** Otherwise switch the default to the original rig (Settings → Device model: Original rig) and remove `src/assets/models/device.glb`.
+The current device is "HD Portal Gun.blend", uploaded by the user, who confirmed it is a fan-made model whose licence allows reuse. The file names no creator and contains no licence text; it was prepared for the Source engine (references to `.dmx` exports). Its colour map carried real-world trademark decals (two iris logos and a wordmark), which `tools/convert-hd-gun.py` paints out. **Add the creator's name to the credits when known, and confirm the licence before any public distribution.** If in doubt, switch the default to the original rig (Settings → Device model: Original rig) and remove `src/assets/models/device.glb`.
+
+The earlier device was converted from `Portal_Gun.STEP` (author "ION", no licence stated); it is no longer shipped.
 
 ## What is still missing (the library is not complete)
 
