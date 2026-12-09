@@ -68,7 +68,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Source | Completion | Used in |
 | --- | --- | --- | --- | --- |
-| Weighted test cube: supplied mesh (bevelled block, ring emblem on every face with glowing cyan rings, dark corner tabs); the original textured cube is kept as the far LOD (7 m+) | `src/assets/models/cube.bin` from `tools/convert-stl.mjs` (source: weighted_storage_cube.stl); `props.js` `Cube.makeMesh`; far LOD `cubeGeometry('standard')` | **User-supplied fan-made model, see note** | Complete: 19,532 triangles, 4 colour groups, 176 KB | 1-2, 2-2, 3-2, 4-1, 4-3 and others |
+| Weighted test cube: supplied mesh (corner blocks, recessed face panels, raised disc on every face with a glowing cyan ring added by the converter); the original textured cube is kept as the far LOD (7 m+) | `src/assets/models/cube.bin` from `tools/convert-stl.mjs` (source: Base_cube.stl from "Aperture Weighted Test Cube" by TheMoongladeForgee, Thingiverse 6855361, CC BY-SA); `props.js` `Cube.makeMesh`; far LOD `cubeGeometry('standard')` | **Fan-made model, CC BY-SA, credited** | Complete: 5,176 triangles, 4 colour groups, 48 KB | 1-2, 2-2, 3-2, 4-1, 4-3 and others |
 | Redirection cube (lens) | same supplied mesh, tinted, with red emblem rings and the lens; far LOD `cubeGeometry('redirect')` | User-supplied mesh + original lens | Complete | 3-1, 3-3, 5-2, 5-3 |
 | Power cell | `cubeGeometry('cell')` | Original | Complete | 4-2, 5-3 |
 | Archive data slate (collectible) | `dataSlate` | Original | Complete | 1-3, 2-2, 3-1, 4-2, 5-2 |
@@ -96,7 +96,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 | Asset | File | Completion | Used in |
 | --- | --- | --- | --- |
-| Sentry: supplied turret mesh (white shell, dark bands, side wings, barrels, three legs with ball feet, red eye dome that shows idle/lock/fire/off) | `src/assets/models/sentry.bin` from `tools/convert-stl.mjs` (source: sentry_turret.stl, user-supplied fan-made); `models.js` `sentry` + `mechanics.js` `Sentry` | Complete (AI, aiming, damage, tipping) | 2-3, 5-1, 5-3 |
+| Sentry: supplied turret mesh (white egg body split down the middle, red eye at the front, side wings with dark gun pods, cables, three curved legs) | `src/assets/models/sentry.bin` from `tools/decimate-stl.py` + `tools/convert-stl.mjs` (source: Full_Sentry_turret.stl from "Portal Aperture Science Sentry turret" by swesen, Thingiverse 2963088, CC BY-NC; decimated from 380k to 24.9k triangles, left wing mirrored from the right); `models.js` `sentry` + `mechanics.js` `Sentry` | Complete (AI, aiming, damage, tipping) | 2-3, 5-1, 5-3 |
 | PELL, maintenance robot (animated) | `pell` | Basic (decor; speaks in dialogue) | 4-1, 4-3 |
 | Mechanical arm rig (animated) | `armRig` | Basic | 5-1, 5-2 |
 | THE DIRECTORATE core (AI machinery) | `directorate` | Basic | 5-3 |
@@ -144,4 +144,4 @@ The earlier device was converted from `Portal_Gun.STEP` (author "ION", no licenc
 - **Voices.** No recorded voice acting; all voices are speech synthesis with a robotic filter.
 - **Architecture.** No dedicated elevator interior and shaft set piece beyond the lift tube and the 2-2 lift.
 
-The cube and sentry meshes come from "weighted_storage_cube.stl" and "sentry_turret.stl", uploaded by the user, who confirmed they are fan-made models whose licence allows reuse. Neither file names a creator (blank STL headers) or carries licence text; STL holds no colour, so the colours are assigned per part by `tools/convert-stl.mjs`. **Add the creators' names to the credits when known, and confirm the licences before any public distribution.** To go back to the original designs, restore the procedural `sentry` builder and `cubeGeometry` path from git history (commit before this change).
+The cube mesh is Base_cube.stl from "Aperture Weighted Test Cube" by TheMoongladeForgee (https://www.thingiverse.com/thing:6855361, CC BY-SA). The plain-disc variant is used because the other variants carry the Aperture logo, a trademark; the glow rings are the game's own. The sentry mesh is Full_Sentry_turret.stl from "Portal Aperture Science Sentry turret" by swesen (https://www.thingiverse.com/thing:2963088, CC BY-NC: **no commercial use**). Both are fan recreations of designs from a commercial game, so check before any commercial or wider public release. STL holds no colour, so colours are assigned per part by `tools/convert-stl.mjs`. Under CC BY-SA, changes to the cube mesh are shared under the same licence.
