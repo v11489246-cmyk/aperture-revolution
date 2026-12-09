@@ -98,15 +98,19 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 
 | Module | Status | Notes |
 | --- | --- | --- |
-| 3 chapters × exactly 8 levels (24) with fixed slot roles: intro, new mechanic, combine, larger chamber, advanced, multi-stage, difficult, finale | Done | Enforced at load; each level has a scripted solve or traversal test. See CAMPAIGN_STRUCTURE.md |
+| 4 chapters × exactly 8 levels (32) with fixed slot roles: intro, new mechanic, combine, larger chamber, advanced, multi-stage, difficult, finale | Done | Enforced at load; each level has a scripted solve or traversal test. See CAMPAIGN_STRUCTURE.md |
 | Checkpoints | Done | Trigger volumes; R returns to the last one |
 | Autosave and continue | Done | `ar.save.v2`; ui.cjs tests continue |
 | Manual save / load slots (3, pause menu) | Done | |
 | Chapter select: name, description, 8 slots (completed / unlocked / locked), chapter progress, overall % | Done | Any unlocked level can be replayed; save v2 records completed levels and migrates v1 saves |
 | Secrets: 5 hidden rooms with archive logs, tracked in an extras summary | Done | |
 | Environmental storytelling | Done | Logs, dressing, signage |
-| Final boss (3-8): 4 phases, each beaten with a portal puzzle; telegraphed attacks, stuns, checkpoints | Done | See BOSS_STATUS.md; the `3-8` and `3-8-attacks` tests pass |
-| Ending: boss power-down, ending dialogue, credits, post-credits scene | Done | The `3-8` test reaches credits and post-credits and checks the save has `finished` |
+| Final boss (4-8): 4 phases, each beaten with a portal puzzle; telegraphed attacks, stuns, checkpoints | Done | See BOSS_STATUS.md; the `4-8` and `4-8-attacks` tests pass |
+| Escape: boss reboot, WREN's wall breach (`BreachPlug`), tunnel the core's rails can't reach | Done | The `4-8` test walks through the hole and checks the core stops at its rail end |
+| WREN, blue-eyed archive core (companion styles, blue eye palette, free-flying, own voice and barks) | Done | Freed in 3-8 (test checks caged → following); travels with you in chapter 4 |
+| PELL hides from hostile KESTREL (`src/pell.js`) | Done | Boss test checks PELL hid at least once; placed in 4-1, 4-3, 4-5, 4-8 |
+| Chapter 4 · Lockdown (4-1 … 4-7) and Archive Vault (3-8) | Done | Scripted solves for all eight in solve_levels.cjs |
+| Ending: boss power-down, escape, ending dialogue, credits, post-credits scene | Done | The `4-8` test reaches credits and post-credits and checks the save has `finished` |
 
 ## 4. Story and characters (`src/story.js`)
 
@@ -114,7 +118,7 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 | --- | --- | --- |
 | Original characters: KESTREL (companion, later the boss), THE DIRECTORATE, PELL, DR. VELDE | Done | All writing is original. KESTREL replaces LANTERN everywhere; see COMPANION_STATUS.md |
 | KESTREL companion: procedural model, LED pixel eye (6 iris shapes, rectangular pupil, lids, eye tracking), 13 moods, independent arms, floating follow, mood-tagged lines, contextual barks | Done | Exported GLB in `src/assets/models/kestrel.glb` |
-| Story arc: friendly companion → betrayal (3-6) → hostile (3-7) → boss (3-8) | Done | |
+| Story arc: friendly companion → betrayal (3-6) → hostile (3-7) → WREN freed (3-8) → Lockdown (ch. 4) → boss and escape (4-8) | Done | |
 | Dialogue sequences, chapter interstitials, trigger-driven lines | Done | |
 | Subtitles with speaker colours and size setting | Done | |
 | Voice placeholders (Web Speech API per-speaker pitch and rate, tone fallback) | Done (placeholder) | Real recordings can replace them later |
@@ -167,6 +171,6 @@ All of the following are **Done**:
 - Hand-modelled glTF props and richer texture sets (largest gap; see ASSET_INVENTORY.md).
 - Recorded, licensed voice acting to replace the speech-synthesis placeholders.
 - A ride-along elevator sequence between chapters.
-- Human play-testing of all 24 levels and of boss difficulty. Only scripted solves have been run.
+- Human play-testing of all 32 levels and of boss difficulty. Only scripted solves have been run.
 - Profiling on actual Celeron Chromebook hardware.
 - Gamepad support.

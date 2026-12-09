@@ -54,11 +54,11 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | Power-cell socket | `socket` | Original | Complete | 4-2, 5-3 |
 | Cube dropper | `dropper` | Original | Basic | 1-2, 2-2, 3-3, 4-1, 4-3, 5-3 |
 | Moving platform / lift deck | `mechanics.js` platform mesh | Original | Complete | 2-2, 5-1 |
-| Relay pylon | `relayPylon` | Original | Basic | 5-2, 5-3; boss struts in 3-8 (new id) |
+| Relay pylon | `relayPylon` | Original | Basic | 5-2, 5-3; boss struts in 4-8 |
 | Launch pad (animated plate, ballistic launch) | `launchPad` + `mechanics.js` `LaunchPad` | Original | Complete | 3-2, 3-4 (new id) |
-| Observation window (sized frame with glass) | `observationWindow` | Original | Basic | 1-4, 3-7, 3-8 (new id) and others |
-| Boss strut cables and health HUD | `src/boss.js` | Original | Complete | 3-8 (new id) |
-| Boss ceiling gantry: roof rails, bridge beam, trolley with warning lamp, telescoping arm; slam ring | `src/boss.js` `buildGantry` | Original | Complete | 3-8 (new id) |
+| Observation window (sized frame with glass) | `observationWindow` | Original | Basic | 1-4, 3-7, 4-8 and others |
+| Boss strut cables and health HUD | `src/boss.js` | Original | Complete | 4-8 |
+| Boss ceiling gantry: roof rails, bridge beam, trolley with warning lamp, telescoping arm; slam ring | `src/boss.js` `buildGantry` | Original | Complete | 4-8 |
 | Chamber sign with number and progress pips | `sign` | Original | Complete | all |
 
 ## 3. Carryable objects
@@ -97,7 +97,11 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | PELL, maintenance robot (animated) | `pell` | Basic (decor; speaks in dialogue) | 4-1, 4-3 |
 | Mechanical arm rig (animated) | `armRig` | Basic | 5-1, 5-2 |
 | THE DIRECTORATE core (AI machinery) | `directorate` | Basic | 5-3 |
-| KESTREL, companion core and final boss: faceted weathered shell, 16×16 LED pixel eye with shutter lids, hinged arms with blades, mast and pennant, thruster; 13 moods; see COMPANION_STATUS.md | `src/companion.js` (runtime, procedural); exported `src/assets/models/kestrel.glb` (1,462 triangles; `tools/export-kestrel.cjs`) | Complete for the low-spec target (procedural animation; no skeletal rig) | every level except 3-7 (behind glass) and 3-8 (as the boss) (new id) |
+| KESTREL, companion core and final boss: faceted weathered shell, 16×16 LED pixel eye with shutter lids, hinged arms with blades, mast and pennant, thruster; 13 moods; see COMPANION_STATUS.md | `src/companion.js` (runtime, procedural); exported `src/assets/models/kestrel.glb` (1,462 triangles; `tools/export-kestrel.cjs`) | Complete for the low-spec target (procedural animation; no skeletal rig) | every level except 3-7 (behind glass) 3-8 (absent) and 4-8 (as the boss) |
+| WREN, archive core: KESTREL's builder restyled (blue pixel eye palette, pale smooth shell, halo antenna, no mast); free-flying | `src/companion.js` `makeCompanionModel(style)` | Complete for the low-spec target | 3-8, chapter 4, 4-8 escape |
+| Ceiling rail hanger for KESTREL (beam, trolley, lamp, telescoping shaft; fits each room's ceiling by ray cast) | `src/companion.js` `CeilingHanger` | Complete | every level with KESTREL |
+| PELL as a living prop (hides, ducks, dims its eye, peeks) | `src/pell.js` using the `pell` model | Complete | 4-1, 4-3, 4-5, 4-8 |
+| Breach plug: wall section that blows out (collider removed, debris, glowing rim) | `src/mechanics.js` `BreachPlug` | Complete | 3-8 (WREN's vault shutter), 4-8 (escape hole) |
 | ~~LANTERN core~~ | removed and replaced by KESTREL | n/a | n/a |
 
 ## 6. Surface detail

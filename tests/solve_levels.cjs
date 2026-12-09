@@ -242,9 +242,160 @@ const only = process.argv[2];
     return out;
   });
 
-  // Final boss: all four phases by portal puzzles, the defeat, the ending, credits, post-credits.
+  // ---------------------------------------------------------------- 3-8 and chapter 4 (chapter_lockdown.js)
   await run('3-8', async () => {
     const g = window.__game; await T.load('3-8'); T.reset();
+    const out = {};
+    out.wrenCaged = !!g.wren && !g.wren.follow;
+    out.blue = T.fire(0, [-7, 1.6, 0], [-7, 1.5, 3.95]);
+    out.red = T.fire(1, [-8, 1.6, -12], [9.95, 7, -19]);
+    T.set([-7, 0, 2.6], Math.PI); T.stepUntil(Math.PI, () => g.player.pos.y > 4); T.run(40);
+    out.onShelf = T.p();
+    const c = g.cubes.find(k => k.type !== 'redirect'), r = g.cubes.find(k => k.type === 'redirect');
+    T.walkTo([8.4, 5, -19], 300, 0.2); out.held = T.pickup(c);
+    T.walkTo([2, 0, -17], 400, 0.3); T.dropOn([-3, 0, -13]); out.vB = T.sig('vB');
+    out.turns = T.aimCube(r, [3, 0, -6], 'vA');
+    T.run(30); out.open = T.sig('vaultOpen'); out.wrenFree = !!g.wren && g.wren.follow;
+    T.walkTo([0, 0, -28], 400, 0.3); T.walkTo([0, 0, -37], 400, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.wrenCaged && out.open && out.wrenFree;
+    return out;
+  });
+
+  await run('4-1', async () => {
+    const g = window.__game; await T.load('4-1'); T.reset();
+    const out = { hostile: g.companion?.baseMood, wren: !!g.wren };
+    const c = g.cubes.find(k => k.type !== 'sentry');
+    T.walkTo([6, 0, 1.3], 300, 0.3); out.held = T.pickup(c);
+    T.dropOn([6, 0, -30]); out.p1 = T.sig('p1');
+    T.walkTo([-7, 0, 1], 400, 0.3);
+    out.blue = T.fire(0, [-7, 1.6, 0], [-7, 1.5, 3.95]);
+    out.red = T.fire(1, [-7, 1.6, 0], [-9.95, 7, -28]);
+    T.set([-7, 0, 2.6], Math.PI); T.stepUntil(Math.PI, () => g.player.pos.y > 4); T.run(40);
+    out.onLedge = T.p();
+    T.walkTo([-5.9, 5, -24], 300, 0.2); T.lookAt([-7, 6.1, -24]); T.use(); T.run(2);
+    out.s1 = T.sig('s1'); const t0 = g.time || 0;
+    T.walkTo([-3, 0, -25], 200, 0.4, ['ShiftLeft']); T.walkTo([0, 0, -35], 300, 0.4, ['ShiftLeft']); T.walkTo([0, 0, -38], 100, 0.4, ['ShiftLeft']);
+    out.through = T.p();
+    T.walkTo([0, 0, -45], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.p1 && out.s1 && out.hostile === 'hostile' && out.wren;
+    return out;
+  });
+
+  await run('4-2', async () => {
+    const g = window.__game; await T.load('4-2'); T.reset();
+    const out = {};
+    out.b1 = T.fire(0, [-4, 1.6, 1], [-9.95, 1.5, 1]);
+    out.r1 = T.fire(1, [-8, 1.6, 2], [9.95, 7, 2]);
+    T.set([-8.4, 0, 1], Math.PI / 2); T.stepUntil(Math.PI / 2, () => g.player.pos.y > 4); T.run(40);
+    out.onShelf = T.p();
+    const c = g.cubes[0];
+    T.walkTo([7.4, 5, 2], 300, 0.2); out.held = T.pickup(c);
+    T.walkTo([3, 0, -2], 400, 0.3); g.dropHeld(); T.run(60);
+    out.b2 = T.fire(0, [0, 1.6, -4], [9.95, 1.5, -6]);
+    out.r2 = T.fire(1, [0, 1.6, -4], [-9.95, 1.5, -34]);
+    T.run(30); out.bpow = T.sig('bpow');
+    T.walkTo([c.pos.x, 0, c.pos.z + 1.2], 300, 0.3); out.held2 = T.pickup(c);
+    T.walkTo([0, 0, -7], 300, 0.3); T.walkTo([0, 0, -29], 600, 0.3);
+    out.across = T.p();
+    T.dropOn([-5, 0, -31]); out.plate = T.sig('plate');
+    T.walkTo([0, 0, -39], 300, 0.3); T.walkTo([0, 0, -48], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.bpow && out.plate;
+    return out;
+  });
+
+  await run('4-3', async () => {
+    const g = window.__game; await T.load('4-3'); T.reset();
+    const out = {};
+    T.walkTo([0, 0, -6], 300, 0.3);
+    out.b = T.fire(0, [0, 1.6, -6], [-9.95, 2, -12]);
+    out.rA = T.fire(1, [0, 1.6, -6], [6, 2, 3.95]);
+    T.run(900, [], () => (T.sig('cA') ? 'stop' : 0)); out.cA = T.sig('cA');
+    out.rB = T.fire(1, [0, 1.6, -6], [-6, 2, 3.95]);
+    T.run(900, [], () => (T.sig('cB') ? 'stop' : 0)); out.cB = T.sig('cB');
+    T.walkTo([0, 0, -24.4], 400, 0.2);
+    T.run(600, [], () => (g.player.pos.y > 9.6 ? 'stop' : 0)); out.top = T.p();
+    g.player.yaw = 0; T.run(60, ['KeyW']); T.run(30); out.onLedge = T.p();
+    T.walkTo([0, 8, -34], 300, 0.3); T.walkTo([0, 8, -43], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.cA && out.cB;
+    return out;
+  });
+
+  await run('4-4', async () => {
+    const g = window.__game; await T.load('4-4'); T.reset();
+    const out = {};
+    const [a, b] = g.cubes;
+    T.walkTo([-6, 0, -0.8], 300, 0.3); out.heldA = T.pickup(a);
+    T.walkTo([0, 0, -3.6], 400, 0.2); g.player.yaw = 0; T.run(30, ['KeyW']); T.run(150);
+    out.island = T.p(); out.stillHeld = g.held === a;
+    T.dropOn([2.2, 0, -20]); out.p1 = T.sig('p1');
+    T.walkTo([0, 0, -22.8], 300, 0.2); g.player.yaw = 0; T.run(20, ['KeyW']); T.run(150);
+    out.gantry = T.p();
+    out.blue = T.fire(0, [-4, 1.6, -36], [-11.95, 1.5, -37]);
+    out.red = T.fire(1, [-8, 1.6, -36], [11.95, 7, -38.5]);
+    T.set([-10.4, 0, -37], Math.PI / 2); T.stepUntil(Math.PI / 2, () => g.player.pos.y > 4); T.run(40);
+    out.onShelf = T.p();
+    T.walkTo([7.6, 5, -38.5], 300, 0.2); out.heldB = T.pickup(b);
+    T.walkTo([2, 0, -36], 400, 0.3); T.dropOn([-5, 0, -35]); out.p2 = T.sig('p2');
+    T.walkTo([0, 0, -41], 300, 0.3); T.walkTo([0, 0, -50], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.p1 && out.p2;
+    return out;
+  });
+
+  await run('4-5', async () => {
+    const g = window.__game; await T.load('4-5'); T.reset();
+    const out = {};
+    T.walkTo([0, 0, -2], 300, 0.3);
+    out.blue = T.fire(0, [0, 1.6, -2], [-9.95, 1.5, -6]);
+    out.red = T.fire(1, [0, 1.6, -2], [7, 1.5, 3.95]);
+    T.run(30); out.r1 = T.sig('r1');
+    const c = g.cubes.find(k => k.type !== 'sentry');
+    T.walkTo([-7, 0, -0.8], 300, 0.3); out.held = T.pickup(c);
+    T.walkTo([-5, 0, -15], 400, 0.3); T.walkTo([-5, 0, -24], 400, 0.3);
+    out.through = T.p(); out.stillHeld = g.held === c; out.portalsKept = T.portals().every(Boolean);
+    T.dropOn([5, 0, -28]); out.p1 = T.sig('p1');
+    T.walkTo([0, 0, -35], 300, 0.3); T.walkTo([0, 0, -44], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.r1 && out.p1 && out.stillHeld;
+    return out;
+  });
+
+  await run('4-6', async () => {
+    const g = window.__game; await T.load('4-6'); T.reset();
+    const out = {};
+    T.walkTo([-4, 0, -3.8], 300, 0.2); T.lookAt([-4, 1.1, -5]); T.use(); T.run(2);
+    out.go = T.sig('go');
+    T.walkTo([3, 0, -9.6], 300, 0.3);
+    out.board = T.p();
+    T.run(600, [], () => (g.player.pos.z < -26 ? 'stop' : 0)); out.ride = T.p();
+    T.walkTo([3, 0, -31], 300, 0.3); out.far = T.p();
+    out.blue = T.fire(0, [0, 1.6, -31], [-9.95, 2, -34]);
+    out.red = T.fire(1, [0, 1.6, -31], [-6, 2, -41.95]);
+    T.run(1200, [], () => (T.sig('cpow') ? 'stop' : 0)); out.cpow = T.sig('cpow');
+    T.walkTo([0, 0, -41], 300, 0.3); T.walkTo([0, 0, -50], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.go && out.cpow;
+    return out;
+  });
+
+  await run('4-7', async () => {
+    const g = window.__game; await T.load('4-7'); T.reset();
+    const out = {};
+    const r = g.cubes.find(k => k.type === 'redirect');
+    out.turns = T.aimCube(r, [3, 0, -4], 'r1'); out.r1 = T.sig('r1');
+    T.walkTo([-3, 0, -12], 400, 0.3); T.walkTo([-3, 0, -26], 600, 0.3); out.mid = T.p();
+    out.blue = T.fire(0, [-3, 1.6, -26], [-9.95, 2, -29]);
+    out.red = T.fire(1, [-3, 1.6, -26], [-6, 2, 3.95]);
+    T.run(1200, [], () => (T.sig('cpow') ? 'stop' : 0)); out.cpow = T.sig('cpow');
+    T.walkTo([0, 0, -32.4], 300, 0.2);
+    T.run(600, [], () => (g.player.pos.y > 9.6 ? 'stop' : 0)); out.top = T.p();
+    g.player.yaw = 0; T.run(60, ['KeyW']); T.run(30); out.onLedge = T.p();
+    T.walkTo([3, 8, -38.8], 300, 0.2); T.lookAt([3, 9.1, -40]); T.use(); T.run(2); out.kdoor = T.sig('kdoor');
+    T.walkTo([0, 8, -46], 200, 0.3); T.walkTo([0, 8, -56], 300, 0.4); T.run(20);
+    out.end = T.p(); out.passed = T.done() && out.r1 && out.cpow && out.kdoor;
+    return out;
+  });
+
+  // Final boss: all four phases by portal puzzles, the defeat, the ending, credits, post-credits.
+  await run('4-8', async () => {
+    const g = window.__game; await T.load('4-8'); T.reset();
     const out = {}, b = g.boss;
     b.passive = true;                                                   // attacks are checked separately below
     T.walkTo([0, 0, -4], 400, 0.3);
@@ -315,8 +466,8 @@ const only = process.argv[2];
 
   // Boss attack mechanics (in live play state): telegraph -> bolt -> damage; stun blocks attacks;
   // dying resumes at the phase checkpoint with overloaded struts kept.
-  await run('3-8-attacks', async () => {
-    const g = window.__game; await T.load('3-8'); T.reset();
+  await run('4-8-attacks', async () => {
+    const g = window.__game; await T.load('4-8'); T.reset();
     const out = {}, b = g.boss;
     T.walkTo([0, 0, -4], 400, 0.3);
     // live play with damage recorded by source instead of applied (so the scripted player survives)

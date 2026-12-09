@@ -207,6 +207,7 @@ export class OrbLauncher {
     m.position.copy(this.origin).addScaledVector(this.dir, -0.2);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), this.dir);
     world.scene.add(m);
+    this.repeat = !!o.repeat;   // keep launching after a catch (levels with more than one catcher)
     this.orb = null; this.cooldown = 1.0; this.caught = false;
     this.mesh = new THREE.Mesh(ORB_GEO, materials().glowPurple);
     this.halo = new THREE.Mesh(ORB_GEO, new THREE.MeshBasicMaterial({ color: 0xc58bff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -259,7 +260,7 @@ export class OrbLauncher {
         o.vel.applyQuaternion(q);
         continue;
       }
-      if (m?.kind === 'catcher') { m.owner.capture(); this.caught = true; this.orb = null; this.mesh.visible = false; return; }
+      if (m?.kind === 'catcher') { m.owner.capture(); this.caught = !this.repeat; this.orb = null; this.mesh.visible = false; this.cooldown = 1.0; return; }
       if (m?.kind === 'player') { this.game.killPlayer('orb'); this.explode(); return; }
       if (m?.kind === 'cube' && m.owner.type === 'sentry') m.owner.knock(d);
       const n = new THREE.Vector3(hit.normal.x, hit.normal.y, hit.normal.z);

@@ -711,6 +711,7 @@ class Game {
       this.companion.anchor.set(0, 2.6, -15.2);
       this.companion.setBase('hostile');
     }
+    if (id === 'freeWren' && this.wren) { this.wren.follow = true; this.wren.setBase?.('neutral'); }
     if (id === 'bossBegin') this.boss?.begin();
     if (id === 'escape') this.boss?.escape();
   }

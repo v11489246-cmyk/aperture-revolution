@@ -1,9 +1,11 @@
-# Boss Status: KESTREL (level 3-8, "The Core Chamber")
+# Boss Status: KESTREL (level 4-8, "The Core Chamber")
 
-**Status: playable from the arena entrance to the post-credits scene.** A scripted run in `tests/solve_levels.cjs` (cases `3-8` and `3-8-attacks`) checks it end to end:
+**Status: playable from the arena entrance to the post-credits scene.** A scripted run in `tests/solve_levels.cjs` (cases `4-8` and `4-8-attacks`) checks it end to end:
 
 - every phase is cleared using only player actions
-- the boss is defeated
+- the boss is defeated, reboots on emergency power, and WREN blows open the east wall
+- the player escapes down the tunnel; the core stops at the end of its rails (x ≤ 13.5)
+- PELL hides from KESTREL during the fight
 - the ending dialogue plays and the credits appear
 - the save records `finished: true`
 - the post-credits scene plays
@@ -18,7 +20,7 @@ Code:
 
 ## The character
 
-KESTREL is the same companion core that guides you through the campaign: the same model, eye display and voice. It betrays you in 3-6 (Directorate Core) when you plug it into the console. In 3-7 it watches you through glass. In 3-8 it is fused into the facility grid.
+KESTREL is the same companion core that guides you through the campaign: the same model, eye display and voice. It betrays you in 3-6 (Directorate Core) when you plug it into the console. In 3-7 it watches you through glass. In chapter 4 it hunts you along the ceiling rails. In 4-8 it is fused into the facility grid.
 
 **Transformations as the boss:**
 - **Scale:** 3.2×.
@@ -74,21 +76,27 @@ You cannot hurt KESTREL by shooting it. Each phase is won by overloading one str
 
 ## Tests
 
-`node tests/solve_levels.cjs 3-8` and `node tests/solve_levels.cjs 3-8-attacks` both pass.
+`node tests/solve_levels.cjs 4-8` and `node tests/solve_levels.cjs 4-8-attacks` both pass.
 
-**`3-8`** (attacks disabled with `boss.passive`):
+**`4-8`** (attacks disabled with `boss.passive`):
 1. Walks in, clears all four phases by firing apertures, walking, using and carrying.
 2. Asserts each phase transition, that the laser shuts off, that the cell spawns, the socket signal and the `defeated` state.
 3. Checks the eye dims to 0 and the ending starts.
 4. Checks the credits screen shows, the save has `finished`, and the post-credits text appears.
 
-**`3-8-attacks`** (live `playing` state; damage is recorded rather than applied so the test survives):
+**`4-8-attacks`** (live `playing` state; damage is recorded rather than applied so the test survives):
 - the core follows the gantry: the bridge tracks it in z, the trolley in x, and the arm reaches it
 - the telegraph charge happens before a shot, and bolts hit a player who stands still
 - standing under it triggers the red ring and a slam that hits
 - in phase 2 the jam shuts a placed aperture
 - overloading strut A stuns the boss and it does not charge while stunned
 - dying respawns you at the checkpoint with the phase and the dead strut kept
+
+## The escape (after the defeat)
+
+When the cell is seated KESTREL powers down, then **reboots on emergency power** (`reboot()`): one health pip, furious, attacks resume, and the boss bar reads EMERGENCY POWER · ESCAPE. **WREN**, the blue-eyed archive core freed in 3-8, blows the plug (`BreachPlug`) out of the east wall at z −6 and waits in the hole. As you approach she leads you down a 3 m wide service tunnel. The gantry's reach ends at x 12, so KESTREL cannot follow; it strains at the end of its rails (`escape()`) and shouts after you. Reaching the tunnel's end runs the ending. The checkpoint during the escape is the arena mouth.
+
+This is an original beat: the dialogue, characters and staging are written for this game.
 
 ## Not done / known limits
 

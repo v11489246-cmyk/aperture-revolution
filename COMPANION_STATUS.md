@@ -1,6 +1,6 @@
 # Companion Status: KESTREL
 
-KESTREL is the player's companion core and, in 3-8, the final boss. It is one character with one model. It replaces the old yellow-eyed LANTERN core everywhere: the `lanternCore` model, the `lanternVisor` material, the LANTERN speaker and every LANTERN line have been removed. A search of `src/` and `index.html` for "lantern" or "yellow" finds nothing.
+KESTREL is the player's companion core and, in 4-8, the final boss. It is one character with one model. It replaces the old yellow-eyed LANTERN core everywhere: the `lanternCore` model, the `lanternVisor` material, the LANTERN speaker and every LANTERN line have been removed. A search of `src/` and `index.html` for "lantern" or "yellow" finds nothing.
 
 ## Design note: original, not a copy
 
@@ -99,10 +99,10 @@ See BOSS_STATUS.md. It is the same model at 3.2× scale, with a brighter jagged 
 
 ## Tests
 
-- **Loading:** `tests/campaign_smoke.cjs` loads all 24 levels with no page errors.
-- **Placement:** the interpreter adds a following KESTREL to every level except 3-7 and 3-8, where it is placed as an antagonist (behind glass, and as the boss). No test checks this placement directly.
+- **Loading:** `tests/campaign_smoke.cjs` loads all 32 levels with no page errors.
+- **Placement:** the interpreter adds a following KESTREL to every level except 3-7, 3-8 and 4-8 (behind glass in 3-7, absent in the vault, the boss in 4-8). In chapter 4 it follows as a hostile core (`companionMood: 'hostile'`, further away and higher on its rail). No test checks this placement directly.
 - **Betrayal:** `tests/solve_new.cjs` (5-3) checks the betrayal event: KESTREL stops following and turns hostile.
-- **Boss:** `tests/solve_levels.cjs` (3-8) covers the boss.
+- **Boss:** `tests/solve_levels.cjs` (3-8) covers the boss (4-8) and WREN's release (3-8).
 
 ## Not done
 
@@ -110,3 +110,16 @@ See BOSS_STATUS.md. It is the same model at 3.2× scale, with a brighter jagged 
 - **GLB unused at runtime.** The exported GLB has no rig or animation clips; animation is procedural in code.
 - **Lip-sync is approximate.** The eye brightness pulses with speech timing, not phonemes.
 - **Cost on the slowest hardware.** The companion adds a few draw calls and some fill on low-end GPUs. On the low quality preset its point light is skipped.
+
+## WREN (second core, blue eye)
+
+- **Who:** Archive Core AR-2, built by Dr. Velde to keep the logs; KESTREL locked it in the archive vault for keeping a record of it. Dry, precise, quietly kind. Original character and dialogue.
+- **Model:** the same core builder with a style: blue eye palette (`EYE_PALETTES.blue`), pale tint, smooth shell, a halo antenna instead of KESTREL's mast and pennant. It flies free (no ceiling hanger) and keeps to the player's left.
+- **Voice:** `wren` speaker: lighter and quicker, with only a little robotic colour (en-GB, female voice hint where the device has one). Moods use the same tags as KESTREL.
+- **Where:** caged in 3-8 (follows you once the vault opens), with you through chapter 4, absent from the arena at the start of 4-8, then appears through the hole she blows in the wall and leads the escape. Ending dialogue.
+- **Barks:** `bark_*_wren` variants replace KESTREL's barks while she is present; with a hostile KESTREL and no WREN, only `_hostile` variants play.
+- **Tests:** `solve_levels.cjs` 3-8 (caged → following) and 4-8 (spawned at the breach).
+
+## PELL hides from KESTREL
+
+`src/pell.js` `PellBot`: PELL works at a spot; whenever a hostile KESTREL (the boss, or the chapter 4 rail-riding core) comes within range it drives to a hiding place behind cover, ducks its head, dims its eye and shivers, then peeks and returns a few seconds after the threat leaves. Placed in 4-1, 4-3, 4-5 and 4-8. The 4-8 test checks it hid at least once.

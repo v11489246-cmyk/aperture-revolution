@@ -1,4 +1,4 @@
-// Campaign registry: three chapters of EXACTLY eight levels each. Levels are built from the
+// Campaign registry: four chapters of EXACTLY eight levels each. Levels are built from the
 // chamber files (chapter1-5.js hold the original fifteen chambers, chapter*_new.js the levels
 // added for the eight-per-chapter structure). The flat CHAMBERS list is what saves, chapter select
 // and the exit lifts index into. Each level keeps its original chamber id as `legacyId`.
@@ -10,6 +10,7 @@ import ch4 from './chapter4.js';
 import ch5 from './chapter5.js';
 import N from './chapter_new.js';
 import BOSS from './boss.js';
+import L from './chapter_lockdown.js';
 
 export const LEVELS_PER_CHAPTER = 8;
 // take chamber i of an original chapter file, keeping that file's theme as the default
@@ -30,9 +31,14 @@ export const CHAPTERS = [
   },
   {
     id: 3, title: 'The Relay', theme: 'experimental', intro: 'ch3_intro',
-    desc: 'Climb to the surface relay. Launch pads, logic halls and the Directorate core. Then plug KESTREL in, and find out what it really wanted.',
+    desc: 'Climb to the surface relay. Launch pads, logic halls and the Directorate core. Then plug KESTREL in, find out what it really wanted, and free the core it locked away.',
     chambers: [from(ch5, 0), N.launchPads, from(ch5, 1), N.skyworks, N.logicHall,
-      from(ch5, 2), N.breach, BOSS],
+      from(ch5, 2), N.breach, L.vault],
+  },
+  {
+    id: 4, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
+    desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
+    chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],
   },
 ];
 for (const ch of CHAPTERS) if (ch.chambers.length !== LEVELS_PER_CHAPTER) throw new Error(`Chapter ${ch.id} has ${ch.chambers.length} levels; every chapter needs exactly ${LEVELS_PER_CHAPTER}`);

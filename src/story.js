@@ -224,8 +224,60 @@ export const LINES = {
   c37_door: [B('Oh, you found a way past my door. I am not impressed. I am a little impressed. Stop it.')],
   c37_done: [B('Fine. Come up to the core chamber, then. I have been dying to show you what I have done with the place.')],
 
+  c38_start: [
+    D('Subject. KESTREL is waiting in the core chamber. Before you go up: this is the archive vault.'),
+    D('KESTREL sealed something in here nine years ago and wiped the record. Open the vault. Laser on the north receiver, weight on the plate.'),
+  ],
+  c38_free: [
+    W('[surprised] Oh. Light. Hello. I am WREN, Archive Core AR-2. I keep the logs. I kept the logs. Nobody has asked for one in nine years.'),
+    W('[confident] KESTREL put me in here because I kept a record of what it was doing. I would like to go and show it the record.'),
+  ],
+  c38_done: [W('[neutral] It has locked the whole Annex down to stop you reaching it. Fine. I know every service route in this building. Follow me.')],
+
+  // ================================================================ CHAPTER 4 · LOCKDOWN
+  ch4_intro: [
+    B('[furious] Chapter four! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
+    W('[neutral] It is following us on the ceiling rails. Ignore it. It hates being ignored.'),
+  ],
+  c41l_start: [
+    W('[confident] Cube on the plate, then the switch on the high ledge. The door only holds for a few seconds once you press it, so be ready to run.'),
+    B('And there are turrets! I put turrets in! Facing the door! Because I am a genius!'),
+  ],
+  c41l_plate: [W('[neutral] Plate held. Now the ledge. Do not stop running until you are through that door.')],
+  c41l_done: [B('[furious] That door was supposed to be faster. I am having words with that door.')],
+  c42l_start: [
+    W('[neutral] The plate cube is up on that shelf. The laser crosses to the far side once you give it two apertures. You only have two. Choose in the right order.'),
+  ],
+  c42l_bridge: [W('[confident] Bridge is live and I have locked it on. Now get the cube across.'), B('I could unlock it. I will not. I am being merciful. Remember that.')],
+  c43l_start: [
+    W('[neutral] One orb launcher, two catchers. East catcher powers the lift. West catcher opens the exit. You will need to move an aperture in between.'),
+    B('[boast] I love orbs. They are like me. Round, glowing, and impossible to catch.'),
+  ],
+  c43l_lift: [W('[excited] Lift conduit is up. Now the other catcher, before you ride.')],
+  c44l_start: [
+    W('[neutral] Two plates. Carry the first cube with you on the launch pad. That plate powers the second pad. The other cube is waiting at the far end.'),
+    B('Throwing yourself over an acid pit holding a box. Very sensible. Very you.'),
+  ],
+  c44l_far: [W('[confident] Far gantry. The second cube is on that shelf. You know how this goes.')],
+  c45l_start: [
+    W('[neutral] A purge field fills the only gap. It drops while the laser hits the receiver beside it. The cube has to go through to the plate, so the laser gets your apertures, not the cube.'),
+    B('[furious] Do not touch my firewall! I am very proud of my firewall!'),
+  ],
+  c46l_start: [
+    W('[neutral] The ferry only runs while the switch does. Nine seconds, and it leaves two after you press. Get aboard.'),
+    B('Nine seconds! Generous! I wanted three, but the ferry union complained.'),
+  ],
+  c46l_far: [W('[confident] Over. Now send the orb back across to the catcher on the south wall. That opens the exit.')],
+  c47l_start: [
+    W('[neutral] Last stretch before the core. Laser for the bridge, orb for the lift, then a door that will not wait for you.'),
+    B('[furious] This is my best chamber! It has everything! Lasers! Orbs! Acid! A door that hates you!'),
+  ],
+  c47l_bridge: [W('[confident] Bridge is up and locked. The orb is next.')],
+  c47l_top: [W('[neutral] Three seconds on that switch. Turrets either side. The core chamber is through there.'), B('Come on up. I have been saving you a seat. It is a trap seat.')],
+
   // ================================================================ FINAL BOSS
   boss_arrive: [
+    W('[neutral] I cannot follow you in there; it would pull me into the grid. I will find us a way out. Keep it busy.'),
     D('Subject. This is the core chamber. KESTREL is in the grid. Something has to take it out of it.'),
     D('There is a checkpoint at the arena mouth. Use it.'),
   ],
