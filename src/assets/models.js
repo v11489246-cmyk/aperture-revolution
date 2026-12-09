@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { materials } from './materials.js';
+import { meshGeometry } from './meshes.js';
 
 const cache = new Map();
 const D2R = Math.PI / 180;
@@ -235,10 +236,17 @@ export const MODELS = {
     const eye = new THREE.Mesh(PELL_EYE, M.glowCyan); eye.position.set(0, 0, 0.16); eye.rotation.x = Math.PI / 2; eye.name = 'eye'; head.add(eye);
     head.position.y = 0.95; root.add(head);
   } }),
-  // Sentry: a slim tripod watcher with a single red lens (original design).
-  sentry: () => build('sentry', () => [box(0.34, 0.6, 0.26, 'white', 0, 0.15), box(0.36, 0.08, 0.28, 'dark', 0, 0.42), box(0.36, 0.08, 0.28, 'dark', 0, -0.12), cyl(0.07, 0.09, 0.06, 'dark', 0, 0.22, 0.14, Math.PI / 2, 0, 0, 10),
-    box(0.04, 0.5, 0.04, 'gunmetal', -0.18, -0.35, -0.1, 0.3, 0, 0.35), box(0.04, 0.5, 0.04, 'gunmetal', 0.18, -0.35, -0.1, 0.3, 0, -0.35), box(0.04, 0.5, 0.04, 'gunmetal', 0, -0.35, 0.15, -0.4, 0, 0)],
-  { animated: (root) => { const lens = new THREE.Mesh(CAM_LENS, materials().glowRed.clone()); lens.userData.ownMaterial = true; lens.position.set(0, 0.22, 0.175); lens.rotation.x = Math.PI / 2; lens.name = 'lens'; root.add(lens); } }),
+  // Sentry: the supplied fan-made turret mesh (tools/convert-stl.mjs), white shell, dark trim,
+  // gunmetal legs and barrels, and a red eye dome. 'lens' carries the eye material so the sentry
+  // logic can tint it (idle / locking / firing / off).
+  sentry: () => {
+    const M = materials(), lensMat = M.glowRed.clone();
+    const mesh = new THREE.Mesh(meshGeometry('sentry'), [M.white, M.dark, M.gunmetal, lensMat]);
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.sharedGeo = true;
+    const root = new THREE.Group(); root.add(mesh); root.userData.model = 'sentry';
+    const lens = new THREE.Object3D(); lens.name = 'lens'; lens.material = lensMat; lens.userData.ownMaterial = true; root.add(lens);
+    return root;
+  },
   // Overhead mechanical arm that rearranges panels (environmental animation).
   armRig: () => build('armRig', () => [box(0.8, 0.3, 0.8, 'dark', 0, 0), cyl(0.15, 0.15, 0.4, 'gunmetal', 0, -0.3, 0)], { animated: (root) => {
     const M = materials();

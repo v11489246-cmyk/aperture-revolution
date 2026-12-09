@@ -17,9 +17,22 @@ const deviceGlb = {
   },
 };
 
+// The supplied cube and sentry meshes (src/assets/models/<name>.bin, made by tools/convert-stl.mjs)
+// are small, so they're embedded in the main bundle as base64: 'virtual:mesh/cube', 'virtual:mesh/sentry'.
+const meshBin = {
+  name: 'mesh-bin',
+  resolveId(id) { return id.startsWith('virtual:mesh/') ? '\0' + id : null; },
+  load(id) {
+    if (!id.startsWith('\0virtual:mesh/')) return null;
+    const file = fileURLToPath(new URL(`./src/assets/models/${id.slice('\0virtual:mesh/'.length)}.bin`, import.meta.url));
+    this.addWatchFile(file);
+    return `export default ${JSON.stringify(readFileSync(file).toString('base64'))};`;
+  },
+};
+
 export default ({ mode }) => ({
   base: './',
-  plugins: [deviceGlb],
+  plugins: [deviceGlb, meshBin],
   build: mode === 'single'
     ? { outDir: 'dist-single', cssCodeSplit: false, assetsInlineLimit: Infinity, modulePreload: false,
         chunkSizeWarningLimit: 8000, rollupOptions: { output: { inlineDynamicImports: true } } }

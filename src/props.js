@@ -5,6 +5,7 @@ import { sfx, loopVolume } from './audio.js';
 import { PW, PH } from './portals.js';
 import { model } from './assets/models.js';
 import { materials } from './assets/materials.js';
+import { meshGeometry } from './assets/meshes.js';
 
 const _snapQ = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
@@ -84,6 +85,30 @@ export class Cube {
       g.userData.mat = null; g.userData.lens = m.getObjectByName('lens');
       return g;
     }
+    if (this.type === 'standard' || this.type === 'redirect') {
+      // the supplied weighted-cube mesh: pale panels, grey bevels, dark trim and glowing emblem rings
+      // (a redirection cube is tinted and its rings are red, matching its lens)
+      const redirect = this.type === 'redirect';
+      const L = (color) => new THREE.MeshLambertMaterial({ color, clippingPlanes: [] });
+      const mats = [L(redirect ? 0xd8cbbd : 0xd9dcdb), L(redirect ? 0x8c8378 : 0x8e9597), L(0x2c3336),
+        new THREE.MeshBasicMaterial({ color: redirect ? 0xff5a4a : 0x7ff0ff, clippingPlanes: [] })];
+      const body = new THREE.Mesh(meshGeometry('cube'), mats);
+      body.castShadow = true; body.userData.ownMaterial = true; body.userData.sharedGeo = true;
+      // far away (7 m+) the simple textured cube stands in, to keep the triangle count low on slow GPUs
+      const farMat = new THREE.MeshLambertMaterial({ map: tex.cube, color: redirect ? 0xd8cbbd : 0xffffff, emissive: 0xffffff, emissiveMap: tex.cubeGlow, emissiveIntensity: redirect ? 0 : 0.9, clippingPlanes: [] });
+      const far = new THREE.Mesh(cubeGeometry(this.type), farMat);
+      far.userData.ownMaterial = true; far.userData.sharedGeo = true;
+      const lod = new THREE.LOD(); lod.addLevel(body, 0); lod.addLevel(far, 7);
+      g.add(lod); g.userData.mat = [...mats, farMat];
+      if (redirect) {
+        // lens on the +Z face shows where a laser will be re-emitted
+        const lensMat = mats[3];
+        const lens = new THREE.Mesh(LENS_GEO, lensMat);
+        lens.rotation.x = Math.PI / 2; lens.position.z = CUBE_HALF + 0.02; lens.userData.ownMaterial = true; lens.userData.sharedGeo = true;
+        g.add(lens);
+      }
+      return g;
+    }
     const isCube = this.type !== 'cell';
     const mat = new THREE.MeshLambertMaterial({ map: isCube ? tex.cube : null, color: isCube ? 0xffffff : 0xdfe3e0,
       ...(isCube && { emissive: 0xffffff, emissiveMap: tex.cubeGlow, emissiveIntensity: this.type === 'redirect' ? 0.0 : 0.9 }), clippingPlanes: [] });
@@ -109,7 +134,7 @@ export class Cube {
   setClip(group, plane) {
     if (!group.userData.mat) return;
     const planes = plane ? [plane] : [];
-    group.userData.mat.clippingPlanes = planes;
+    [].concat(group.userData.mat).forEach(m => { m.clippingPlanes = planes; });
     if (group.userData.lensMat) group.userData.lensMat.clippingPlanes = planes;
   }
   get pos() { const t = this.body.translation(); return _v.set(t.x, t.y, t.z); }
