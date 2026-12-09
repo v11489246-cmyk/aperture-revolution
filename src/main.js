@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
 import { settings, saveSettings, quality, loadSave, writeSave, clearSave, readSlots, writeSlot, loadSlot } from './settings.js';
-import { initAudio, sfx, stopLoops, setListener, setMusic, robotVoiceStart, robotVoiceWord, robotVoiceStop } from './audio.js';
+import { initAudio, sfx, stopLoops, setListener, setMusic, robotVoiceStart, robotVoiceWord, robotVoiceStop, playClipAt } from './audio.js';
 import { makeTextures, themeTextures } from './textures.js';
 import { materials } from './assets/materials.js';
 import { theme as themeDef } from './themes.js';
@@ -880,6 +880,8 @@ class Game {
       sfx.pickup();
     } else sfx.denied();
   }
+  // play a recorded clip from a point in the room (see audio.js playClipAt); onEnd runs when it finishes
+  playClip(name, at, onEnd) { this.clip?.stop(); this.clip = playClipAt(name, at, { onEnd }); }
   // WREN can be carried whenever you are in control
   canCarryWren() { return this.state === 'playing'; }
   // Rotate the carried object about the vertical axis in 45° steps (aims redirection cubes precisely).

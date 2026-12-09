@@ -1,5 +1,6 @@
-// Procedurally synthesised sound effects and ambience (WebAudio, no sample files).
+// Procedurally synthesised sound effects and ambience (WebAudio), plus recorded clips (playClipAt).
 import { settings, onSettingsChange } from './settings.js';
+import spawnVoiceUrl from './assets/audio/spawn-voice.mp3';
 
 let ctx = null, master, sfxBus, ambBus, musicBus, noiseBuf;
 const loops = new Map();
@@ -245,7 +246,37 @@ export function setListener(pos, fwd, up) {
     L.upX.value = up.x; L.upY.value = up.y; L.upZ.value = up.z;
   } else { L.setPosition(pos.x, pos.y, pos.z); L.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z); }
 }
+// Recorded clips (e.g. the voice recording in the spawn room), played once through a panner at a
+// world position so they come from a speaker in the room and fade as you walk away.
+const CLIPS = { spawnVoice: spawnVoiceUrl };
+const clipBufs = new Map(), clips = new Set();
+export function playClipAt(name, pos, { vol = 1, onEnd } = {}) {
+  const url = CLIPS[name];
+  if (!ctx || !url) { onEnd?.(); return null; }
+  const h = { stopped: false, src: null, stop() { this.stopped = true; try { this.src?.stop(); } catch {} } };
+  clips.add(h);
+  const go = (buf) => {
+    if (h.stopped) { clips.delete(h); return; }
+    const src = ctx.createBufferSource(); src.buffer = buf; h.src = src;
+    const g = ctx.createGain(); g.gain.value = vol;
+    src.connect(g);
+    if (ctx.createPanner && pos) {
+      const pan = ctx.createPanner(); pan.panningModel = 'equalpower'; pan.distanceModel = 'inverse';
+      pan.refDistance = 3; pan.maxDistance = 40; pan.rolloffFactor = 0.9;
+      if (pan.positionX) { pan.positionX.value = pos[0]; pan.positionY.value = pos[1]; pan.positionZ.value = pos[2]; } else pan.setPosition(...pos);
+      g.connect(pan); pan.connect(master);
+    } else g.connect(master);
+    src.onended = () => { clips.delete(h); if (!h.stopped) onEnd?.(); };
+    src.start();
+  };
+  if (clipBufs.has(name)) go(clipBufs.get(name));
+  else fetch(url).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { clipBufs.set(name, buf); go(buf); })
+    .catch(() => { clips.delete(h); onEnd?.(); });
+  return h;
+}
+export function stopClips() { for (const h of clips) h.stop(); clips.clear(); }
 export function stopLoops() {
+  stopClips();
   for (const l of loops.values()) { try { l.o.stop(); l.g.disconnect(); } catch {} }
   loops.clear();
 }

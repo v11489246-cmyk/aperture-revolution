@@ -37,7 +37,9 @@ export default {
         ['decor', 'brokenPanel', [7.2, 1.2, -14.5], -PI / 2],
         ['decor', 'securityCamera', [7.6, 6.2, 1.6], -PI * 0.8],
         ['departure', 0, 0, -16, 8],
-        ['on', [-3, 0, 2.5], [3, 3, 10], { say: 'c1_wake', then: { signal: 'wake' } }],
+        // the supplied voice recording plays from the old monitor when you wake up (the door opens
+        // straight away); KESTREL speaks once it has finished
+        ['on', [-3, 0, 2.5], [3, 3, 10], { signal: 'wake', clip: 'spawnVoice', at: [2.2, 1.0, 6.0], then: { say: 'c1_wake' } }],
         ['say', [-8, 0, -6], [8, 7, 1.5], 'c1_hall'],
         ['say', [-1.6, 0, -24], [1.6, 3, -17], 'c1_exit'],
       ],
