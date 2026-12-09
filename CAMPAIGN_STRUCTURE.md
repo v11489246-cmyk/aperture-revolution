@@ -45,8 +45,8 @@ All suites run against `npx vite preview --port 4173`; see the README.
 
 | Id | Name | Role | Objective | Mechanics | Story | Status | Test |
 |---|---|---|---|---|---|---|---|
-| 1-1 | Awakening | Intro | Walk through fixed apertures to the exit; you wake holding the rig (an empty pedestal remains) | Fixed portals | KESTREL wakes you, introduces itself (friendly, boastful) | Playable | logic, trav |
-| 1-2 | Upper Landing | New mechanic | Get a cube onto the plate, reach the upper exit | Placing portals, cube, floor plate | KESTREL explains the plan to reach the relay | Playable | logic, edge, trav |
+| 1-1 | Awakening | Intro | Walk through fixed apertures to the exit (no device yet) | Fixed portals | KESTREL wakes you, introduces itself (friendly, boastful) | Playable | logic, trav |
+| 1-2 | Upper Landing | New mechanic | Take the Displacement Rig from its pedestal, get a cube onto the plate, reach the upper exit | Device pedestal, placing portals, cube, floor plate | KESTREL explains the plan to reach the relay | Playable | logic, edge, trav |
 | 1-3 | Timed Passage | Combine | Beat a timed door with a pedestal switch and portals | Timed switch, door | First archive log; secret room | Playable | solve_new |
 | 1-4 | Proving Hall | Larger chamber | Two plates, two cubes: one on a raised gallery, one in a roofless glass room | Portals over height, carrying across rooms | KESTREL boasts about its "proving" days | Playable | solve_levels |
 | 1-5 | Momentum | Advanced | Fling across a hazard gap | Momentum fling | New area: damaged labs | Playable | trav, weapon |

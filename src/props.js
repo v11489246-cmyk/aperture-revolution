@@ -589,8 +589,26 @@ export class Pedestal {
   }
   tick(dt) {
     if (this.taken) return;
+    // show the HD device model on the pedestal once it has loaded (the procedural rig until then)
+    if (!this.hd && this.game.hdDevice) {
+      this.hd = true;
+      // centred on its own bounding box so it spins in place just above the pedestal top
+      const inner = this.game.hdDevice.clone(true); inner.scale.setScalar(1.9);
+      const c = new THREE.Box3().setFromObject(inner).getCenter(new THREE.Vector3());
+      inner.position.sub(c);
+      const m = new THREE.Group(); m.add(inner);
+      m.position.copy(this.device.position); m.rotation.copy(this.device.rotation);
+      this.device.parent.remove(this.device); this.device = m;
+      this.game.world.scene.add(m);
+      this.lift = 1.5;
+    }
+    // the shell's PBR material needs the same reflections as in the hand
+    if (this.hd && !this.envSet && this.game.vmScene?.environment) {
+      this.envSet = true;
+      this.device.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial) { o.material.envMap = this.game.vmScene.environment; o.material.needsUpdate = true; } });
+    }
     this.device.rotation.y += dt;
-    this.device.position.y = this.pos.y + 1.25 + Math.sin(performance.now() / 500) * 0.05;
+    this.device.position.y = this.pos.y + (this.lift || 1.25) + Math.sin(performance.now() / 500) * 0.05;
     if (this.game.player.pos.distanceTo(_v.copy(this.pos).setY(this.game.player.pos.y)) < 1.2) {
       this.taken = true;
       this.device.visible = false;

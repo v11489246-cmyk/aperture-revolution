@@ -305,6 +305,7 @@ class Game {
       this.device.add(m.root);
       this.coil = { material: m.glow };
       this.barrel = m.barrel; this.muzzle.copy(m.muzzle);
+      if (m.pbr) this.hdDevice = m.root;   // pedestals show this model too
       // PBR metal needs something to reflect: a small generated room environment, viewmodel only
       if (m.pbr) import('three/examples/jsm/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
         const pm = new THREE.PMREMGenerator(this.renderer);

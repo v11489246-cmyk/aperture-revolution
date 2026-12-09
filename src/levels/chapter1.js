@@ -5,9 +5,9 @@ const PI = Math.PI;
 export default {
   id: 1, title: 'Reactivation', theme: 'old', intro: 'ch1_intro',
   chambers: [
-    // 1-1 Awakening: you wake holding the device; walk through fixed portals to the exit.
+    // 1-1 Awakening: no device yet; walk through fixed portals to the exit.
     {
-      id: '1-1', name: 'Awakening',
+      id: '1-1', name: 'Awakening', gun: false,
       spawn: { pos: [0, 0, 8.4], yaw: 0 },
       ops: [
         // recovery room
@@ -29,7 +29,6 @@ export default {
         ['light', [0, 6, -11], 0xdfe8ff, 26, 18],
         ['portal', 0, [-8, 1.17, -2], [1, 0, 0]],
         ['portal', 1, [8, 1.17, -11], [-1, 0, 0]],
-        ['decor', 'pedestal', [0, 0, -11.5], 0],
         ['door', [0, 0, -16.25], { axis: 'x', requires: ['wake'] }],
         ['sign', [2.6, 1.8, 2.01], 0],
         ['decor', 'vines', [-7.9, 7, 0.5], PI / 2],
@@ -40,15 +39,15 @@ export default {
         ['departure', 0, 0, -16, 8],
         ['on', [-3, 0, 2.5], [3, 3, 10], { say: 'c1_wake', then: { signal: 'wake' } }],
         ['say', [-8, 0, -6], [8, 7, 1.5], 'c1_hall'],
-        ['say', [-8, 0, -16], [8, 7, -7.6], 'c1_device'],
         ['say', [-1.6, 0, -24], [1.6, 3, -17], 'c1_exit'],
       ],
     },
-    // 1-2 Upper Landing: portal onto a ledge, carry the cube, weigh down the plate.
+    // 1-2 Upper Landing: take the device from its pedestal, portal onto a ledge, carry the cube, weigh down the plate.
     {
-      id: '1-2', name: 'Upper Landing',
+      id: '1-2', name: 'Upper Landing', gun: false,
       ops: [
         ['arrival', 0, 0, 4, 7],
+        ['pedestal', [-2.5, 0, 0.5]],
         ['hall', { x: [-9, 9], y: [0, 9], z: [-14, 4], w: 'white', e: 'white', n: 'white', gaps: { s: [{ c: 0, w: 3.2, y1: 3.4 }], n: [{ c: 0, w: 2.4, y0: 4, y1: 7 }] } }],
         ['box', [-9, 0, -14], [9, 4, -6], 'floor'],
         ['cube', [5, 0.4, 0]],

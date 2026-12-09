@@ -47,7 +47,7 @@ export const LINES = {
     '[boast] I discovered that, by the way. Well, I read about it. Very quickly. Which is basically discovering.',
   ],
   c1_device: [
-    '[excited] And you are still holding the Displacement Rig! Excellent. Left trigger, blue aperture. Right trigger, red. Pale panels only.',
+    '[excited] Oh, look at that! A Displacement Rig! Left trigger, blue aperture. Right trigger, red. Pale panels only.',
     '[confident] Dark metal will not take an aperture. Neither will glass. I would know. I once tried to put one on a window. Long story. Ends with a window.',
   ],
   c1_exit: ['[confident] Into the lift! I would lead the way, but you are the one with legs. Delegation. Sign of a great leader.'],
