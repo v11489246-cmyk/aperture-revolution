@@ -1,10 +1,10 @@
 // Converts the supplied fan-made STL models into compact game meshes: src/assets/models/<name>.bin.
-//   cube:   "Aperture Weighted Test Cube" by TheMoongladeForgee (Thingiverse 6855361, CC BY-SA), Base_cube.stl
-//           (the plain-disc variant: the logo variants carry a trademark, so the game draws its own glow rings)
+//   cube:   "Aperture Weighted Test Cube" by TheMoongladeForgee (Thingiverse 6855361, CC BY-SA),
+//           weighted_stoarge_cube_modern.stl (iris emblem on each face), chosen by the project owner
 //   sentry: "Portal Aperture Science Sentry turret" by swesen (Thingiverse 2963088, CC BY-NC),
 //           Full_Sentry_turret.stl decimated from 380k to ~12k triangles with tools/decimate-stl.py Each mesh is welded, placed and scaled into game units,
 // and split into colour groups (STL files carry no colour), and positions are quantised to 16 bits.
-//   node tools/convert-stl.mjs <Base_cube.stl> <sentry_decimated.stl>
+//   node tools/convert-stl.mjs <weighted_stoarge_cube_modern.stl> <sentry_decimated.stl>
 // Format (little endian): u32 nv, u32 ni, u32 ng, f32 min[3], f32 max[3], u32 count[ng], u32 class[ng],
 // i16 pos[nv*3] (scaled into min..max), u16/u32 idx[ni] (u16 when nv < 65536), triangles sorted by class.
 import { writeFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ function write(out, verts, idx, cls) {
 }
 
 // ---- weighted storage cube: 0.64 m edge, centred. Classes: 0 pale (corner blocks, discs), 1 grey (face
-// panels, chamfers), 2 dark (grooves), 3 glow (a ring baked round each face disc)
+// panels, chamfers), 2 dark (grooves, emblem edges), 3 glow (emblem ring, plus a ring baked round each disc)
 {
   const { verts: v0, idx: i0 } = weld(readStl(process.argv[2]));
   const { mn, mx } = bounds(v0), c = mn.map((m, i) => (m + mx[i]) / 2), s = 0.64 / Math.max(...mx.map((m, i) => m - mn[i]));
@@ -53,7 +53,9 @@ function write(out, verts, idx, cls) {
     const cen = [0, 1, 2].map(a => (P[0][a] + P[1][a] + P[2][a]) / 3);
     const ax = [0, 1, 2].reduce((b, a) => Math.abs(cen[a]) > Math.abs(cen[b]) ? a : b, 0), u = [0, 1, 2].filter(a => a !== ax);
     const depth = Math.abs(cen[ax]) / H, r = Math.hypot(cen[u[0]], cen[u[1]]) / H, flat = Math.abs(n[ax]) / l > 0.99 && Math.sign(n[ax]) === Math.sign(cen[ax]);
-    if (depth < 0.9) cls.push(2);                        // groove floors and inner walls
+    if (flat && depth > 0.975 && depth < 0.995 && r < 0.4) cls.push(3);   // the emblem's raised ring glows
+    else if (!flat && depth > 0.92 && r < 0.58) cls.push(2);  // emblem edges, so the iris reads
+    else if (depth < 0.9) cls.push(2);                   // groove floors and inner walls
     else if (flat && depth > 0.95) cls.push(0);          // corner blocks and edge pads
     else if (flat && depth > 0.93 && r < 0.6) cls.push(0); // the raised disc
     else cls.push(1);                                    // recessed face panel and chamfers
