@@ -120,7 +120,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 
 ## 7. Audio
 
-All sound effects, ambience and music are synthesized at runtime with WebAudio in `src/audio.js`. The one audio file is `src/assets/audio/spawn-voice.mp3`: a 54-second voice recording supplied by the project owner, levelled and re-encoded (mono, 64 kbps, 432 KB). It plays once from the old monitor in the 1-1 recovery room when you wake up, positioned in 3D so it fades as you walk away (`playClipAt`, action `{ clip }`). The exit door opens at once, and KESTREL's wake-up line follows when the recording ends.
+All sound effects, ambience and music are synthesized at runtime with WebAudio in `src/audio.js`. The one audio file is `src/assets/audio/spawn-voice.mp3`: a 17-second core announcement supplied by the project owner ("aperture_core_announcement_animated.wav", replacing their earlier 54-second recording), re-encoded mono 64 kbps (135 KB). It plays once from the old monitor in the 1-1 recovery room when you wake up, positioned in 3D so it fades as you walk away (`playClipAt`, action `{ clip }`). The exit door opens at once, and KESTREL's wake-up line follows when the recording ends.
 
 | Asset | Completion |
 | --- | --- |
