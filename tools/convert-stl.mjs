@@ -4,7 +4,7 @@
 //   sentry: "Portal Aperture Science Sentry turret" by swesen (Thingiverse 2963088, CC BY-NC),
 //           Full_Sentry_turret.stl decimated from 380k to ~12k triangles with tools/decimate-stl.py Each mesh is welded, placed and scaled into game units,
 // and split into colour groups (STL files carry no colour), and positions are quantised to 16 bits.
-//   node tools/convert-stl.mjs <weighted_stoarge_cube_modern.stl> <sentry_decimated.stl>
+//   node tools/convert-stl.mjs <weighted_stoarge_cube_modern.stl> <sentry_decimated.stl> [<core_decimated.stl>]
 // Format (little endian): u32 nv, u32 ni, u32 ng, f32 min[3], f32 max[3], u32 count[ng], u32 class[ng],
 // i16 pos[nv*3] (scaled into min..max), u16/u32 idx[ni] (u16 when nv < 65536), triangles sorted by class.
 import { writeFileSync } from 'node:fs';
@@ -113,4 +113,24 @@ function write(out, verts, idx, cls) {
   for (let t = 0; t < nt; t++) cls[t] = role[pt[t]];
   B.forEach((b, i) => console.log('  part', i, b.n, b.size.map(x => x.toFixed(2)).join('x'), '->', role[i]));
   write('src/assets/models/sentry.bin', verts, idx, cls);
+}
+// ---- companion core shell (KESTREL, WREN, the boss): "Wheatley Homepod Mini V2" by ryanfiller (Thingiverse
+// 6132847, CC BY), wheatley_hq_whole.stl decimated to ~12k triangles (tools/decimate-stl.py TARGET=12000
+// FLOOR=200). STL: z up, front opening on -y, sphere centred on the origin, radius ~52.5 mm -> game: y up,
+// front (eye) on +z, radius 0.42. Classes: 0 shell, 1 grey bands and rings, 2 dark handles and collar.
+if (process.argv[4]) {
+  const { verts, idx } = weld(readStl(process.argv[4]));
+  const S = 0.42 / 52.5;
+  const r0 = new Float32Array(verts.length / 3);
+  for (let i = 0; i < verts.length; i += 3) {
+    const x = verts[i], y = verts[i + 1], z = verts[i + 2];
+    r0[i / 3] = Math.hypot(x, y, z);
+    verts[i] = x * S; verts[i + 1] = z * S; verts[i + 2] = -y * S;
+  }
+  const nt = idx.length / 3, cls = new Uint8Array(nt);
+  for (let t = 0; t < nt; t++) {
+    const r = (r0[idx[t * 3]] + r0[idx[t * 3 + 1]] + r0[idx[t * 3 + 2]]) / 3;
+    cls[t] = r <= 53.5 ? 0 : r <= 57.5 ? 1 : 2;
+  }
+  write('src/assets/models/core.bin', verts, idx, cls);
 }

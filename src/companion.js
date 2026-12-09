@@ -1,19 +1,22 @@
 // KESTREL: the player's companion core (original design) and, at the end, the final boss.
 //
-// Look: a weathered, faceted off-white shell around a dark gunmetal frame; a square eye bay with a
-// green LED-matrix eye (pixel iris, rectangular pupil) behind two mechanical shutter-lids; two
-// stabiliser arms on hinges that move on their own; a mast with a frayed expedition pennant;
-// exposed cabling, rivets, a belly thruster. Moods drive the eye, lids, arms and body motion.
+// Look: the supplied spherical core shell ("Wheatley Homepod Mini V2" by ryanfiller, CC BY; converted by
+// tools/convert-stl.mjs) with handles, bands and grilles, and a round LED-matrix eye in the middle of
+// the front opening (green for KESTREL, yellow for WREN) that draws its own iris, pupil and lids. The
+// body turns so the eye faces the player (or a look target). Blades slide out of the sides in hostile
+// moods. Moods drive the eye, the blades and body motion.
 // The same model is used in every chamber and in the boss arena ('hostile' mood transforms it).
 import * as THREE from 'three';
 import { quality } from './settings.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { meshGeometry } from './assets/meshes.js';
 
 const GREEN = [77, 255, 106], GREEN_HOT = [170, 255, 120], DIM = [8, 34, 14];
-// Eye palettes: KESTREL's green, WREN's blue. on / hot (bright) / dim LED colours, plus glow tint.
+// Eye palettes: KESTREL's green, WREN's yellow (blue kept for older saves/tests). on / hot (bright) / dim LED colours, plus glow tint.
 export const EYE_PALETTES = {
   green: { on: GREEN, hot: GREEN_HOT, dim: DIM, glow: [0.3, 1, 0.42], hex: 0x4dff6a },
   blue: { on: [70, 170, 255], hot: [160, 220, 255], dim: [6, 18, 40], glow: [0.3, 0.7, 1], hex: 0x4aaaff },
+  yellow: { on: [255, 214, 60], hot: [255, 240, 150], dim: [40, 30, 6], glow: [1, 0.85, 0.25], hex: 0xffd43c },
 };
 
 // ------------------------------------------------------------------ textures
@@ -124,64 +127,101 @@ export function makeCompanionModel(style = {}) {
   const body = new THREE.Group(); body.name = 'body'; root.add(body);
   const add = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); parent.add(m); return m; };
 
-  // faceted shell, slightly squashed, with the front cut flat around the eye bay
-  const sg = new THREE.IcosahedronGeometry(0.42, 2); sg.scale(1, 0.92, 1);
-  add(body, sg, shell);
-  add(body, new THREE.TorusGeometry(0.425, 0.035, 6, 24), metal, 0, 0, 0, Math.PI / 2);          // equator bracket ring
-  add(body, new THREE.TorusGeometry(0.3, 0.03, 6, 18), metal, 0, 0.27, 0, Math.PI / 2);          // crown ring
-  add(body, new THREE.CylinderGeometry(0.16, 0.2, 0.1, 8), metal, 0, 0.37, 0);                    // crown cap
-  // eye bay: a square recess with a heavy frame, four screws and the LED panel
-  add(body, new THREE.BoxGeometry(0.42, 0.42, 0.14), dark, 0, 0, 0.34);
-  const frame = new THREE.Group(); frame.position.z = 0.41; body.add(frame);
-  add(frame, new THREE.BoxGeometry(0.44, 0.05, 0.05), metal, 0, 0.2, 0);
-  add(frame, new THREE.BoxGeometry(0.44, 0.05, 0.05), metal, 0, -0.2, 0);
-  add(frame, new THREE.BoxGeometry(0.05, 0.44, 0.05), metal, 0.2, 0, 0);
-  add(frame, new THREE.BoxGeometry(0.05, 0.44, 0.05), metal, -0.2, 0, 0);
-  const screw = new THREE.CylinderGeometry(0.014, 0.014, 0.02, 6);
-  for (const [x, y] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) add(frame, screw, brass, x, y, 0.03, Math.PI / 2);
-  const panel = add(frame, new THREE.PlaneGeometry(0.34, 0.34), eyeMat, 0, 0, -0.005); panel.name = 'eye';
-  // shutter lids: stacks of slats that slide over the panel from above and below
-  const lidTop = new THREE.Group(); lidTop.name = 'lidTop'; frame.add(lidTop);
-  const lidBot = new THREE.Group(); lidBot.name = 'lidBot'; frame.add(lidBot);
-  const slat = new THREE.BoxGeometry(0.36, 0.045, 0.012);
-  for (let i = 0; i < 4; i++) { add(lidTop, slat, i % 2 ? metal : dark, 0, -0.022 - i * 0.042, 0.012); add(lidBot, slat, i % 2 ? metal : dark, 0, 0.022 + i * 0.042, 0.012); }
-  // stabiliser arms on hinges (left/right), each with a fin and a light
+  // the shell: the supplied core mesh (tools/convert-stl.mjs), off-white shell, grey bands, dark handles
+  const coreShell = new THREE.MeshLambertMaterial({ color: style.tint ?? 0xe9e5da });
+  const bands = new THREE.MeshLambertMaterial({ color: 0xa9aeb3 }), handles = new THREE.MeshLambertMaterial({ color: 0x34383d });
+  const shellMesh = new THREE.Mesh(meshGeometry('core'), [coreShell, bands, handles]);
+  shellMesh.userData.sharedGeo = true; body.add(shellMesh);
+  // the eye, in the middle of the front opening: a dark socket, the LED eye (round), a glowing rim
+  const frame = new THREE.Group(); frame.position.z = 0.33; body.add(frame);
+  add(frame, new THREE.CircleGeometry(0.335, 28), dark, 0, 0, -0.03);
+  add(frame, new THREE.TorusGeometry(0.3, 0.022, 6, 32), metal, 0, 0, 0.005);
+  add(frame, new THREE.TorusGeometry(0.262, 0.012, 5, 32), glow, 0, 0, 0.012);
+  const panel = add(frame, new THREE.CircleGeometry(0.25, 32), eyeMat, 0, 0, 0.01); panel.name = 'eye';
+  // eyelids: an upper and a lower shutter over the round eye. Each is the part of the eye disc beyond
+  // a straight lid line, rebuilt when the line moves (see setLids): height and slant make expressions
+  const lidMat = new THREE.MeshLambertMaterial({ color: style.lid ?? 0xc8ccd0, side: THREE.DoubleSide });
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0x1a1d20 });
+  const mkLid = (name) => {
+    const g = new THREE.Group(); g.name = name; frame.add(g);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LID_SEG * 9 + 9), 3));
+    const m = new THREE.Mesh(geo, lidMat); m.position.z = 0.016; m.frustumCulled = false; g.add(m);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(1, 0.016, 0.008), edgeMat); edge.position.z = 0.02; g.add(edge);
+    g.userData = { mesh: m, edge, key: '' };
+    return g;
+  };
+  const lidTop = mkLid('lidTop'), lidBot = mkLid('lidBot');
+  // hidden hinges at the sides: only the blades show, sliding out of the shell in hostile moods
   const arms = [];
   for (const side of [-1, 1]) {
-    const hinge = new THREE.Group(); hinge.name = side < 0 ? 'armL' : 'armR'; hinge.position.set(side * 0.43, 0.02, -0.02); body.add(hinge);
-    add(hinge, new THREE.CylinderGeometry(0.06, 0.06, 0.14, 8), metal, 0, 0, 0, Math.PI / 2);
-    add(hinge, new THREE.BoxGeometry(0.2, 0.06, 0.08), metal, side * 0.1, 0, 0);
-    const fin = new THREE.Group(); fin.name = 'fin'; fin.position.set(side * 0.2, 0, 0); hinge.add(fin);
-    add(fin, new THREE.BoxGeometry(0.05, 0.3, 0.16), shell, 0, 0, 0);
-    add(fin, new THREE.BoxGeometry(0.052, 0.04, 0.04), glow, side * 0.005, 0.11, 0.06);
-    const blade = add(fin, new THREE.ConeGeometry(0.04, 0.22, 4), dark, side * 0.03, -0.24, 0, Math.PI); blade.name = 'blade'; blade.scale.setScalar(0.01);
+    const hinge = new THREE.Group(); hinge.name = side < 0 ? 'armL' : 'armR'; hinge.position.set(side * 0.4, 0.0, -0.02); body.add(hinge);
+    const fin = new THREE.Group(); fin.name = 'fin'; fin.position.set(side * 0.06, 0, 0); hinge.add(fin);
+    const blade = add(fin, new THREE.ConeGeometry(0.04, 0.26, 4), dark, side * 0.03, -0.2, 0, Math.PI); blade.name = 'blade'; blade.scale.setScalar(0.01);
     arms.push({ hinge, fin, blade, side });
   }
-  // mast with a frayed pennant (KESTREL), or a glowing halo antenna (WREN)
-  const mast = new THREE.Group(); mast.name = 'mast'; mast.position.set(-0.12, 0.38, -0.08); body.add(mast);
-  const pg = new THREE.PlaneGeometry(0.16, 0.08, 4, 1); pg.translate(0.08, 0, 0);
-  const pennant = add(mast, pg, pennantMat, 0, 0.3, 0); pennant.name = 'pennant';
-  if (style.mast === false) {
-    pennant.visible = false; mast.position.set(0, 0.4, 0);
-    add(mast, new THREE.CylinderGeometry(0.01, 0.01, 0.12, 5), metal, 0, 0.06, 0);
-    add(mast, new THREE.TorusGeometry(0.11, 0.012, 5, 20), glow, 0, 0.14, 0, Math.PI / 2);
-  } else {
-    add(mast, new THREE.CylinderGeometry(0.008, 0.012, 0.36, 5), metal, 0, 0.18, 0);
-    add(mast, new THREE.SphereGeometry(0.02, 6, 4), glow, 0, 0.37, 0);
-  }
-  // exposed cables from the back into the shell, a belly thruster with a glow
-  const tube = (pts, mat) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); add(body, new THREE.TubeGeometry(cv, 10, 0.014, 5), mat); };
-  tube([[0.1, 0.25, -0.33], [0.22, 0.32, -0.44], [0.36, 0.12, -0.36], [0.4, 0.02, -0.2]], cable);
-  tube([[-0.05, 0.22, -0.36], [-0.2, 0.3, -0.46], [-0.37, 0.1, -0.33], [-0.42, 0.0, -0.18]], cableRed);
-  add(body, new THREE.BoxGeometry(0.2, 0.14, 0.08), metal, 0, 0.12, -0.39);                       // rear service hatch
-  add(body, new THREE.CylinderGeometry(0.1, 0.07, 0.1, 8), dark, 0, -0.42, 0);
-  const jet = add(body, new THREE.CylinderGeometry(0.06, 0.02, 0.12, 8), new THREE.MeshBasicMaterial({ color: pal.hex, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }), 0, -0.52, 0); jet.name = 'jet';
+  // (no mast on this shell; the pennant mesh stays hidden for the shared animation code)
+  const mast = new THREE.Group(); mast.name = 'mast'; body.add(mast);
+  const pg = new THREE.PlaneGeometry(0.16, 0.08, 4, 1);
+  const pennant = add(mast, pg, pennantMat); pennant.name = 'pennant'; pennant.visible = false;
+  // a small thruster glow under the shell
+  const jet = add(body, new THREE.CylinderGeometry(0.05, 0.02, 0.1, 8), new THREE.MeshBasicMaterial({ color: pal.hex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }), 0, -0.47, 0); jet.name = 'jet';
   // Merge every static mesh into one mesh per material within each moving group (body, frame
   // parts, lids, arm hinges, fins, mast): ~50 parts become ~14 draw calls.
-  const keep = new Set([panel, pennant, jet, ...arms.map(a => a.blade)]);
-  for (const g of [body, lidTop, lidBot, mast, ...arms.flatMap(a => [a.hinge, a.fin])]) bake(g, keep);
+  const keep = new Set([panel, pennant, jet, shellMesh, ...arms.map(a => a.blade)]);
+  for (const g of [body, mast, ...arms.flatMap(a => [a.hinge, a.fin])]) bake(g, keep);
   root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.sharedGeo = false; } });
-  return { root, body, eye, eyeMat, lidTop, lidBot, arms, pennant, jet, glow, mast, pal };
+  const parts = { root, body, eye, eyeMat, lidTop, lidBot, arms, pennant, jet, glow, mast, pal };
+  setLids(parts, 0.8, 0, -0.85, 0);
+  return parts;
+}
+
+// ------------------------------------------------------------------ eyelids
+const LID_R = 0.262, LID_SEG = 40;
+// Lid lines in eye radii: `top` is the height of the upper lid's edge (1 = fully open, 0 = centre,
+// below 0 = closing past centre), `bot` the lower lid's edge (-1 = open). Slants tilt each edge
+// (positive raises its right end as seen from the front). The upper lid covers the eye above its
+// line, the lower lid below its line; they never cross.
+export function setLids(P, top, slTop, bot, slBot) {
+  if (bot > top - 0.02) { const m = (top + bot) / 2; top = m + 0.01; bot = m - 0.01; }
+  lidShape(P.lidTop, top, slTop, 1);
+  lidShape(P.lidBot, bot, slBot, -1);
+}
+function lidShape(g, h, sl, dir) {
+  const u = g.userData, key = h.toFixed(3) + sl.toFixed(3);
+  if (u.key === key) return; u.key = key;
+  // region of the disc where dir * (y - (h*R + sl*x)) > 0: arc points that qualify, plus the two chord ends
+  const R = LID_R, c = h * R, pts = [];
+  const inside = (x, y) => dir * (y - (c + sl * x)) > 0;
+  let prev = null;
+  for (let i = 0; i <= LID_SEG; i++) {
+    const a = (i / LID_SEG) * Math.PI * 2, x = Math.cos(a) * R, y = Math.sin(a) * R, inn = inside(x, y);
+    if (prev && prev.inn !== inn) {
+      // edge crossing between prev and this point: solve along the arc segment (linear is close enough)
+      const f1 = dir * (prev.y - (c + sl * prev.x)), f2 = dir * (y - (c + sl * x)), t = f1 / (f1 - f2);
+      pts.push([prev.x + (x - prev.x) * t, prev.y + (y - prev.y) * t, 1]);
+    }
+    if (inn && i < LID_SEG) pts.push([x, y, 0]);
+    prev = { x, y, inn };
+  }
+  const pos = u.mesh.geometry.attributes.position, arr = pos.array; let n = 0;
+  const chord = pts.filter(p => p[2]);
+  if (pts.length >= 3) {
+    // order points around their centroid and fan (the region is convex)
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    pts.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+    for (let i = 0; i < pts.length && n < LID_SEG * 3 + 3; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      arr.set([cx, cy, 0, a[0], a[1], 0, b[0], b[1], 0], n * 3); n += 3;
+    }
+  }
+  pos.needsUpdate = true; u.mesh.geometry.setDrawRange(0, n); u.mesh.geometry.computeVertexNormals();
+  u.mesh.visible = n > 0;
+  // dark edge strip along the chord
+  if (chord.length === 2) {
+    const [a, b] = chord; u.edge.visible = true;
+    u.edge.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.02);
+    u.edge.scale.x = Math.hypot(b[0] - a[0], b[1] - a[1]); u.edge.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  } else u.edge.visible = false;
 }
 
 // Merge `group`'s static meshes (its own children and those of plain sub-groups such as the eye
@@ -209,19 +249,19 @@ function bake(group, keep) {
 // ------------------------------------------------------------------ behaviour
 // Mood presets: eye shape, lid opening, pupil size, arm pose, body motion.
 export const MOODS = {
-  neutral:    { iris: 'ring',   open: 0.85, pupil: [4, 3], arms: 0.15, bright: 1 },
-  confident:  { iris: 'squint', open: 0.5,  pupil: [4, 2], arms: 0.45, bright: 1, tilt: 0.35 },
-  boast:      { iris: 'squint', open: 0.45, pupil: [5, 2], arms: 0.7,  bright: 1.1, tilt: 0.5 },
-  surprised:  { iris: 'wide',   open: 1.0,  pupil: [2, 2], arms: -0.4, bright: 1.1 },
-  scared:     { iris: 'wide',   open: 1.0,  pupil: [2, 2], arms: -0.7, bright: 0.9, shake: 1 },
-  excited:    { iris: 'happy',  open: 0.8,  pupil: [4, 4], arms: 0.9,  bright: 1.15, spin: 1 },
-  embarrassed:{ iris: 'happy',  open: 0.35, pupil: [3, 2], arms: -0.2, bright: 0.7, look: [0.6, 0.7] },
-  suspicious: { iris: 'squint', open: 0.35, pupil: [2, 3], arms: 0.0,  bright: 0.95, look: [-0.7, 0] },
-  sad:        { iris: 'ring',   open: 0.55, pupil: [3, 3], arms: -0.5, bright: 0.7, look: [0, 0.6] },
-  hostile:    { iris: 'jagged', open: 0.6,  pupil: [2, 5], arms: 1.2,  bright: 1.6, blades: 1 },
-  furious:    { iris: 'jagged', open: 0.4,  pupil: [1, 6], arms: 1.4,  bright: 1.9, blades: 1, shake: 0.5 },
-  stunned:    { iris: 'x',      open: 0.9,  pupil: [0, 0], arms: -0.9, bright: 0.8, glitch: 0.6, wobble: 1 },
-  dying:      { iris: 'ring',   open: 0.25, pupil: [2, 1], arms: -1.1, bright: 0.25, glitch: 0.4 },
+  neutral:    { iris: 'ring',   open: 0.85, pupil: [4, 3], arms: 0.15, bright: 1, lt: 0.62, st: 0,     lb: -0.8,  sb: 0 },
+  confident:  { iris: 'squint', open: 0.5,  pupil: [4, 2], arms: 0.45, bright: 1, tilt: 0.35, lt: 0.28, st: 0.08,  lb: -0.72, sb: 0 },
+  boast:      { iris: 'squint', open: 0.45, pupil: [5, 2], arms: 0.7,  bright: 1.1, tilt: 0.5, lt: 0.2,  st: -0.12, lb: -0.55, sb: 0.1 },
+  surprised:  { iris: 'wide',   open: 1.0,  pupil: [2, 2], arms: -0.4, bright: 1.1, lt: 1.05, st: 0,     lb: -1.05, sb: 0 },
+  scared:     { iris: 'wide',   open: 1.0,  pupil: [2, 2], arms: -0.7, bright: 0.9, shake: 1, lt: 1.05, st: 0.35,  lb: -0.9,  sb: -0.2 },
+  excited:    { iris: 'happy',  open: 0.8,  pupil: [4, 4], arms: 0.9,  bright: 1.15, spin: 1, lt: 0.9,  st: 0,     lb: -0.2,  sb: 0 },
+  embarrassed:{ iris: 'happy',  open: 0.35, pupil: [3, 2], arms: -0.2, bright: 0.7, look: [0.6, 0.7], lt: 0.35, st: 0.25,  lb: -0.25, sb: 0 },
+  suspicious: { iris: 'squint', open: 0.35, pupil: [2, 3], arms: 0.0,  bright: 0.95, look: [-0.7, 0], lt: 0.18, st: -0.2,  lb: -0.35, sb: 0.15 },
+  sad:        { iris: 'ring',   open: 0.55, pupil: [3, 3], arms: -0.5, bright: 0.7, look: [0, 0.6], lt: 0.42, st: 0.45,  lb: -0.75, sb: 0 },
+  hostile:    { iris: 'jagged', open: 0.6,  pupil: [2, 5], arms: 1.2,  bright: 1.6, blades: 1, lt: 0.32, st: -0.6,  lb: -0.62, sb: 0 },
+  furious:    { iris: 'jagged', open: 0.4,  pupil: [1, 6], arms: 1.4,  bright: 1.9, blades: 1, shake: 0.5, lt: 0.1,  st: -0.75, lb: -0.42, sb: 0.25 },
+  stunned:    { iris: 'x',      open: 0.9,  pupil: [0, 0], arms: -0.9, bright: 0.8, glitch: 0.6, wobble: 1, lt: 0.55, st: 0.4,   lb: -0.5,  sb: -0.35 },
+  dying:      { iris: 'ring',   open: 0.25, pupil: [2, 1], arms: -1.1, bright: 0.25, glitch: 0.4, lt: 0.05, st: 0.1,   lb: -0.3,  sb: 0 },
 };
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
@@ -241,7 +281,7 @@ export class Companion {
     this.root.position.copy(this.pos);
     world.scene.add(this.root);
     this.mood = 'neutral'; this.moodTimer = 0; this.baseMood = opts.mood || 'neutral';
-    this.cur = { open: 0.85, arms: 0.15, tilt: 0, spin: 0, shake: 0, bright: 1, blades: 0 };
+    this.cur = { open: 0.85, arms: 0.15, tilt: 0, spin: 0, shake: 0, bright: 1, blades: 0, lt: 0.62, st: 0, lb: -0.8, sb: 0 };
     this.t = Math.random() * 10; this.yaw = 0; this.blink = 2 + Math.random() * 3; this.spinAngle = 0;
     // its green glow light costs a per-pixel light; skipped on the low preset
     this.light = opts.light === false || quality().maxLights <= 2 ? null : world.pointLight(this.parts.pal.hex, 3, 4, this.pos);
@@ -266,8 +306,10 @@ export class Companion {
     if (this.moodTimer > 0 && (this.moodTimer -= dt) <= 0) this.setMood(this.baseMood);
     const d = MOODS[this.mood], c = this.cur, P = this.parts;
     const k = 1 - Math.exp(-dt * 7);
+    for (const q of ['lt', 'st', 'lb', 'sb']) c[q] += ((d[q] ?? 0) - c[q]) * (1 - Math.exp(-dt * 10));
     c.open += (d.open - c.open) * k; c.arms += (d.arms - c.arms) * k; c.tilt += ((d.tilt || 0) - c.tilt) * k;
     c.shake += ((d.shake || 0) - c.shake) * k; c.bright += (d.bright - c.bright) * k; c.blades += ((d.blades || 0) - c.blades) * (1 - Math.exp(-dt * 3));
+    if (this.restAt && !this.held && this.game.player && this.game.player.pos.distanceTo(this.restAt) > 9) { this.restAt = null; this.follow = true; }
     // movement: drift to a point beside and ahead of the player, at eye height plus a bit
     if (this.follow && this.rails.length && this.game.player?.world === this.world) {
       // pick the rail of the hall nearest the player, slide to the point level with them (a little ahead)
@@ -297,10 +339,21 @@ export class Companion {
       }
       this.anchor.copy(want);
     }
-    const bobY = Math.sin(this.t * 1.7) * 0.06;
-    const acc = _b.copy(this.anchor).sub(this.pos).multiplyScalar(6).addScaledVector(this.vel, -4);
-    this.vel.addScaledVector(acc, Math.min(dt, 0.05));
-    this.pos.addScaledVector(this.vel, Math.min(dt, 0.05));
+    // carried (WREN): rides in front of the camera, a little low and to the right, stopping short of walls
+    if (this.held && this.game.player) {
+      const pl = this.game.player, eye = pl.eye(), f = pl.forward();
+      const want = _a.copy(eye).addScaledVector(f, 1.15); want.y -= 0.25;
+      const dir = _c.subVectors(want, eye); const L = dir.length(); dir.divideScalar(L || 1);
+      const R = this.game.R, hit = this.world.physics.castRay(new R.Ray(eye, dir), L + 0.4, true, R.QueryFilterFlags.EXCLUDE_DYNAMIC | R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, pl.collider);
+      if (hit) want.copy(eye).addScaledVector(dir, Math.max(0.45, hit.timeOfImpact - 0.4));
+      this.anchor.copy(want); this.pos.lerp(want, 1 - Math.exp(-dt * 18)); this.vel.set(0, 0, 0);
+    }
+    const bobY = this.held ? 0 : Math.sin(this.t * 1.7) * 0.06;
+    if (!this.held) {
+      const acc = _b.copy(this.anchor).sub(this.pos).multiplyScalar(6).addScaledVector(this.vel, -4);
+      this.vel.addScaledVector(acc, Math.min(dt, 0.05));
+      this.pos.addScaledVector(this.vel, Math.min(dt, 0.05));
+    }
     if (this.pos.distanceToSquared(this.anchor) > 400) this.pos.copy(this.anchor);   // teleported away: catch up instantly
     // it hangs from the ceiling crane: never rise into the trolley
     if (this.hanger && this.rail && this.follow) {
@@ -322,10 +375,13 @@ export class Companion {
     if (target) {
       _a.copy(target).sub(r.position);
       const wantYaw = Math.atan2(_a.x, _a.z);
-      let dy = wantYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yaw += dy * (1 - Math.exp(-dt * 4));
+      let dy = wantYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yaw += dy * (1 - Math.exp(-dt * 9));
       const pitch = -Math.atan2(_a.y, Math.hypot(_a.x, _a.z));
       if (d.spin) this.spinAngle += dt * 9; else this.spinAngle *= Math.exp(-dt * 5);
-      P.body.rotation.set(THREE.MathUtils.clamp(pitch, -0.6, 0.6) * 0.6 + (d.wobble ? Math.sin(this.t * 9) * 0.25 : 0), this.yaw + this.spinAngle, c.tilt * Math.sin(this.t * 1.3 + 0.5) + (d.wobble ? Math.cos(this.t * 7) * 0.3 : 0));
+      this.pitch = (this.pitch || 0) + (THREE.MathUtils.clamp(pitch, -1.3, 1.3) - (this.pitch || 0)) * (1 - Math.exp(-dt * 9));
+      // the eye looks straight at you: full yaw and pitch towards the target
+      P.body.rotation.order = 'YXZ';
+      P.body.rotation.set(this.pitch + (d.wobble ? Math.sin(this.t * 9) * 0.25 : 0), this.yaw + this.spinAngle, c.tilt * Math.sin(this.t * 1.3 + 0.5) + (d.wobble ? Math.cos(this.t * 7) * 0.3 : 0));
       // pupil look: residual direction in the body frame (eye tracks faster than the body turns)
       const s = P.eye.state, look = d.look;
       s.lx += ((look ? look[0] : THREE.MathUtils.clamp(-dy * 1.5, -1, 1)) - s.lx) * (1 - Math.exp(-dt * 10));
@@ -336,10 +392,11 @@ export class Companion {
     let open = c.open;
     if (this.blink < 0.12 && this.mood !== 'stunned' && this.mood !== 'dying') open *= Math.abs(this.blink - 0.06) / 0.06;
     if (this.blink < 0) this.blink = 2.5 + Math.random() * 4;
-    const s = P.eye.state; s.open = Math.max(0.05, open);
+    const s = P.eye.state; s.open = 1;   // the lids do the closing
+    // eyelids: the mood's lid lines, both closing to just below centre on a blink
+    const b = c.open > 0 ? Math.min(1, open / c.open) : 1, meet = -0.08;
+    setLids(P, meet + (c.lt - meet) * b, c.st * b, meet + (c.lb - meet) * b, c.sb * b);
     s.bright = c.bright * (this.talking ? 1 + 0.25 * Math.abs(Math.sin(this.t * 17)) * Math.abs(Math.sin(this.t * 5.3)) : 1);
-    const lid = (1 - Math.max(0.05, open)) * 0.17;
-    P.lidTop.position.y = 0.19 - lid; P.lidBot.position.y = -0.19 + lid;
     // arms: independent hinge motion; blades extend in hostile moods
     for (const a of P.arms) {
       const idle = Math.sin(this.t * 2.1 + a.side * 1.7) * 0.12;
@@ -356,6 +413,13 @@ export class Companion {
     const gl = P.pal.glow; P.glow.color.setRGB(Math.min(1, gl[0] * c.bright), Math.min(1, gl[1] * c.bright), Math.min(1, gl[2] * c.bright));
     if (this.light) { this.light.position.copy(r.position); this.light.intensity = 2 + c.bright * 2.5; }
     P.eye.update(dt);
+  }
+  // WREN can be carried: picked up she rides in front of you; set down she hovers where you left her
+  // until you walk away from her, then follows again
+  pickUp() { this.held = true; this.follow = false; this.setMood('excited', 1.2); }
+  setDown() {
+    this.held = false; this.anchor.copy(this.pos); this.vel.set(0, 0, 0); this.restAt = this.pos.clone();
+    this.setMood('neutral');
   }
   dispose() { this.world.scene.remove(this.root); this.hanger && this.world.scene.remove(this.hanger.group); }
 }

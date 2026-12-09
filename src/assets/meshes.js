@@ -1,12 +1,13 @@
-// Supplied fan-made meshes (weighted storage cube, sentry turret), converted from STL by
+// Supplied fan-made meshes (weighted storage cube, sentry turret, companion core shell), converted from STL by
 // tools/convert-stl.mjs and embedded as base64. decodeMesh() rebuilds a BufferGeometry with creased
 // normals and one draw group per colour class (see the converter for the class numbering).
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import cubeB64 from 'virtual:mesh/cube';
 import sentryB64 from 'virtual:mesh/sentry';
+import coreB64 from 'virtual:mesh/core';
 
-const SRC = { cube: cubeB64, sentry: sentryB64 };
+const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64 };
 const cache = {};
 export function meshGeometry(name) {
   if (cache[name]) return cache[name];

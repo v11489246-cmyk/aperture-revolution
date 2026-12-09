@@ -11,7 +11,7 @@
 // Each overload stuns it (no attacks), advances the phase, and moves the checkpoint up.
 // Attacks: a telegraphed charge (eye flares, arms rise, rising whine), then a homing-ish bolt.
 import * as THREE from 'three';
-import { makeCompanionModel, MOODS } from './companion.js';
+import { makeCompanionModel, MOODS, setLids } from './companion.js';
 import { Cube } from './props.js';
 import { model } from './assets/models.js';
 import { sfx } from './audio.js';
@@ -194,7 +194,7 @@ export class BossCore {
     this.world.signals.set('breach', true);
     this.game.effects?.burst(new THREE.Vector3(B.x, 1.4, B.z), new THREE.Vector3(-1, 0, 0), 0xffb070, 40);
     sfx.orbExplode();
-    this.wren = new Companion(this.game, this.world, [B.x + 2, 1.6, B.z], { name: 'wren', hang: false, follow: false, side: -1, mood: 'surprised', style: { eye: 'blue', tint: 0xd6e2ee, mast: false, smooth: true } });
+    this.wren = new Companion(this.game, this.world, [B.x + 2, 1.6, B.z], { name: 'wren', hang: false, follow: false, side: -1, mood: 'surprised', style: { eye: 'yellow', tint: 0xdfe4ea } });
     this.wren.anchor.set(B.x - 1.5, 1.8, B.z);
     this.game.wren = this.wren;
     this.game.setCheckpoint(this.o.checkpoints[4]);
@@ -440,7 +440,10 @@ export class BossCore {
     const s = P.eye.state;
     s.open = Math.max(0.05, c.open * (this.state === 'defeated' ? Math.max(0.15, this.dim) : 1)); s.bright = c.bright;
     s.lx = 0; s.ly = 0;
-    const lid = (1 - s.open) * 0.17; P.lidTop.position.y = 0.19 - lid; P.lidBot.position.y = -0.19 + lid;
+    // eyelids from the mood; a defeated core's lids droop shut as its power fades
+    const dm = MOODS[this.mood] || MOODS.hostile, lo = this.state === 'defeated' ? Math.max(0.1, this.dim) : 1, meet = -0.08;
+    setLids(P, meet + ((dm.lt ?? 0.6) - meet) * lo, (dm.st ?? 0) * lo, meet + ((dm.lb ?? -0.8) - meet) * lo, (dm.sb ?? 0) * lo);
+    s.open = 1;
     for (const a of P.arms) {
       a.hinge.rotation.z = a.side * (c.arms * 0.7 + Math.sin(this.t * 3 + a.side) * 0.15);
       a.blade.scale.setScalar(0.01 + c.blades); a.fin.rotation.y = c.blades * a.side * 0.5;

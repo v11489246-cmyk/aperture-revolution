@@ -855,6 +855,14 @@ class Game {
   }
   use() {
     if (this.held) { this.dropHeld(); return; }
+    // WREN: carry her, or set her down
+    const w = this.wren;
+    if (w && w.held) { w.setDown(); sfx.drop(); return; }
+    if (w && this.canCarryWren()) {
+      const e = this.player.eye(), f = this.player.forward(), to = w.root.position.clone().sub(e), d = to.length();
+      // close enough and roughly under the crosshair (within her shell)
+      if (d < 2.8 && to.clone().cross(f).length() < 0.55 && to.dot(f) > 0) { w.pickUp(); sfx.pickup(); this.dialogue.bark('bark_carry', 30); return; }
+    }
     const R = RAPIER;
     const origin = this.player.eye(), dir = this.player.forward();
     const hit = this.world.physics.castRay(new R.Ray(origin, dir), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
@@ -872,6 +880,8 @@ class Game {
       sfx.pickup();
     } else sfx.denied();
   }
+  // WREN can be carried whenever you are in control
+  canCarryWren() { return this.state === 'playing'; }
   // Rotate the carried object about the vertical axis in 45° steps (aims redirection cubes precisely).
   rotateHeld(dir) {
     if (!this.held) return;

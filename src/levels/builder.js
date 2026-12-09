@@ -187,11 +187,11 @@ export class Builder {
 
   // KESTREL, the companion core: { follow: true|false, mood, scale }
   companion(pos, opts = {}) { return (this.game.companion = new Companion(this.game, this.world, pos, opts)); }
-  // WREN, the blue-eyed maintenance core: flies free (no crane), keeps to your left
+  // WREN, the yellow-eyed maintenance core: flies free (no crane), keeps to your left
   wren(pos, opts = {}) {
     return (this.game.wren = new Companion(this.game, this.world, pos, {
       name: 'wren', hang: false, side: -1, mood: 'neutral', ...opts,
-      style: { eye: 'blue', tint: 0xd6e2ee, mast: false, smooth: true },
+      style: { eye: 'yellow', tint: 0xdfe4ea },
     }));
   }
   portal(index, pos, normal, up = [0, 1, 0]) {
@@ -206,7 +206,8 @@ export class Builder {
     return { pos: [x, y, zDoor + T + length - 1.4], yaw: 0 };
   }
   // Exit corridor north of a wall at zWall (slab zWall-T..zWall), with the lift at its end.
-  departure(x, y, zWall, length = 8, { field = false } = {}) {
+  // Every exit corridor has an emancipation grid across its mouth (portals close, carried cubes dissolve).
+  departure(x, y, zWall, length = 8, { field = true } = {}) {
     const z1 = zWall - T, z0 = z1 - length;
     this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [z0, z1], s: null });
     this.lamp(x, y + 3.4, (z0 + z1) / 2, 1.8, 0.5);

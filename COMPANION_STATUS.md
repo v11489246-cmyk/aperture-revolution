@@ -13,8 +13,8 @@ It is deliberately **not a replica** of that character. Its shell, eye, supports
 
 | | KESTREL |
 |---|---|
-| Shell | Faceted, panelled off-white shell over a gunmetal frame, rather than a smooth sphere with handle rings |
-| Eye | Square eye bay holding a 16×16 green LED matrix behind two shutter lids |
+| Shell | Supplied spherical core shell ("Wheatley Homepod Mini V2" by ryanfiller, CC BY), coloured off-white with grey bands and dark handles |
+| Eye | Round 16×16 green LED eye in the middle of the front opening, with moving upper and lower eyelids |
 | Supports | Two hinged stabiliser arms with fins, which grow blades when hostile |
 | Details | Expedition mast with a frayed pennant; belly thruster; exposed cables and rivets; "KS-7" stencil |
 
@@ -25,7 +25,7 @@ It is deliberately **not a replica** of that character. Its shell, eye, supports
 - **Construction:**
   - Built procedurally in three.js. Static parts are merged per material (`bake()`), so it costs a few draw calls.
   - Shell texture is generated on a canvas: panel seams, grime that gets heavier towards the bottom, scratches, rivets and the stencil.
-- **Parts:** body, eye bay, top and bottom shutter lids, two hinged arms (hinge, fin, blade), mast and pennant, thruster jet, glow, cables.
+- **Parts:** body (core shell mesh), round eye with socket and glowing rim, upper and lower eyelids, two hidden side hinges with blades, thruster jet, glow. (The earlier faceted shell, square eye bay, fins, mast and pennant were replaced by the supplied shell at the owner's request.)
 - **GLB export:**
   - `src/assets/models/kestrel.glb`: 23 meshes, 1,462 triangles, about 240 KB. Produced from the same builder by `node tools/export-kestrel.cjs`, for use in other tools.
   - **The game does not load this GLB.** It builds the model at runtime because the eye is a live canvas texture (an animated LED matrix) that a static GLB cannot hold. The export carries the eye's current frame as a texture.
@@ -42,7 +42,8 @@ It is deliberately **not a replica** of that character. Its shell, eye, supports
   - `x` (stunned)
 - **Pupil:** a rectangle whose width and height are set per mood (wide and flat when boasting, a tall slit when hostile).
 - **Tracking:** the pupil follows the player independently of the body, and faster than the body turns.
-- **Lids and brightness:** the shutter lids narrow and widen with mood and blink at random intervals. Brightness pulses while KESTREL is talking. A glitch effect is used when stunned or dying.
+- **Eyelids (expressions):** each mood sets the height and slant of the upper and lower lid edges (`lt/st/lb/sb` in `MOODS`; drawn by `setLids`): half-lidded and smug when confident, wide open when surprised, inner edge raised when sad, a hard angry slant when hostile or furious, narrowed when suspicious, crooked when stunned, almost shut when dying. Both lids close to just below centre on a blink at random intervals, and the eye body turns to face the player fully (yaw and pitch).
+- **Brightness:** Brightness pulses while KESTREL is talking. A glitch effect is used when stunned or dying.
 
 ### Moods (`MOODS`)
 
@@ -115,10 +116,11 @@ See BOSS_STATUS.md. It is the same model at 3.2× scale, with a brighter jagged 
 - **Lip-sync is approximate.** The eye brightness pulses with speech timing, not phonemes.
 - **Cost on the slowest hardware.** The companion adds a few draw calls and some fill on low-end GPUs. On the low quality preset its point light is skipped.
 
-## WREN (second core, blue eye)
+## WREN (second core, yellow eye)
 
 - **Who:** Archive Core AR-2, built by Dr. Velde to keep the logs; KESTREL locked it in the archive vault for keeping a record of it. Dry, precise, quietly kind. Original character and dialogue.
-- **Model:** the same core builder with a style: blue eye palette (`EYE_PALETTES.blue`), pale tint, smooth shell, a halo antenna instead of KESTREL's mast and pennant. It flies free (no ceiling hanger) and keeps to the player's left.
+- **Model:** the same core shell with a paler tint and the yellow eye palette (`EYE_PALETTES.yellow`), with the same eyelid expressions. She flies free (no ceiling hanger) and keeps to the player's left.
+- **Carrying:** look at her within reach and press Use: she rides in front of you (stopping short of walls) and says a carry line; press Use again to set her down. She hovers where you left her and starts following again when you walk about 9 m away. A new chamber always brings her along.
 - **Voice:** `wren` speaker: lighter and quicker, with only a little robotic colour (en-GB, female voice hint where the device has one). Moods use the same tags as KESTREL.
 - **Where:** caged in 3-8 (follows you once the vault opens), with you through chapter 4, absent from the arena at the start of 4-8, then appears through the hole she blows in the wall and leads the escape. Ending dialogue.
 - **Barks:** `bark_*_wren` variants replace KESTREL's barks while she is present; with a hostile KESTREL and no WREN, only `_hostile` variants play.

@@ -45,7 +45,7 @@ A campaign of **4 chapters × 8 levels (32 levels)**, linked by lifts and ending
 
 **Dialogue.** All dialogue is subtitled. The voices are synthesized (Web Speech API with a robotic filter, or tonal blips when speech is unavailable). KESTREL's pitch and roughness can be adjusted in Settings. No recordings or lines from any other game are used.
 
-The portal device uses a user-supplied fan-made textured model (`src/assets/models/device.glb`, converted from "HD Portal Gun.blend" by `tools/convert-hd-gun.py`, with trademark decals painted out). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes. The weighted cube uses "Aperture Weighted Test Cube" by TheMoongladeForgee (Thingiverse 6855361, CC BY-SA) and the sentry uses "Portal Aperture Science Sentry turret" by swesen (Thingiverse 2963088, CC BY-NC), converted by `tools/decimate-stl.py` and `tools/convert-stl.mjs` into `src/assets/models/cube.bin` and `sentry.bin`.
+The portal device uses a user-supplied fan-made textured model (`src/assets/models/device.glb`, converted from "HD Portal Gun.blend" by `tools/convert-hd-gun.py`, with trademark decals painted out). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes. The weighted cube uses "Aperture Weighted Test Cube" by TheMoongladeForgee (Thingiverse 6855361, CC BY-SA) and the sentry uses "Portal Aperture Science Sentry turret" by swesen (Thingiverse 2963088, CC BY-NC), and KESTREL and WREN use the core shell "Wheatley Homepod Mini V2" by ryanfiller (Thingiverse 6132847, CC BY), converted by `tools/decimate-stl.py` and `tools/convert-stl.mjs` into `src/assets/models/cube.bin`, `sentry.bin` and `core.bin`.
 
 ## Testing
 

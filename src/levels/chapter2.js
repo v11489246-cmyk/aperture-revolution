@@ -26,6 +26,7 @@ export default {
         ['hazard', [2, -6, -6], [7, -2.2, 6]],
         ['box', [7, -5, -6.5], [22.5, 3, 6.5], 'floor'],
         ['box', [1.6, -5, -6], [2, 0, 6], 'metal'],
+        ['field', [15.4, 3, -6], [15.6, 15, 6]],   // emancipation grid in front of the exit lift
         ['exit', [18, 3, 0]],
         ['light', [-4, 12, 0], 0xdfe8ff, 40, 26],
         ['light', [14, 10, 0], 0xcfe0ff, 30, 22],

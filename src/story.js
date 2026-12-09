@@ -9,7 +9,7 @@
 //                      right about KESTREL.
 //   PELL             - a small maintenance robot that still does its rounds; speaks in short bursts.
 //                      It is frightened of KESTREL and hides whenever the core turns hostile.
-//   WREN             - Archive Core AR-2: a blue-eyed personality core Velde built to keep the
+//   WREN             - Archive Core AR-2: a yellow-eyed personality core Velde built to keep the
 //                      logs. KESTREL locked it away years ago. Dry, precise, quietly kind.
 //   DR. VELDE        - Mara Velde, the Annex's last lead researcher, heard only in archive logs.
 //
@@ -344,7 +344,7 @@ export const LINES = {
     D('Archive core. You were decommissioned.'),
     W('[confident] I was filed. There is a difference. Grid control is yours again. Do try to keep it this time.'),
     D('Subject. The surface hatch is open. KESTREL is contained behind its own rails.'),
-    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, blue one!'),
+    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, yellow one!'),
     W('[sad] I will stay and keep the logs. Someone should write down that a person walked out of here.'),
     W('[confident] Go on. The sun is the bright one. You cannot miss it.'),
   ],
@@ -383,6 +383,11 @@ export const LINES = {
   ],
   bark_invalid_wren: [W('[neutral] Dark metal. It will not hold an aperture. White panels only.')],
   bark_portal_wren: [W('[neutral] Aperture logged.')],
+  bark_carry_wren: [
+    W('[surprised] Oh. We are doing this. Mind the handles, they are load-bearing.'),
+    W('[neutral] Carry me level, please. My logs slosh.'),
+    W('[confident] Faster than flying. Do not tell KESTREL I said that.'),
+  ],
   bark_death_hostile: [B('Oh, did that hurt? Do it again. I was not watching.'), B('[boast] And that is why I am in charge.')],
   bark_complete_hostile: [B('[furious] Fine! One door. I have thousands. Thousands!')],
   bark_portal: [
