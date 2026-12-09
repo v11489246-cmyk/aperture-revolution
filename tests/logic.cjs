@@ -23,9 +23,9 @@ const out = process.argv[2];
   const shot = async (name) => { await page.evaluate(() => window.__game.render(0.016)); await page.screenshot({ path: `${out}/${name}.png` }); };
   const ev = (f) => page.evaluate(f);
 
-  // chamber 1: pedestal grants gun, opens door
+  // chamber 1: you start holding the device; waking up opens both doors
   await ev(() => T.load('L1-1'));
-  console.log('C1', JSON.stringify(await ev(() => { const g = window.__game; g.world.signals.set('wake', true); T.set([4, 0, -11.5], Math.PI / 2); T.run(60, ['KeyW']); T.run(120); return { gun: g.player.hasGun, sig: T.sig('gun'), door: g.world.entities.filter(e => e.panels).map(d => +d.open.toFixed(2)) }; })));
+  console.log('C1', JSON.stringify(await ev(() => { const g = window.__game; g.world.signals.set('wake', true); T.set([4, 0, -11.5], Math.PI / 2); T.run(60, ['KeyW']); T.run(120); return { gun: g.player.hasGun, viewmodel: g.device.visible, door: g.world.entities.filter(e => e.panels).map(d => +d.open.toFixed(2)) }; })));
 
   // chamber 2: cube on button opens door
   await ev(() => T.load('L1-2'));

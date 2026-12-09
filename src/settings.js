@@ -39,6 +39,9 @@ function write(key, value) {
 
 export const settings = { ...DEFAULTS, ...(read(SETTINGS_KEY) || {}) };
 if (!QUALITY_PRESETS[settings.quality]) settings.quality = 'low';
+// the HD device model arrived after some players had picked the original rig: show it once again
+// (the Settings choice still works afterwards)
+if (!settings.deviceModelHD) { settings.deviceModel = 'supplied'; settings.deviceModelHD = true; write(SETTINGS_KEY, settings); }
 
 const listeners = new Set();
 export function onSettingsChange(fn) { listeners.add(fn); }

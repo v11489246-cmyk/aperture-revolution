@@ -43,6 +43,7 @@ Every asset the game uses, where it lives, how complete it is, and which chamber
 | --- | --- | --- | --- | --- |
 | Portal device (default) | `src/assets/models/device.glb`, from `tools/convert-hd-gun.py` (source: "HD Portal Gun.blend") | **User-supplied fan-made model, see note** | Complete: one 9,167-polygon PBR mesh (colour, normal, packed metalness/roughness maps, 1024 px JPEG) plus a glass core that glows in the last portal colour; lit by a small generated room environment in the viewmodel only; about 0.9 MB | first-person view, all |
 | Portal device (previous CAD conversion) | `tools/convert-device.py` from `Portal_Gun.STEP` | User-supplied CAD | Superseded; the loader still accepts this older untextured format | not shipped |
+| First-person arm: sleeve, cuff and gloved hand gripping the device from underneath | `src/main.js` `makeViewArm` | Original | Complete (low-poly primitives) | first-person view, all |
 | Portal device ("Original rig" setting) | `src/main.js` procedural rig | Original | Complete | optional setting |
 | Portal surfaces: animated interior, wobbling rim, open animation | `src/portals.js` shaders | Original | Complete | all |
 | Purge field (emancipation-style equivalent) | `props.js` field + `fieldPost` | Original design | Complete | 3-1 |

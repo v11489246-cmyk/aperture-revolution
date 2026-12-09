@@ -107,11 +107,11 @@ export class WeaponAnimator {
     const sway = move.sway || { x: 0, y: 0 };
     const land = this.landSpring.x;
     return {
-      x: 0.2 - sway.x * 0.5 + shake + Math.sin(this.idleT * 7) * 0.01 * this.runBlend,
-      y: -0.25 + sway.y * 0.5 + (move.bob || 0) * 0.6 + breathe + land * 0.05 - (move.held ? 0.05 : 0) + r * RECOIL.up - d * 0.35,
-      z: -0.44 + r * RECOIL.back,
+      x: 0.17 - sway.x * 0.5 + shake + Math.sin(this.idleT * 7) * 0.01 * this.runBlend,
+      y: -0.185 + sway.y * 0.5 + (move.bob || 0) * 0.6 + breathe + land * 0.05 - (move.held ? 0.05 : 0) + r * RECOIL.up - d * 0.35,
+      z: -0.46 + r * RECOIL.back,
       rx: 0.06 + r * RECOIL.pitch + land * 0.1 - d * 0.9,
-      ry: 0.17 + sway.x,
+      ry: 0.14 + sway.x,
       rz: r * RECOIL.roll * this.recoil.rollDir + Math.sin(this.idleT * 3.5) * 0.02 * this.runBlend,
       barrel: this.barrel.x * RECOIL.barrel,
       prong: 1 + Math.max(-0.2, this.prong.x * 0.04 + r * RECOIL.prongs),

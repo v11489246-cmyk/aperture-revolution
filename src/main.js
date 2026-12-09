@@ -296,6 +296,9 @@ class Game {
     this.muzzle = new THREE.Vector3(0, 0, -0.26);
     this.flashSprite = makeMuzzleFlash();
     this.device.add(this.flashSprite);
+    // the player's right arm and gloved hand, gripping the device from underneath
+    this.arm = makeViewArm(); this.arm.position.set(0, 0.008, -0.085);
+    this.device.add(this.arm);
     if (settings.deviceModel !== 'original') loadDeviceModel().then(m => {
       if (!m) return;
       this.device.remove(rig);
@@ -1058,6 +1061,37 @@ async function loadDeviceModel() {
     return null;
   }
 }
+// First-person arm: sleeve, cuff, glove with a palm under the device's rear and fingers curled up
+// round its left side, thumb along the right. Original design; a handful of low-poly primitives.
+function makeViewArm() {
+  const g = new THREE.Group(); g.name = 'arm';
+  const sleeveM = new THREE.MeshStandardMaterial({ color: 0x4d5a66, roughness: 0.92, metalness: 0 });
+  const cuffM = new THREE.MeshStandardMaterial({ color: 0x23292e, roughness: 0.7, metalness: 0.15 });
+  const gloveM = new THREE.MeshStandardMaterial({ color: 0x1c1e21, roughness: 0.85, metalness: 0 });
+  const add = (geo, mat, pos, rot = [0, 0, 0]) => { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.rotation.set(...rot); m.frustumCulled = false; g.add(m); return m; };
+  const limb = (geo, mat, a, b) => {   // a cylinder/capsule (built along Y) stretched between two points
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
+    const m = add(geo, mat, A.clone().addScaledVector(d, 0.5).toArray());
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    return m;
+  };
+  // forearm from the wrist (under the grip) back, down and right out of view
+  limb(new THREE.CylinderGeometry(0.046, 0.06, 0.6, 14), sleeveM, [0.045, -0.085, 0.11], [0.22, -0.44, 0.52]);
+  limb(new THREE.CylinderGeometry(0.049, 0.049, 0.04, 14), cuffM, [0.047, -0.088, 0.115], [0.056, -0.106, 0.135]);
+  // back of the hand / palm under the shell
+  add(new THREE.CapsuleGeometry(0.03, 0.05, 4, 10), gloveM, [0.02, -0.058, 0.065], [Math.PI / 2, 0, 0.15]);
+  // four fingers: knuckle segment under the shell, then curled up its left side
+  const fing = new THREE.CapsuleGeometry(0.0105, 0.035, 3, 8), tip = new THREE.CapsuleGeometry(0.0098, 0.03, 3, 8);
+  for (let i = 0; i < 4; i++) {
+    const z = 0.022 + i * 0.024;
+    limb(fing, gloveM, [0.0, -0.062, z], [-0.058, -0.05, z]);
+    limb(tip, gloveM, [-0.068, -0.044, z], [-0.083, -0.002, z]);
+  }
+  // thumb along the right side
+  limb(new THREE.CapsuleGeometry(0.012, 0.045, 3, 8), gloveM, [0.06, -0.05, 0.08], [0.088, -0.02, 0.02]);
+  return g;
+}
+
 // The textured HD device model (tools/convert-hd-gun.py): keep its PBR material, make the glass
 // core glow in the last portal colour, centre it, point the emitter down -Z and size it to the
 // viewmodel slot the previous model used (about 0.41 m long).

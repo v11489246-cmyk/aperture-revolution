@@ -5,9 +5,9 @@ const PI = Math.PI;
 export default {
   id: 1, title: 'Reactivation', theme: 'old', intro: 'ch1_intro',
   chambers: [
-    // 1-1 Awakening: walk through fixed portals, collect the device.
+    // 1-1 Awakening: you wake holding the device; walk through fixed portals to the exit.
     {
-      id: '1-1', name: 'Awakening', gun: false,
+      id: '1-1', name: 'Awakening',
       spawn: { pos: [0, 0, 8.4], yaw: 0 },
       ops: [
         // recovery room
@@ -29,8 +29,8 @@ export default {
         ['light', [0, 6, -11], 0xdfe8ff, 26, 18],
         ['portal', 0, [-8, 1.17, -2], [1, 0, 0]],
         ['portal', 1, [8, 1.17, -11], [-1, 0, 0]],
-        ['pedestal', [0, 0, -11.5]],
-        ['door', [0, 0, -16.25], { axis: 'x', requires: ['gun'] }],
+        ['decor', 'pedestal', [0, 0, -11.5], 0],
+        ['door', [0, 0, -16.25], { axis: 'x', requires: ['wake'] }],
         ['sign', [2.6, 1.8, 2.01], 0],
         ['decor', 'vines', [-7.9, 7, 0.5], PI / 2],
         ['decor', 'debris', [6.5, 0, 0.5], 0, { args: [3] }],
@@ -40,6 +40,7 @@ export default {
         ['departure', 0, 0, -16, 8],
         ['on', [-3, 0, 2.5], [3, 3, 10], { say: 'c1_wake', then: { signal: 'wake' } }],
         ['say', [-8, 0, -6], [8, 7, 1.5], 'c1_hall'],
+        ['say', [-8, 0, -16], [8, 7, -7.6], 'c1_device'],
         ['say', [-1.6, 0, -24], [1.6, 3, -17], 'c1_exit'],
       ],
     },
