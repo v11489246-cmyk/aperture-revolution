@@ -229,6 +229,12 @@ const THEME_TEX = {
     metal: (g, s) => { drawPadded(g, s, { base: [30, 38, 46], seam: [6, 8, 10], gloss: 0.3 }); g.fillStyle = 'rgba(90,210,255,.45)'; for (let y = 0; y < s; y += 128) g.fillRect(0, y, s, 2); },
     floor: (g, s) => { tiles(g, s, 4, '#2a3138', '#151a1e', { speckle: 600, speckleA: 0.1 }); },
   },
+  ruins: {
+    white: (g, s) => { drawTiles(g, s, { base: [221, 211, 186], seam: '#6e604a', vary: 22, mottle: 0.12 }); stains(g, s, 12, 'rgba(110,80,40,.28)', 40); cracks(g, s, 9, 13); drips(g, s, 12, 'rgba(120,80,30,.18)', 4); },
+    wfloor: (g, s) => { tiles(g, s, 4, '#cfc3a5', '#6e604a', { vary: '90,60,20', seed: 4 }); stains(g, s, 10, 'rgba(60,40,15,.3)', 34); cracks(g, s, 6, 21); },
+    metal: (g, s) => { drawPadded(g, s, { base: [96, 108, 88], seam: [24, 28, 22], gloss: 0.08, seed: 9 }); stains(g, s, 16, 'rgba(150,80,30,.35)', 34); drips(g, s, 16, 'rgba(130,60,20,.25)', 12); cracks(g, s, 6, 2); },
+    floor: (g, s) => { g.fillStyle = '#7a7466'; g.fillRect(0, 0, s, s); speckle(g, s, 4000, 0.22); g.strokeStyle = '#4c473d'; g.lineWidth = 3; for (let i = 0; i <= s; i += s / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke(); } stains(g, s, 14, 'rgba(20,15,5,.35)', 40); cracks(g, s, 10, 17); },
+  },
   finale: {
     white: (g, s) => { drawTiles(g, s, { base: [210, 214, 216], seam: '#6b777e' }); stains(g, s, 4, 'rgba(120,20,20,.12)', 50); },
     wfloor: (g, s) => { tiles(g, s, 4, '#c6cacc', '#7a858b'); },

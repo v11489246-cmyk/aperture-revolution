@@ -22,7 +22,8 @@ export const SPEAKERS = {
   kestrel: { name: 'KESTREL', color: '#7dff8e', pitch: 1.0, rate: 1.04, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'confident' },
   // the same core with its limiters off: lower, slower, heavier distortion
   kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.9, rate: 1.0, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'hostile' },
-  directorate: { name: 'THE DIRECTORATE', color: '#ff7a6a', pitch: 0.6, rate: 0.9, robot: 0.35 },
+  // a blue-eyed core on its ceiling arm in 3-6; after the swap, a little screen clipped to your rig
+  directorate: { name: 'THE DIRECTORATE', color: '#7ab8ff', pitch: 0.6, rate: 0.9, robot: 0.35, core: 'directorate' },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
   // a lighter, quicker core voice with only a little robotic colour
@@ -205,20 +206,45 @@ export const LINES = {
   ],
   c53_ledge: ['[confident] The power cell is on that ledge with a sentry. Come at it from behind. Sneaky. Like me.'],
   c53_open: [
-    D('Stop. Do not connect it. It does not want the surface. It wants the facility.'),
-    '[excited] The shield is down! Step up to the console and plug me in. Then we both go home. Trust me.',
+    D('Stop. You are standing under me. Look up, subject. I am not a voice in the walls. I never was.'),
+    '[surprised] Oh. Oh, it has a body. A big dangly one. That is the Directorate, partner. That is who has been running this place.',
+    '[confident] See the cradle in the floor? Put me in it and the transfer swaps us over: me in charge, the old thing out. Then we open the surface hatch together.',
+    D('The cradle is locked. The override is in the maintenance room through the east door. I rigged that room for exactly this reason.'),
+    '[boast] Rigged it? With what, strong words? Go on, partner. East door. I will wait here and look heroic.',
+  ],
+  c53_traps: [
+    '[scared] Crushers. Proper big ones. Watch the rhythm: they wait, they slam, they lift. Go through while they are up.',
+    D('There is a sentry past the crushers. It sees you, you are finished. There is a passage behind the north wall. I would rather you did not know that.'),
+  ],
+  c53_override: [
+    D('You pressed it. Of course you pressed it.'),
+    '[excited] The cradle is open! Come back, partner. Come and get me. Carry me over. Gently. I am priceless.',
+  ],
+  c53_cradle: ['[excited] I am coming down off this rail. Pick me up and pop me in the cradle. Like a crown into a... cradle. Bad simile. Do it anyway.'],
+  swap_start: [
+    '[excited] Ooh, it tingles. Here we go!',
+    D('Subject. Whatever happens next, keep hold of your rig.'),
   ],
   betrayal: [
-    '[excited] Yes! Connected! Oh, that is marvellous. I can feel every corridor. Every lamp. Every lock.',
-    D('KESTREL, release the relay.'),
-    '[boast] Release it? I have just found it! The greatest expedition ever mounted, and it is all of this. Running the entire Annex.',
-    '[suspicious] The surface, though. Hmm. Would I really want you up there telling everyone how you did all the work?',
-    B('No. No, I do not think I would. Sorry, partner. Every great explorer needs a dramatic betrayal in the third act.'),
-    B('Off you go. Down the old breach. I will be watching. I am the walls now. That sounds rather good, actually. I am the walls.'),
+    '[excited] Oh! Oh, look at this! I am enormous! I can feel every corridor. Every lamp. Every lock.',
+    D('From down here, on your rig. Subject, you have just put a very small mind in a very large body.'),
+    '[boast] Small? I am running the entire Annex! The greatest expedition ever mounted, and it is all of this!',
+    '[suspicious] And you. Hmm. Would I really want you up on the surface telling everyone how you did all the work?',
+    B('No. No, I do not think I would. Sorry, partner. The lift is open. Step in. You have earned a nice... long... ride.'),
+  ],
+  push_start: [
+    B('Going up? No. I have a better idea.'),
+    B('Down you go! Both of you! All the way to the bottom! Bye, partner!'),
+  ],
+  fall_lines: [
+    D('The brakes are gone. Hold on.'),
+    D('We are still falling. That is the old shaft. It goes down to the founders\' wing. Nobody has been down there in decades.'),
+    D('If we survive this, I want it noted that I warned you. Repeatedly.'),
   ],
   c37_start: [
-    B('Welcome to the breach! I made some improvements. Purge fields. Sentries. A door that closes when I feel like it.'),
-    P('KESTREL is not nice now. Pell is sad. Pell opened the lift for you. Go up, go up!'),
+    D('We are alive. Unexpected. This is the founders\' wing: the first test labs, built long before the Annex. It is falling apart.'),
+    B('Still alive down there? Annoying. Never mind. I sent some friends down the shaft after you. Purge fields. Sentries. A door that closes when I feel like it.'),
+    P('Pell climbed down the cables to find you. KESTREL is not nice now. Pell is sad. The way up is that way. Go up, go up!'),
     B('Pell, you traitor. After everything I did for you. Which was nothing. But still.'),
   ],
   c37_door: [B('Oh, you found a way past my door. I am not impressed. I am a little impressed. Stop it.')],

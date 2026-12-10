@@ -1,0 +1,128 @@
+// Traps and the crumbling old facility.
+//  - Crusher: a hydraulic piston block that waits up, slams down, holds and rises again on a
+//    fixed cycle. Anything under it when it comes down is crushed (the player dies, cubes respawn).
+//  - Crumble: the old facility falls apart round you. The room shudders now and then (camera
+//    shake, groan), and chunks of ceiling break off and fall: they are real physics bodies that
+//    land and stay as rubble, hurt the player if they hit them on the way down, and are never
+//    placed on the solution path (see the `avoid` boxes in a level's crumble options).
+import * as THREE from 'three';
+
+const inFoot = (p, min, max) => p.x > min[0] && p.x < max[0] && p.z > min[2] && p.z < max[2];
+let crushMat = null, stripeMat = null, rubbleMat = null;
+
+export class Crusher {
+  // min/max: the footprint (x, z) and travel (y: max[1] = top when raised, min[1] = floor)
+  constructor(game, world, min, max, opts = {}) {
+    this.game = game; this.world = world; this.min = min; this.max = max;
+    this.period = opts.period ?? 3.2; this.t = (opts.phase ?? 0) * this.period;
+    this.h = opts.height ?? 1.2;                       // block thickness
+    this.stopOn = opts.stopOn || null;
+    const sx = max[0] - min[0], sz = max[2] - min[2];
+    crushMat ||= Object.assign(new THREE.MeshLambertMaterial({ color: 0x5a6066 }), { userData: { shared: true } });
+    stripeMat ||= Object.assign(new THREE.MeshBasicMaterial({ color: 0xffb020 }), { userData: { shared: true } });
+    this.mesh = new THREE.Group();
+    const block = new THREE.Mesh(new THREE.BoxGeometry(sx, this.h, sz), crushMat); this.mesh.add(block);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.02, 0.12, sz + 0.02), stripeMat); stripe.position.y = -this.h / 2 + 0.1; this.mesh.add(stripe);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1, 10), crushMat); rod.position.y = this.h / 2 + 0.5; this.rod = rod; this.mesh.add(rod);
+    world.scene.add(this.mesh);
+    const R = game.R;
+    this.body = world.physics.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation((min[0] + max[0]) / 2, max[1] - this.h / 2, (min[2] + max[2]) / 2));
+    const col = world.physics.createCollider(R.ColliderDesc.cuboid(sx / 2, this.h / 2, sz / 2), this.body);
+    world.setMeta(col, { kind: 'static', portalable: false, type: 'metal' });
+    this.y = max[1] - this.h / 2; this.prevY = this.y;
+    this.place();
+  }
+  // bottom of the block, as a function of the cycle position u in [0, 1)
+  bottomAt(u) {
+    const top = this.max[1] - this.h, floor = this.min[1];
+    if (u < 0.45) return top;                                         // waiting up
+    if (u < 0.53) { const k = (u - 0.45) / 0.08; return top + (floor - top) * k * k; }   // slam
+    if (u < 0.70) return floor;                                       // hold
+    return floor + (top - floor) * (u - 0.70) / 0.30;                // rise
+  }
+  place() {
+    const x = (this.min[0] + this.max[0]) / 2, z = (this.min[2] + this.max[2]) / 2;
+    this.body.setNextKinematicTranslation({ x, y: this.y, z });
+    this.mesh.position.set(x, this.y, z);
+    const len = Math.max(0.1, this.max[1] + 4 - (this.y + this.h / 2));
+    this.rod.scale.y = len; this.rod.position.y = this.h / 2 + len / 2;
+  }
+  get down() { const u = (this.t / this.period) % 1; return u >= 0.45 && u < 0.70; }
+  tick(dt) {
+    // switched off (opts.stopOn signal): rise back to the top and stay there
+    if (this.stopOn && this.world.signal(this.stopOn)) {
+      this.prevY = this.y; this.y = Math.min(this.max[1] - this.h / 2, this.y + dt * 3); this.place(); this.stopped = true; return;
+    }
+    this.t += dt;
+    const u = (this.t / this.period) % 1, u0 = ((this.t - dt) / this.period) % 1;
+    this.prevY = this.y; this.y = this.bottomAt(u) + this.h / 2;
+    this.place();
+    if (u0 < 0.53 && u >= 0.53) this.game.sfx?.door?.();
+    const g = this.game, p = g.player.pos, bottom = this.y - this.h / 2;
+    // the block is coming down (or resting) on someone
+    if (this.y <= this.prevY && inFoot(p, this.min, this.max) && bottom < p.y + 0.9 && p.y < bottom + 0.2 + this.h) g.killPlayer('crushed');
+    for (const c of g.cubes) if (!c.held && inFoot(c.pos, this.min, this.max) && bottom < c.pos.y + 0.3 && this.y < this.prevY) c.respawn?.();
+  }
+}
+
+// Crumbling ceilings: opts { area: [min, max] (where chunks may fall), every: seconds between
+// falls, avoid: [[min, max], ...] boxes chunks never land in, shake: 0..1 }
+export class Crumble {
+  constructor(game, world, opts = {}) {
+    this.game = game; this.world = world;
+    this.area = opts.area; this.every = opts.every ?? 6; this.avoid = opts.avoid || [];
+    this.shakeAmt = opts.shake ?? 0.5; this.next = 2 + Math.random() * this.every; this.quake = 0;
+    this.chunks = []; this.max = opts.max ?? 10;
+    rubbleMat ||= Object.assign(new THREE.MeshLambertMaterial({ color: 0x6e6a5e }), { userData: { shared: true } });
+  }
+  // never drop onto a mechanism (plates, switches, lifts, sockets...: anything with a position) or an avoid box
+  blocked(x, z) {
+    if (this.avoid.some(([a, b]) => x > a[0] - 0.8 && x < b[0] + 0.8 && z > a[2] - 0.8 && z < b[2] + 0.8)) return true;
+    for (const e of this.world.entities) { const p = e.pos; if (e !== this && p && p.isVector3 && Math.hypot(p.x - x, p.z - z) < 2.2) return true; }
+    const sp = this.game.spawn?.pos; if (sp && Math.hypot(sp[0] - x, sp[2] - z) < 3) return true;
+    return false;
+  }
+  tick(dt) {
+    const g = this.game;
+    if (g.skipCrumble) return;          // tests that need a deterministic room
+    this.next -= dt;
+    if (this.next <= 0) {
+      this.next = this.every * (0.6 + Math.random() * 0.8);
+      this.quake = 1;
+      g.sfx?.powerDown?.();
+      if (this.chunks.length < this.max) this.drop();
+    }
+    this.quake = Math.max(0, this.quake - dt * 0.9);
+    g.shake = Math.max(g.shake || 0, this.quake * this.shakeAmt);
+    // chunks that hit the player on the way down hurt
+    const p = g.player.pos;
+    for (const c of this.chunks) {
+      if (c.settled) continue;
+      const t = c.body.translation(), v = c.body.linvel();
+      c.mesh.position.set(t.x, t.y, t.z); const q = c.body.rotation(); c.mesh.quaternion.set(q.x, q.y, q.z, q.w);
+      if (v.y < -3 && Math.hypot(t.x - p.x, t.z - p.z) < c.r + 0.5 && Math.abs(t.y - p.y) < c.r + 1) { g.damagePlayer(35); c.hit = true; }
+      if (Math.abs(v.y) < 0.05 && t.y < c.startY - 1) { c.rest = (c.rest || 0) + dt; if (c.rest > 1) c.settled = true; }
+    }
+  }
+  drop() {
+    let area = this.area;
+    if (!area) {   // default: a random roofed hall of the chamber
+      const hs = (this.world.halls || []).filter(h => (h.x1 - h.x0) * (h.z1 - h.z0) > 30); if (!hs.length) return;
+      const h = hs[Math.floor(Math.random() * hs.length)]; area = [[h.x0 + 1, h.y0, h.z0 + 1], [h.x1 - 1, h.y1, h.z1 - 1]];
+    }
+    const [a, b] = area, R = this.game.R, w = this.world;
+    for (let k = 0; k < 8; k++) {
+      const x = a[0] + Math.random() * (b[0] - a[0]), z = a[2] + Math.random() * (b[2] - a[2]);
+      if (this.blocked(x, z)) continue;
+      const r = 0.25 + Math.random() * 0.35, y = b[1] - r - 0.1;
+      const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rubbleMat); mesh.position.set(x, y, z); w.scene.add(mesh);
+      const body = w.physics.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x, y, z).setLinvel(0, -2, 0).setAngvel({ x: Math.random() * 4, y: 0, z: Math.random() * 4 }));
+      const col = w.physics.createCollider(R.ColliderDesc.ball(r * 0.85).setDensity(1.5).setFriction(0.9), body);
+      w.setMeta(col, { kind: 'static', portalable: false, type: 'metal' });
+      this.chunks.push({ mesh, body, r, startY: y });
+      // dust puff where it broke away
+      this.game.effects?.burst?.(new THREE.Vector3(x, b[1] - 0.2, z), new THREE.Vector3(0, -1, 0), 0x9a9486, 8);
+      return;
+    }
+  }
+}

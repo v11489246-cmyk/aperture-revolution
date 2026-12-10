@@ -16,9 +16,11 @@ export function buildChamber(game, world, def) {
     const [name, ...args] = op;
     if (typeof b[name] !== 'function') throw new Error(`Chamber ${def.id}: unknown op "${name}" at index ${i}`);
     const r = b[name](...args);
-    if (name === 'arrival' && !spawn) spawn = r;
+    if ((name === 'arrival' || name === 'landing') && !spawn) spawn = r;
   });
   if (!spawn) throw new Error(`Chamber ${def.id}: no spawn point`);
+  // the founders' wing falls apart round you (themes.js `crumble`), unless the chamber opts out or sets its own
+  if (game.themeDef?.crumble && def.crumble !== false && !def.ops.some(o => o[0] === 'crumble')) b.crumble(def.crumble || {});
   // KESTREL floats along with the player in every chamber unless the chamber places it or opts out
   if (!game.companion && def.companion !== false && !location.search.includes('nocompanion')) {
     const [x, y, z] = spawn.pos;

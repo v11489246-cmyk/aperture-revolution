@@ -296,17 +296,18 @@ const logicHall = {
   ],
 };
 
-// ---------------------------------------------------------------- 3-7 Breach (after the betrayal)
-// KESTREL runs the facility now. Get behind its two sentries by aperture and tip them over, cross
+// ---------------------------------------------------------------- 3-7 Breach (after the plunge)
+// You land in the founders' wing, far below the Annex, with THE DIRECTORATE clipped to your rig.
+// KESTREL runs the facility now and has followed you down with its sentries. Get behind its two sentries by aperture and tip them over, cross
 // its purge field, send an orb into the catcher to power the lift conduit, ride up to the exit
 // ledge and beat the three-second door it keeps slamming.
 const breach = {
   name: 'The Breach',
-  theme: 'finale',
+  theme: 'ruins',
   companion: false,
   ops: [
-    ['arrival', 0, 0, 4, 7],
-    ['hall', { x: [-10, 10], y: [0, 14], z: [-44, 4], gaps: { s: [{ c: 0, w: 3.2, y1: 3.4 }], n: [{ c: 0, w: 2.4, y0: 8, y1: 11 }] } }],
+    ['landing', 0, 0, 0],
+    ['hall', { x: [-10, 10], y: [0, 14], z: [-44, 4], gaps: { n: [{ c: 0, w: 2.4, y0: 8, y1: 11 }] } }],
     // part 1: sentries guarding the divider door
     ['box', [-10, 0, -18.5], [-1.2, 8, -18], 'metal'],
     ['box', [1.2, 0, -18.5], [10, 8, -18], 'metal'],
@@ -328,8 +329,7 @@ const breach = {
     ['switch', [3, 8, -36], 'kdoor', { duration: 3, yaw: PI }],
     ['door', [0, 8, -44.25], { axis: 'x', requires: ['kdoor'] }],
     ['departure', 0, 8, -44, 7],
-    // KESTREL watches from behind the glass
-    ['companion', [0, 11, -43], { follow: false, mood: 'hostile', scale: 1.6 }],
+    // an old observation window: KESTREL watches through the camera behind it
     ['decor', 'observationWindow', [0, 9.4, -43.9], 0, { args: [6, 3] }],
     ['light', [0, 12, -6], 0xff8a7a, 30, 24], ['light', [0, 12, -26], 0xff7a6a, 30, 22], ['light', [0, 12, -38], 0x9affb0, 24, 18],
     ['lamp', 0, 14, -6, 2.4, 0.6], ['lamp', 0, 14, -26, 2.4, 0.6], ['lamp', 0, 14, -38, 2.4, 0.6],
@@ -337,7 +337,7 @@ const breach = {
     ['decor', 'brokenPanel', [9.9, 4, -8], -PI / 2],
     ['decor', 'hangingWires', [-4, 14, -24], 0],
     ['decor', 'securityCamera', [9.6, 10, -19], -PI * 0.75],
-    ['say', [-10, 0, -4], [10, 6, 4], 'c37_start'],
+    ['when', 'landedSig', { say: 'c37_start' }],
     ['when', 's1', { companionMood: 'furious' }],
     ['on', [-10, 0, -30], [10, 8, -19], { say: 'c37_door', checkpoint: { pos: [0, 0, -22], yaw: 0 } }],
     ['on', [-10, 8, -44], [10, 12, -30], { checkpoint: { pos: [0, 8, -32], yaw: 0 } }],

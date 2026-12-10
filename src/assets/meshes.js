@@ -6,8 +6,9 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import cubeB64 from 'virtual:mesh/cube';
 import sentryB64 from 'virtual:mesh/sentry';
 import coreB64 from 'virtual:mesh/core';
+import directorateB64 from 'virtual:mesh/directorate';
 
-const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64 };
+const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64, directorate: directorateB64 };
 const cache = {};
 export function meshGeometry(name) {
   if (cache[name]) return cache[name];

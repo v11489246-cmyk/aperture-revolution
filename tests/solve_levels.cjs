@@ -213,7 +213,7 @@ const only = process.argv[2];
   });
 
   await run('3-7', async () => {
-    const g = window.__game; await T.load('3-7'); T.reset();
+    const g = window.__game; await T.load('@The Breach'); T.reset();
     const out = {};
     out.blue = T.fire(0, [-7, 1.6, 0], [-7, 1.5, 3.95]);
     out.red = T.fire(1, [-7, 1.6, 0], [-6.5, 4.5, -18.05]);
@@ -244,7 +244,7 @@ const only = process.argv[2];
 
   // ---------------------------------------------------------------- 3-8 and chapter 4 (chapter_lockdown.js)
   await run('3-8', async () => {
-    const g = window.__game; await T.load('3-8'); T.reset();
+    const g = window.__game; await T.load('@Archive Vault'); T.reset();
     const out = {};
     out.wrenCaged = !!g.wren && !g.wren.follow;
     out.blue = T.fire(0, [-7, 1.6, 0], [-7, 1.5, 3.95]);
@@ -262,7 +262,7 @@ const only = process.argv[2];
   });
 
   await run('4-1', async () => {
-    const g = window.__game; await T.load('4-1'); T.reset();
+    const g = window.__game; await T.load('@Lockdown'); T.reset();
     const out = { hostile: g.companion?.baseMood, wren: !!g.wren };
     const c = g.cubes.find(k => k.type !== 'sentry');
     T.walkTo([6, 0, 1.3], 300, 0.3); out.held = T.pickup(c);
@@ -282,7 +282,7 @@ const only = process.argv[2];
   });
 
   await run('4-2', async () => {
-    const g = window.__game; await T.load('4-2'); T.reset();
+    const g = window.__game; await T.load('@Coolant'); T.reset();
     const out = {};
     out.b1 = T.fire(0, [-4, 1.6, 1], [-9.95, 1.5, 1]);
     out.r1 = T.fire(1, [-8, 1.6, 2], [9.95, 7, 2]);
@@ -304,7 +304,7 @@ const only = process.argv[2];
   });
 
   await run('4-3', async () => {
-    const g = window.__game; await T.load('4-3'); T.reset();
+    const g = window.__game; await T.load('@Orbital'); T.reset();
     const out = {};
     T.walkTo([0, 0, -6], 300, 0.3);
     out.b = T.fire(0, [0, 1.6, -6], [-9.95, 2, -12]);
@@ -321,7 +321,7 @@ const only = process.argv[2];
   });
 
   await run('4-4', async () => {
-    const g = window.__game; await T.load('4-4'); T.reset();
+    const g = window.__game; await T.load('@Twin Plates'); T.reset();
     const out = {};
     const [a, b] = g.cubes;
     T.walkTo([-6, 0, -0.8], 300, 0.3); out.heldA = T.pickup(a);
@@ -342,7 +342,7 @@ const only = process.argv[2];
   });
 
   await run('4-5', async () => {
-    const g = window.__game; await T.load('4-5'); T.reset();
+    const g = window.__game; await T.load('@Firewall'); T.reset();
     const out = {};
     T.walkTo([0, 0, -2], 300, 0.3);
     out.blue = T.fire(0, [0, 1.6, -2], [-9.95, 1.5, -6]);
@@ -359,7 +359,7 @@ const only = process.argv[2];
   });
 
   await run('4-6', async () => {
-    const g = window.__game; await T.load('4-6'); T.reset();
+    const g = window.__game; await T.load('@Countdown'); T.reset();
     const out = {};
     T.walkTo([-4, 0, -3.8], 300, 0.2); T.lookAt([-4, 1.1, -5]); T.use(); T.run(2);
     out.go = T.sig('go');
@@ -376,7 +376,7 @@ const only = process.argv[2];
   });
 
   await run('4-7', async () => {
-    const g = window.__game; await T.load('4-7'); T.reset();
+    const g = window.__game; await T.load('@Gauntlet'); T.reset();
     const out = {};
     const r = g.cubes.find(k => k.type === 'redirect');
     out.turns = T.aimCube(r, [3, 0, -4], 'r1'); out.r1 = T.sig('r1');
@@ -395,7 +395,7 @@ const only = process.argv[2];
 
   // Final boss: all four phases by portal puzzles, the defeat, the ending, credits, post-credits.
   await run('4-8', async () => {
-    const g = window.__game; await T.load('4-8'); T.reset();
+    const g = window.__game; await T.load('@The Core Chamber'); T.reset();
     const out = {}, b = g.boss;
     b.passive = true;                                                   // attacks are checked separately below
     T.walkTo([0, 0, -4], 400, 0.3);
@@ -467,7 +467,7 @@ const only = process.argv[2];
   // Boss attack mechanics (in live play state): telegraph -> bolt -> damage; stun blocks attacks;
   // dying resumes at the phase checkpoint with overloaded struts kept.
   await run('4-8-attacks', async () => {
-    const g = window.__game; await T.load('4-8'); T.reset();
+    const g = window.__game; await T.load('@The Core Chamber'); T.reset();
     const out = {}, b = g.boss;
     T.walkTo([0, 0, -4], 400, 0.3);
     // live play with damage recorded by source instead of applied (so the scripted player survives)

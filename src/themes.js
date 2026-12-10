@@ -25,6 +25,12 @@ export const THEMES = {
     label: 'Experimental Annex', fog: [0x121a26, 18, 64], sky: 0xe4f1ff, ground: 0x34465f, hemi: 2.0,
     key: 0xcfe6ff, keyI: 1.1, lamp: 0xbfe2ff, particles: 'motes', flicker: 0, music: 'tense',
   },
+  // the founders' wing, decades older than the Annex, far below it: cream paint, rust, terrazzo,
+  // failing lights; it shudders and sheds ceiling (traps.js Crumble runs in every ruins chamber)
+  ruins: {
+    label: "Founders' Wing", fog: [0x231d14, 10, 42], sky: 0xf0dcb4, ground: 0x5a4c38, hemi: 1.5,
+    key: 0xffcf8a, keyI: 0.85, lamp: 0xffc982, particles: 'dust', flicker: 0.4, music: 'nostalgic', crumble: true,
+  },
   finale: {
     label: 'Directorate Core', fog: [0x120a0a, 12, 48], sky: 0xffd0c8, ground: 0x3a1a1a, hemi: 1.5,
     key: 0xff7a6a, keyI: 0.9, lamp: 0xff9080, particles: 'embers', flicker: 0.25, music: 'finale',

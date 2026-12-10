@@ -58,6 +58,8 @@ for (const ch of CHAPTERS) {
   });
 }
 CHAMBERS.forEach((c, i) => { c.number = i + 1; c.total = CHAMBERS.length; c.code = c.id; });
+// after the 3-6 core swap THE DIRECTORATE rides on your rig (a little screen clipped to its side)
+{ const swap = CHAMBERS.findIndex(c => c.name === 'Directorate Core'); CHAMBERS.forEach((c, i) => { if (i > swap && c.rigCore === undefined) c.rigCore = true; }); }
 
 export const SECRET_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'secret').map(o => o[1]));
 export const LOG_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'log').map(o => o[1]));

@@ -11,6 +11,7 @@ async function open(url = 'http://localhost:4173/') {
   await page.evaluate(() => {
     const g = window.__game;
     const V = (a) => new (g.player.pos.constructor)(a[0], a[1], a[2]);
+    g.skipCrumble = true;    // falling ceiling chunks are random; tests/ruins.cjs covers them
     g.skipLiftRide = true;   // tests teleport through lifts; tests/elevator.cjs drives the real ride
     window.T = {
       async load(i, cp) { document.querySelector('#title').classList.add('hidden'); await g.loadChamber(i, cp); g.state = 'scripted'; document.querySelector('#card').classList.remove('on'); g.dialogue.clear(); },

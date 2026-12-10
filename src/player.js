@@ -297,6 +297,7 @@ export class Player {
     camera.position.copy(base);
     this.cameraQuatRaw(this.camQuat);
     camera.quaternion.copy(this.camQuat);
+    if (this.camRoll) camera.rotateZ(this.camRoll);   // falling-lift cutscene
     camera.updateMatrixWorld(true);
     // third-person body visible only to portal cameras (layer 1)
     const hh = this.halfHeight;

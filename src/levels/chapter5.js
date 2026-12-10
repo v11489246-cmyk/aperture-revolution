@@ -83,7 +83,7 @@ export default {
       id: '5-3', name: 'Directorate Core', theme: 'finale',
       ops: [
         ['arrival', 0, 0, 4, 7],
-        ['hall', { x: [-14, 14], y: [0, 14], z: [-30, 4], gaps: { s: [{ c: 0, w: 3.2, y1: 3.4 }] } }],
+        ['hall', { x: [-14, 14], y: [0, 14], z: [-30, 4], gaps: { s: [{ c: 0, w: 3.2, y1: 3.4 }], e: [{ c: -20, w: 2.4, y0: 0, y1: 3 }], n: [{ c: 0, w: 2.4, y0: 0, y1: 3 }] } }],
         // central shield: glass box with a door facing south
         ['box', [-3.5, 0, -19.5], [3.5, 5, -19.2], 'glass'],
         ['box', [-3.5, 0, -12.8], [-1.2, 5, -12.5], 'glass'],
@@ -91,9 +91,12 @@ export default {
         ['box', [-1.2, 3, -12.8], [1.2, 5, -12.5], 'glass'],
         ['box', [-3.8, 0, -19.5], [-3.5, 5, -12.5], 'glass'],
         ['box', [3.5, 0, -19.5], [3.8, 5, -12.5], 'glass'],
-        ['box', [-3.8, 5, -19.5], [3.8, 5.3, -12.5], 'dark'],
+        ['box', [-3.8, 5, -19.5], [3.8, 5.3, -12.5], 'glass'],                // glass roof: the Directorate's arm hangs above
         ['door', [0, 0, -12.65], { axis: 'x', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
-        ['decor', 'directorate', [0, 0, -17], 0],
+        // THE DIRECTORATE: a jointed arm from the ceiling with a blue-eyed core where its head would be,
+        // right above the transfer cradle in the floor of the shield
+        ['directorateArm', [-4.343, 14, -16.143]],
+        ['cradle', [0, 0, -16], { signal: 'override', then: { say: 'betrayal', event: 'swapped' } }],
         // pylon 1: laser
         ['laser', [13.65, 0.4, -4], [-1, 0, 0]],
         ['receiver', [-8, 0.5, -29.8], [0, 0, 1], 'pyl1'],
@@ -118,9 +121,33 @@ export default {
         ['box', [-14, 0, -8], [-13.9, 4, -2], 'white'],
         ['box', [8, 0, 3.9], [12, 4, 4], 'white'],
         // the relay console inside the shield
-        ['decor', 'controlPanel', [0, 0, -14], PI],
-        // plugging KESTREL into the relay: the betrayal, then the floor drops you into the breach (next level)
-        ['on', [-3.4, 0, -19], [3.4, 4, -13], { say: 'betrayal', companionMood: 'hostile', event: 'betrayal', then: { complete: true } }],
+        ['decor', 'controlPanel', [2.6, 0, -14], PI],
+        // ---- the maintenance room through the east door, rigged with traps: three crushers over the only
+        // walkway (acid either side), then a sentry guarding the override button. A wall hides a passage
+        // along the north side so you can come at the sentry from behind.
+        ['door', [14.25, 0, -20], { axis: 'z', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
+        ['hall', { x: [14.5, 36], y: [0, 7], z: [-26, -14], floor: null, w: null }],
+        ['box', [14, -0.5, -22], [24, 0, -18], 'floor'],                      // walkway
+        ['box', [24, -0.5, -26.5], [36.5, 0, -13.5], 'floor'],                 // far floor
+        ['pit', [14.5, 24], [-26, -22], -3], ['pit', [14.5, 24], [-18, -14], -3],
+        ['box', [14.5, -3, -22.1], [24, 0, -22], 'metal'], ['box', [14.5, -3, -18], [24, 0, -17.9], 'metal'],
+        ['crusher', [16, 0, -22], [17.6, 4.2, -18], { period: 3, phase: 0, stopOn: 'override' }],
+        ['crusher', [19.2, 0, -22], [20.8, 4.2, -18], { period: 3, phase: 0.33, stopOn: 'override' }],
+        ['crusher', [22.4, 0, -22], [24, 4.2, -18], { period: 3, phase: 0.66, stopOn: 'override' }],
+        ['box', [24.6, 0, -22.6], [25.1, 7, -16.5], 'metal'],                   // cover wall at the walkway's end
+        ['box', [25.1, 0, -23.2], [31.5, 7, -22.7], 'metal'],                   // hides the north passage
+        ['sentry', [32.4, 0.5, -19.6], { yaw: -PI / 2 }],                       // faces the walkway (west)
+        ['switch', [35, 0, -19.6], 'override', { yaw: -PI / 2 }],
+        ['light', [20, 6, -20], 0xffb060, 14, 14], ['light', [31, 6, -20], 0xff6050, 14, 14],
+        ['lamp', 20, 7, -20, 2, 0.5], ['lamp', 31, 7, -24.5, 2, 0.5],
+        ['decor', 'hangingWires', [28, 7, -16], 0],
+        ['decor', 'debris', [34, 0, -15], 0, { args: [5] }],
+        ['say', [14.5, 0, -22], [17, 4, -18], 'c53_traps'],
+        ['when', 'override', { toast: 'TRANSFER CRADLE UNLOCKED', say: 'c53_override' }],
+        ['when', 'cradleReady', { say: 'c53_cradle' }],
+        // ---- after the swap the north lift opens. Step in: KESTREL has other plans for it.
+        ['door', [0, 0, -30.25], { axis: 'x', requires: ['swapDone'] }],
+        ['departure', 0, 0, -30, 7, { exit: { plunge: true, requires: 'swapDone' } }],
         // dressing
         ['decor', 'pipeBundle', [0, 12, -29.6], 0, { args: [28] }],
         ['decor', 'cableRun', [-7, 12.5, -12], PI / 2, { args: [16, 1.5] }],

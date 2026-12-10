@@ -88,6 +88,8 @@ const only = process.argv[2];
     const held = T.pickup(cube);
     T.walkTo([-6, 0, 1], 900, 0.3);
     const back = T.p();
+    // cores move in the per-frame update (render); step it with the physics like a running game would
+    const TT = (n) => { for (let i = 0; i < n; i++) { T.run(1); for (const c of [g.companion, g.wren, g.directorate]) c?.update(1 / 60, g.camera.position); } };
     T.walkTo([3, 0, -1.5], 400, 0.3);
     // turn the carried cube until its lens faces away from us (east), then set it in the beam
     for (let k = 0; k < 8 && Math.abs(Math.sin(g.heldRot)) + Math.abs(1 - Math.cos(g.heldRot)) > 0.01; k++) g.rotateHeld(1);
@@ -240,8 +242,61 @@ const only = process.argv[2];
     const pyl1 = T.sig('pyl1'), cubeAt = T.cpos(cube), cr = cube.body.rotation(), cubeYaw = +(2 * Math.atan2(cr.y, cr.w)).toFixed(2), heldRotAtDrop = g.heldRot;
     T.run(120);
     T.walkTo([-3, 0, -1.5], 400, 0.3); T.walkTo([0, 0, -2.5], 400, 0.3);
-    T.walkTo([0, 0, -10], 600, 0.3); T.walkTo([0, 0, -15.5], 400, 0.3); T.run(10);
-    return { p3, onLedge, grabbed, sentryOff, heldCell, down, stillHeld, pyl3, p2, pyl2, heldCube, pyl1, tries: window.__tries, cubeAt, cubeYaw, health: g.player.health, end: T.p(), finalSig: ["pyl1", "pyl2", "pyl3"].map(T.sig), cubeEnd: T.cpos(cube), betrayal: window.__betrayal, passed: window.__betrayal };
+    T.walkTo([0, 0, -10], 600, 0.3); T.run(10);
+    const shield = T.door ? null : g.world.entities.find(e => e.requires && e.requires.includes?.('pyl1') && e.pos?.z < -12)?.open;
+    // ---- the trap room: east door, three crushers over the walkway, a sentry guarding the override
+    T.walkTo([8, 0, -10], 600, 0.3); T.walkTo([10, 0, -20], 600, 0.3); T.walkTo([15.0, 0, -20], 300, 0.2);
+    g.state = 'playing';   // deaths count from here: crushers and the sentry are real
+    const crushers = g.world.entities.filter(e => e.bottomAt), safe = [18.4, 21.6, 24.3];
+    const crossLog = [];
+    for (let i = 0; i < 3; i++) {
+      const c = crushers[i];
+      // wait for the block to be rising past head height, then walk under it to the next gap
+      for (let k = 0; k < 400; k++) { const u = (c.t / c.period) % 1; if (u > 0.9 && u < 0.95) break; T.run(1); }
+      T.walkTo([safe[i], 0, -20], 200, 0.2, ['ShiftLeft']);
+      crossLog.push([T.p(), g.state]);
+    }
+    const crossed = g.player.pos.x > 24 && g.state !== 'dead';
+    // round the cover wall to the hidden north passage, along it, and up behind the sentry
+    T.walkTo([24.3, 0, -24.4], 200, 0.2); T.walkTo([32.2, 0, -24.6], 400, 0.2); T.walkTo([34.2, 0, -23], 200, 0.2); T.walkTo([34.2, 0, -20.6], 200, 0.2);
+    const hp2 = g.player.health;
+    const sentry2 = g.cubes.filter(c => c.knock).find(c => c.pos.x > 30);
+    const pick2 = T.pickup(sentry2); T.run(10); g.dropHeld(); T.run(90);
+    const sentry2Off = sentry2.disabled;
+    T.walkTo([34.0, 0, -19.6], 200, 0.15); T.lookAt([35, 1.1, -19.6]); g.use(); T.run(5);
+    const override = T.sig('override');
+    T.run(120);
+    const ready = T.sig('cradleReady'), aliveAfterTraps = g.state === 'playing'; g.state = 'scripted';
+    // ---- back to the cradle with KESTREL: it has come down off its rail; grab it and carry it in
+    T.walkTo([34.2, 0, -23], 200, 0.3); T.walkTo([32.2, 0, -24.6], 300, 0.3); T.walkTo([24.3, 0, -24.4], 400, 0.3); T.walkTo([24.3, 0, -20], 200, 0.2);
+    T.walkTo([15, 0, -20], 400, 0.3); T.walkTo([11, 0, -20], 300, 0.3); T.walkTo([8, 0, -10], 400, 0.3);
+    const back = T.p();
+    // cores move in the per-frame update (render); step it with the physics like a running game would
+    const TT = (n) => { for (let i = 0; i < n; i++) { T.run(1); for (const c of [g.companion, g.wren, g.directorate]) c?.update(1 / 60, g.camera.position); } };
+    TT(180);
+    const kc = g.companion; let grabbed2 = false;
+    for (let tries = 0; tries < 6 && !kc.held; tries++) {
+      for (let j = 0; j < 30; j++) { const q = kc.pos; T.lookAt([q.x, q.y, q.z]); TT(1); }
+      const d = g.player.eye().distanceTo(kc.pos);
+      if (d > 3) T.walkTo([kc.pos.x, 0, kc.pos.z], 120, 2.0);
+      const q = kc.pos; T.lookAt([q.x, q.y, q.z]); g.state = "playing"; g.use(); g.state = "scripted"; grabbed2 = kc.held;
+    }
+    const kInfo = { pos: kc.pos.toArray().map(v => +v.toFixed(1)), pl: T.p(), follow: kc.follow, rails: kc.rails.length, held: kc.held };
+    T.walkTo([0, 0, -10], 400, 0.3); T.walkTo([0, 0, -13.9], 400, 0.15); g.player.yaw = 0; g.player.pitch = -0.2; TT(60);
+    const seated = T.sig('kestrelSeated');
+    // the swap: the Directorate's core ends up on the rig, KESTREL in the arm
+    TT(500);
+    const swap = { done: T.sig('swapDone'), rig: g.rigCoreOn, dir: !!g.directorate, kMount: !!kc.mount, kScale: +kc.root.scale.x.toFixed(1), mood: kc.baseMood };
+    // ---- the north lift: KESTREL drives it down the shaft and it breaks
+    g.skipLiftRide = false;
+    T.walkTo([0, 0, -11], 300, 0.3); T.walkTo([5.5, 0, -11], 300, 0.3); T.walkTo([5.5, 0, -25], 400, 0.3); T.walkTo([0, 0, -25], 300, 0.3);
+    T.walkTo([0, 0, -31.5], 400, 0.3); T.walkTo([0, 0, -35.9], 300, 0.5); T.run(5);
+    const ex = g.world.entities.find(e => e.plunge);
+    const phases = []; let fell = null;
+    for (let j = 0; j < 3000 && !window.__ended; j++) { TT(1); if (j % 60 === 0) phases.push(ex.phase); if (ex.broken && fell === null) fell = +g.player.camLift.toFixed(1); }
+    g.skipLiftRide = true;
+    return { p3, pyl1, pyl2, pyl3, health: g.player.health, crossLog, crossed, hp2, pick2, sentry2Off, override, ready, aliveAfterTraps, back, grabbed2, kInfo, seated, swap, phases: [...new Set(phases)], fell, ended: window.__ended,
+      passed: pyl1 && pyl2 && pyl3 && crossed && aliveAfterTraps && sentry2Off && override && seated && swap.done && swap.rig && swap.kMount && ex.broken && window.__ended };
   });
 
   console.log('errors:', errs.join('\n'));

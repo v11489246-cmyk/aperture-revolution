@@ -18,7 +18,7 @@ import { LINES, SPEAKERS, LOG_TEXT } from './story.js';
 import { makeDeviceModel, LaserEmitter } from './props.js';
 import { Input, ACTIONS, bindings, setBinding, resetBindings, labelFor } from './input.js';
 import { WeaponAnimator, makeMuzzleFlash } from './weapon.js';
-import { EyeDisplay } from './companion.js';
+import { EyeDisplay, EYE_PALETTES } from './companion.js';
 
 const STEP = 1 / 60;
 const $ = (s) => document.querySelector(s);
@@ -395,6 +395,20 @@ class Game {
     });
     this.weapon = new WeaponAnimator();
     this.sway = new THREE.Vector2();
+    // THE DIRECTORATE after the 3-6 swap: a little blue-eyed screen clipped to the side of the rig
+    this.rigCore = makeRigCore(); this.rigCore.visible = false; this.device.add(this.rigCore);
+  }
+  setRigCore(on) { this.rigCoreOn = !!on; }
+  updateRigCore(dt) {
+    const rc = this.rigCore; rc.visible = !!this.rigCoreOn && this.player.hasGun;
+    if (!rc.visible) return;
+    const sp = this.dialogue.current && SPEAKERS[this.dialogue.current.who];
+    const talking = sp?.core === 'directorate' && this.dialogue.speaking;
+    const s = rc.userData.eye.state; rc.userData.t = (rc.userData.t || 0) + dt;
+    const t = rc.userData.t; s.lx = Math.sin(t * 0.7) * 0.5; s.ly = -0.2 + Math.sin(t * 0.43) * 0.3;
+    s.open = (t % 4.3) < 0.12 ? 0.1 : 0.85;
+    s.bright = talking ? 1 + 0.4 * Math.abs(Math.sin(t * 17)) : 0.9;
+    rc.userData.eye.update(dt);
   }
 
   // ------------------------------------------------------------ input
@@ -616,8 +630,9 @@ class Game {
   // ------------------------------------------------------------ chambers
   // level lookup: 'L2-1' = original chamber id (legacyId), '1-5' = chapter-level id
   // the on-screen core a speaker belongs to: WREN for 'wren', KESTREL (the companion) for the others
-  coreFor(sp) { if (!sp?.core) return null; return sp.core === 'wren' ? this.wren : this.companion; }
-  levelIndex(id) { return CHAMBERS.findIndex(c => (id[0] === 'L' ? c.legacyId === id.slice(1) : c.id === id)); }
+  coreFor(sp) { if (!sp?.core) return null; return sp.core === 'wren' ? this.wren : sp.core === 'directorate' ? this.directorate : this.companion; }
+  // 'chapter-slot' id, 'L<legacyId>', or '@Level Name'
+  levelIndex(id) { return CHAMBERS.findIndex(c => (id[0] === '@' ? c.name === id.slice(1) : id[0] === 'L' ? c.legacyId === id.slice(1) : c.id === id)); }
   async loadChamber(index, checkpoint = null) {
     if (typeof index === 'string') index = this.levelIndex(index);
     this.state = 'transition';
@@ -627,7 +642,7 @@ class Game {
     if (this.held) this.held = null;
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
     this.lockInput = false; this.player.camLift = 0;
-    this.cubes = []; this.receivers = []; this.companion = null; this.wren = null; this.boss = null; this.pells = []; this.regenScale = 1;
+    this.cubes = []; this.receivers = []; this.companion = null; this.wren = null; this.directorate = null; this.boss = null; this.pells = []; this.regenScale = 1;
     const def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);
     // per-area surface materials (cached per theme, shared by every chamber in that area)
@@ -661,6 +676,7 @@ class Game {
     this.checkpoint = checkpoint || res.spawn;
     this.player.attach(world, this.checkpoint);
     this.player.hasGun = res.gun;
+    this.setRigCore(def.rigCore);
     // muzzle flash light (medium/high only: an extra per-pixel light is too much for the low preset)
     this.muzzleLight = null;
     if (quality().maxLights > 2) { this.muzzleLight = new THREE.PointLight(0xffffff, 0, 7, 1.8); world.scene.add(this.muzzleLight); }
@@ -1036,6 +1052,12 @@ class Game {
     this.player.updateCamera(this.camera, Math.min(1, alpha));
     // visual-only recoil kick on the camera: applied after the aim is read, never written back to the player
     if (this.weapon?.camKick) { this.camera.rotateX(this.weapon.camKick); this.camera.updateMatrixWorld(true); }
+    // the old facility shuddering (traps.js Crumble sets game.shake each step)
+    if (this.shake > 0.002 && settings.screenShake !== false) {
+      this.camera.rotateX((Math.random() - 0.5) * 0.03 * this.shake); this.camera.rotateZ((Math.random() - 0.5) * 0.03 * this.shake);
+      this.camera.updateMatrixWorld(true);
+    }
+    this.shake = 0;
     setListener(this.camera.position, _v.set(0, 0, -1).applyQuaternion(this.camera.quaternion), new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion));
     this.portals.update(dt);
     this.effects.update(dt);
@@ -1044,7 +1066,7 @@ class Game {
     if (this.world.animated?.length) animateModels(this.world.animated, dt, this.time, this.camera.position);
     // KESTREL: motion, eye and moods; its eye brightens while it talks
     const speaker = this.dialogue.current && SPEAKERS[this.dialogue.current.who];
-    for (const core of [this.companion, this.wren]) {
+    for (const core of [this.companion, this.wren, this.directorate]) {
       if (!core) continue;
       const talking = this.coreFor(speaker) === core;
       core.parts.eye.state.glitch = Math.max(MOODS_GLITCH(core), talking && this.dialogue.speaking && Math.random() < 0.15 ? 0.15 : 0);
@@ -1068,6 +1090,7 @@ class Game {
     this.updatePrompt();
     // viewmodel
     this.device.visible = this.player.hasGun;
+    this.updateRigCore(dt);
     this.sway.multiplyScalar(Math.exp(-dt * 10));
     const pl = this.player, hv = pl.vel ? Math.hypot(pl.vel.x, pl.vel.z) : 0;
     const pose = this.weaponPose = this.weapon.update(dt, { speed: Math.min(1, hv / 6), bob: pl.bob, held: !!this.held, sway: this.sway });
@@ -1238,6 +1261,25 @@ function makeFieldMaterial() {
   const tick = () => { m.uniforms.time.value = performance.now() / 1000; requestAnimationFrame(tick); };
   tick();
   return m;
+}
+
+// The Directorate's clip-on screen: a small housing with a 16x16 blue LED eye and a clamp.
+function makeRigCore() {
+  const g = new THREE.Group();
+  const eye = new EyeDisplay(EYE_PALETTES.blue);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.03, 18), new THREE.MeshStandardMaterial({ color: 0xd8dde4, roughness: 0.5 }));
+  body.rotation.x = Math.PI / 2;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.005, 6, 20), new THREE.MeshBasicMaterial({ color: 0x5aaaff }));
+  rim.position.z = 0.016;
+  const screen = new THREE.Mesh(new THREE.CircleGeometry(0.032, 20), new THREE.MeshBasicMaterial({ map: eye.tex }));
+  screen.position.z = 0.0155;
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.02), new THREE.MeshStandardMaterial({ color: 0x2c3034, roughness: 0.7 }));
+  clamp.position.set(0.035, -0.03, -0.005);
+  g.add(body, rim, screen, clamp);
+  // on the left of the rig, near the back, turned to face the player
+  g.position.set(-0.075, 0.06, -0.12); g.rotation.set(-0.25, -0.75, 0); g.scale.setScalar(0.8);
+  g.userData.eye = eye;
+  return g;
 }
 
 const game = new Game();

@@ -10,7 +10,9 @@ import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch
 import { model, collectAnimated } from '../assets/models.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
-import { Elevator, ArrivalLift } from '../elevator.js';
+import { Elevator, ArrivalLift, makeCar } from '../elevator.js';
+import { Crusher, Crumble } from '../traps.js';
+import { DirectorateArm, CoreCradle } from '../directorate.js';
 
 export const T = 0.5; // wall thickness
 
@@ -136,6 +138,14 @@ export class Builder {
   arrivalLift(pos, opts) { return this.world.addEntity(new ArrivalLift(this.game, this.world, pos, opts)); }
   dropper(pos) { const m = model('dropper'); m.position.set(...pos); this.world.scene.add(m); return this.world.addEntity(new Dropper(this.game, this.world, pos, { visual: false })); }
 
+  // hydraulic crusher: footprint/travel box, { period, phase, height }
+  crusher(min, max, opts) { return this.world.addEntity(new Crusher(this.game, this.world, min, max, opts)); }
+  // the old facility falling apart: { area: [min, max], every, avoid: [[min, max]...], shake }
+  crumble(opts) { return this.world.addEntity(new Crumble(this.game, this.world, opts)); }
+  // THE DIRECTORATE's ceiling arm (mount = ceiling point) and the transfer cradle under it
+  directorateArm(mount, opts) { return (this.dirArm = this.world.addEntity(new DirectorateArm(this.game, this.world, mount, opts))); }
+  cradle(pos, opts = {}) { return this.world.addEntity(new CoreCradle(this.game, this.world, pos, { arm: this.dirArm, ...opts })); }
+
   // ---- triggers (data actions, see actions.js)
   on(min, max, action, opts) { return this.world.addEntity(new Trigger(this.game, min, max, g => runAction(g, action), opts)); }
   // run an action once, the first time `signal` turns on
@@ -209,14 +219,26 @@ export class Builder {
     this.decor('ventGrille', [x - 1.58, y + 2.4, zDoor + T + length / 2], Math.PI / 2);
     return { pos: [x, y, zDoor + T + length - 1.4], yaw: 0 };
   }
+  // Landing after the 3-6 lift plunge: you drop in from 10 m above onto a rubble heap beside the
+  // wreck of the lift car. Returns the spawn (high above the heap).
+  landing(x, y, z, yaw = 0) {
+    const car = makeCar(); car.position.set(x + 2.6, y + 0.9, z + 1.2); car.rotation.set(0.5, 1.2, -0.35); car.scale.set(1, 0.6, 1);
+    this.world.scene.add(car);
+    this.decor('debris', [x, y, z], 0, { args: [9] });
+    this.decor('debris', [x + 2, y, z + 1.5], 1, { args: [6] });
+    this.decor('hangingWires', [x + 1, y + 9, z], 0);
+    this.light([x, y + 6, z], 0xffc982, 12, 12);
+    this.on([x - 3, y - 1, z - 3], [x + 3, y + 3, z + 3], { signal: 'landedSig' });
+    return { pos: [x, y + 10, z], yaw, landing: true };
+  }
   // Exit corridor north of a wall at zWall (slab zWall-T..zWall), with the lift at its end.
   // Every exit corridor has an emancipation grid across its mouth (portals close, carried cubes dissolve).
-  departure(x, y, zWall, length = 8, { field = true } = {}) {
+  departure(x, y, zWall, length = 8, { field = true, exit } = {}) {
     const z1 = zWall - T, z0 = z1 - length;
     this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [z0, z1], s: null });
     this.lamp(x, y + 3.4, (z0 + z1) / 2, 1.8, 0.5);
     if (field) this.field([x - 1.6, y, z1 - 2.1], [x + 1.6, y + 3.4, z1 - 1.9]);
     this.decor('pipeBundle', [x + 1.45, y + 2.9, (z0 + z1) / 2], Math.PI / 2, { args: [length] });
-    this.exit([x, y, z0 + 1.6]);
+    this.exit([x, y, z0 + 1.6], exit);
   }
 }

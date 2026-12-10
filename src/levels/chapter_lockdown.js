@@ -13,7 +13,7 @@ const HUNT = { companionMood: 'hostile', companionOpts: { dist: 4.5, lift: 2.4 }
 // (aperture up to it from the south wall).
 const vault = {
   name: 'Archive Vault',
-  theme: 'finale',
+  theme: 'ruins',
   companion: false,
   ops: [
     ['arrival', 0, 0, 4, 7],

@@ -128,6 +128,10 @@ export class Elevator {
     this.car = makeCar(); this.car.position.copy(this.pos); this.car.rotation.y = this.yaw;
     // the shaft starts at the corridor ceiling: below it the room shows round the car
     this.shaft = makeShaft(opts.shaftFrom ?? 3.3, 18); this.shaft.position.copy(this.pos); this.shaft.rotation.y = this.yaw;
+    // plunge (3-6): KESTREL drives the car down the shaft and it breaks; a deep shaft below for the fall
+    this.plunge = !!opts.plunge;
+    if (this.plunge) { const deep = makeShaft(-120, 0); deep.position.copy(this.pos); deep.rotation.y = this.yaw; world.scene.add(deep); this.deep = deep; }
+    this.requires = opts.requires || null;
     world.scene.add(this.car, this.shaft);
     const Rr = game.R;
     const col = world.physics.createCollider(Rr.ColliderDesc.cylinder(0.07, R + 0.05).setTranslation(this.pos.x, this.pos.y + 0.07, this.pos.z), world.fixedBody);
@@ -147,9 +151,9 @@ export class Elevator {
     const g = this.game, p = g.player.pos;
     const d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z), dy = Math.abs(p.y - this.pos.y - 1);
     if (this.phase === 'idle') {
-      const want = d < 4.5 && dy < 2 ? 1 : 0;
+      const want = d < 4.5 && dy < 2 && (!this.requires || this.world.signal(this.requires)) ? 1 : 0;
       this.door += Math.sign(want - this.door) * Math.min(Math.abs(want - this.door), dt * 1.6);
-      if (d < 0.8 && dy < 1.2) {
+      if (d < 0.8 && dy < 1.2 && this.door > 0.6) {
         this.used = true;
         if (g.skipLiftRide) { g.completeChamber(); this.phase = 'gone'; return; }
         this.phase = 'closing'; this.t = 0; g.lockInput = true; g.sfx?.liftDoor?.();
@@ -157,7 +161,7 @@ export class Elevator {
     } else if (this.phase === 'closing') {
       this.t += dt; this.door = Math.max(0, 1 - this.t / 0.8);
       this.hold();
-      if (this.t > 1.0) { this.phase = 'riding'; this.t = 0; g.sfx?.elevator?.(); }
+      if (this.t > 1.0) { this.phase = this.plunge ? 'plunge' : 'riding'; this.t = 0; g.sfx?.elevator?.(); }
     } else if (this.phase === 'riding') {
       this.t += dt; this.hold();
       const k = Math.min(1, this.t / this.ride);
@@ -166,7 +170,42 @@ export class Elevator {
       if (this.light) this.light.position.y = this.pos.y + 2.6 + y;
       if (this.t > this.ride + 0.15) { this.phase = 'gone'; g.completeChamber(); }
     }
+    else if (this.phase === 'plunge') this.plungeTick(dt);
     this.car.userData.setDoor(this.door);
+  }
+  // KESTREL's push: a short rise, a jolt, then the car drops, breaks apart and you fall with it
+  plungeTick(dt) {
+    const g = this.game, pl = g.player, t0 = this.t; this.t += dt; const t = this.t;
+    const crossed = (s) => t0 < s && t >= s;
+    this.hold();
+    let y = 0;
+    if (t < 0.6) y = 0.4 * ease(t / 0.6);
+    else if (t < 2.4) { y = 0.4 + (Math.random() - 0.5) * 0.04; }
+    else if (!this.broken) { const u = t - 2.4; y = 0.4 - 4.9 * u * u; }
+    else y = this.brokeY;   // after the break the camera stays put and the shaft streams past (below)
+    if (crossed(0.6)) { g.dialogue.play(this.plungeLine || 'push_start'); g.sfx?.lock?.(); if (this.light) this.light.color.set(0xff4030); }
+    if (crossed(2.4)) g.sfx?.elevator?.();
+    // 2.4 s + 2.1 s of free fall: the brakes shear and the car comes apart round you
+    if (!this.broken && t > 4.5) {
+      this.broken = true; this.brokeAt = t; this.brokeY = y; this.brokeV = 9.8 * (t - 2.4);
+      this.car.visible = false; if (this.light) this.light.visible = false;
+      g.sfx?.orbExplode?.(); g.sfx?.powerDown?.();
+      g.dialogue.play(this.fallLine || 'fall_lines');
+    }
+    if (!this.broken) this.car.position.y = this.pos.y + y;
+    pl.camLift = y + (this.broken ? 0 : (Math.random() - 0.5) * 0.03 * Math.min(1, Math.max(0, t - 0.6)));
+    pl.camRoll = this.broken ? Math.sin((t - this.brokeAt) * 1.7) * 0.35 : 0;
+    // keep falling until the lines are over (at least 3 s, at most 14 s), then land in the next level
+    if (this.broken && ((t - this.brokeAt > 3 && !g.dialogue.current) || t - this.brokeAt > 14)) {
+      this.phase = 'gone'; pl.camRoll = 0;
+      // recycle the deep shaft so the camera never leaves it
+      g.completeChamber();
+    }
+    if (this.deep && this.broken) {
+      // distance fallen since the break, wrapped to the shaft's 6 m lamp spacing: an endless shaft
+      const u = t - this.brokeAt, fallen = this.brokeV * u + 6 * u * u;
+      this.deep.position.y = this.pos.y + this.brokeY + 60 + (fallen % 6);   // camera mid-shaft
+    }
   }
   // keep the player still in the middle of the car while the doors close and it rides
   hold() {

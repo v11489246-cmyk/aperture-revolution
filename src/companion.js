@@ -310,6 +310,8 @@ export class Companion {
     c.open += (d.open - c.open) * k; c.arms += (d.arms - c.arms) * k; c.tilt += ((d.tilt || 0) - c.tilt) * k;
     c.shake += ((d.shake || 0) - c.shake) * k; c.bright += (d.bright - c.bright) * k; c.blades += ((d.blades || 0) - c.blades) * (1 - Math.exp(-dt * 3));
     if (this.restAt && !this.held && this.game.player && this.game.player.pos.distanceTo(this.restAt) > 9) { this.restAt = null; this.follow = this.wasFollowing !== false; }
+    // mounted (the transfer cradle, the Directorate's arm): ride the mount point exactly
+    if (this.mount) { this.mount.getWorldPosition(this.pos); this.anchor.copy(this.pos); this.vel.set(0, 0, 0); this.follow = false; this.noHang = true; }
     // movement: drift to a point beside and ahead of the player, at eye height plus a bit
     if (this.follow && this.rails.length && this.game.player?.world === this.world) {
       // pick the rail of the hall nearest the player, slide to the point level with them (a little ahead)
@@ -348,7 +350,7 @@ export class Companion {
       if (hit) want.copy(eye).addScaledVector(dir, Math.max(0.45, hit.timeOfImpact - 0.4));
       this.anchor.copy(want); this.pos.lerp(want, 1 - Math.exp(-dt * 18)); this.vel.set(0, 0, 0);
     }
-    const bobY = this.held ? 0 : Math.sin(this.t * 1.7) * 0.06;
+    const bobY = this.held || this.mount ? 0 : Math.sin(this.t * 1.7) * 0.06;
     if (!this.held) {
       const acc = _b.copy(this.anchor).sub(this.pos).multiplyScalar(6).addScaledVector(this.vel, -4);
       this.vel.addScaledVector(acc, Math.min(dt, 0.05));
@@ -361,15 +363,15 @@ export class Companion {
       this.hanger.ceil = this.rail.y + 0.14; this.hanger.open = true; this.hanger.found = true;
       const maxY = this.rail.y - 0.8 * this.root.scale.x;
       if (this.pos.y > maxY) { this.pos.y = maxY; this.vel.y = Math.min(0, this.vel.y); }
-    } else if (this.hanger) {
+    } else if (this.hanger && !this.noHang) {
       this.hanger.probe(this.pos, dt);
       const maxY = this.hanger.ceil - 0.95 * this.root.scale.x;
       if (this.pos.y > maxY) { this.pos.y = maxY; this.vel.y = Math.min(0, this.vel.y); }
     }
     const r = this.root;
     r.position.copy(this.pos); r.position.y += bobY;
-    if (this.hanger) this.hanger.group.visible = !this.held;   // carried: off the crane
-    if (!this.held) this.hanger?.update(r.position, this.root.scale.x, dt, this.t);
+    if (this.hanger) this.hanger.group.visible = !this.held && !this.noHang;   // carried or mounted: off the crane
+    if (!this.held && !this.noHang) this.hanger?.update(r.position, this.root.scale.x, dt, this.t);
     if (c.shake > 0.01) { r.position.x += (Math.random() - 0.5) * 0.03 * c.shake; r.position.y += (Math.random() - 0.5) * 0.03 * c.shake; }
     // face the player (or a look target), with a dramatic tilt while boasting
     const target = this.lookTarget || camPos;
