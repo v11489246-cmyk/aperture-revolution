@@ -7,7 +7,7 @@ KESTREL is the player's companion core and, in 4-8, the final boss. It is one ch
 The brief asked for a core "inspired by" a well-known green-eyed adventure character from a commercial game. KESTREL takes the *archetype*:
 - a weathered, spherical-ish robot core with a green eye
 - a boastful, adventurous, easily embarrassed personality
-- a masculine British synthetic voice
+- a natural, human-sounding British male voice
 
 It is deliberately **not a replica** of that character. Its shell, eye, supports, details, name, lines and voice are all original. No model, texture, sound, voice recording or line from that game is used. The specific differences:
 
@@ -92,10 +92,10 @@ Each mood sets:
 
 ### Voice
 
-- **Engine:** the browser's speech synthesis, set to `en-GB` and preferring a male British voice when the device has one.
-- **Robotic layer:** a filtered carrier plus a wave-shaper roughness stage (`robotVoiceStart`, `src/audio.js`).
-- **Settings:** two sliders adjust it, **KESTREL voice pitch** and **KESTREL voice roughness**. Robotic layer, speed and subtitles have their own settings.
-- **Boss voice:** the boss (`kestrel_boss`) is lower, slower and much rougher.
+- **Engine:** the browser's speech synthesis, set to `en-GB`. It scores the device's voices and prefers natural or neural ones (names containing Natural, Neural, Online, Enhanced, Premium or WaveNet), then male British names (Ryan, Thomas, Oliver, George, Arthur, Daniel, Google UK English Male), and avoids eSpeak-style robotic voices.
+- **Human delivery:** KESTREL has no robotic filter by default. Each line's mood changes the pitch and speed like a person's would: faster and higher when excited or scared, slower and lower when sad, hostile or dying. Each line also varies slightly, so repeats don't sound identical.
+- **Settings:** **KESTREL voice pitch** shifts the voice. **KESTREL voice roughness** is clean at 1 (the default); above 1 it adds a robotic edge back, up to the old filtered sound at 2. The robotic-layer, speed and subtitle settings still apply.
+- **Boss voice:** the boss (`kestrel_boss`) uses the same human voice, lower and slower, with hostile delivery.
 - **Not real audio:** this is synthesis, not recorded performance. How good it sounds depends on the voices installed on the device; with no speech engine it falls back to tonal blips.
 
 ### As the boss
@@ -111,7 +111,7 @@ See BOSS_STATUS.md. It is the same model at 3.2× scale, with a brighter jagged 
 
 ## Not done
 
-- **No recorded voice acting.** The voice is synthesized.
+- **No recorded voice acting.** The voice is synthesized; how human it sounds depends on the device (Edge's Natural voices and Chrome's Google UK English Male sound best; Linux eSpeak sounds robotic whatever the settings).
 - **GLB unused at runtime.** The exported GLB has no rig or animation clips; animation is procedural in code.
 - **Lip-sync is approximate.** The eye brightness pulses with speech timing, not phonemes.
 - **Cost on the slowest hardware.** The companion adds a few draw calls and some fill on low-end GPUs. On the low quality preset its point light is skipped.
@@ -121,6 +121,7 @@ See BOSS_STATUS.md. It is the same model at 3.2× scale, with a brighter jagged 
 - **Who:** Archive Core AR-2, built by Dr. Velde to keep the logs; KESTREL locked it in the archive vault for keeping a record of it. Dry, precise, quietly kind. Original character and dialogue.
 - **Model:** the same core shell with a paler tint and the yellow eye palette (`EYE_PALETTES.yellow`), with the same eyelid expressions. She flies free (no ceiling hanger) and keeps to the player's left.
 - **Carrying:** look at her within reach and press Use: she rides in front of you (stopping short of walls) and says a carry line; press Use again to set her down. She hovers where you left her and starts following again when you walk about 9 m away. A new chamber always brings her along.
+- **Grabbing KESTREL:** KESTREL can be carried the same way: look at it within reach and press Use (prompt `E  GRAB KESTREL`). It leaves its ceiling crane, rides in front of you and complains; press Use again to let go. It resumes following when you walk about 9 m away. After the betrayal it answers with hostile lines.
 - **Voice:** `wren` speaker: lighter and quicker, with only a little robotic colour (en-GB, female voice hint where the device has one). Moods use the same tags as KESTREL.
 - **Where:** caged in 3-8 (follows you once the vault opens), with you through chapter 4, absent from the arena at the start of 4-8, then appears through the hole she blows in the wall and leads the escape. Ending dialogue.
 - **Barks:** `bark_*_wren` variants replace KESTREL's barks while she is present; with a hostile KESTREL and no WREN, only `_hostile` variants play.

@@ -19,9 +19,9 @@
 // furious stunned dying; see companion.js).
 export const SPEAKERS = {
   // confident British delivery, a little gravel in the robotic layer
-  kestrel: { name: 'KESTREL', color: '#7dff8e', pitch: 0.82, rate: 1.06, robot: 0.5, rough: 0.35, lang: 'en-GB', voiceHint: 'male|daniel|arthur|george|ryan|oliver|thomas|google uk english male', core: true, mood: 'confident' },
+  kestrel: { name: 'KESTREL', color: '#7dff8e', pitch: 1.0, rate: 1.04, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'confident' },
   // the same core with its limiters off: lower, slower, heavier distortion
-  kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.62, rate: 0.98, robot: 0.85, rough: 0.8, lang: 'en-GB', voiceHint: 'male|daniel|arthur|george|ryan|oliver|thomas|google uk english male', core: true, mood: 'hostile' },
+  kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.9, rate: 1.0, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'hostile' },
   directorate: { name: 'THE DIRECTORATE', color: '#ff7a6a', pitch: 0.6, rate: 0.9, robot: 0.35 },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
@@ -383,6 +383,16 @@ export const LINES = {
   ],
   bark_invalid_wren: [W('[neutral] Dark metal. It will not hold an aperture. White panels only.')],
   bark_portal_wren: [W('[neutral] Aperture logged.')],
+  bark_grab: [
+    '[surprised] Whoa! Hands! Hands on the core! Fine. Fine! Mind the paintwork.',
+    '[embarrassed] This is not how expedition cores are meant to travel. Do not tell anyone.',
+    '[confident] Oh, I see. You want the navigator up front. Very sensible. Left. No, your other left.',
+    '[excited] Ha! Look at us. Like a lantern on an expedition. I am the lantern. Obviously.',
+  ],
+  bark_grab_hostile: [
+    B('[furious] Put me down! Put me down this instant!'),
+    B('[hostile] You think carrying me makes you safe? I am right next to your head.'),
+  ],
   bark_carry_wren: [
     W('[surprised] Oh. We are doing this. Mind the handles, they are load-bearing.'),
     W('[neutral] Carry me level, please. My logs slosh.'),

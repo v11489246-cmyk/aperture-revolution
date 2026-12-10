@@ -47,13 +47,29 @@ function voiceFor(sp) {
   let v = null;
   if (sp.lang) {
     const local = vs.filter(x => x.lang?.replace('_', '-').toLowerCase().startsWith(sp.lang.toLowerCase()));
-    const hint = sp.voiceHint ? new RegExp(sp.voiceHint, 'i') : null;
-    v = (hint && local.find(x => hint.test(x.name))) || local[0] || null;
+    const hints = (sp.voiceHint || '').split('|').filter(Boolean);
+    // score: natural/neural voices sound most human; then the earliest name hint that matches
+    const score = (x) => {
+      let s = 0;
+      if (sp.human && /natural|neural|online|enhanced|premium|wavenet/i.test(x.name)) s += 10;
+      const i = hints.findIndex(h => new RegExp(h, 'i').test(x.name));
+      if (i >= 0) s += 5 * (1 - i / hints.length) + 1;
+      if (sp.human && /espeak|robot|compact|novelty/i.test(x.name)) s -= 8;
+      return s;
+    };
+    v = local.slice().sort((a, b) => score(b) - score(a))[0] || null;
   }
   v ||= pickVoice();
   _voices.set(key, v);
   return v;
 }
+// Human speakers (KESTREL) change their delivery with the mood of the line, like a person would:
+// pitch and speed multipliers, plus a little variation from line to line.
+const PROSODY = {
+  neutral: [1, 1], confident: [1, 1.02], boast: [1.04, 0.97], excited: [1.1, 1.12], surprised: [1.14, 1.08],
+  scared: [1.12, 1.16], embarrassed: [0.96, 0.94], suspicious: [0.94, 0.92], sad: [0.9, 0.86],
+  hostile: [0.9, 0.98], furious: [0.86, 1.1], stunned: [0.95, 0.84], dying: [0.84, 0.78],
+};
 // Lines may start with a mood tag, e.g. '[boast] Watch and learn.' The tag sets KESTREL's mood.
 const MOOD_TAG = /^\[([a-z]+)\]\s*/;
 class Dialogue {
@@ -93,12 +109,17 @@ class Dialogue {
       try {
         const u = new SpeechSynthesisUtterance(text);
         const cp = sp.core ? (settings.corePitch ?? 1) : 1, cr = sp.core ? (settings.coreRough ?? 1) : 1;
-        u.pitch = Math.min(2, sp.pitch * cp); u.rate = sp.rate * (settings.voiceRate || 1);
+        const pr = sp.human ? (PROSODY[this.current?.mood || sp.mood] || PROSODY.neutral) : [1, 1];
+        const jitter = sp.human ? 1 + (Math.random() - 0.5) * 0.05 : 1;
+        u.pitch = Math.min(2, sp.pitch * cp * pr[0] * jitter); u.rate = Math.min(2, sp.rate * (settings.voiceRate || 1) * pr[1]);
         u.volume = settings.masterVolume * (settings.sfxVolume ?? 1);
         const v = voiceFor(sp); if (v) u.voice = v;
-        const robo = (settings.roboticVoice ?? true) ? (sp.robot || 0) : 0;
+        // human speakers are clean by default; the roughness slider above its middle adds a machine edge back
+        const extra = sp.human ? Math.max(0, cr - 1) : 0;
+        const robo = (settings.roboticVoice ?? true) ? Math.min(1, (sp.robot || 0) + extra * 0.35) : 0;
+        const rough = sp.human ? extra * 0.4 : Math.min(1, (sp.rough || 0) * cr);
         if (robo) {
-          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch * cp, rough: Math.min(1, (sp.rough || 0) * cr), carrier: sp.carrier });
+          u.onstart = () => robotVoiceStart({ amount: robo, pitch: sp.pitch * cp, rough, carrier: sp.carrier });
           u.onboundary = (e) => { if (!e.name || e.name === 'word') robotVoiceWord(); };
         }
         this.speaking = true;
@@ -855,13 +876,14 @@ class Game {
   }
   use() {
     if (this.held) { this.dropHeld(); return; }
-    // WREN: carry her, or set her down
-    const w = this.wren;
-    if (w && w.held) { w.setDown(); sfx.drop(); return; }
-    if (w && this.canCarryWren()) {
-      const e = this.player.eye(), f = this.player.forward(), to = w.root.position.clone().sub(e), d = to.length();
-      // close enough and roughly under the crosshair (within her shell)
-      if (d < 2.8 && to.clone().cross(f).length() < 0.55 && to.dot(f) > 0) { w.pickUp(); sfx.pickup(); this.dialogue.bark('bark_carry', 30); return; }
+    // the cores: carry WREN or grab KESTREL, or set the carried one down
+    const carried = this.heldCore();
+    if (carried) { carried.setDown(); sfx.drop(); return; }
+    const core = this.coreInReach();
+    if (core) {
+      core.pickUp(); sfx.pickup();
+      this.dialogue.bark(core === this.wren ? 'bark_carry' : 'bark_grab', 20);
+      return;
     }
     const R = RAPIER;
     const origin = this.player.eye(), dir = this.player.forward();
@@ -882,8 +904,20 @@ class Game {
   }
   // play a recorded clip from a point in the room (see audio.js playClipAt); onEnd runs when it finishes
   playClip(name, at, onEnd) { this.clip?.stop(); this.clip = playClipAt(name, at, { onEnd }); }
-  // WREN can be carried whenever you are in control
-  canCarryWren() { return this.state === 'playing'; }
+  // the core you are carrying (WREN or KESTREL), if any
+  heldCore() { return [this.wren, this.companion].find(c => c?.held) || null; }
+  // a core close enough and roughly under the crosshair (within its shell) to pick up
+  coreInReach() {
+    if (this.state !== 'playing' || this.heldCore()) return null;
+    const e = this.player.eye(), f = this.player.forward();
+    let best = null, bd = Infinity;
+    for (const c of [this.wren, this.companion]) {
+      if (!c || c.world !== this.world) continue;
+      const to = c.root.position.clone().sub(e), d = to.length();
+      if (d < 3.2 && to.dot(f) > 0 && to.clone().cross(f).length() < 0.6 * c.root.scale.x && d < bd) { best = c; bd = d; }
+    }
+    return best;
+  }
   // Rotate the carried object about the vertical axis in 45° steps (aims redirection cubes precisely).
   rotateHeld(dir) {
     if (!this.held) return;
@@ -1062,7 +1096,9 @@ class Game {
 
   updatePrompt() {
     let text = '';
+    const core = this.heldCore() || this.coreInReach();
     if (this.held) text = 'E  DROP';
+    else if (core) text = core.held ? (core === this.wren ? 'E  SET WREN DOWN' : 'E  LET GO OF KESTREL') : (core === this.wren ? 'E  PICK UP WREN' : 'E  GRAB KESTREL');
     else if (this.state === 'playing') {
       const R = RAPIER;
       const hit = this.world.physics.castRay(new R.Ray(this.player.eye(), this.player.forward()), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,

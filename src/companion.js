@@ -309,7 +309,7 @@ export class Companion {
     for (const q of ['lt', 'st', 'lb', 'sb']) c[q] += ((d[q] ?? 0) - c[q]) * (1 - Math.exp(-dt * 10));
     c.open += (d.open - c.open) * k; c.arms += (d.arms - c.arms) * k; c.tilt += ((d.tilt || 0) - c.tilt) * k;
     c.shake += ((d.shake || 0) - c.shake) * k; c.bright += (d.bright - c.bright) * k; c.blades += ((d.blades || 0) - c.blades) * (1 - Math.exp(-dt * 3));
-    if (this.restAt && !this.held && this.game.player && this.game.player.pos.distanceTo(this.restAt) > 9) { this.restAt = null; this.follow = true; }
+    if (this.restAt && !this.held && this.game.player && this.game.player.pos.distanceTo(this.restAt) > 9) { this.restAt = null; this.follow = this.wasFollowing !== false; }
     // movement: drift to a point beside and ahead of the player, at eye height plus a bit
     if (this.follow && this.rails.length && this.game.player?.world === this.world) {
       // pick the rail of the hall nearest the player, slide to the point level with them (a little ahead)
@@ -368,7 +368,8 @@ export class Companion {
     }
     const r = this.root;
     r.position.copy(this.pos); r.position.y += bobY;
-    this.hanger?.update(r.position, this.root.scale.x, dt, this.t);
+    if (this.hanger) this.hanger.group.visible = !this.held;   // carried: off the crane
+    if (!this.held) this.hanger?.update(r.position, this.root.scale.x, dt, this.t);
     if (c.shake > 0.01) { r.position.x += (Math.random() - 0.5) * 0.03 * c.shake; r.position.y += (Math.random() - 0.5) * 0.03 * c.shake; }
     // face the player (or a look target), with a dramatic tilt while boasting
     const target = this.lookTarget || camPos;
@@ -414,9 +415,9 @@ export class Companion {
     if (this.light) { this.light.position.copy(r.position); this.light.intensity = 2 + c.bright * 2.5; }
     P.eye.update(dt);
   }
-  // WREN can be carried: picked up she rides in front of you; set down she hovers where you left her
-  // until you walk away from her, then follows again
-  pickUp() { this.held = true; this.follow = false; this.setMood('excited', 1.2); }
+  // WREN and KESTREL can be carried: picked up, a core rides in front of you (KESTREL's crane lets
+  // go); set down, it hovers where you left it until you walk away, then follows again
+  pickUp() { this.wasFollowing = this.follow || this.wasFollowing; this.held = true; this.follow = false; this.setMood(this.name === 'wren' ? 'excited' : 'surprised', 1.2); }
   setDown() {
     this.held = false; this.anchor.copy(this.pos); this.vel.set(0, 0, 0); this.restAt = this.pos.clone();
     this.setMood('neutral');
