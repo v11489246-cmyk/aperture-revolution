@@ -343,6 +343,45 @@ export const LINES = {
   ],
   r58_top: [D('The switch gives you three seconds. The lane gives you the rest.')],
 
+  ch_r6_intro: [
+    D('Chapter six. The founders ground moon rock into a paint that takes an aperture anywhere. It was the best thing they ever made.'),
+    W('Silver gel. Where it goes, the portal gun works. Everything else down here is bare metal.'),
+  ],
+  r61_start: [
+    D('Metal everywhere. Except those two silver patches. Do I need to say more?'),
+  ],
+  r62_start: [
+    W('That pipe pours portal gel. The puddle is an aperture surface, floor or not.'),
+    D('Step into a floor aperture and you fall through it. Plan where you come out.'),
+  ],
+  r63_start: [
+    W('The switch starts a pipe on the far side. It sprays the far wall.'),
+    D('Once that wall is silver, it is a door. The pale panel here is the other half.'),
+  ],
+  r63_spray: [W('Spraying. Give it a moment to cover enough wall for an aperture.')],
+  r64_start: [
+    D('The laser hits the silver patch on the east wall. The receiver is over the acid. The far patch faces it.'),
+  ],
+  r64_done: [D('Beam through, bridge on. The founders would have been proud. Briefly.')],
+  r65_start: [
+    W('The cube is on that shelf. The wall above the shelf is silver. The pipe makes you a puddle.'),
+    D('The plate is down here. You can drop six metres. You cannot climb them.'),
+  ],
+  r66_start: [
+    D('A long fall onto a silver floor, and a silver wall high over the acid. Speed in, speed out.'),
+    W('If you land short, the balcony face and the wall above it are silver too. You can climb back up.'),
+  ],
+  r67_start: [
+    W('Two sentries, watching the way in. The wall behind them is silver.'),
+    D('They are very good at looking forward. Come from behind.'),
+  ],
+  r68_start: [
+    D('The Mirror Gallery. The plate starts the pump. The pump makes you a way up.'),
+    W('There are sentries on the ledge. They face the drop. Come up behind them.'),
+  ],
+  r68_pump: [W('Pump on. Silver on the floor in a few seconds.')],
+  r68_top: [D('Good. Now, quietly.')],
+
   // ================================================================ CHAPTER 4 · LOCKDOWN
   ch4_intro: [
     B('[furious] Chapter four! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),

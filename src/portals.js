@@ -354,7 +354,9 @@ export class PortalSystem {
       for (const pt of points) {
         const q = p.toLocal(pt, _v2);
         minZ = Math.min(minZ, q.z);
-        if ((q.x / ax) ** 2 + (q.y / ay) ** 2 > 1) ok = false;
+        // (a squarer superellipse than the opening: the body may stand off-centre where the
+        // rectangular tunnel still has room, so walking in does not need pin-point aim)
+        if ((q.x / ax) ** 4 + (q.y / ay) ** 4 > 1) ok = false;
       }
       const closest = minZ - radius;                  // gap between the body and the surface
       const vn = velocity.dot(p.normal);

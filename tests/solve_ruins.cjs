@@ -23,6 +23,7 @@ const only = process.argv[2];
     // walk into the exit lift at the end of the north corridor
     T.exit = (x, y, d) => { T.walkTo([x, y, -d - 2], 500, 0.4); T.walkTo([x, y, -d - 5.7], 400, 0.4); T.run(30); return T.done(); };
     T.grab = (c) => { const p = c.pos; T.walkTo([p.x, p.y, p.z + 1.3], 400, 0.4); for (let i = 0; i < 20; i++) { T.lookAt([p.x, p.y, p.z]); g.input.down = new Set(); g.tick(1 / 60); } return T.pickup(c); };
+    T.leave = () => { if (g.player.pos.z > 3.5 && Math.abs(g.player.pos.x) < 1.7) T.walkTo([g.player.pos.x, g.player.pos.y, 1.5], 300, 0.4); };
     T.y = () => +g.player.pos.y.toFixed(2);
     // wait (ticking) until pred holds
     T.until = (pred, n = 600) => { for (let i = 0; i < n; i++) { if (pred()) return i; g.input.down = new Set(); g.tick(1 / 60); } return -1; };
@@ -298,7 +299,7 @@ const only = process.argv[2];
     o.red = T.fire(1, [0, 1.6, -6], [-11.94, 9.1, -24]);
     o.p = T.portals();
     T.walkTo([0, 0, 1], 300, 0.4); T.walkTo([10.9, 0, -6], 400, 0.2); T.walkTo([10.9, 0, -3], 200, 0.12); T.run(30);   // (start off the lane's end: gel underfoot makes steering overshoot)
-    o.top = 0; T.runAt([-14, 0, -3], () => { o.top = Math.max(o.top, T.speed()); return (g.player.pos.x > 0.5 && g.player.pos.z < -15 && g.player.grounded) || g.player.pos.y < -2; }, 400);
+    o.top = 0; T.runAt([-14, 0, -3], () => { o.top = Math.max(o.top, T.speed()); return (g.player.pos.x > 0.5 && g.player.pos.z < -16 && g.player.grounded) || g.player.pos.y < -2; }, 400);
     o.land = T.p(); o.alive = T.alive();
     o.exit = T.exit(7, 0, 32);
     return { ...o, passed: o.land[0] > 0 && o.land[1] > 0.5 && o.alive && o.exit };
@@ -333,6 +334,115 @@ const only = process.argv[2];
     o.past = T.p();
     o.exit = T.exit(0, 2.6, 58);
     return { ...o, passed: o.top > 3.4 && o.gate && o.exit };
+  });
+
+  // ------------------------------------------------------------------ chapter 6
+  // step into a wall/floor aperture: stand in front of it, then walk along yaw until pred()
+  await ev(() => { T.into = (stand, yaw, pred, n = 240) => { T.leave(); T.walkTo(stand, 400, 0.3); T.run(20); T.walkTo(stand, 300, 0.05, ['KeyC']); T.run(25);   // last steps crouched (slow, so they stop on the spot)
+      return T.stepUntil(yaw, pred, n); }; });
+
+  await run('First Coat', async () => {
+    const g = window.__game; await T.start('First Coat'); const o = {};
+    o.metalRefused = !T.fire(0, [0, 1.6, -5.5], [8.98, 1.4, -5.5]);       // bare metal takes no aperture
+    o.blue = T.fire(0, [0, 1.6, -5.5], [-8.98, 1.4, -5.5]);
+    o.red = T.fire(1, [0, 1.6, -2], [-5, 6.8, -25.98]);
+    T.into([-7.6, 0, -5.5], Math.PI / 2, () => g.player.pos.y > 5.5); T.run(40);
+    o.ledge = T.y();
+    o.exit = T.exit(0, 5, 26);
+    return { ...o, passed: o.blue && o.red && o.ledge > 5.8 && o.exit };
+  });
+
+  await run('Paint Job', async () => {
+    const g = window.__game; await T.start('Paint Job'); const o = {};
+    o.before = T.fire(0, [0, 1.6, -3], [-3, 0, -8]);          // bare metal: refused
+    o.puddle = T.until(() => T.fire(0, [0, 1.6, -3], [-3, 0, -8]), 900);
+    o.red = T.fire(1, [0, 1.6, -2], [-5, 6.8, -25.98]);
+    T.into([-3, 0, -5.8], 0, () => g.player.pos.y > 5.5); T.run(40);
+    o.ledge = T.y();
+    o.exit = T.exit(0, 5, 26);
+    return { ...o, passed: !o.before && o.puddle >= 0 && o.ledge > 5.8 && o.exit };
+  });
+
+  await run('Across the Divide', async () => {
+    const g = window.__game; await T.start('Across the Divide'); const o = {};
+    T.walkTo([1.8, 0, -5], 300, 0.15);
+    for (let i = 0; i < 20; i++) { T.lookAt([3, 1, -5]); g.input.down = new Set(); g.tick(1 / 60); }
+    T.use(); T.run(2); o.spray = T.sig('spray63');
+    o.blue = T.fire(0, [5, 1.6, -5.5], [9.95, 1.4, -5.5]);
+    o.wall = T.until(() => T.fire(1, [0, 1.6, -8], [-9.98, 1.3, -28]), 1200);
+    o.p = T.portals();
+    T.into([8.6, 0, -5.5], -Math.PI / 2, () => g.player.pos.z < -24); T.run(40);
+    o.far = T.p();
+    o.exit = T.exit(0, 0, 36);
+    return { ...o, passed: o.spray && o.wall >= 0 && o.far[2] < -24 && o.exit };
+  });
+
+  await run('Beam Splitter', async () => {
+    const g = window.__game; await T.start('Beam Splitter'); const o = {};
+    o.blue = T.fire(0, [0, 1.6, -6], [9.98, 1.5, -9]);
+    o.red = T.fire(1, [0, 1.6, -8], [-9.98, 1.5, -26.5]);
+    T.run(30); o.rcv = T.sig('r64'); o.bridge = T.sig('r64L');
+    T.walkTo([0, 0, -12], 300, 0.3);
+    T.walkTo([0, 0, -27], 400, 0.4);              // across the hard-light bridge
+    o.across = T.p(); o.alive = T.alive();
+    o.exit = T.exit(0, 0, 30);
+    return { ...o, passed: o.bridge && o.across[2] < -25 && o.exit };
+  });
+
+  await run('Shelf Life', async () => {
+    const g = window.__game; await T.start('Shelf Life'); const o = {};
+    o.puddle = T.until(() => T.fire(0, [0, 1.6, -2], [-3, 0, -6]), 900);
+    o.red = T.fire(1, [-6, 1.6, -11], [8.98, 7.6, -11]);
+    T.into([-3, 0, -3.8], 0, () => g.player.pos.y > 6.2); T.run(40);
+    o.shelf = T.y();
+    o.grab = T.grab(g.cubes[0]);
+    T.walkTo([3, 0, -11], 300, 0.4);             // off the shelf
+    T.dropOn([-4, 0, -21]); o.plate = T.sig('p65');
+    o.exit = T.exit(0, 0, 26);
+    return { ...o, passed: o.shelf > 6.6 && o.grab && o.plate && o.exit };
+  });
+
+  await run('Fling Coat', async () => {
+    const g = window.__game; await T.start('Fling Coat'); const o = {};
+    o.blue = T.fire(0, [0, 9.6, -1.8], [0, 0, -7]);
+    o.red = T.fire(1, [0, 9.6, -1.8], [-11.98, 6.4, -20]);
+    o.p = T.portals();
+    T.walkTo([0, 8, -1.2], 300, 0.12); T.run(20);
+    let tp = false, minY = 99;
+    g.player.yaw = 0; T.run(400, ['KeyW'], (k) => { if (g.player.pos.x < -10 && g.player.pos.y > 3) tp = true; minY = Math.min(minY, g.player.pos.y); g.input.down = new Set(tp || g.player.pos.y < 7 ? [] : ['KeyW']); return (g.player.pos.x > 0.5 && g.player.pos.z < -16 && g.player.grounded) || g.player.pos.y < -2 ? 'stop' : 0; });
+    o.land = T.p(); o.alive = T.alive();
+    o.exit = T.exit(7, 0, 32);
+    return { ...o, passed: o.land[0] > 0 && o.land[1] > 0.5 && o.alive && o.exit };
+  });
+
+  await run('Silver Backs', async () => {
+    const g = window.__game; await T.start('Silver Backs'); const o = {};
+    o.blue = T.fire(0, [0, 1.6, -2], [-9.98, 1.4, -2]);
+    o.red = T.fire(1, [0, 1.6, -2], [-6.5, 1.4, -29.98]);
+    T.into([-8.6, 0, -2], Math.PI / 2, () => g.player.pos.z < -25); T.run(30);
+    o.behind = T.p(); o.hp = Math.round(g.player.health);
+    const [s1, s2] = T.sentries();
+    T.walkTo([-3, 0, -23.4], 300, 0.15); o.p1 = T.pickup(s1); g.dropHeld(); T.run(90);
+    T.walkTo([3, 0, -24], 300, 0.3); T.walkTo([3, 0, -23.4], 300, 0.15); o.p2 = T.pickup(s2); g.dropHeld(); T.run(90);
+    o.k = [T.sig('k67a'), T.sig('k67b')]; o.alive = T.alive();
+    o.exit = T.exit(0, 0, 30);
+    return { ...o, passed: o.k[0] && o.k[1] && o.alive && o.exit };
+  });
+
+  await run('The Mirror Gallery', async () => {
+    const g = window.__game; await T.start('The Mirror Gallery'); const o = {};
+    o.grab = T.grab(g.cubes[0]);
+    T.dropOn([8, 0, -14]); o.plate = T.sig('p68');
+    o.puddle = T.until(() => T.fire(0, [-2, 1.6, -9], [-6, 0, -14]), 900); T.run(120); o.blue = T.fire(0, [-2, 1.6, -9], [-6, 0, -14]); o.pb = T.portals()[0];
+    o.red = T.fire(1, [-4, 1.6, -2], [-7.5, 9, -37.98]);
+    T.into([-6, 0, -11.6], 0, () => g.player.pos.y > 6.2); T.run(40);
+    o.top = T.p(); o.hp = Math.round(g.player.health);
+    const [s1, s2] = T.sentries();
+    T.walkTo([-3, 6, -32.4], 300, 0.15); o.p1 = T.pickup(s1); g.dropHeld(); T.run(90);
+    T.walkTo([4, 6, -33], 300, 0.3); T.walkTo([4, 6, -32.4], 300, 0.15); o.p2 = T.pickup(s2); g.dropHeld(); T.run(90);
+    o.k = [T.sig('k68a'), T.sig('k68b')]; o.alive = T.alive();
+    o.exit = T.exit(0, 6, 38);
+    return { ...o, passed: o.plate && o.top[1] > 6.6 && o.k[0] && o.k[1] && o.alive && o.exit };
   });
 
   console.log('errors:', errs.length ? errs.slice(0, 5) : 'none');

@@ -312,4 +312,146 @@ const speedworks = {
 };
 
 export const CH5 = [longJump, outrun, highArc, paintRunway, dashCarry, expressLane, breakneck, speedworks];
-export default { CH4, CH5 };
+// ================================================================ CHAPTER 6 · THE MIRROR LABS (portal gel)
+// Portal gel: pale silver. Apertures open on any solid surface it covers (not glass). These labs are
+// bare metal, so every aperture surface is one that is painted, by the founders or by you.
+const MIRROR = { ...RUINS, theme: 'ruins' };
+// a pre-painted patch on a wall face: axis 'x' (wall at x = c, facing sign) or 'z'
+const coat = (axis, c, sign, a0, a1, y0, y1) => axis === 'x'
+  ? ['gel', 'portal', [c + sign * 0.01, y0, a0], [c + sign * 0.01, y1, a1], [sign, 0, 0]]
+  : ['gel', 'portal', [a0, y0, c + sign * 0.01], [a1, y1, c + sign * 0.01], [0, 0, sign]];
+
+// 6-1 First Coat: the ledge is five metres up and every surface is metal, except two silver patches.
+const firstCoat = {
+  name: 'First Coat', ...MIRROR,
+  ops: [
+    ...room({ w: 9, d: 26, h: 10, ey: 5 }),
+    ['box', [-9, 0, -26], [9, 5, -20], 'floor'],
+    coat('z', -26, 1, -7, -3, 5.2, 8.8),
+    coat('x', -9, 1, -8, -3, 0, 3),
+    ['say', [-9, 0, -4], [9, 5, 4], 'r61_start'],
+  ],
+};
+
+// 6-2 Paint Job: a pipe pours portal gel onto the floor. That puddle is an aperture surface.
+const paintJob = {
+  name: 'Paint Job', ...MIRROR,
+  ops: [
+    ...room({ w: 9, d: 26, h: 10, ey: 5 }),
+    ['box', [-9, 0, -26], [9, 5, -20], 'floor'],
+    coat('z', -26, 1, -7, -3, 5.2, 8.8),
+    ['gelPipe', 'portal', [-3, 3.2, -8], [0, -1, 0], { rate: 12 }],
+    ['decor', 'pipeBundle', [-3, 10, -8], 0, { args: [6] }],
+    ['say', [-9, 0, -4], [9, 5, 4], 'r62_start'],
+  ],
+};
+
+// 6-3 Across the Divide: the switch starts a pipe on the far side spraying the far wall. Then walk
+// into the pale panel on this side and out of the far wall.
+const acrossDivide = {
+  name: 'Across the Divide', ...MIRROR,
+  ops: [
+    ...room({ w: 10, d: 36, h: 12, fy: -4.5, floor: null }),
+    ...trench(10, -10, -22, 36),
+    ['switch', [3, 0, -5], 'spray63', { toggle: true, yaw: -PI / 2 }],
+    ['gelPipe', 'portal', [-6, 3, -28], [-1, 0, 0], { rate: 12, speed: 8, spread: 0.25, requires: 'spray63' }],
+    ['box', [9.95, 0, -8], [10, 3, -3], 'white'],
+    ['say', [-10, 0, -4], [10, 5, 4], 'r63_start'],
+    ['when', 'spray63', { say: 'r63_spray' }],
+  ],
+};
+
+// 6-4 Beam Splitter: the laser hits a silver patch on the east wall; the receiver is across the acid.
+// Send the beam through to the far silver patch and the bridge switches on.
+const beamSplitter = {
+  name: 'Beam Splitter', ...MIRROR,
+  ops: [
+    ...room({ w: 10, d: 30, h: 10, fy: -4.5, floor: null }),
+    ...trench(10, -14, -24, 30),
+    ['laser', [-9.65, 1.5, -9], [1, 0, 0]],
+    coat('x', 10, -1, -11, -7, 0, 3),
+    coat('x', -10, 1, -28, -25, 0, 3),
+    ['receiver', [9.6, 1.5, -26.5], [-1, 0, 0], 'r64'],
+    ['logic', { op: 'latch', inputs: ['r64'], output: 'r64L' }],
+    ['bridge', [0, 0.05, -14.1], [0, 0, -1], [0, 1, 0], { requires: 'r64L' }],
+    ['say', [-10, 0, -4], [10, 5, 4], 'r64_start'],
+    ['when', 'r64L', { say: 'r64_done' }],
+  ],
+};
+
+// 6-5 Shelf Life: the cube is on a shelf six metres up. A pipe paints you a puddle; the wall above
+// the shelf is silver. The plate is on the floor.
+const shelfLife = {
+  name: 'Shelf Life', ...MIRROR,
+  ops: [
+    ...room({ w: 9, d: 26, h: 12, req: ['p65'] }),
+    ['box', [5.6, 5.6, -14.5], [9, 6, -7.5], 'floor'],
+    coat('x', 9, -1, -12.6, -9.4, 6.2, 9.8),
+    ['cube', [7.4, 6.4, -13.4]], ['dropper', [7.4, 11.3, -13.4]],
+    ['gelPipe', 'portal', [-3, 3.2, -6], [0, -1, 0], { rate: 12 }],
+    ['decor', 'pipeBundle', [-3, 12, -6], 0, { args: [8] }],
+    ['button', [-4, 0, -21], 'p65'],
+    ['say', [-9, 0, -4], [9, 5, 4], 'r65_start'],
+  ],
+};
+
+// 6-6 Fling Coat: drop off the balcony into the silver floor patch, come out high on the west wall
+// with all that speed and fly across. (Fell short? the balcony face and the wall above it are silver.)
+const flingCoat = {
+  name: 'Fling Coat', ...MIRROR,
+  ops: [
+    ['arrival', 0, 8, 4, 7],
+    ['hall', { x: [-12, 12], y: [-4.5, 18], z: [-32, 4], floor: null,
+      gaps: { s: [{ c: 0, w: 3.2, y0: 8, y1: 11.4 }], n: [{ c: 7, w: 2.4, y0: 0, y1: 3 }] } }],
+    ['departure', 7, 0, -32, 7],
+    ['box', [-12.5, -4.5, -2], [12.5, 8, 4.5], 'floor'],
+    ['box', [-12.5, -4.5, -10], [12.5, 0, -2], 'floor'],
+    ['box', [0, -4.5, -32.5], [12.5, 0, -17], 'floor'],
+    ['pit', [-12, 0], [-32, -10], -4], ['pit', [0, 12], [-17, -10], -4],
+    ['decor', 'railing', [-6, 8, -1.95], 0, { args: [10] }],
+    ['gel', 'portal', [-1.6, 0, -8.8], [1.6, 0, -5.2]],          // where a walk off the balcony lands
+    coat('x', -12, 1, -23, -17, 4.2, 8.6),
+    coat('z', -2, -1, -2.5, 2.5, 0, 3.4), coat('z', 4, -1, -2.5, 2.5, 9, 12.4),
+    ['light', [0, 15, -6], 0xffc982, 26, 24], ['light', [6, 12, -24], 0xffc982, 26, 22],
+    ['lamp', 0, 18, -6, 2.4, 0.5], ['lamp', 6, 18, -24, 2.4, 0.5],
+    ['sign', [-1.9, 9.7, 3.99], 0],
+    ['say', [-12, 8, -2], [12, 12, 4], 'r66_start'],
+  ],
+};
+
+// 6-7 Silver Backs: two sentries watch the way in. The north wall behind them has a silver patch.
+const sentryGallery = {
+  name: 'Silver Backs', ...MIRROR,
+  ops: [
+    ...room({ w: 10, d: 30, h: 10, req: ['k67a', 'k67b'] }),
+    ['sentry', [-3, 0.5, -22], { yaw: 0, signal: 'k67a' }],
+    ['sentry', [3, 0.5, -22], { yaw: 0, signal: 'k67b' }],
+    coat('z', -30, 1, -8.5, -4.5, 0, 3.2),
+    coat('x', -10, 1, -4, 0, 0, 3),
+    ['say', [-10, 0, -2], [10, 5, 4], 'r67_start'],
+  ],
+};
+
+// 6-8 The Mirror Gallery: the plate starts the silver pump; its puddle is the way up to the ledge;
+// on the ledge two sentries face the drop, with their backs to the silver wall.
+const mirrorGallery = {
+  name: 'The Mirror Gallery', ...MIRROR,
+  ops: [
+    ...room({ w: 12, d: 38, h: 14, ey: 6, req: ['k68a', 'k68b'] }),
+    ['box', [-12, 0, -38], [12, 6, -26], 'floor'],
+    ['decor', 'railing', [0, 6, -26.05], 0, { args: [24] }],
+    coat('z', -38, 1, -9.5, -5.5, 6.2, 9.8),
+    ['cube', [6, 0.4, -4]], ['dropper', [6, 13.3, -4]],
+    ['button', [8, 0, -14], 'p68'],
+    ['gelPipe', 'portal', [-6, 3.2, -14], [0, -1, 0], { rate: 12, requires: 'p68' }],
+    ['decor', 'pipeBundle', [-6, 14, -14], 0, { args: [10] }],
+    ['sentry', [-3, 6.5, -31], { yaw: 0, signal: 'k68a' }],
+    ['sentry', [4, 6.5, -31], { yaw: 0, signal: 'k68b' }],
+    ['say', [-12, 0, -4], [12, 5, 4], 'r68_start'],
+    ['when', 'p68', { say: 'r68_pump' }],
+    ['on', [-12, 6, -38], [12, 10, -26], { say: 'r68_top' }],
+  ],
+};
+
+export const CH6 = [firstCoat, paintJob, acrossDivide, beamSplitter, shelfLife, flingCoat, sentryGallery, mirrorGallery];
+export default { CH4, CH5, CH6 };

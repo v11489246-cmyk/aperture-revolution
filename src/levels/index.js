@@ -47,6 +47,11 @@ export const CHAPTERS = [
     chambers: R.CH5,
   },
   {
+    id: 6, title: 'The Mirror Labs', theme: 'ruins', intro: 'ch_r6_intro',
+    desc: 'Bare metal labs where nothing takes an aperture, until it is painted. Pale silver portal gel makes any solid surface an aperture surface.',
+    chambers: R.CH6,
+  },
+  {
     id: 8, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
     desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],
