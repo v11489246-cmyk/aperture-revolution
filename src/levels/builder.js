@@ -10,6 +10,7 @@ import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch
 import { model, collectAnimated } from '../assets/models.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
+import { Elevator, ArrivalLift } from '../elevator.js';
 
 export const T = 0.5; // wall thickness
 
@@ -129,7 +130,10 @@ export class Builder {
   boss(opts) { return this.world.addEntity(new BossCore(this.game, this.world, opts)); }
   socket(pos, signal) { return this.world.addEntity(new Socket(this.game, this.world, pos, signal)); }
   pedestal(pos) { return this.world.addEntity(new Pedestal(this.game, this.world, pos)); }
-  exit(pos) { return this.world.addEntity(new ExitLift(this.game, this.world, pos)); }
+  // exit elevator: doors open as you come, close, and it rides up (opts.yaw aims the doors; default +Z)
+  exit(pos, opts) { return this.world.addEntity(new Elevator(this.game, this.world, pos, opts)); }
+  // arrival elevator: the level opens with you riding up into it (doors face -Z unless opts.yaw)
+  arrivalLift(pos, opts) { return this.world.addEntity(new ArrivalLift(this.game, this.world, pos, opts)); }
   dropper(pos) { const m = model('dropper'); m.position.set(...pos); this.world.scene.add(m); return this.world.addEntity(new Dropper(this.game, this.world, pos, { visual: false })); }
 
   // ---- triggers (data actions, see actions.js)
@@ -201,7 +205,7 @@ export class Builder {
   arrival(x, y, zDoor, length = 7) {
     this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [zDoor + T, zDoor + T + length], n: null, ceil: 'metal' });
     this.lamp(x, y + 3.4, zDoor + T + length / 2, 1.8, 0.5);
-    this.decor('liftTube', [x, y, zDoor + T + length - 1.4], Math.PI / 8); // offset so no bar blocks the spawn view
+    this.arrivalLift([x, y, zDoor + T + length - 1.4]);
     this.decor('ventGrille', [x - 1.58, y + 2.4, zDoor + T + length / 2], Math.PI / 2);
     return { pos: [x, y, zDoor + T + length - 1.4], yaw: 0 };
   }

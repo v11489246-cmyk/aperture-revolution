@@ -293,6 +293,7 @@ export class Player {
     if (this.teleported) { this.prevEye.copy(this.curEye); this.teleported = false; }
     const base = _v.copy(this.prevEye).lerp(this.curEye, alpha);
     base.y += (this.eyeVisual - this.eyeOffset) + this.bob - (this.landDip || 0);
+    base.y += this.camLift || 0;   // elevator rides: the camera moves with the car
     camera.position.copy(base);
     this.cameraQuatRaw(this.camQuat);
     camera.quaternion.copy(this.camQuat);

@@ -275,6 +275,7 @@ class Effects {
 class Game {
   constructor() {
     this.R = RAPIER;
+    this.sfx = sfx;
     this.state = 'loading';
     this.input = new Input();
     this.jumpQueued = false;
@@ -442,6 +443,7 @@ class Game {
   processActions() {
     const inp = this.input;
     if (inp.pressed('pause')) { if (document.pointerLockElement) document.exitPointerLock(); this.pause(); return; }
+    if (this.lockInput) { for (const a of ['jump', 'use', 'portal0', 'portal1', 'rotL', 'rotR']) inp.pressed(a); if (inp.pressed('skip')) this.dialogue.skip(); return; }
     if (inp.pressed('jump')) this.jumpQueued = true;
     if (inp.pressed('use')) this.use();
     if (inp.pressed('reset')) this.killPlayer('reset', true);
@@ -459,6 +461,7 @@ class Game {
       forward: i.held('forward'), back: i.held('back'), left: i.held('left'), right: i.held('right'),
       crouch: i.held('crouch'), sprint: i.held('sprint'), jumpPressed: this.jumpQueued,
     };
+    if (this.lockInput) for (const k in s) s[k] = false;   // elevator rides and cutscenes
     this.jumpQueued = false;
     return s;
   }
@@ -623,6 +626,7 @@ class Game {
     stopLoops();
     if (this.held) this.held = null;
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
+    this.lockInput = false; this.player.camLift = 0;
     this.cubes = []; this.receivers = []; this.companion = null; this.wren = null; this.boss = null; this.pells = []; this.regenScale = 1;
     const def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);

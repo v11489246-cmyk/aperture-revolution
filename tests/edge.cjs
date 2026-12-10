@@ -9,6 +9,7 @@ const out = process.argv[2];
   await page.waitForFunction(() => window.__game && window.__game.state === 'title', null, { timeout: 30000 });
   await page.evaluate(() => {
     const g = window.__game;
+    window.__game.skipLiftRide = true;   // instant lifts (tests/elevator.cjs covers the ride)
     window.T = {
       async load(i) { document.querySelector('#title').classList.add('hidden'); await g.loadChamber(i); g.state = 'scripted'; document.querySelector('#card').classList.remove('on'); g.dialogue.clear(); },
       run(n, keys = []) { for (let k = 0; k < n; k++) { g.input.down = new Set(keys); g.tick(1 / 60); } },
