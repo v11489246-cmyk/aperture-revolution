@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { quality } from './settings.js';
 import { sfx } from './audio.js';
 
+const _gn = new THREE.Vector3(), _gp = new THREE.Vector3();
 export const PW = 0.62;          // portal half-width (m)
 export const PH = 1.12;          // portal half-height (m)
 export const FRAME_DEPTH = 1.9;  // how far behind the surface an object may extend while passing through
@@ -146,9 +147,12 @@ export class PortalSystem {
   }
 
   // ---------- placement ----------
-  isPortalableHit(col) {
+  // point/normal (optional): portal gel makes any solid static surface portalable where it coats it
+  isPortalableHit(col, point, normal) {
     const m = this.world.getMeta(col);
-    return m && m.kind === 'static' && m.portalable;
+    if (!m || m.kind !== 'static') return false;
+    if (m.portalable) return true;
+    return !!(point && this.world.gel && m.type !== 'glass' && this.world.gel.at(point, normal || _gn.set(0, 1, 0), 0.08) === 'portal');
   }
   shotFilter() {
     // portal shots hit static geometry, cubes and bridges; pass through triggers/frames/player
@@ -179,7 +183,7 @@ export class PortalSystem {
         viewForward = viewForward.clone().applyQuaternion(q);
         continue;
       }
-      if (!this.isPortalableHit(hit.collider)) return this.failAt(point, index, normal);
+      if (!this.isPortalableHit(hit.collider, point, normal)) return this.failAt(point, index, normal);
       let up;
       if (Math.abs(normal.y) < 0.7) up = new THREE.Vector3(0, 1, 0);
       else up = viewForward.clone().addScaledVector(normal, -viewForward.dot(normal));
@@ -224,7 +228,7 @@ export class PortalSystem {
         start.copy(p).addScaledVector(normal, 0.05);
         const hit = physics.castRayAndGetNormal(new R.Ray(start, down), 0.12, true,
           R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, undefined, undefined, staticOnly);
-        const ok = hit && this.isPortalableHit(hit.collider) && Math.abs(hit.timeOfImpact - 0.05) < 0.015
+        const ok = hit && this.isPortalableHit(hit.collider, _gp.copy(start).addScaledVector(down, hit.timeOfImpact), normal) && Math.abs(hit.timeOfImpact - 0.05) < 0.015
           && (hit.normal.x * normal.x + hit.normal.y * normal.y + hit.normal.z * normal.z) > 0.995;
         if (!ok) {
           fails++;
@@ -313,8 +317,9 @@ export class PortalSystem {
     physics.updateSceneQueries(); // colliders created this frame (e.g. during level build) must be queryable
     // Surfaces the portal is cut into: everything static within the footprint behind the plane.
     const half = FRAME_DEPTH / 2;
-    const c = p.pos.clone().addScaledVector(p.normal, -(half + 0.02));
-    physics.intersectionsWithShape(c, p.quat, new R.Cuboid(PW * 0.92, PH * 0.92, half), (col) => {
+    // (starts right at the plane, so thin surface patches such as a 2 cm pale floor inlay count)
+    const c = p.pos.clone().addScaledVector(p.normal, -half);
+    physics.intersectionsWithShape(c, p.quat, new R.Cuboid(PW * 0.92, PH * 0.92, half + 0.01), (col) => {
       const m = this.world.getMeta(col);
       if (m && m.kind === 'static') p.surfaceHandles.add(col.handle);
       return true;

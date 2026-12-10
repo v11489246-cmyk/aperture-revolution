@@ -84,6 +84,8 @@ export const sfx = {
   checkpoint() { tone({ f0: 660, f1: 660, dur: 0.12, vol: 0.06 }); tone({ f0: 990, f1: 990, dur: 0.2, vol: 0.06, delay: 0.12 }); },
   activate() { tone({ f0: 440, f1: 880, dur: 0.25, vol: 0.06 }); },
   deactivate() { tone({ f0: 660, f1: 330, dur: 0.25, vol: 0.05 }); },
+  splat() { noise({ dur: 0.12, vol: 0.05, f: 500, f1: 200, q: 0.8 }); },
+  bounce() { tone({ type: 'sine', f0: 220, f1: 660, dur: 0.22, vol: 0.12 }); noise({ dur: 0.1, vol: 0.05, f: 300, q: 0.7 }); },
   liftDoor() { noise({ dur: 0.7, vol: 0.06, f: 900, f1: 400, q: 1.2, attack: 0.05 }); tone({ type: 'sine', f0: 660, f1: 660, dur: 0.18, vol: 0.05 }); },
   elevator() { noise({ dur: 2.5, vol: 0.08, f: 120, f1: 300, q: 0.5, attack: 0.5 }); tone({ type: 'triangle', f0: 55, f1: 70, dur: 2.5, vol: 0.1, attack: 0.4 }); },
   click() { tone({ type: 'square', f0: 1200, f1: 900, dur: 0.04, vol: 0.05, filter: { type: 'lowpass', f: 3000 } }); },

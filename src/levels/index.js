@@ -11,6 +11,7 @@ import ch5 from './chapter5.js';
 import N from './chapter_new.js';
 import BOSS from './boss.js';
 import L from './chapter_lockdown.js';
+import R from './chapter_ruins.js';
 
 export const LEVELS_PER_CHAPTER = 8;
 // take chamber i of an original chapter file, keeping that file's theme as the default
@@ -36,7 +37,12 @@ export const CHAPTERS = [
       from(ch5, 2), N.breach, L.vault],
   },
   {
-    id: 4, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
+    id: 4, title: "Founders' Wing", theme: 'ruins', intro: 'ch_r4_intro',
+    desc: 'KESTREL dropped you down the shaft into the first test labs, built long before the Annex and falling apart around you. Old blue jump gel still runs in the pipes.',
+    chambers: R.CH4,
+  },
+  {
+    id: 8, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
     desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],
   },

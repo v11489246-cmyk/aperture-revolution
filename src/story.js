@@ -260,6 +260,51 @@ export const LINES = {
   ],
   c38_done: [W('[neutral] It has locked the whole Annex down to stop you reaching it. Fine. I know every service route in this building. Follow me.')],
 
+  // ================================================================ CHAPTERS 4-7 · THE FOUNDERS' WING
+  ch_r4_intro: [
+    D('Chapter four. The founders\' wing. My records of this place are old, and so is the ceiling. Keep moving.'),
+    W('Signal is weak down here, but I am still with you. The Annex is straight up. A long way up.'),
+  ],
+  r41_start: [
+    D('Blue gel. The founders called it a repulsion compound. Step on it and you will go up whether you meant to or not.'),
+    W('That ledge is too high to climb. The gel is not. Take the cube with you.'),
+  ],
+  r41_done: [D('Correct. The old doors still listen to the old plates.')],
+  r42_start: [
+    W('The pipe still pumps. The gel lands where the pipe points, and the pipe points wherever your apertures say.'),
+    D('Gel passes through apertures. So does everything else. Remember that.'),
+  ],
+  r42_mid: [D('Halfway. Now give the gel somewhere higher to fall.')],
+  r43_start: [
+    D('Acid. Stones. Gel on the stones. Bounce from one to the next and do not stop to admire the view.'),
+    W('Walk, don\'t run. Running throws you past the stones.'),
+  ],
+  r44_start: [
+    W('Two plates, two cubes. One is up on the balcony, the other on that pillar by the east wall.'),
+    D('The pillar is too tall to bounce. The pale panels are not too far apart.'),
+  ],
+  r45_start: [
+    D('This bridge was condemned before KESTREL was built. Cross it quickly. It will not hold you twice.'),
+    W('If it drops, I marked a safe spot on the far side. You will start from there.'),
+  ],
+  r46_start: [
+    W('The door wants the laser in the receiver and a cube on the plate. The receiver is up on the ledge.'),
+    D('Carry the redirection cube up the gel. Turn it into the beam.'),
+  ],
+  r47_start: [
+    D('Two sentries, facing the way you came. The walkway on the left has a parapet. Use it.'),
+    W('Come down behind them. They never look back.'),
+  ],
+  r48_start: [
+    D('The atrium. Three tiers, one pump, one cube. The founders built this as a final exam.'),
+    W('The pump switch is by the east wall. After that, steer the gel up one tier at a time.'),
+  ],
+  r48_pump: [D('Pump running. The gel goes where you send it.')],
+  r48_done: [
+    D('That is the founders\' wing behind us. The next section ran on something faster.'),
+    W('Orange pipes ahead. I remember those.'),
+  ],
+
   // ================================================================ CHAPTER 4 · LOCKDOWN
   ch4_intro: [
     B('[furious] Chapter four! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),

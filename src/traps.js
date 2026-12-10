@@ -65,6 +65,38 @@ export class Crusher {
   }
 }
 
+// A floor slab of the old wing that gives way: about `delay` seconds after you step on it, it shakes,
+// drops and is gone. It comes back when you respawn.
+export class FallingFloor {
+  constructor(game, world, min, max, opts = {}) {
+    this.game = game; this.world = world; this.min = min; this.max = max; this.delay = opts.delay ?? 0.7;
+    const sx = max[0] - min[0], sy = max[1] - min[1], sz = max[2] - min[2];
+    this.home = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+    this.mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), game.materials.floor);
+    world.scene.add(this.mesh);
+    const R = game.R;
+    this.body = world.physics.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(this.home.x, this.home.y, this.home.z));
+    this.col = world.physics.createCollider(R.ColliderDesc.cuboid(sx / 2, sy / 2, sz / 2).setFriction(0.8), this.body);
+    world.setMeta(this.col, { kind: 'static', portalable: false, type: 'floor' });
+    this.onRespawn();
+  }
+  onRespawn() { this.t = -1; this.drop = 0; this.v = 0; this.gone = false; this.col.setEnabled(true); this.mesh.visible = true; this.set(this.home); }
+  set(p) { this.body.setNextKinematicTranslation({ x: p.x, y: p.y, z: p.z }); this.mesh.position.copy(p); }
+  tick(dt) {
+    if (this.gone) return;
+    const p = this.game.player.pos, top = this.max[1];
+    const on = p.x > this.min[0] - 0.25 && p.x < this.max[0] + 0.25 && p.z > this.min[2] - 0.25 && p.z < this.max[2] + 0.25 && Math.abs(p.y - 0.85 - top) < 0.3;
+    if (this.t < 0 && on) { this.t = 0; this.game.sfx?.powerDown?.(); }
+    if (this.t < 0) return;
+    this.t += dt;
+    const q = this.home.clone();
+    // the slab only trembles visually (moving the collider would jostle whoever stands on it)
+    if (this.t < this.delay) { this.mesh.position.set(q.x + (Math.random() - 0.5) * 0.06, q.y, q.z + (Math.random() - 0.5) * 0.06); return; }
+    this.v += 15 * dt; this.drop += this.v * dt; q.y -= this.drop; if (this.drop > 12) { this.gone = true; this.col.setEnabled(false); this.mesh.visible = false; }
+    this.set(q);
+  }
+}
+
 // Crumbling ceilings: opts { area: [min, max] (where chunks may fall), every: seconds between
 // falls, avoid: [[min, max], ...] boxes chunks never land in, shake: 0..1 }
 export class Crumble {

@@ -11,7 +11,8 @@ import { model, collectAnimated } from '../assets/models.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
 import { Elevator, ArrivalLift, makeCar } from '../elevator.js';
-import { Crusher, Crumble } from '../traps.js';
+import { Crusher, Crumble, FallingFloor } from '../traps.js';
+import { gelSystem, GelDispenser } from '../gels.js';
 import { DirectorateArm, CoreCradle } from '../directorate.js';
 
 export const T = 0.5; // wall thickness
@@ -140,11 +141,18 @@ export class Builder {
 
   // hydraulic crusher: footprint/travel box, { period, phase, height }
   crusher(min, max, opts) { return this.world.addEntity(new Crusher(this.game, this.world, min, max, opts)); }
+  // a floor slab that gives way shortly after you step on it: { delay }
+  fallingFloor(min, max, opts) { return this.world.addEntity(new FallingFloor(this.game, this.world, min, max, opts)); }
   // the old facility falling apart: { area: [min, max], every, avoid: [[min, max]...], shake }
   crumble(opts) { return this.world.addEntity(new Crumble(this.game, this.world, opts)); }
   // THE DIRECTORATE's ceiling arm (mount = ceiling point) and the transfer cradle under it
   directorateArm(mount, opts) { return (this.dirArm = this.world.addEntity(new DirectorateArm(this.game, this.world, mount, opts))); }
   cradle(pos, opts = {}) { return this.world.addEntity(new CoreCradle(this.game, this.world, pos, { arm: this.dirArm, ...opts })); }
+
+  // gels: pre-painted patch on an axis-aligned face ('jump' | 'speed' | 'portal'), normal n
+  gel(type, min, max, n = [0, 1, 0]) { return gelSystem(this.game, this.world).rect(type, min, max, n); }
+  // gel dispenser: pours blobs along dir; { requires, rate, speed, spread }
+  gelPipe(type, pos, dir, opts) { return this.world.addEntity(new GelDispenser(this.game, this.world, type, pos, dir, opts)); }
 
   // ---- triggers (data actions, see actions.js)
   on(min, max, action, opts) { return this.world.addEntity(new Trigger(this.game, min, max, g => runAction(g, action), opts)); }

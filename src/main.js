@@ -864,6 +864,7 @@ class Game {
     this.dropHeld();
     this.player.respawn(this.checkpoint);
     this.hurtLevel = 0;
+    for (const e of this.world.entities) e.onRespawn?.();   // collapsed floors come back, etc.
   }
 
   // ------------------------------------------------------------ actions

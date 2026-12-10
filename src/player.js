@@ -10,6 +10,8 @@ const EYE_STAND = 0.62, EYE_CROUCH = 0.28;       // eye height above capsule cen
 const GRAVITY = 15, TERMINAL = 42;
 const WALK = 5.2, SPRINT = 7.6, CROUCH_SPEED = 2.4, ACCEL = 11, AIR_ACCEL = 14, AIR_CAP = 0.9, FRICTION = 7, STOP = 1.5;
 const JUMP_V = 5.6;
+// gels (gels.js): jump gel's smallest bounce (~3.2 m), run gel's top speed and its low grip
+const BOUNCE_V = 9.8, RUN_GEL = 17, RUN_FRICTION = 0.6, RUN_ACCEL = 5;
 const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 
@@ -144,14 +146,15 @@ export class Player {
     this.coyote = this.grounded ? 0.1 : Math.max(0, this.coyote - dt);
 
     if (this.grounded) {
-      // friction
+      // friction (run gel: almost none, and a much higher top speed)
+      const run = this.groundGel === 'speed';
       const sp = Math.hypot(this.vel.x, this.vel.z);
       if (sp > 0) {
-        const drop = Math.max(sp, STOP) * FRICTION * dt;
+        const drop = Math.max(sp, STOP) * (run ? RUN_FRICTION : FRICTION) * dt;
         const k = Math.max(0, sp - drop) / sp;
         this.vel.x *= k; this.vel.z *= k;
       }
-      accelerate(this.vel, wish, wishSpeed, ACCEL, dt);
+      accelerate(this.vel, wish, run && wishSpeed ? RUN_GEL : wishSpeed, run ? RUN_ACCEL : ACCEL, dt);
     } else {
       accelerate(this.vel, wish, Math.min(wishSpeed, AIR_CAP), AIR_ACCEL, dt);
     }
@@ -219,6 +222,7 @@ export class Player {
       if (!wasGrounded && fallSpeed > 3) { sfx.land(fallSpeed / 4); this.game?.weapon?.land(fallSpeed / 4); this.landDip = Math.min(0.22, fallSpeed * 0.012); }
     }
     this.pos.x += mv.x; this.pos.y += mv.y; this.pos.z += mv.z;
+    this.applyGels(input, fallSpeed);
     // the controller sees the platform's collider one step late; keep the feet on the deck
     const gp = this.groundPlatform;
     if (gp?.size) {
@@ -239,6 +243,34 @@ export class Player {
 
     this.landDip = (this.landDip || 0) * Math.exp(-dt * 9);
     this.rollQ.slerp(_q.identity(), 1 - Math.exp(-dt * 5));
+  }
+
+  // Gel underfoot / against walls (gels.js). Run gel is read by the movement code next step.
+  applyGels(input, fallSpeed) {
+    const gel = this.world.gel; this.groundGel = null;
+    if (!gel) return;
+    if (this.grounded) {
+      _v.set(this.pos.x, this.pos.y - this.halfHeight - RADIUS, this.pos.z);
+      this.groundGel = gel.at(_v, UP, 0.25);
+      // jump gel: thrown back up, at least ~3 m and nearly as fast as you came down; crouch to stand on it
+      if (this.groundGel === 'jump' && !input.crouch) {
+        this.vel.y = Math.max(BOUNCE_V, fallSpeed * 0.92); this.grounded = false; this.groundGel = null;
+        sfx.bounce?.(); this.game?.weapon?.jump();
+      }
+    }
+    // jump gel on a wall kicks you off it
+    for (let k = 0; k < this.controller.numComputedCollisions(); k++) {
+      const c = this.controller.computedCollision(k);
+      if (!c || Math.abs(c.normal1.y) > 0.5) continue;
+      const n = _v.set(c.normal1.x, 0, c.normal1.z).normalize();
+      const into = -(this.vel.x * n.x + this.vel.z * n.z);
+      const p = new THREE.Vector3(this.pos.x - n.x * (RADIUS + 0.02), this.pos.y, this.pos.z - n.z * (RADIUS + 0.02));
+      if (into > -0.5 && gel.at(p, n, 0.3) === 'jump') {
+        const out = Math.max(7, into * 0.9 + 4);
+        this.vel.x = n.x * out; this.vel.z = n.z * out; this.vel.y = Math.max(this.vel.y, 6);
+        sfx.bounce?.(); break;
+      }
+    }
   }
 
   // Called after the physics step: teleport if the eye crossed an open portal.
