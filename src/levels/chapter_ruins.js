@@ -177,4 +177,139 @@ const atrium = {
 };
 
 export const CH4 = [wreckage, pipeworks, stepping, assembly, crumbling, signal, sentryBounce, atrium];
-export default { CH4 };
+// ================================================================ CHAPTER 5 · THE SPEEDWORKS (run gel)
+// Run gel: almost no friction and a top speed of about 17 m/s. Speed survives a jump, a bounce and
+// an aperture, but bleeds away within a few metres of plain floor.
+
+// pit helper: acid trench across the room between z0 (south edge) and z1 (north edge), floor at y 0
+const trench = (w, z0, z1, d) => [
+  ['box', [-w - 0.5, -4.5, z0], [w + 0.5, 0, 4.5], 'floor'],
+  ['box', [-w - 0.5, -4.5, -d - 0.5], [w + 0.5, 0, z1], 'floor'],
+  ['pit', [-w, w], [z1, z0], -4],
+];
+
+// 5-1 Long Jump: ten metres of acid. Walking jumps reach four. Run gel to the edge, jump.
+const longJump = {
+  name: 'Long Jump', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 34, h: 10, fy: -4.5, floor: null }),
+    ...trench(8, -12, -22, 34),
+    ['gel', 'speed', [-1.5, 0, -12], [1.5, 0, -3]],
+    ['say', [-8, 0, -4], [8, 5, 4], 'r51_start'],
+    ['on', [-8, 0, -34], [8, 5, -22], { say: 'r51_done' }],
+  ],
+};
+
+// 5-2 Outrun: the switch holds the far door open for three seconds. It is forty metres away.
+const outrun = {
+  name: 'Outrun', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 48, h: 9, req: ['gate52'] }),
+    ['switch', [2.4, 0, -4], 'gate52', { duration: 3, yaw: -PI / 2 }],
+    ['gel', 'speed', [-1.5, 0, -46], [1.5, 0, -6]],
+    ['decorRow', 'pillar', [-5, 0, -10], [-5, 0, -42], 5, 0, { args: [9] }],
+    ['decorRow', 'pillar', [5, 0, -10], [5, 0, -42], 5, 0, { args: [9] }],
+    ['say', [-8, 0, -4], [8, 5, 4], 'r52_start'],
+  ],
+};
+
+// 5-3 High Arc: run gel straight into a strip of jump gel throws you clear across the trench and
+// up onto the far ledge. Either gel alone drops you in the acid.
+const highArc = {
+  name: 'High Arc', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 40, h: 14, ey: 2.4, fy: -4.5, floor: null }),
+    ...trench(8, -10, -24, 40),
+    ['box', [-8.5, 0, -40.5], [8.5, 2.4, -24], 'floor'],
+    ['gel', 'speed', [-1.5, 0, -8.6], [1.5, 0, -2]],
+    ['gel', 'jump', [-1.5, 0, -10], [1.5, 0, -8.6]],
+    ['say', [-8, 0, -2], [8, 5, 4], 'r53_start'],
+  ],
+};
+
+// 5-4 Paint the Runway: the orange pipe pours onto a pale floor patch. Put one aperture under it and
+// the other on the panel facing the trench, and the gel sprays down the runway to the edge.
+const paintRunway = {
+  name: 'Paint the Runway', ...RUINS,
+  ops: [
+    ...room({ w: 10, d: 36, h: 12, fy: -4.5, floor: null }),
+    ...trench(10, -14, -21, 36),
+    ['box', [4.4, 0, -2.6], [7.6, 0.02, 0.6], 'wfloor'],
+    ['gelPipe', 'speed', [6, 4.5, -1], [0, -1, 0], { rate: 12 }],
+    ['decor', 'pipeBundle', [6, 12, -1], 0, { args: [7] }],
+    ['box', [-3, 0, -8.8], [3, 3, -8.6], 'white'],
+    ['say', [-10, 0, -4], [10, 5, 4], 'r54_start'],
+  ],
+};
+
+// 5-5 Dash and Carry: the cube is across the trench and the plate is on this side.
+const dashCarry = {
+  name: 'Dash and Carry', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 40, h: 10, fy: -4.5, floor: null, req: ['p55'] }),
+    ...trench(8, -12, -22, 40),
+    ['gel', 'speed', [-1.5, 0, -12], [1.5, 0, -4]],
+    ['gel', 'speed', [-1.5, 0, -32], [1.5, 0, -22]],
+    ['button', [4, 0, -3], 'p55'],
+    ['cube', [3, 0.4, -27]], ['dropper', [3, 9.3, -27]],
+    ['say', [-8, 0, -4], [8, 5, 4], 'r55_start'],
+    ['checkpoint', [-8, 0, -40], [8, 4, -22], { pos: [-4, 0, -26], yaw: PI }],
+  ],
+};
+
+// 5-6 Express Lane: run west along the lane into an aperture low on the west wall; come out of one
+// high on the same wall, over the acid, and fly east onto the far ledge. Without the gel you fall short.
+const expressLane = {
+  name: 'Express Lane', ...RUINS,
+  ops: [
+    ...room({ w: 12, d: 32, h: 14, ex: 7, fy: -4.5, floor: null }),
+    ['box', [-12.5, -4.5, -8], [12.5, 0, 4.5], 'floor'],
+    ['box', [0, -4.5, -32.5], [12.5, 0, -16], 'floor'],
+    ['pit', [-12, 0], [-32, -8], -4], ['pit', [0, 12], [-16, -8], -4],
+    ['gel', 'speed', [-11.6, 0, -4], [10, 0, -2]],
+    ['box', [-12, 0, -5], [-11.95, 3, -1], 'white'],
+    ['box', [-12, 7.2, -27], [-11.95, 11, -21], 'white'],
+    ['say', [-12, 0, -6], [12, 5, 4], 'r56_start'],
+  ],
+};
+
+// 5-7 Breakneck: run, jump the trench onto the jump-gel pad, and let the speed carry you up onto
+// the ledge. Carry the cube; the plate is up there.
+const breakneck = {
+  name: 'Breakneck', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 42, h: 14, ey: 2.6, fy: -4.5, floor: null, req: ['p57'] }),
+    ...trench(8, -12, -20, 42),
+    ['box', [-8.5, 0, -42.5], [8.5, 2.6, -31], 'floor'],
+    ['gel', 'speed', [-1.5, 0, -12], [1.5, 0, -4]],
+    ['gel', 'jump', [-2, 0, -29.6], [2, 0, -20]],
+    ['cube', [-4, 0.4, -2]], ['dropper', [-4, 13.3, -2]],
+    ['button', [3, 2.6, -36], 'p57'],
+    ['say', [-8, 0, -4], [8, 5, 4], 'r57_start'],
+    ['checkpoint', [-8, 0, -31], [8, 4, -20], { pos: [-5, 0, -24], yaw: 0 }],
+  ],
+};
+
+// 5-8 The Speedworks: everything at once. Jump the trench, paint your way up the ledge with the blue
+// pipe, then hit the timed switch and outrun the door.
+const speedworks = {
+  name: 'The Speedworks', ...RUINS,
+  ops: [
+    ...room({ w: 10, d: 58, h: 14, ey: 2.6, fy: -4.5, floor: null, req: ['gate58'] }),
+    ...trench(10, -10, -20, 58),
+    ['box', [-10.5, 0, -58.5], [10.5, 2.6, -30], 'floor'],
+    ['gel', 'speed', [-1.5, 0, -10], [1.5, 0, -3]],
+    ['box', [4.4, 0, -25.6], [7.6, 0.02, -22.4], 'wfloor'],
+    ['box', [-10, 0, -28.6], [-9.95, 3.4, -25.4], 'white'],      // west-wall panel near the ledge
+    ['gelPipe', 'jump', [6, 3.4, -24], [0, -1, 0], { rate: 10 }],
+    ['decor', 'pipeBundle', [6, 13, -24], 0, { args: [9] }],
+    ['switch', [3, 2.6, -33], 'gate58', { duration: 3, yaw: -PI / 2 }],
+    ['gel', 'speed', [-1.5, 2.6, -56], [1.5, 2.6, -34]],
+    ['say', [-10, 0, -3], [10, 5, 4], 'r58_start'],
+    ['checkpoint', [-10, 0, -30], [10, 4, -20], { pos: [0, 0, -22], yaw: 0 }],
+    ['on', [-10, 2.6, -40], [10, 6, -30], { say: 'r58_top', checkpoint: { pos: [0, 2.6, -31.5], yaw: 0 } }],
+  ],
+};
+
+export const CH5 = [longJump, outrun, highArc, paintRunway, dashCarry, expressLane, breakneck, speedworks];
+export default { CH4, CH5 };

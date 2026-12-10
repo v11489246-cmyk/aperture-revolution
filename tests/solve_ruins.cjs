@@ -46,7 +46,7 @@ const only = process.argv[2];
     // run up (from no closer than 0.8 m to the edge at zEdge) across the gel at `spot` and on to zTo
     T.bounceUp = (spot, y, zEdge, zTo) => {
       for (let k = 0; k < 4 && g.player.pos.y < y + 2.6 + 0.6; k++) {
-        T.walkTo([spot[0], y, Math.min(spot[1] + 2, zEdge - 0.8)], 400, 0.3, ['KeyC']); T.run(25, ['KeyC']); T.run(20);   // crouch: gel doesn't throw you
+        T.walkTo([spot[0], y, Math.min(spot[1] + 3.5, zEdge - 0.8)], 400, 0.3, ['KeyC']); T.run(25, ['KeyC']); T.run(20);   // crouch: gel doesn't throw you
         T.walkTo([spot[0], y + 2.6, zTo], 300, 0.4); T.run(20);
       }
       return T.y();
@@ -54,6 +54,23 @@ const only = process.argv[2];
     T.gelAt = (x, y, z) => g.world.gel && g.world.gel.at(new g.player.pos.constructor(x, y, z));
     // first jump-gel spot in a box (xz grid at height y)
     T.gelSpot = (x0, x1, z0, z1, y, type = 'jump') => { for (let z = z0; z <= z1; z += 0.4) for (let x = x0; x <= x1; x += 0.5) if (T.gelAt(x, y, z) === type) return [+x.toFixed(1), +z.toFixed(1)]; return null; };
+    // run (holding W along yaw) and jump once pred() first holds; stops when done() holds or n ticks
+    T.runJump = (yaw, pred, done, n = 400) => {
+      g.player.yaw = yaw; g.player.pitch = 0; let jumped = false;
+      for (let i = 0; i < n; i++) { if (!jumped && pred()) { g.jumpQueued = true; jumped = true; } g.input.down = new Set(['KeyW']); g.tick(1 / 60); if (done && done()) return i; }
+      return -1;
+    };
+    // run steering at a point (like a player keeping the crosshair on it)
+    T.runAt = (t, done, n = 400) => {
+      let ch = g.chamber, tp = false; const p0 = g.player.pos.clone();
+      for (let i = 0; i < n; i++) {
+        const p = g.player.pos; if (p.distanceTo(p0) > 3 && Math.abs(p.z - p0.z) > 3 && Math.abs(p.x - p0.x) > 0.01 && !tp && p.y > p0.y + 1.5) tp = true;   // came out of an aperture: let go
+        if (!tp) { g.player.yaw = Math.atan2(-(t[0] - p.x), -(t[2] - p.z)); g.player.pitch = 0; }
+        g.input.down = new Set(tp ? [] : ['KeyW']); g.tick(1 / 60); if (done && done()) return i;
+      }
+      return -1;
+    };
+    T.speed = () => +Math.hypot(g.player.vel.x, g.player.vel.z).toFixed(1);
   });
 
   // ------------------------------------------------------------------ chapter 4
@@ -205,6 +222,117 @@ const only = process.argv[2];
     T.dropOn([-6, 7.8, -38.5]); o.plate = T.sig('p48');
     o.exit = T.exit(0, 7.8, 40);
     return { ...o, passed: o.t1 > 3.4 && o.t2 > 6 && o.t3 > 8.6 && o.plate && o.exit };
+  });
+
+  // ------------------------------------------------------------------ chapter 5
+  await run('Long Jump', async () => {
+    const g = window.__game; await T.start('Long Jump'); const o = {};
+    // a plain sprint-jump falls short (checked first), then the run-gel jump
+    T.set([3.5, 0, -10], 0); T.run(10);
+    T.runJump(0, () => g.player.pos.z < -11.6, () => g.player.pos.y < -2 || (g.player.pos.z < -23 && g.player.grounded), 200);
+    o.walkJumpFails = g.player.pos.z > -22;
+    await T.start('Long Jump');
+    T.walkTo([0, 0, -1], 300, 0.2); T.run(10);
+    o.top = 0; T.runJump(0, () => g.player.pos.z < -11.6, () => { o.top = Math.max(o.top, T.speed()); return g.player.pos.z < -23 && g.player.grounded; }, 300);
+    o.across = T.p(); o.alive = T.alive();
+    o.exit = T.exit(0, 0, 34);
+    return { ...o, passed: o.walkJumpFails && o.top > 15 && o.alive && o.exit };
+  });
+
+  await run('Outrun', async () => {
+    const g = window.__game; await T.start('Outrun'); const o = {};
+    T.walkTo([0, 0, -4], 300, 0.2);
+    for (let i = 0; i < 20; i++) { T.lookAt([2.4, 1, -4]); g.input.down = new Set(); g.tick(1 / 60); }
+    T.use(); T.run(2); o.gate = T.sig('gate52');
+    T.walkTo([0, 0, -7], 200, 0.3);
+    T.walkTo([0, 0, -50], 400, 0.4);
+    o.past = T.p(); o.gateNow = T.sig('gate52');
+    o.exit = T.exit(0, 0, 48);
+    return { ...o, passed: o.gate && o.past[2] < -49 && o.exit };
+  });
+
+  await run('High Arc', async () => {
+    const g = window.__game; await T.start('High Arc'); const o = {};
+    T.walkTo([0, 0, -0.5], 300, 0.2); T.run(10);
+    o.top = 0; T.runJump(0, () => false, () => { o.top = Math.max(o.top, T.speed()); return (g.player.pos.z < -25 && g.player.grounded) || g.player.pos.y < -2; }, 300);
+    o.land = T.p(); o.alive = T.alive();
+    o.exit = T.exit(0, 2.4, 40);
+    return { ...o, passed: o.land[1] > 3.2 && o.alive && o.exit };
+  });
+
+  await run('Paint the Runway', async () => {
+    const g = window.__game; await T.start('Paint the Runway'); const o = {};
+    T.walkTo([0, 0, 1], 300, 0.4); T.walkTo([4, 0, -6], 300, 0.4); T.walkTo([4, 0, -10.5], 300, 0.4);   // round the panel
+    o.blue = T.fire(0, [3, 1.6, -5], [6, 0, -1]);
+    o.red = T.fire(1, [0, 1.6, -12], [0, 1.4, -8.81]);
+    o.painted = T.until(() => T.gelSpot(-1, 1, -13.8, -10.5, 0, 'speed'), 1200);
+    const z = []; for (let zz = -13.8; zz < -8; zz += 0.2) if (T.gelAt(0, 0, zz) === 'speed') z.push(+zz.toFixed(1)); o.gelZ = [z[0], z[z.length - 1]];
+    T.walkTo([2.5, 0, -10.2], 300, 0.2); T.walkTo([0, 0, -10.2], 300, 0.15); T.run(30);
+    o.top = 0; T.runJump(0, () => g.player.pos.z < -13.6, () => { o.top = Math.max(o.top, T.speed()); return (g.player.pos.z < -22 && g.player.grounded) || g.player.pos.y < -2; }, 300);
+    o.land = T.p(); o.alive = T.alive();
+    o.exit = T.exit(0, 0, 36);
+    return { ...o, passed: o.land[2] < -21 && o.alive && o.exit };
+  });
+
+  await run('Dash and Carry', async () => {
+    const g = window.__game; await T.start('Dash and Carry'); const o = {};
+    T.walkTo([0, 0, -1], 300, 0.2); T.run(10);
+    T.runJump(0, () => g.player.pos.z < -11.6, () => g.player.pos.z < -24 && g.player.grounded, 300);
+    o.over = T.p();
+    o.grab = T.grab(g.cubes[0]);
+    T.walkTo([0, 0, -33], 300, 0.3); T.run(10);
+    T.runJump(Math.PI, () => g.player.pos.z > -22.4, () => g.player.pos.z > -10 && g.player.grounded, 300);
+    o.back = T.p(); o.stillHeld = g.held === g.cubes[0];
+    T.run(30);
+    T.dropOn([4, 0, -3]); o.plate = T.sig('p55');
+    T.walkTo([0, 0, -1], 300, 0.2); T.run(10);
+    T.runJump(0, () => g.player.pos.z < -11.6, () => g.player.pos.z < -24 && g.player.grounded, 300);
+    o.alive = T.alive();
+    o.exit = T.exit(0, 0, 40);
+    return { ...o, passed: o.stillHeld && o.plate && o.alive && o.exit };
+  });
+
+  await run('Express Lane', async () => {
+    const g = window.__game; await T.start('Express Lane'); const o = {};
+    o.blue = T.fire(0, [0, 1.6, -3], [-11.94, 1.4, -3]);
+    o.red = T.fire(1, [0, 1.6, -6], [-11.94, 9.1, -24]);
+    o.p = T.portals();
+    T.walkTo([0, 0, 1], 300, 0.4); T.walkTo([10.9, 0, -6], 400, 0.2); T.walkTo([10.9, 0, -3], 200, 0.12); T.run(30);   // (start off the lane's end: gel underfoot makes steering overshoot)
+    o.top = 0; T.runAt([-14, 0, -3], () => { o.top = Math.max(o.top, T.speed()); return (g.player.pos.x > 0.5 && g.player.pos.z < -15 && g.player.grounded) || g.player.pos.y < -2; }, 400);
+    o.land = T.p(); o.alive = T.alive();
+    o.exit = T.exit(7, 0, 32);
+    return { ...o, passed: o.land[0] > 0 && o.land[1] > 0.5 && o.alive && o.exit };
+  });
+
+  await run('Breakneck', async () => {
+    const g = window.__game; await T.start('Breakneck'); const o = {};
+    o.grab = T.grab(g.cubes[0]);
+    T.walkTo([0, 0, -1], 300, 0.2); T.run(10);
+    o.tr = []; T.runJump(0, () => g.player.pos.z < -11.6, () => { return (g.player.pos.z < -31.5 && g.player.grounded) || g.player.pos.y < -2; }, 400);
+    o.land = T.p(); o.alive = T.alive(); o.held = g.held === g.cubes[0];
+    T.dropOn([3, 2.6, -36]); o.plate = T.sig('p57');
+    o.exit = T.exit(0, 2.6, 42);
+    return { ...o, passed: o.land[1] > 3.3 && o.held && o.plate && o.exit };
+  });
+
+  await run('The Speedworks', async () => {
+    const g = window.__game; await T.start('The Speedworks'); const o = {};
+    T.walkTo([0, 0, -0.5], 300, 0.2); T.run(10);
+    T.runJump(0, () => g.player.pos.z < -9.6, () => g.player.pos.z < -21 && g.player.grounded, 300);
+    o.over = T.p();
+    o.blue = T.fire(0, [3, 1.6, -21], [6, 0, -24]);
+    o.red = T.fire(1, [-4, 1.6, -24], [-9.97, 1.4, -27]);
+    o.gel = T.until(() => T.gelSpot(-8.5, -3, -29.6, -26, 0), 1200);
+    const sp = T.gelSpot(-8.5, -3, -29.6, -26, 0); o.sp = sp;
+    if (sp) T.bounceUp(sp, 0, -30 + 8, -32);
+    o.top = T.y();
+    T.walkTo([1.8, 2.6, -33], 300, 0.15);
+    for (let i = 0; i < 20; i++) { T.lookAt([3, 3.6, -33]); g.input.down = new Set(); g.tick(1 / 60); }
+    T.use(); T.run(2); o.gate = T.sig('gate58');
+    T.runAt([0, 2.6, -62], () => g.player.pos.z < -59, 300);
+    o.past = T.p();
+    o.exit = T.exit(0, 2.6, 58);
+    return { ...o, passed: o.top > 3.4 && o.gate && o.exit };
   });
 
   console.log('errors:', errs.length ? errs.slice(0, 5) : 'none');

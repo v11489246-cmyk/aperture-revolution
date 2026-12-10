@@ -42,6 +42,11 @@ export const CHAPTERS = [
     chambers: R.CH4,
   },
   {
+    id: 5, title: 'The Speedworks', theme: 'ruins', intro: 'ch_r5_intro',
+    desc: 'The founders tested speed down here. Orange run gel turns a walk into a sprint you cannot stop, across trenches, through apertures and past closing doors.',
+    chambers: R.CH5,
+  },
+  {
     id: 8, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
     desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],

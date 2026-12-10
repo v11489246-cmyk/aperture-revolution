@@ -305,6 +305,44 @@ export const LINES = {
     W('Orange pipes ahead. I remember those.'),
   ],
 
+  ch_r5_intro: [
+    D('Chapter five. The founders wanted their subjects faster. They made a gel for it, and then they made rooms that needed it.'),
+    W('Orange means run. You will not be able to stop quickly, so look where you are going.'),
+  ],
+  r51_start: [
+    D('Ten metres of acid. You jump four. On run gel you jump a great deal further.'),
+    W('Run onto the orange, keep going, and jump right at the edge.'),
+  ],
+  r51_done: [D('Speed. The founders\' favourite answer to everything.')],
+  r52_start: [
+    W('That switch holds the far door open for three seconds. The door is forty metres away.'),
+    D('Walking would take eight. Do the arithmetic, then use the lane.'),
+  ],
+  r53_start: [
+    D('Orange into blue. Fast, then up. Either one alone leaves you in the acid.'),
+    W('Don\'t slow down for the blue strip. Just run through it.'),
+  ],
+  r54_start: [
+    W('The runway gel dried out years ago. The pipe still has plenty.'),
+    D('One aperture under the pipe, one on the panel facing the trench. Let it paint the runway for you.'),
+  ],
+  r55_start: [
+    D('The plate is here. The cube is over there. The trench is in between, both ways.'),
+    W('There\'s a lane on the far side going back. You can carry the cube while you jump.'),
+  ],
+  r56_start: [
+    W('The lane ends at a pale panel. The tall block by the trench has another one, high up.'),
+    D('Speed goes in, speed comes out. Mind the landing.'),
+  ],
+  r57_start: [
+    D('Take the cube. Jump the trench onto the blue pad and keep your speed. The plate is up on the ledge.'),
+  ],
+  r58_start: [
+    D('The Speedworks. Trench, ledge, timed door. The founders\' final speed trial. Nobody passed it in their day.'),
+    W('Then let\'s be the first. The blue pipe is past the trench. The switch is up top.'),
+  ],
+  r58_top: [D('The switch gives you three seconds. The lane gives you the rest.')],
+
   // ================================================================ CHAPTER 4 · LOCKDOWN
   ch4_intro: [
     B('[furious] Chapter four! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),

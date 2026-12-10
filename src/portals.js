@@ -396,9 +396,12 @@ export class PortalSystem {
     return true;
   }
   // Clamp a point set (in portal j's frame) so it lies within the opening rectangle; returns world shift.
-  clampIntoOpening(j, points, radius) {
+  // lift: for bodies leaving a wall portal, keep their underside a little above the rim (`lift`
+  // metres) so they never come out resting on the edge of whatever is behind the wall below it
+  clampIntoOpening(j, points, radius, lift = null) {
     const p = this.portals[j];
     const ax = PW + 0.03 - radius, ay = PH + 0.06 - radius;
+    const ayLow = lift !== null && Math.abs(p.normal.y) < 0.3 ? PH - radius - lift : ay;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const pt of points) {
       const l = p.toLocal(pt, _v);
@@ -406,7 +409,7 @@ export class PortalSystem {
     }
     let sx = 0, sy = 0;
     if (maxX - minX > 2 * ax) sx = -(minX + maxX) / 2; else if (maxX > ax) sx = ax - maxX; else if (minX < -ax) sx = -ax - minX;
-    if (maxY - minY > 2 * ay) sy = -(minY + maxY) / 2; else if (maxY > ay) sy = ay - maxY; else if (minY < -ay) sy = -ay - minY;
+    if (maxY - minY > ay + ayLow) sy = -(minY + maxY) / 2; else if (maxY > ay) sy = ay - maxY; else if (minY < -ayLow) sy = -ayLow - minY;
     return new THREE.Vector3().addScaledVector(p.right, sx).addScaledVector(p.up, sy);
   }
 

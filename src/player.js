@@ -303,11 +303,14 @@ export class Player {
     const center = eye.clone().addScaledVector(UP, -this.eyeOffset);
     const hh = this.halfHeight;
     const ends = [center.clone().addScaledVector(UP, hh), center.clone().addScaledVector(UP, -hh)];
-    if (sys.portals[j].signedDistance(center) < hh + RADIUS + 0.1) center.add(sys.clampIntoOpening(j, ends, RADIUS));
+    if (sys.portals[j].signedDistance(center) < hh + RADIUS + 0.1) center.add(sys.clampIntoOpening(j, ends, RADIUS, 0.04));
     this.inside[i] = false; this.inside[j] = true;
     this.pos.copy(center);
     this.body.setTranslation(this.pos, true);
     this.body.setNextKinematicTranslation(this.pos);
+    // move the collider now too: the next movement query must not still see the entry wall around it
+    this.world.physics.propagateModifiedBodyPositionsToColliders?.();
+    this.world.physics.updateSceneQueries?.();
     this.grounded = false;
     this.eye(this.curEye); this.prevEye.copy(this.curEye);
     this.teleported = true;
