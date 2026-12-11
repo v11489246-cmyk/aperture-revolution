@@ -384,7 +384,18 @@ const shaft = ch('shaft', [
 // CHAPTER 13 · THE TUBE NETWORK (bonus, 17 levels): the old facility's pneumatic transit system,
 // every level a long run of tube lines, relays and posts across pits and bulkheads
 const P = PALETTE.network;
-const net = (name, cells, say, o = {}) => level(name, { pal: P, w: 7, h: 10, cells, say, down: false, ...o });
+// Every tube level is extended: its express lines run 25% longer (up to 60 m), and six more tube rooms
+// (long express lines, relays, a powered line, a bulkhead tube) go in before its last room. The extra rooms
+// rotate from level to level, so no two levels get the same run.
+const EXTRA = [['express', { L: 52 }], ['relay', { a: 12 }], ['express', { L: 56, mx: 3, end: -3 }], ['tube', { wall: true, power: true }],
+  ['relay', { a: 12, mxA: 3, mxB: -3 }], ['express', { L: 60, power: true }], ['tube', { wall: true }], ['express', { L: 48, mx: 3, end: -3 }]];
+let NET_N = 0;
+const net = (name, cells, say, o = {}) => {
+  const k = NET_N++;
+  const longer = cells.map(([t, c]) => (t === 'express' ? [t, { ...c, L: Math.min(60, Math.round((c.L || 34) * 1.25)) }] : [t, c]));
+  const extra = Array.from({ length: 6 }, (_, i) => EXTRA[(k * 3 + i) % EXTRA.length]).map(([t, c]) => [t, { ...c }]);
+  return level(name, { pal: P, w: 7, h: 10, cells: [...longer.slice(0, -1), ...extra, longer[longer.length - 1]], say, down: false, ...o });
+};
 const network = ch('network', [
   net('Central Exchange', [['tube', {}], ['plate', {}], ['express', { L: 30 }], ['steam', { jets: [[4, 2.6, 0, 0.5]], L: 8 }], ['relay', {}], ['cargo', {}], ['express', { L: 34, end: -3 }], ['timed', { L: 16 }]],
     [W('The tube network. Every department down here was joined up by pneumatic line, and most of the lines still blow.'), H('Central exchange. Keep your arms in and your mouth shut, the lines are older than you.')]),

@@ -42,7 +42,7 @@ entrance. Each room is real geometry with working mechanics: nothing is scripted
 | 10 | The Generator Halls | generator (teal) | 8 | 36–56 m | power switches, shuttles, tubes |
 | 11 | The Sunken Arena | sunken (deep blue) | 8 | 36–58 m | mixed, the hardest of the eight |
 | 12 | The Great Shaft | shaft (grey) | 8 | 37–58 m | the climb back up (exit lifts go up) |
-| 13 | The Tube Network (bonus) | network (brass) | 17 | 170–312 m | 6–10 rooms each, mostly tube lines |
+| 13 | The Tube Network (bonus) | network (brass) | 17 | 432–621 m | 12–16 rooms each, mostly tube lines |
 
 Each chapter has its own theme (fog, light colour, tinted underworks surfaces) and its own prop palette (pumps
 and barrels in the galleries, shelving in cold storage, pistons and gears in the foundry, server racks in the
