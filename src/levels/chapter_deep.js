@@ -171,7 +171,7 @@ const observation = {
 // past two venting steam lines (time them), shut the third with the valve in bay 2, cross the
 // condemned grating (it drops behind you) and seat the cell by the door.
 const ductBridge = [];
-for (let i = 0; i < 3; i++) ductBridge.push(['fallingFloor', [-1.5, -0.4, -23 - (i + 1) * 2 + 0.04], [1.5, 0, -23 - i * 2 - 0.04], { delay: 0.5 }]);
+for (let i = 0; i < 3; i++) ductBridge.push(['fallingFloor', [-1.5, -0.4, -23 - (i + 1) * 2 + 0.04], [1.5, 0, -23 - i * 2 - 0.04], { delay: 0.8 }]);
 const serviceDucts = {
   name: 'Service Ducts', ...DEEP,
   ops: [

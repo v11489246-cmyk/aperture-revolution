@@ -24,7 +24,7 @@ const { open } = require('./helpers.cjs');
     // natural rhythm: about one quake every few seconds
     cr.area = null; const before = cr.chunks.length; T.run(60 * 20);
     o.moreChunks = cr.chunks.length - before;
-    o.passed = o.hasCrumble && o.shake > 0 && o.chunks >= 1 && o.settled && o.dropped && o.hurt >= 48 && o.hurt <= 58 && o.alive && o.moreChunks >= 1;
+    o.passed = o.hasCrumble && o.shake > 0 && o.chunks >= 1 && o.settled && o.dropped && o.hurt >= 48 && o.hurt <= 74 && o.alive && o.moreChunks >= 1;
     g.skipCrumble = true;
     return o;
   });

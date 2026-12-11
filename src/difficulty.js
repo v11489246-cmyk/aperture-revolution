@@ -8,10 +8,10 @@ const TABLE = {
   // speed, sentries see further and wider and fire sooner, timed switches of 5 s or more run 15% shorter, old
   // floors give way faster and the founders' wing drops rubble more often
   hard: { damage: 1.5, regen: 12, regenDelay: 2, sentryLock: 0.5, sentryRange: 20, sentryCone: 62, sentryDps: 80, timer: 0.85, floorDelay: 0.7, crumble: 0.6, chunk: 35 },
-  // twice the damage, slow healing that waits 3 s, sentries that lock on in a third of a second from
-  // 24 m and shoot harder, timed switches of 5 s or more cut by a quarter, floors that barely wait,
+  // twice the damage, slow healing that waits 3 s, sentries that lock on faster and shoot harder (the
+  // same sight lines as Hard, so the sneak routes past them still work), timed switches of 5 s or more cut by a quarter, floors that barely wait,
   // and the founders' wing coming down round you more than twice as often
-  veryhard: { damage: 2, regen: 8, regenDelay: 3, sentryLock: 0.35, sentryRange: 24, sentryCone: 70, sentryDps: 100, timer: 0.75, floorDelay: 0.55, crumble: 0.45, chunk: 35 },
+  veryhard: { damage: 2, regen: 8, regenDelay: 3, sentryLock: 0.4, sentryRange: 20, sentryCone: 62, sentryDps: 100, timer: 0.75, floorDelay: 0.55, crumble: 0.45, chunk: 35 },
 };
 export const DIFFICULTIES = Object.keys(TABLE);
 export function diff() { return TABLE[settings.difficulty] || TABLE.veryhard; }
