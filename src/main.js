@@ -46,7 +46,12 @@ function voiceFor(sp) {
   if (!vs.length) return null;
   let v = null;
   if (sp.lang) {
-    const local = vs.filter(x => x.lang?.replace('_', '-').toLowerCase().startsWith(sp.lang.toLowerCase()));
+    let local = vs.filter(x => x.lang?.replace('_', '-').toLowerCase().startsWith(sp.lang.toLowerCase()));
+    if (sp.female) {
+      // a woman's voice in the asked-for accent, else any English one, else whatever is there
+      const fem = (list) => list.filter(x => !MALE_VOICE.test(x.name) || /female|woman/i.test(x.name));
+      local = fem(local).length ? fem(local) : fem(vs.filter(x => /^en/i.test(x.lang))).length ? fem(vs.filter(x => /^en/i.test(x.lang))) : local;
+    }
     const hints = (sp.voiceHint || '').split('|').filter(Boolean);
     // score: natural/neural voices sound most human; then the earliest name hint that matches
     const score = (x) => {
@@ -69,7 +74,11 @@ const PROSODY = {
   neutral: [1, 1], confident: [1, 1.02], boast: [1.04, 0.97], excited: [1.1, 1.12], surprised: [1.14, 1.08],
   scared: [1.12, 1.16], embarrassed: [0.96, 0.94], suspicious: [0.94, 0.92], sad: [0.9, 0.86],
   hostile: [0.9, 0.98], furious: [0.86, 1.1], stunned: [0.95, 0.84], dying: [0.84, 0.78],
+  // Evelyn's registers: clipped and level, firm, wry, tired, quick, and (rarely) kind
+  cold: [0.98, 0.95], stern: [0.95, 0.93], dry: [0.97, 0.9], weary: [0.93, 0.86], urgent: [1.06, 1.12], warm: [1.03, 0.92],
 };
+// names of common male system voices: a `female` speaker never gets one while another voice exists
+const MALE_VOICE = /\b(male|man|guy|ryan|thomas|daniel|george|arthur|oliver|david|mark|james|fred|alex|tom|aaron|christopher|eric|roger|andrew|brian|liam|william|reed|rocco|ralph|albert|bruce|eddy|grandpa|junior|steffan|guy|davis|tony|jason)\b/i;
 // Lines may start with a mood tag, e.g. '[boast] Watch and learn.' The tag sets KESTREL's mood.
 const MOOD_TAG = /^\[([a-z]+)\]\s*/;
 class Dialogue {

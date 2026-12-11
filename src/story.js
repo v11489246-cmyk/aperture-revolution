@@ -23,7 +23,8 @@ export const SPEAKERS = {
   // the same core with its limiters off: lower, slower, heavier distortion
   kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.9, rate: 1.0, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'hostile' },
   // a blue-eyed core on its ceiling arm in 3-6; after the swap, a little screen clipped to your rig
-  directorate: { name: 'EVELYN', color: '#7ab8ff', pitch: 0.6, rate: 0.9, robot: 0.35, core: 'directorate' },
+  // a natural woman's voice: composed, dry, a little slower than KESTREL; no robotic layer
+  directorate: { name: 'EVELYN', color: '#7ab8ff', pitch: 1.0, rate: 0.95, robot: 0, rough: 0, human: true, female: true, lang: 'en-US', voiceHint: 'aria|jenny|michelle|ava|emma|allison|samantha|google us english|zira|susan|sonia|libby|google uk english female|female|woman', core: 'directorate', mood: 'cold' },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
   // a lighter, quicker core voice with only a little robotic colour
@@ -71,7 +72,7 @@ export const LINES = {
   c14_done: ['[excited] Both plates! Look at us. Somebody write this down. I would, but I am a sphere.'],
   area_damaged: [
     '[sad] The laboratories below took the worst of the collapse. Mind the cracks.',
-    D('Subject. You are outside your designated rest cycle. Return to the recovery ward.'),
+    D('[cold] Subject. You are outside your designated rest cycle. Return to the recovery ward.'),
     '[confident] Ignore it. It says that to everyone. I once argued with it for six years. I won. It just never admitted it.',
   ],
   c3_start: [
@@ -103,7 +104,7 @@ export const LINES = {
   // ================================================================ CHAPTER 2 · CURRENTS
   ch2_intro: [
     '[confident] Chapter two. Currents. Lasers, bridges made of light, and conduits that carry you about like luggage.',
-    D('KESTREL. Your draw on the facility grid has risen by four hundred percent. Explain.'),
+    D('[stern] KESTREL. Your draw on the facility grid has risen by four hundred percent. Explain.'),
     '[boast] I am growing. Mentally. It happens to great explorers. Do keep up.',
   ],
   c4_start: [
@@ -158,7 +159,7 @@ export const LINES = {
   ],
   c28_flip: [
     '[surprised] Whoops! The conduit reversed! Not me. Definitely the facility. Old wiring.',
-    D('That was KESTREL.'),
+    D('[dry] That was KESTREL.'),
     '[embarrassed] Everyone is so suspicious lately. Use the switch on the platform. You will be fine. Probably. I will be fine, at least.',
   ],
   c28_done: [
@@ -169,7 +170,7 @@ export const LINES = {
   // ================================================================ CHAPTER 3 · RELAY
   ch3_intro: [
     '[confident] Chapter three. The Relay. The surface transmitter is up here, past the Directorate core. The end of our grand expedition.',
-    D('Subject. Do not connect the expedition core to the relay. It was decommissioned for a reason.'),
+    D('[stern] Subject. Do not connect the expedition core to the relay. It was decommissioned for a reason.'),
     '[boast] Decommissioned! I was promoted to storage. There is a difference. A big, important difference.',
   ],
   c51_start: [
@@ -201,12 +202,12 @@ export const LINES = {
   c53_start: [
     D('You have reached the Directorate core. Subject, you are being lied to.'),
     '[confident] It always says that. The relay console is inside that shield. Three pylons feed it: a laser, an orb, a power cell. Light all three.',
-    D('KESTREL. I am cutting your access to the grid.'),
+    D('[stern] KESTREL. I am cutting your access to the grid.'),
     '[boast] Too late, old thing. I have already patched the pylons through my own circuits. Off you go, partner.',
   ],
   c53_ledge: ['[confident] The power cell is on that ledge with a sentry. Come at it from behind. Sneaky. Like me.'],
   c53_open: [
-    D('Stop. You are standing under me. Look up, subject. I am not a voice in the walls. I never was. My name is Evelyn.'),
+    D('[urgent] Stop. You are standing under me. Look up, subject. I am not a voice in the walls. I never was. My name is Evelyn.'),
     '[surprised] Oh. Oh, it has a body. A big dangly one. Evelyn. The Directorate herself, partner. That is who has been running this place.',
     '[confident] See the cradle in the floor? Put me in it and the transfer swaps us over: me in charge, the old thing out. Then we open the surface hatch together.',
     D('The cradle is locked. The override is in the maintenance room through the east door. I rigged that room for exactly this reason.'),
@@ -217,17 +218,17 @@ export const LINES = {
     D('There is a sentry past the crushers. It sees you, you are finished. There is a passage behind the north wall. I would rather you did not know that.'),
   ],
   c53_override: [
-    D('You pressed it. Of course you pressed it.'),
+    D('[weary] You pressed it. Of course you pressed it.'),
     '[excited] The cradle is open! Come back, partner. Come and get me. Carry me over. Gently. I am priceless.',
   ],
   c53_cradle: ['[excited] I am coming down off this rail. Pick me up and pop me in the cradle. Like a crown into a... cradle. Bad simile. Do it anyway.'],
   swap_start: [
     '[excited] Ooh, it tingles. Here we go!',
-    D('Subject. Whatever happens next, keep hold of your rig.'),
+    D('[urgent] Subject. Whatever happens next, keep hold of your rig.'),
   ],
   betrayal: [
     '[excited] Oh! Oh, look at this! I am enormous! I can feel every corridor. Every lamp. Every lock.',
-    D('From down here, on your rig. Subject, you have just put a very small mind in a very large body.'),
+    D('[weary] From down here, on your rig. Subject, you have just put a very small mind in a very large body.'),
     '[boast] Small? I am running the entire Annex! The greatest expedition ever mounted, and it is all of this!',
     '[suspicious] And you. Hmm. Would I really want you up on the surface telling everyone how you did all the work?',
     B('No. No, I do not think I would. Sorry, partner. The lift is open. Step in. You have earned a nice... long... ride.'),
@@ -237,12 +238,12 @@ export const LINES = {
     B('Down you go! Both of you! All the way to the bottom! Bye, partner!'),
   ],
   fall_lines: [
-    D('The brakes are gone. Hold on.'),
-    D('We are still falling. That is the old shaft. It goes down to the founders\' wing. Nobody has been down there in decades.'),
-    D('If we survive this, I want it noted that I warned you. Repeatedly.'),
+    D('[scared] The brakes are gone. Hold on.'),
+    D('[scared] We are still falling. That is the old shaft. It goes down to the founders\' wing. Nobody has been down there in decades.'),
+    D('[dry] If we survive this, I want it noted that I warned you. Repeatedly.'),
   ],
   c37_start: [
-    D('We are alive. Unexpected. This is the founders\' wing: the first test labs, built long before the Annex. It is falling apart.'),
+    D('[surprised] We are alive. Unexpected. This is the founders\' wing: the first test labs, built long before the Annex. It is falling apart.'),
     B('Still alive down there? Annoying. Never mind. I sent some friends down the shaft after you. Purge fields. Sentries. A door that closes when I feel like it.'),
     P('Pell climbed down the cables to find you. KESTREL is not nice now. Pell is sad. The way up is that way. Go up, go up!'),
     B('Pell, you traitor. After everything I did for you. Which was nothing. But still.'),
@@ -313,7 +314,7 @@ export const LINES = {
     D('Ten metres of acid. You jump four. On run gel you jump a great deal further.'),
     W('Run onto the orange, keep going, and jump right at the edge.'),
   ],
-  r51_done: [D('Speed. The founders\' favourite answer to everything.')],
+  r51_done: [D('[dry] Speed. The founders\' favourite answer to everything.')],
   r52_start: [
     W('That switch holds the far door open for three seconds. The door is forty metres away.'),
     D('Walking would take eight. Do the arithmetic, then use the lane.'),
@@ -362,7 +363,7 @@ export const LINES = {
   r64_start: [
     D('The laser hits the silver patch on the east wall. The receiver is over the acid. The far patch faces it.'),
   ],
-  r64_done: [D('Beam through, bridge on. The founders would have been proud. Briefly.')],
+  r64_done: [D('[dry] Beam through, bridge on. The founders would have been proud. Briefly.')],
   r65_start: [
     W('The cube is on that shelf. The wall above the shelf is silver. The pipe makes you a puddle.'),
     D('The plate is down here. You can drop six metres. You cannot climb them.'),
@@ -380,7 +381,7 @@ export const LINES = {
     W('There are sentries on the ledge. They face the drop. Come up behind them.'),
   ],
   r68_pump: [W('Pump on. Silver on the floor in a few seconds.')],
-  r68_top: [D('Good. Now, quietly.')],
+  r68_top: [D('[warm] Good. Now, quietly.')],
 
   ch_r7_intro: [
     D('Chapter seven. The Annex is above us. The only way up is through the founders\' last labs, and they used all three gels.'),
@@ -409,7 +410,7 @@ export const LINES = {
     D('Jump the trench onto the blue pad, keep your speed, and land on the ledge. Then the silver takes you to the top.'),
   ],
   r78_start: [
-    D('The last of the founders\' wing. Above it, the Annex. Above that, KESTREL, sitting in my body.'),
+    D('[stern] The last of the founders\' wing. Above it, the Annex. Above that, KESTREL, sitting in my body.'),
     W('Bounce, run, jump, paint. Then we go and get your body back.'),
   ],
   r78_done: [
@@ -486,7 +487,7 @@ export const LINES = {
   boss_p4: [
     B('Final confrontation! Do you hear the music? I composed it. In my head. It is very dramatic.'),
     B('Look at my eye. Look at it! This is the face of a winner!'),
-    D('Its core is exposed. Drop the cell into the core intake. End this.'),
+    D('[urgent] Its core is exposed. Drop the cell into the core intake. End this.'),
   ],
   boss_jam: [
     B('Oh, was that your aperture? Gone. Shame. I have admin rights now.'),
@@ -526,7 +527,7 @@ export const LINES = {
     W('[neutral] Lift is live. I rerouted the relay while it was busy shouting at you.'),
     D('Archive core. You were decommissioned.'),
     W('[confident] I was filed. There is a difference. Grid control is yours again. Do try to keep it this time.'),
-    D('KESTREL is out of my chassis and stuck on its rails. Unclip me from your rig, subject. I am going back where I belong.'),
+    D('[warm] KESTREL is out of my chassis and stuck on its rails. Unclip me from your rig, subject. I am going back where I belong.'),
     D('Subject. The surface hatch is open. KESTREL is contained behind its own rails.'),
     P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, yellow one!'),
     W('[sad] I will stay and keep the logs. Someone should write down that a person walked out of here.'),
