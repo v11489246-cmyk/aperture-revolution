@@ -328,7 +328,8 @@ export class PedestalSwitch {
   press() {
     sfx.click();
     if (this.toggle) this.on = !this.on;
-    else { this.timer = Math.max(this.duration * diff().timer, 0.3); this.on = true; }
+    // Hard trims generous timers only: the 3-4 s ones are already at the limit of what a run allows
+    else { this.timer = Math.max(this.duration >= 5 ? this.duration * diff().timer : this.duration, 0.3); this.on = true; }
   }
   tick(dt) {
     if (!this.toggle && this.timer > 0) {

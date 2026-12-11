@@ -208,13 +208,20 @@ const only = process.argv[2];
     T.walkTo([-11, 5, -18.6], 400, 0.3);
     const grabbed = T.pickup(sentry); T.run(20); g.dropHeld(); T.run(120);
     const sentryOff = [sentry.disabled, T.cpos(sentry)];
-    T.walkTo([-11.5, 5, -20.8], 300, 0.2);
-    const heldCell = T.pickup(cell);
-    T.walkTo([-12.6, 5, -20], 300, 0.05);
-    const before = [T.p(), T.cpos(cell), g.held === cell];
-    through(Math.PI / 2, () => g.player.pos.y < 3);                     // back down through the apertures
-    // a cell that lagged behind is still held through the apertures: face them to pull it across
-    for (let k = 0; k < 120 && g.held === cell && T.cpos(cell)[1] > 3 && g.player.pos.y < 3; k++) { g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.tick(1 / 60); }
+    let heldCell = false, before = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (g.player.pos.y < 3) { T.walkTo([-12, 0, -5], 300, 0.2); through(Math.PI / 2, () => g.player.pos.y > 4); }   // back up for it
+      T.walkTo(attempt ? [T.cpos(cell)[0] + 0.6, 5, T.cpos(cell)[2] - 0.4] : [-11.5, 5, -20.8], 300, 0.2);
+      heldCell = T.pickup(cell);
+      T.walkTo([-12.6, 5, -20], 300, 0.05);
+      before = [T.p(), T.cpos(cell), g.held === cell];
+      through(Math.PI / 2, () => g.player.pos.y < 3);                     // back down through the apertures
+      // a cell that lagged behind is still held through the apertures: face them to pull it across
+      for (let k = 0; k < 120 && g.held === cell && T.cpos(cell)[1] > 3 && g.player.pos.y < 3; k++) { g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.tick(1 / 60); }
+      if (T.cpos(cell)[1] < 3) break;
+      if (g.held === cell) g.dropHeld();
+      T.run(30);
+    }
     const down = [before, T.p(), T.cpos(cell)], stillHeld = g.held === cell;
     for (let tries = 0; tries < 3 && !T.sig('pyl3'); tries++) {
       if (tries) { T.pickup(cell); T.run(10); }
