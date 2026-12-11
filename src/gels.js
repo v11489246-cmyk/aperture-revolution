@@ -9,6 +9,7 @@
 // so you can route the stream) or is pre-painted by the level (`gel` op). Splats are flat discs drawn
 // with one instanced mesh per gel type; rectangles are single planes.
 import * as THREE from 'three';
+import { PW, PH } from './portals.js';
 
 export const GELS = {
   jump: { color: 0x2f8cff, label: 'JUMP GEL' },
@@ -21,11 +22,43 @@ const UP = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _m = new THREE.
 const Z = new THREE.Vector3(0, 0, 1);
 let discGeo = null, blobGeo = null;
 const mats = {};
+// Gel lies a centimetre proud of the surface (and is pulled forward against flicker), so it would hide
+// an aperture opened on it: every gel material cuts a hole where an open aperture is (portalCut).
+const portalCut = {
+  gelPortalInv0: { value: new THREE.Matrix4() }, gelPortalInv1: { value: new THREE.Matrix4() },
+  gelPortalOn: { value: new THREE.Vector2(0, 0) }, gelPortalSize: { value: new THREE.Vector2(PW, PH) },
+};
+function cutPortals(m) {
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, portalCut);
+    sh.vertexShader = 'varying vec3 vGelW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 gelW = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        gelW = instanceMatrix * gelW;
+      #endif
+      vGelW = (modelMatrix * gelW).xyz;`);
+    sh.fragmentShader = 'varying vec3 vGelW;\nuniform mat4 gelPortalInv0;\nuniform mat4 gelPortalInv1;\nuniform vec2 gelPortalOn;\nuniform vec2 gelPortalSize;\n'
+      + sh.fragmentShader.replace('void main() {', `void main() {
+        if (gelPortalOn.x > 0.5) { vec3 l = (gelPortalInv0 * vec4(vGelW, 1.0)).xyz; if (abs(l.z) < 0.15 && dot(l.xy / gelPortalSize, l.xy / gelPortalSize) < 1.0) discard; }
+        if (gelPortalOn.y > 0.5) { vec3 l = (gelPortalInv1 * vec4(vGelW, 1.0)).xyz; if (abs(l.z) < 0.15 && dot(l.xy / gelPortalSize, l.xy / gelPortalSize) < 1.0) discard; }`);
+  };
+  m.customProgramCacheKey = () => 'gel-portal-cut';
+  return m;
+}
+// keep the cut in step with the apertures (called every tick by the gel system)
+function syncPortalCut(game) {
+  const ps = game.portals?.portals || [];
+  for (let i = 0; i < 2; i++) {
+    const p = ps[i], on = !!(p && p.placed);
+    portalCut.gelPortalOn.value.setComponent(i, on ? 1 : 0);
+    if (on) portalCut['gelPortalInv' + i].value.copy(p.inv);
+  }
+}
 function mat(type) {
-  return mats[type] ||= Object.assign(new THREE.MeshLambertMaterial({
+  return mats[type] ||= Object.assign(cutPortals(new THREE.MeshLambertMaterial({
     color: GELS[type].color, emissive: GELS[type].color, emissiveIntensity: type === 'portal' ? 0.15 : 0.35,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  }), { userData: { shared: true } });
+  })), { userData: { shared: true } });
 }
 
 // One per world (created on first use): the painted patches, their meshes, and the queries.
@@ -90,6 +123,7 @@ export class GelSystem {
   }
   // render: rebuild the instance matrices when splats changed
   tick() {
+    syncPortalCut(this.game);
     // cubes bounce on jump gel
     for (const c of this.game.cubes) {
       if (c.held || !c.body) continue;
