@@ -15,7 +15,7 @@ const { open } = require('./helpers.cjs');
     T.run(240);
     const c0 = cr.chunks[0]; o.settledY = c0 && +c0.body.translation().y.toFixed(2);
     o.settled = c0 && c0.body.translation().y < 1.2;
-    // one landing on the player: hurts once (35), not every frame
+    // one landing on the player: hurts once (35, x1.5 on Hard = 52.5), not every frame
     T.set([4, 0, -8], 0); T.run(5);
     const p = g.player.pos; cr.area = [[p.x - 0.05, 0, p.z - 0.05], [p.x + 0.05, 9, p.z + 0.05]];
     const n = cr.chunks.length; const h0 = g.player.health; let minH = h0;
@@ -24,7 +24,7 @@ const { open } = require('./helpers.cjs');
     // natural rhythm: about one quake every few seconds
     cr.area = null; const before = cr.chunks.length; T.run(60 * 20);
     o.moreChunks = cr.chunks.length - before;
-    o.passed = o.hasCrumble && o.shake > 0 && o.chunks >= 1 && o.settled && o.dropped && o.hurt >= 30 && o.hurt <= 40 && o.alive && o.moreChunks >= 1;
+    o.passed = o.hasCrumble && o.shake > 0 && o.chunks >= 1 && o.settled && o.dropped && o.hurt >= 48 && o.hurt <= 58 && o.alive && o.moreChunks >= 1;
     g.skipCrumble = true;
     return o;
   });
