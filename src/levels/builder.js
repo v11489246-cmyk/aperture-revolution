@@ -209,10 +209,11 @@ export class Builder {
 
   // KESTREL, the companion core: { follow: true|false, mood, scale }
   companion(pos, opts = {}) { return (this.game.companion = new Companion(this.game, this.world, pos, opts)); }
-  // WREN, the yellow-eyed maintenance core: flies free (no crane), keeps to your left
+  // WREN, the yellow-eyed archive core: rides her own ceiling rails on your left, set in from the
+  // wall and hanging just above head height so she stays close (KESTREL's rails hug the far wall)
   wren(pos, opts = {}) {
     return (this.game.wren = new Companion(this.game, this.world, pos, {
-      name: 'wren', hang: false, side: -1, mood: 'neutral', ...opts,
+      name: 'wren', side: -1, near: true, lampColors: [0xfff2a0, 0xffd23a], mood: 'neutral', ...opts,
       style: { eye: 'yellow', tint: 0xdfe4ea },
     }));
   }

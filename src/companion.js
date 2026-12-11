@@ -286,10 +286,13 @@ export class Companion {
     // its green glow light costs a per-pixel light; skipped on the low preset
     this.light = opts.light === false || quality().maxLights <= 2 ? null : world.pointLight(this.parts.pal.hex, 3, 4, this.pos);
     this.lookTarget = null; this.setMood(this.baseMood);
-    this.hanger = opts.hang === false ? null : new CeilingHanger(game, world);
+    this.hanger = opts.hang === false ? null : new CeilingHanger(game, world, opts.lampColors);
+    // near: rails set well in from the wall (about 0.38 of the hall's width, 2 m off the middle of a 16 m lab) and the core hangs
+    // just above head height, so it stays close beside you (WREN)
+    this.near = !!opts.near;
     // following cores ride fixed rails along the room ceilings, by the side wall, instead of
     // hovering in front of the player
-    this.rails = this.follow && this.hanger ? buildRails(world, this.side) : [];
+    this.rails = this.follow && this.hanger ? buildRails(world, this.side, this.near) : null;
   }
   // mood for `dur` seconds (then back to the base mood); dur 0 = until changed
   setMood(m, dur = 0) {
@@ -313,7 +316,9 @@ export class Companion {
     // mounted (the transfer cradle, the Directorate's arm): ride the mount point exactly
     if (this.mount) { this.mount.getWorldPosition(this.pos); this.anchor.copy(this.pos); this.vel.set(0, 0, 0); this.follow = false; this.noHang = true; }
     // movement: drift to a point beside and ahead of the player, at eye height plus a bit
-    if (this.follow && this.rails.length && this.game.player?.world === this.world) {
+    // a core that starts caged or parked gets its rails the first time it follows
+    if (this.follow && this.hanger && !this.rails) this.rails = buildRails(this.world, this.side, this.near);
+    if (this.follow && this.rails?.length && this.game.player?.world === this.world) {
       // pick the rail of the hall nearest the player, slide to the point level with them (a little ahead)
       const pl = this.game.player, p = pl.pos;
       let best = null, bd = Infinity;
@@ -325,7 +330,13 @@ export class Companion {
       const r = best, ahead = _b.set(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw)).multiplyScalar(1.5).add(p);
       const ab = _a.subVectors(r.b, r.a), t = THREE.MathUtils.clamp(_c.subVectors(ahead, r.a).dot(ab) / ab.lengthSq(), 0, 1);
       this.anchor.copy(r.a).addScaledVector(ab, t);
-      this.anchor.y = Math.min(r.y - 1.0, Math.max(p.y + 2.4, r.y - 3.2));
+      this.anchor.y = this.near ? Math.min(r.y - 1.0, p.y + 1.45) : Math.min(r.y - 1.0, Math.max(p.y + 2.4, r.y - 3.2));
+      if (this.near) {
+        // hanging low: stay a metre clear of whatever is under the rail here (ledges, tiers, pillars)
+        const R = this.game.R, o = _c.set(this.anchor.x, r.y - 0.4, this.anchor.z);
+        const hit = this.world.physics.castRay(new R.Ray(o, { x: 0, y: -1, z: 0 }), r.y, true, R.QueryFilterFlags.EXCLUDE_DYNAMIC | R.QueryFilterFlags.EXCLUDE_SENSORS);
+        if (hit) this.anchor.y = Math.min(r.y - 1.0, Math.max(this.anchor.y, o.y - hit.timeOfImpact + 1.0));
+      }
       this.rail = r;
     } else if (this.follow && this.game.player?.world === this.world) {
       const pl = this.game.player, yaw = pl.yaw;
@@ -435,14 +446,15 @@ export class Companion {
 const _up = new THREE.Vector3(0, 1, 0), _px = new THREE.Vector3(1, 0, 0), _nx = new THREE.Vector3(-1, 0, 0);
 // Fixed ceiling rails, one per roofed hall big enough to need one (at least 5 m wide and tall):
 // along the hall's long axis, 1.2 m in from the wall on the core's side, just under the ceiling.
-function buildRails(world, side) {
+function buildRails(world, side, near = false) {
   const rails = [];
   const metal = new THREE.MeshLambertMaterial({ color: 0x41474c }), hazard = new THREE.MeshLambertMaterial({ color: 0xd2a024 }), steel = new THREE.MeshLambertMaterial({ color: 0x858d93 });
   for (const h of world.halls || []) {
     const w = h.x1 - h.x0, l = h.z1 - h.z0;
     if (Math.min(w, l) < 5 || h.y1 - h.y0 < 5) continue;
     const alongZ = l >= w, y = h.y1 - 0.15;
-    const a = alongZ ? new THREE.Vector3(side > 0 ? h.x1 - 1.2 : h.x0 + 1.2, y, h.z1 - 1) : new THREE.Vector3(h.x0 + 1, y, h.z0 + 1.2);
+    const inset = near ? THREE.MathUtils.clamp(Math.min(w, l) * 0.38, 1.2, 6) : 1.2;
+    const a = alongZ ? new THREE.Vector3(side > 0 ? h.x1 - inset : h.x0 + inset, y, h.z1 - 1) : new THREE.Vector3(h.x0 + 1, y, near ? (side > 0 ? h.z1 - inset : h.z0 + inset) : h.z0 + 1.2);
     const b = alongZ ? new THREE.Vector3(a.x, y, h.z0 + 1) : new THREE.Vector3(h.x1 - 1, y, a.z);
     const len = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(0.5);
     const g = new THREE.Group(); g.position.copy(mid); if (!alongZ) g.rotation.y = Math.PI / 2;
@@ -458,7 +470,8 @@ function buildRails(world, side) {
 }
 
 class CeilingHanger {
-  constructor(game, world) {
+  constructor(game, world, lampColors) {
+    this.lampColors = lampColors || [0xb4ff9a, 0x4dff6a];
     this.game = game; this.world = world;
     const metal = new THREE.MeshLambertMaterial({ color: 0x41474c }), steel = new THREE.MeshLambertMaterial({ color: 0x858d93 });
     const hazard = new THREE.MeshLambertMaterial({ color: 0xd2a024 }), lamp = new THREE.MeshBasicMaterial({ color: 0x6dff6a });
@@ -502,7 +515,7 @@ class CeilingHanger {
     this.ends[0].position.set(x0 + 0.15, y, corePos.z); this.ends[1].position.set(x1 - 0.15, y, corePos.z);
     this.trolley.position.set(corePos.x, y - 0.24, corePos.z);
     this.lamp.position.set(corePos.x, y - 0.24, corePos.z + 0.26);
-    this.lamp.material.color.setHex(Math.sin(t * 4) > 0.6 ? 0xb4ff9a : 0x4dff6a);
+    this.lamp.material.color.setHex(Math.sin(t * 4) > 0.6 ? this.lampColors[0] : this.lampColors[1]);
     this.sleeve.position.set(corePos.x, y - 0.55, corePos.z);
     this.shaft.position.set(corePos.x, y - 0.6, corePos.z);
     this.shaft.scale.y = Math.max(0.02, y - 0.6 - top);
