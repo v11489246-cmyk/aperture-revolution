@@ -592,8 +592,8 @@ class Game {
         return `<button class="slot ${cls}" data-act="chapter" data-index="${i}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : c.name}">`
           + `<span class="lv">LEVEL ${k + 1}</span><span class="nm">${locked ? 'LOCKED' : c.name}</span><span class="st">${ok ? '✓ COMPLETE' : locked ? '🔒' : i === unlocked ? 'NEXT' : 'UNLOCKED'}</span></button>`;
       }).join('');
-      return `<div class="chapter-group"><div class="chapter-title">CHAPTER ${ch.id} · ${ch.title.toUpperCase()} <span class="chapter-prog">${n} / 8</span></div>`
-        + `<div class="chapter-desc">${ch.desc}</div><div class="chapter-bar"><i style="width:${n / 8 * 100}%"></i></div><div class="slots">${items}</div></div>`;
+      return `<div class="chapter-group"><div class="chapter-title">CHAPTER ${ch.id} · ${ch.title.toUpperCase()} <span class="chapter-prog">${n} / ${ch.chambers.length}</span></div>`
+        + `<div class="chapter-desc">${ch.desc}</div><div class="chapter-bar"><i style="width:${n / ch.chambers.length * 100}%"></i></div><div class="slots">${items}</div></div>`;
     }).join('');
   }
   extrasSummary(s) {
@@ -655,7 +655,7 @@ class Game {
     if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
     this.lockInput = false; this.player.camLift = 0;
     this.cubes = []; this.receivers = []; this.companion = null; this.wren = null; this.directorate = null; this.boss = null; this.pells = []; this.regenScale = 1;
-    const def = CHAMBERS[index];
+    const def = this.def = CHAMBERS[index];
     const th = this.themeDef = themeDef(def.theme);
     // per-area surface materials (cached per theme, shared by every chamber in that area)
     this.materials = this.themeMaterials(def.theme);
@@ -681,6 +681,7 @@ class Game {
       return;
     }
     world.finalize();
+    world.collectCullables();
     world.entities.sort((a, b) => (b instanceof LaserEmitter) - (a instanceof LaserEmitter));
     if (th.particles) { this.particles = new AmbientParticles(th.particles, quality()); scene.add(this.particles.points); }
     this.chamber = index;
@@ -1100,6 +1101,7 @@ class Game {
     this.shake = 0;
     setListener(this.camera.position, _v.set(0, 0, -1).applyQuaternion(this.camera.quaternion), new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion));
     this.portals.update(dt);
+    { const P = this.portals.portals; this.world?.cullChunks([this.camera.position, P[0].placed && P[0].pos, P[1].placed && P[1].pos], this.world.scene.fog?.far); }
     this.effects.update(dt);
     this.time = (this.time || 0) + dt;
     if (this.particles) this.particles.update(dt, this.camera);

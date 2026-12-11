@@ -58,15 +58,18 @@ const uniq = (a) => [...new Set(a || [])];
 // Save format v2 (three chapters of eight). v1 saves indexed the old fifteen-chamber list; their
 // positions map onto the new list here (old index -> new index), so progress carries over.
 // v3 inserts the underworks (eight levels) as chapter 4: levels from index 24 on move up by eight.
-export const SAVE_VERSION = 3;
+// v4 inserts the abandoned area (eight chapters, 64 levels) and the tube network (17 levels) as chapters 5-13:
+// from index 32 on, +81.
+export const SAVE_VERSION = 4;
 const V1_TO_V2 = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 18, 21];
 const V2_TO_V3 = (i) => (typeof i === 'number' && i >= 24 ? i + 8 : i);
+const V3_TO_V4 = (i) => (typeof i === 'number' && i >= 32 ? i + 81 : i);
+const shiftAll = (s, f, v) => ({ ...s, v, chamber: f(s.chamber), unlocked: f(s.unlocked ?? s.chamber), completed: (s.completed || []).map(f) });
 function migrate(s) {
   if ((s.v || 1) >= SAVE_VERSION) return s;
-  if (s.v === 2) {
-    // a level checkpoint (a position in the old level) still holds where the level index moved
-    return { ...s, v: SAVE_VERSION, chamber: V2_TO_V3(s.chamber), unlocked: V2_TO_V3(s.unlocked ?? s.chamber), completed: (s.completed || []).map(V2_TO_V3) };
-  }
+  // a level checkpoint (a position in the old level) still holds where the level index moved
+  if (s.v === 3) return shiftAll(s, V3_TO_V4, SAVE_VERSION);
+  if (s.v === 2) return shiftAll(s, (i) => V3_TO_V4(V2_TO_V3(i)), SAVE_VERSION);
   const map = (i) => V1_TO_V2[Math.max(0, Math.min(V1_TO_V2.length - 1, i | 0))];
   const completed = [];
   for (let i = 0; i < Math.min(s.unlocked ?? s.chamber, 15); i++) completed.push(map(i));

@@ -230,18 +230,19 @@ export class Builder {
     const groups = new Map();
     for (const m of props) {
       m.updateMatrixWorld(true);
+      const slice = Math.floor(m.position.z / 24);   // per material and per 24 m slice (world.cullChunks)
       for (const c of m.children) {
-        const g = c.geometry.clone().applyMatrix4(c.matrixWorld);
-        (groups.get(c.material) || groups.set(c.material, []).get(c.material)).push(g);
+        const g = c.geometry.clone().applyMatrix4(c.matrixWorld), key = c.material.uuid + '|' + slice;
+        (groups.get(key) || groups.set(key, [c.material, []]).get(key))[1].push(g);
       }
     }
-    for (const [mat, geos] of groups) {
+    for (const [mat, geos] of groups.values()) {
       const merged = mergeGeometries(geos, false); geos.forEach(g => g.dispose());
       if (!merged) continue;
       merged.computeBoundingSphere();
       const mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = mat.transparent !== true; mesh.receiveShadow = true; mesh.userData.batchedProps = props.length;
-      this.world.scene.add(mesh);
+      this.world.scene.add(mesh); mesh.updateMatrixWorld(true); this.world.addChunk(mesh);
     }
   }
   // Repeat a decor item along a line: from, to, count.

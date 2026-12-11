@@ -249,6 +249,28 @@ const THEME_TEX = {
   },
 };
 
+// the abandoned area's chapters reuse the underworks surfaces with their own tint and wear
+const tinted = (src, tint, extra) => {
+  const out = {};
+  for (const k of ['white', 'wfloor', 'metal', 'floor']) out[k] = (g, s) => {
+    src[k](g, s);
+    g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = tint; g.fillRect(0, 0, s, s); g.restore();
+    if (extra) extra(g, s, k);
+  };
+  return out;
+};
+Object.assign(THEME_TEX, {
+  flooded: tinted(THEME_TEX.deep, 'rgba(60,140,180,.55)', (g, s, k) => { if (k !== 'floor') stains(g, s, 6, 'rgba(40,70,80,.3)', 50, 41); else stains(g, s, 10, 'rgba(90,140,160,.25)', 60, 43); }),
+  cold: tinted(THEME_TEX.deep, 'rgba(200,230,255,.6)', (g, s) => { speckle(g, s, 1500, 0.12); }),
+  foundry: tinted(THEME_TEX.deep, 'rgba(200,110,40,.55)', (g, s, k) => { stains(g, s, 10, 'rgba(20,12,5,.35)', 40, 47); if (k === 'metal') drips(g, s, 12, 'rgba(160,70,20,.3)', 49); }),
+  overgrown: tinted(THEME_TEX.deep, 'rgba(90,160,70,.55)', (g, s) => { stains(g, s, 14, 'rgba(50,90,30,.35)', 36, 53); }),
+  vaults: tinted(THEME_TEX.deep, 'rgba(220,180,110,.55)', (g, s) => { stains(g, s, 6, 'rgba(90,70,30,.25)', 40, 57); }),
+  generator: tinted(THEME_TEX.deep, 'rgba(70,190,190,.5)', (g, s, k) => { if (k === 'metal') { g.fillStyle = 'rgba(120,255,240,.35)'; for (let y = s / 8; y < s; y += s / 2) g.fillRect(0, y, s, 2); } }),
+  sunken: tinted(THEME_TEX.deep, 'rgba(50,90,170,.55)', (g, s) => { stains(g, s, 12, 'rgba(20,40,70,.3)', 50, 61); cracks(g, s, 6, 63); }),
+  shaft: tinted(THEME_TEX.deep, 'rgba(200,195,180,.45)', (g, s) => { cracks(g, s, 4, 67); }),
+  network: tinted(THEME_TEX.deep, 'rgba(190,150,80,.5)', (g, s, k) => { if (k === 'metal') { g.fillStyle = 'rgba(200,150,60,.35)'; for (let x = s / 8; x < s; x += s / 4) g.fillRect(x, 0, 3, s); } }),
+});
+
 export function themeTextures(theme, base) {
   if (!THEME_TEX[theme]) return base;
   if (themeCache.has(theme)) return themeCache.get(theme);

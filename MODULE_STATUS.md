@@ -79,7 +79,7 @@ Status legend:
 | Vertical traversal | Done | 1-2, 2-2, 5-3 |
 | Gels (`src/gels.js`): jump gel (bounce ≥3 m, wall kick, cubes bounce), run gel (≈17 m/s, low friction), portal gel (any non-glass static surface takes an aperture); pre-painted patches, splats that merge, newer gel paints over older; pipe dispensers whose blobs fly ballistically, pass through apertures and splat | Done | Chapters 5–8; tests/solve_ruins.cjs |
 | Traps (`src/traps.js`): crushers (kill, respawn cubes, stop on a signal), collapsing floor slabs (reset on respawn), falling ceiling rubble with quakes (hurts once; never aimed at where you stand) | Done | 3-6, 4-5, 7-4, founders' wing; tests/ruins.cjs |
-| Arrival crusher gauntlets in the other chapters too (`src/levels/index.js`): chapter 1 levels 1-6 to 1-8 and every chapter 2 level have one piston (3.6 s / 3.2 s cycle); chapter 3 (not the 3-6 trap room) and chapter 9 (not the boss arena) have two out of step (3.0 s / 2.4 s); the underworks one from 4-3 (3.4 s) | Done | tests/ruins.cjs: piston counts per level, careless timing crushed and a timed run gets through in 2-1, 6-2 and 9-1; other test files hold these pistons raised (`game.holdGauntlets`) so their puzzle solves stay deterministic |
+| Arrival crusher gauntlets in the other chapters too (`src/levels/index.js`): chapter 1 levels 1-6 to 1-8 and every chapter 2 level have one piston (3.6 s / 3.2 s cycle); chapter 3 (not the 3-6 trap room) and chapter 18 (not the boss arena) have two out of step (3.0 s / 2.4 s); the underworks one from 4-3 (3.4 s) | Done | tests/ruins.cjs: piston counts per level, careless timing crushed and a timed run gets through in 2-1, 15-2 and 18-1; other test files hold these pistons raised (`game.holdGauntlets`) so their puzzle solves stay deterministic |
 | Arrival crusher gauntlets: every founders' wing level (chapters 5–8) opens with full-width crushers across the arrival corridor: one in chapter 5 (3.2 s cycle), two out of step in chapters 6 (2.6 s), 7 (3.0 s) and 8 (2.2 s) with a 1.1 m gap to wait in | Done | tests/ruins.cjs (careless timing is crushed, timed run gets through); every solve in solve_ruins.cjs crosses it |
 | Core swap (`src/directorate.js`): Directorate arm with a blue-eyed core, floor cradle, beam transfer, ejected core becomes the rig screen on the gun | Done | 3-6; tests/solve_new.cjs (`5-3`) |
 | Rooms that interconnect *within* a chamber beyond simple adjacency | Partial | Chambers connect in sequence by lifts; no hub map |
@@ -100,6 +100,10 @@ Status legend:
 | Pneumatic transport tubes (`src/tubes.js`): passenger and cargo tubes, power signal, delivery signal | Done | 4-7 solve: passenger tube up, cargo tubes to both plates, crossing tube |
 | Steam jets with shut-off valves (`src/traps.js` SteamJet) | Done | 4-4 and 4-8 solves time the jets; 4-4 closes a valve |
 | Exit lifts that ride down (`down: true`), wall notices, positional ambient sound sources | Done | Every underworks level |
+| The abandoned area (chapters 5-12, 64 levels) and The Tube Network (bonus chapter 13, 17 levels of 170-312 m): levels built from 14 puzzle-room types laid end to end, room checkpoints, nine new themes with tinted surfaces and prop palettes, chapter intros and a line per level (`src/levels/chapter_abandoned.js`) | Done | tests/solve_abandoned.cjs: all 81 levels played lift to exit, room by room; docs/ABANDONED_AREA.md |
+| Express tubes (long winding lines), tube relays with island stops, tubes through bulkheads | Done | tube network solves |
+| Object throwing (G) | Done | solve_deep.cjs "Throw" |
+| Static prop batching and 24 m slice merging with distance culling past the fog (camera and both apertures) | Done | full suite; draw-call tables in docs |
 | Finale environment | Done | 5-3 Directorate Core (`finale` theme) |
 
 Each theme sets its own fog, lighting colours, lamp flicker, particles and music mood, plus per-area dressing.

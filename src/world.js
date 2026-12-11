@@ -52,7 +52,8 @@ export class GameWorld {
       const g = new THREE.BoxGeometry(sx, sy, sz);
       g.translate(cx, cy, cz);
       worldUV(g, opts.uvScale ?? 0.5);
-      (this.batches[surf.mat] ||= []).push(g);
+      // batched per material and per 24 m slice along z, so long levels can skip slices out of sight
+      (this.batches[surf.mat + '|' + Math.floor(cz / 24)] ||= []).push(g);
     }
   }
 
@@ -69,17 +70,53 @@ export class GameWorld {
   }
 
   finalize() {
-    for (const [key, geos] of Object.entries(this.batches)) {
+    for (const [k, geos] of Object.entries(this.batches)) {
+      const key = k.split('|')[0];
       const merged = mergeGeometries(geos, false);
       geos.forEach(g => g.dispose());
+      merged.computeBoundingSphere();
       const mesh = new THREE.Mesh(merged, this.mats[key]);
       mesh.matrixAutoUpdate = false;
       mesh.receiveShadow = true;
       mesh.castShadow = key !== 'glass';
       if (key === 'glass') mesh.renderOrder = 5;
       this.scene.add(mesh);
+      this.addChunk(mesh);
     }
     this.batches = {};
+  }
+
+  // Distance culling for merged slices: a slice entirely beyond the fog's far distance from the camera and
+  // from both apertures (each shows the view from the other) is drawn as fog anyway, so it is hidden.
+  addChunk(mesh) { const b = mesh.geometry.boundingSphere; (this.chunks ||= []).push({ mesh, c: b.center.clone().applyMatrix4(mesh.matrixWorld), r: b.radius }); }
+  // Other visible objects built with the chamber (machinery, tube ends, doors, plates...) are culled the same
+  // way while they stay where they were built. Anything that moves (cubes, platforms, cores, apertures) is
+  // dropped from the list the first time it moves and is never hidden again. Only objects visible when the
+  // chamber is built are considered, and only ones this pass hid are shown again.
+  collectCullables() {
+    const box = new THREE.Box3(), sph = new THREE.Sphere(), chunkMeshes = new Set((this.chunks || []).map(c => c.mesh));
+    this.cullables = [];
+    for (const o of this.scene.children) {
+      if (!o.visible || chunkMeshes.has(o) || o.isLight || !(o.isMesh || o.isGroup || o.isLOD || o.isPoints)) continue;
+      o.updateMatrixWorld(true); box.setFromObject(o);
+      if (box.isEmpty()) continue;
+      box.getBoundingSphere(sph);
+      if (sph.radius > 30) continue;   // big or level-spanning objects stay
+      this.cullables.push({ o, p: o.position.clone(), c: sph.center.clone(), r: sph.radius + 1, hid: false });
+    }
+  }
+  cullChunks(eyes, far) {
+    if (!far) return;
+    const near = (c, r) => { for (const e of eyes) if (e && e.distanceTo(c) - r < far + 2) return true; return false; };
+    for (const ch of this.chunks || []) ch.mesh.visible = near(ch.c, ch.r);
+    if (!this.cullables) return;
+    for (let i = this.cullables.length - 1; i >= 0; i--) {
+      const k = this.cullables[i];
+      if (!k.o.position.equals(k.p) || !k.o.parent) { if (k.hid) k.o.visible = true; this.cullables.splice(i, 1); continue; }
+      const vis = near(k.c, k.r);
+      if (!vis && k.o.visible) { k.o.visible = false; k.hid = true; }
+      else if (vis && k.hid) { k.o.visible = true; k.hid = false; }
+    }
   }
 
   addEntity(e) { this.entities.push(e); return e; }

@@ -33,6 +33,7 @@ export const SPEAKERS = {
   wren: { name: 'WREN', color: '#7ad0ff', pitch: 1.15, rate: 1.05, robot: 0.3, rough: 0.1, lang: 'en-GB', voiceHint: 'female|serena|kate|libby|sonia|google uk english female|samantha', core: 'wren', mood: 'neutral' },
 };
 export const SPEAKER = SPEAKERS.kestrel.name;
+import { LINES_OUT as ABANDONED_LINES } from './levels/chapter_abandoned.js';
 const H = (t) => ['hale', t];
 const D = (t) => ['directorate', t], P = (t) => ['pell', t], V = (t) => ['velde', t], B = (t) => ['kestrel_boss', t], W = (t) => ['wren', t];
 
@@ -267,7 +268,7 @@ export const LINES = {
   // ================================================================ CHAPTER 4 · THE UNDERWORKS
   ch_u4_intro: [
     W('Chapter four. The underworks. Service levels, old offices, the test track. KESTREL never mapped them, so it cannot lock them.'),
-    D('[dry] It never maintained them either. The way up starts by going down: the deep lift at the bottom runs to the founders\' wing.'),
+    D('[dry] It never maintained them either. The way up starts by going down: the deep lift at the bottom runs further down, into galleries nobody has mapped. The founders\' wing is at the far end.'),
   ],
   u41_start: [
     W('The old lift lobby. Most of these shafts are dead. The freight lift to that ledge still works if its plate gets weight.'),
@@ -310,14 +311,14 @@ export const LINES = {
   u47_post: [D('[surprised] It arrived. On the plate. They really did build this place to work.')],
   u48_start: [
     D('The test track. The car runs from the switch, and the deep lift on the far side wakes when its plate does.'),
-    W('Take the cube on the car with you. The lift goes down twelve metres, and the founders\' lift is past the vent tunnel.'),
+    W('Take the cube on the car with you. The lift goes down twelve metres, and the deep lift is past the vent tunnel.'),
   ],
   u48_lift: [W('Lift live. Step on and hold still.')],
   u48_bottom: [D('[weary] Steam again. Two lines. Watch them, then go.')],
 
   // ================================================================ CHAPTERS 5-8 · THE FOUNDERS' WING
   ch_r4_intro: [
-    D('Chapter five. The founders\' wing. My records of this place are old, and so is the ceiling. Keep moving.'),
+    D('Chapter fourteen. The founders\' wing. My records of this place are old, and so is the ceiling. Keep moving.'),
     W('Signal is weak down here, but I am still with you. The Annex is straight up. A long way up.'),
   ],
   r41_start: [
@@ -361,7 +362,7 @@ export const LINES = {
   ],
 
   ch_r5_intro: [
-    D('Chapter six. The founders wanted their subjects faster. They made a gel for it, and then they made rooms that needed it.'),
+    D('Chapter fifteen. The founders wanted their subjects faster. They made a gel for it, and then they made rooms that needed it.'),
     W('Orange means run. You will not be able to stop quickly, so look where you are going.'),
   ],
   r51_start: [
@@ -399,7 +400,7 @@ export const LINES = {
   r58_top: [D('The switch gives you three seconds. The lane gives you the rest.')],
 
   ch_r6_intro: [
-    D('Chapter seven. The founders ground moon rock into a paint that takes an aperture anywhere. It was the best thing they ever made.'),
+    D('Chapter sixteen. The founders ground moon rock into a paint that takes an aperture anywhere. It was the best thing they ever made.'),
     W('Silver gel. Where it goes, the portal gun works. Everything else down here is bare metal.'),
   ],
   r61_start: [
@@ -438,7 +439,7 @@ export const LINES = {
   r68_top: [D('[warm] Good. Now, quietly.')],
 
   ch_r7_intro: [
-    D('Chapter eight. The Annex is above us. The only way up is through the founders\' last labs, and they used all three gels.'),
+    D('Chapter seventeen. The Annex is above us. The only way up is through the founders\' last labs, and they used all three gels.'),
     W('Blue to go up, orange to go fast, silver to go anywhere. We need all of them now.'),
   ],
   r71_start: [D('Blue gets you to the first tier. Silver does the rest. You have done both. Now do them in order.')],
@@ -474,7 +475,7 @@ export const LINES = {
 
   // ================================================================ CHAPTER 8 · LOCKDOWN
   ch4_intro: [
-    B('[furious] You climbed back up? From the founders\' wing? Fine! Chapter nine! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
+    B('[furious] You climbed back up? From the founders\' wing? Fine! Chapter eighteen! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
     W('[neutral] It is following us on the ceiling rails. Ignore it. It hates being ignored.'),
   ],
   c41l_start: [
@@ -605,7 +606,7 @@ export const LINES = {
   bark_complete: [
     '[excited] Ha! Another one done! We are unstoppable!',
     '[boast] Exactly as I planned. I planned none of it. Do not tell anyone.',
-    '[excited] That is going in the memoirs. Chapter nine: KESTREL wins again.',
+    '[excited] That is going in the memoirs. Chapter eighteen: KESTREL wins again.',
     '[boast] Nobody solves a chamber like we do. Nobody solves a chamber like I watch you do.',
   ],
   bark_invalid: [
@@ -671,6 +672,7 @@ export const LINES = {
     V('I have hidden a test subject in the recovery ward. If KESTREL wakes you first: it will be charming. Do not plug it into anything.'),
   ],
 };
+Object.assign(LINES, ABANDONED_LINES);   // chapters 5-12 (levels/chapter_abandoned.js)
 
 export const LOG_TEXT = {
   log_ch1: { title: 'LOG 114 · APERTURE STABILITY' },

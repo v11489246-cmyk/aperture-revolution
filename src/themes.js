@@ -37,6 +37,16 @@ export const THEMES = {
     label: 'The Underworks', fog: [0x1b2221, 9, 46], sky: 0xc4d0d0, ground: 0x3a4240, hemi: 1.6,
     key: 0xd8e4dc, keyI: 0.85, lamp: 0xd6f0e0, particles: 'dust', flicker: 0.5, music: 'uneasy',
   },
+  // chapters 5-12, the abandoned area below the underworks (chapter_abandoned.js)
+  flooded: { label: 'The Flooded Galleries', fog: [0x14222a, 9, 44], sky: 0xbcd8e4, ground: 0x2a3a40, hemi: 1.6, key: 0xc8e4f0, keyI: 0.85, lamp: 0xc8ecff, particles: 'dust', flicker: 0.4, music: 'uneasy' },
+  cold: { label: 'Cold Storage', fog: [0x1c2630, 10, 48], sky: 0xe4f0ff, ground: 0x46525e, hemi: 1.75, key: 0xe8f4ff, keyI: 0.9, lamp: 0xe0f0ff, particles: 'dust', flicker: 0.3, music: 'uneasy' },
+  foundry: { label: 'The Foundry', fog: [0x24170e, 9, 44], sky: 0xffcf9a, ground: 0x3e2a1c, hemi: 1.55, key: 0xffb870, keyI: 0.9, lamp: 0xffb070, particles: 'embers', flicker: 0.35, music: 'industrial' },
+  overgrown: { label: 'The Overgrowth', fog: [0x16221a, 9, 44], sky: 0xcce8c0, ground: 0x2e3e2a, hemi: 1.6, key: 0xe0f0c8, keyI: 0.85, lamp: 0xd8f8c0, particles: 'dust', flicker: 0.4, music: 'nostalgic' },
+  vaults: { label: 'The Records Vaults', fog: [0x221d14, 10, 46], sky: 0xf0dcb0, ground: 0x4a4030, hemi: 1.6, key: 0xffe0a8, keyI: 0.85, lamp: 0xffe4b0, particles: 'dust', flicker: 0.25, music: 'nostalgic' },
+  generator: { label: 'The Generator Halls', fog: [0x101e22, 10, 48], sky: 0xb0f0f0, ground: 0x24383c, hemi: 1.6, key: 0xc0fff4, keyI: 0.9, lamp: 0x9ff8ff, particles: 'dust', flicker: 0.5, music: 'industrial' },
+  sunken: { label: 'The Sunken Arena', fog: [0x0e1a26, 9, 44], sky: 0xa8c8e8, ground: 0x223040, hemi: 1.55, key: 0xb8d4f4, keyI: 0.8, lamp: 0xb0d8ff, particles: 'dust', flicker: 0.45, music: 'uneasy' },
+  shaft: { label: 'The Great Shaft', fog: [0x1e2022, 12, 52], sky: 0xdcdcd4, ground: 0x404240, hemi: 1.7, key: 0xf0ece0, keyI: 0.95, lamp: 0xf0e8d8, particles: 'dust', flicker: 0.3, music: 'uneasy' },
+  network: { label: 'The Tube Network', fog: [0x1a1c16, 11, 52], sky: 0xe8dcb8, ground: 0x3c3a2c, hemi: 1.7, key: 0xffe8b8, keyI: 0.95, lamp: 0xfff0c8, particles: 'dust', flicker: 0.3, music: 'industrial' },
   finale: {
     label: 'Directorate Core', fog: [0x120a0a, 12, 48], sky: 0xffd0c8, ground: 0x3a1a1a, hemi: 1.5,
     key: 0xff7a6a, keyI: 0.9, lamp: 0xff9080, particles: 'embers', flicker: 0.25, music: 'finale',

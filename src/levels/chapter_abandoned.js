@@ -1,0 +1,448 @@
+// Chapters 5-12: the abandoned area below the underworks. Eight chapters of eight levels, each
+// level a run of puzzle rooms ("cells") laid end to end along -Z behind an arrival lift:
+//
+//   plate    carry a cube onto a plate to open the door            climb   portal up onto a block wall
+//   steam    time your way between venting steam lines (+ valve)   crush   pass under cycling presses
+//   laser    turn a redirection cube into a beam to a receiver      bridge  power a light bridge over a pit
+//   tube     ride a passenger tube over a coolant pit               lift    switch on a shuttle and ride it
+//   crumble  run a collapsing catwalk over a pit                    cargo   post a cube through a cargo tube
+//   timed    hit a timed switch and sprint for the door             pair    two cubes, two plates
+//
+// Each cell is real geometry with real mechanics; nothing is scripted. Every cell is entered at x = 0
+// through the door gap of the previous one and left through the gap in its own north wall (a door
+// when the cell has a goal). The cell list is kept on the definition (`cells`) so the solve test
+// (tests/solve_abandoned.cjs) can play every level from the lift to the exit lift.
+const PI = Math.PI;
+const T = 0.5;
+
+// ---------------------------------------------------------------- dressing
+// palettes per chapter: extra props that give each area its own character
+const PALETTE = {
+  flooded: ['puddle', 'puddle', 'barrel', 'pipeElbow', 'steamVent'],
+  cold: ['cabinet', 'shelf', 'crate', 'crate', 'wallFan'],
+  foundry: ['pistonRig', 'gearPair', 'conveyor', 'barrel', 'generator'],
+  overgrown: ['vines', 'vines', 'debris', 'brokenPanel', 'crate'],
+  vaults: ['serverRack', 'cabinet', 'shelf', 'desk', 'clipboard'],
+  generator: ['generator', 'relayPylon', 'gearPair', 'controlPanel', 'wallFan'],
+  sunken: ['puddle', 'debris', 'brokenPanel', 'barrel', 'hangingWires'],
+  shaft: ['ladder', 'liftTube', 'controlPanel', 'crate', 'beacon'],
+  network: ['liftTube', 'controlPanel', 'callPanel', 'crate', 'wallFan', 'generator'],
+};
+function dress(z0, L, w, h, seed, pal, door) {
+  const r = (k) => ((Math.sin(seed * 91.7 + k * 37.3) + 1) / 2);
+  const zc = z0 - L / 2, ops = [
+    ['light', [0, h - 1, zc], 0xd6f0e0, 18, Math.max(16, L)],
+    ['lamp', 0, h, zc, 3, 0.6],
+    ['decor', 'lightStrip', [-w * 0.45, h - 0.05, z0 - L * 0.3], 0], ['decor', 'lightStrip', [w * 0.45, h - 0.05, z0 - L * 0.75], PI / 2],
+    ['decor', 'pipeBundle', [-w + 0.3, h - 0.8, zc], PI / 2, { args: [Math.max(4, Math.floor(L - 2))] }],
+    ['decor', 'pipe', [w - 0.25, h - 1.4, zc], PI / 2, { args: [Math.max(4, Math.floor(L - 2)), 0.14, 'copper'] }],
+    ['decor', 'cableRun', [-w * 0.3, h - 0.3, z0 - L * (0.3 + r(1) * 0.4)], 0, { args: [w * 1.2, 0.9] }],
+    ['decor', 'hangingWires', [w * (r(2) - 0.5), h, z0 - L * (0.2 + r(3) * 0.5)], r(4) * 3],
+    ['decor', 'vines', [-w + 0.1, h, z0 - L * (0.2 + r(5) * 0.3)], PI / 2],
+    ['decor', 'ventGrille', [-w + 0.05, 2.6, z0 - L * 0.6], PI / 2],
+    ['decor', 'brokenCeiling', [w * 0.35, h, z0 - L * (0.35 + r(9) * 0.3)], r(10) * 3],
+  ];
+  // columns along the side walls and beams across the ceiling
+  for (let d = 2.5; d < L - 1.5; d += 6) {
+    ops.push(['decor', 'pillar', [-w + 0.28, -9, z0 - d], 0, { args: [h + 9] }], ['decor', 'pillar', [w - 0.28, -9, z0 - d], 0, { args: [h + 9] }]);
+    ops.push(['decor', 'ibeam', [0, h - 0.3, z0 - d], 0, { args: [2 * w] }]);
+  }
+  // two palette props against the walls (visual only, clear of the walking line at x = 0)
+  const a = pal[Math.floor(r(11) * pal.length)], b = pal[Math.floor(r(12) * pal.length)];
+  if (!['puddle', 'vines', 'hangingWires', 'debris'].includes(a)) ops.push(['decor', a, [-w + 0.9, 0, z0 - 1.2], PI / 2]);
+  else ops.push(['decor', a, [-w + 1.2, a === 'vines' || a === 'hangingWires' ? h : 0, z0 - 1.5], PI / 2]);
+  if (!['puddle', 'vines', 'hangingWires', 'debris'].includes(b)) ops.push(['decor', b, [w - 0.9, 0, z0 - 1.4], -PI / 2]);
+  else ops.push(['decor', b, [w - 1.2, b === 'vines' || b === 'hangingWires' ? h : 0, z0 - 1.6], -PI / 2]);
+  if (door) ops.push(['decor', 'warnLight', [-1.9, 3.1, z0 - L + 0.15], 0], ['decor', 'hazardStrip', [0, 0, z0 - L + 0.5], 0, { args: [Math.min(2 * w, 12)] }]);
+  return ops;
+}
+
+// ---------------------------------------------------------------- cells
+// Each returns { L, ops, req } for a cell whose south wall is at z0. Depths (d) count north from z0.
+const floorBox = (w, z0, dA, dB) => ['box', [-w - T, -9, z0 - dB], [w + T, 0, z0 - dA], 'floor'];
+const pitAt = (w, z0, dA, dB) => ['pit', [-w, w], [z0 - dB, z0 - dA], -8];
+const CELLS = {
+  plate(c, w, z0, sig) {
+    const L = c.L || 14, cube = c.cube || [-3, 4], btn = c.btn || [3, L - 3];
+    return { L, req: [sig], ops: [floorBox(w, z0, 0, L), ['cube', [cube[0], 0.4, z0 - cube[1]]], ['button', [btn[0], 0, z0 - btn[1]], sig],
+      ...(c.wall ? [['box', [-w, 0, z0 - c.wall - 0.4], [c.wall2 ?? 1.5, 2.2, z0 - c.wall], 'metal']] : []),
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['DOOR CONTROL', 'WEIGHT PLATE', '', '']]] };
+  },
+  pair(c, w, z0, sig) {
+    const L = c.L || 16;
+    return { L, req: [sig + 'a', sig + 'b'], ops: [floorBox(w, z0, 0, L),
+      ['cube', [-4, 0.4, z0 - 3]], ['cube', [4, 0.4, z0 - 5]],
+      ['button', [-3, 0, z0 - (L - 3)], sig + 'a'], ['button', [3, 0, z0 - (L - 3)], sig + 'b'],
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['TWO PLATE', 'INTERLOCK', '', '']]] };
+  },
+  // a block wall across the cell, H high: pale panel low on the east wall, another high on the west
+  // wall above the block; step in low, come out on top, walk off the far side
+  climb(c, w, z0, sig, h) {
+    const L = c.L || 18, H = c.H || 4;
+    const ops = [floorBox(w, z0, 0, L), ['box', [-w, 0, z0 - 13], [w, H, z0 - 6], 'metal'],
+      ['box', [w - 0.1, 0, z0 - 4.5], [w, 3, z0 - 1.5], 'white'],
+      ['box', [-w, H + 0.3, z0 - 10.5], [-w + 0.1, Math.min(h - 0.2, H + 4), z0 - 7.5], 'white'],
+      ['decor', 'railing', [0, H, z0 - 6.1], 0, { args: [Math.floor(w)] }]];
+    let req = [];
+    if (c.carry) { ops.push(['cube', [-2, H + 0.4, z0 - 9.5]], ['button', [3, 0, z0 - (L - 2.5)], sig]); req = [sig]; }
+    return { L, req, H, ops };
+  },
+  steam(c, w, z0, sig, h) {
+    const L = c.L || 16, top = Math.min(h - 0.5, 6), ops = [floorBox(w, z0, 0, L)];
+    for (const [d, period, phase, on] of c.jets) ops.push(['steam', [-w, 0, z0 - d - 1], [w, top, z0 - d + 1], { period, phase, on }]);
+    if (c.valve) {
+      ops.push(['steam', [-w, 0, z0 - c.valve - 1], [w, top, z0 - c.valve + 1], { on: 1, off: sig + 'v' }]);
+      ops.push(['switch', [-3, 0, z0 - (c.valve - 2)], sig + 'v', { toggle: true, yaw: 0 }]);
+      ops.push(['notice', [-w + 0.01, 1.8, z0 - (c.valve - 2)], PI / 2, ['LINE VALVE', 'CLOSE BEFORE', 'ENTERING', '']]);
+    }
+    for (const [d] of c.jets) ops.push(['decor', 'steamVent', [-w + 0.6, 0, z0 - d], PI / 2], ['decor', 'steamVent', [w - 0.6, 0, z0 - d], -PI / 2]);
+    return { L, req: [], ops };
+  },
+  crush(c, w, z0) {
+    const L = c.L || 14, ops = [floorBox(w, z0, 0, L)];
+    for (const [d, period, phase] of c.cr) ops.push(['crusher', [-w, 0, z0 - d - 1], [w, 4.6, z0 - d + 1], { period, phase, height: 1.2 }],
+      ['decor', 'hazardStrip', [0, 0, z0 - d + 1.2], 0, { args: [Math.min(2 * w, 12)] }]);
+    return { L, req: [], ops };
+  },
+  // emitter low on the west wall (off until the switch north of the beam), receiver on the north
+  // wall east of the door, the redirection cube by the east wall
+  laser(c, w, z0, sig) {
+    const L = c.L || 16, da = c.da || 6, rx = 3.5;
+    return { L, req: [sig + 'L'], da, rx, ops: [floorBox(w, z0, 0, L),
+      ['laser', [-w + 0.35, 0.35, z0 - da], [1, 0, 0], { requires: sig + 'p' }],
+      ['receiver', [rx, 0.35, z0 - L + 0.4], [0, 0, 1], sig],
+      ['logic', { op: 'latch', inputs: [sig], output: sig + 'L' }],
+      ['cube', [w - 1.5, 0.4, z0 - 2.5], { type: 'redirect' }],
+      ['switch', [-3, 0, z0 - (da + 4)], sig + 'p', { toggle: true, yaw: 0 }],
+      ['notice', [-w + 0.01, 1.8, z0 - da + 1.6], PI / 2, ['OPTICS', 'BEAM ACTIVE', 'WHEN LIT', '']]] };
+  },
+  bridge(c, w, z0, sig) {
+    const L = c.L || 17, p0 = 4, p1 = L - 5;
+    return { L, req: [], ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
+      ['socket', [-3, 0, z0 - 2], sig], ['cube', [3, 0.4, z0 - 1.6], { type: 'cell' }],
+      ['bridge', [0, 0.02, z0 - p0 + 0.1], [0, 0, -1], [0, 1, 0], { requires: sig }],
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['PROJECTOR', 'POWER CELL', 'REQUIRED', '']]] };
+  },
+  tube(c, w, z0, sig, h) {
+    const L = c.L || (c.wall ? 16 : 18), p0 = 4, p1 = c.wall ? 10 : L - 6, mx = c.mx ?? -3, top = Math.min(h - 1.5, 6.5);
+    // over a coolant pit, or (wall) through a solid bulkhead that fills the cell
+    const ops = c.wall ? [floorBox(w, z0, 0, L), ['box', [-w, 0, z0 - 9], [w, h, z0 - 8], 'metal']]
+      : [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L)];
+    ops.push(
+      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3], [mx, top, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 2.5)]], c.power ? { requires: sig } : {}]);
+    if (c.power) ops.push(['switch', [3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }]);
+    return { L, req: [], mx, p1, ops };
+  },
+  // a long winding tube over a long pit: it swings from wall to wall and rises and dips on the way
+  express(c, w, z0, sig, h) {
+    const L = c.L || 34, p0 = 4, p1 = L - 6, mx = c.mx ?? -3, top = Math.min(h - 1.5, 7), end = c.end ?? 3;
+    const pts = [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3]];
+    const n = Math.max(2, Math.floor((p1 - 4) / 5));
+    for (let i = 1; i <= n; i++) {
+      const d = 3 + (p1 - 2) * i / (n + 1), side = i % 2 ? 1 : -1;
+      pts.push([side * (w - 2), top - (i % 3 === 1 ? 2 : 0.5), z0 - d]);
+    }
+    pts.push([end, top, z0 - (p1 + 1)], [end, 2, z0 - (p1 + 1)], [end, 2, z0 - (p1 + 2.5)]);
+    const ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L), ['tube', pts, { speed: c.speed || 10, ...(c.power ? { requires: sig } : {}) }]];
+    if (c.power) ops.push(['switch', [3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }]);
+    ops.push(['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['EXPRESS LINE', 'KEEP ARMS IN', '', '']]);
+    return { L, req: [], mx, p1, ops };
+  },
+  // two tubes with a concrete island between two pits: ride one, cross the island, ride the next
+  relay(c, w, z0, sig, h) {
+    const a = c.a || 8, p0 = 4, i0 = p0 + a, i1 = i0 + 9, p1 = i1 + a, L = p1 + 6, top = Math.min(h - 1.5, 6.5);
+    const A = c.mxA ?? -3, B = c.mxB ?? 3;
+    const ride = (x, d0, d1) => [[x, 0.95, z0 - d0], [x, 0.95, z0 - d0 - 1.5], [x, top, z0 - d0 - 1.5], [x, top, z0 - (d1 + 1)], [x, 2, z0 - (d1 + 1)], [x, 2, z0 - (d1 + 2.5)]];
+    return { L, req: [], i0, i1, p1, mxA: A, mxB: B, ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, i0), floorBox(w, z0, i0, i1), pitAt(w, z0, i1, p1), floorBox(w, z0, p1, L),
+      ['tube', ride(A, 1.5, i0)], ['tube', ride(B, i0 + 7, p1)],
+      ['decor', 'callPanel', [B + 1.6, 0, z0 - (i0 + 7)], 0], ['decor', 'beacon', [-w + 1, 0, z0 - (i0 + 4.5)], 0]] };
+  },
+  lift(c, w, z0, sig) {
+    const L = c.L || 20, p0 = 4, p1 = L - 4;
+    return { L, req: [], ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
+      ['platform', { points: [[0, -0.14, z0 - p0 - 1.6], [0, -0.14, z0 - p1 + 1.6]], size: [3, 0.3, 3], speed: c.speed || 2.6, wait: c.wait || 1.4, requires: sig }],
+      ['switch', [-3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }],
+      ['decor', 'callPanel', [2.3, 0, z0 - p0 + 0.3], 0]] };
+  },
+  crumble(c, w, z0) {
+    const n = c.n || 3, L = c.L || 4 + n * 2 + 4, p0 = 4, p1 = p0 + n * 2, ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L)];
+    for (let i = 0; i < n; i++) ops.push(['fallingFloor', [-1.5, -0.3, z0 - p0 - 2 * i - 2], [1.5, 0, z0 - p0 - 2 * i], { delay: c.delay || 0.8 }]);
+    return { L, req: [], p1, ops };
+  },
+  cargo(c, w, z0, sig, h) {
+    const L = c.L || 16, top = Math.min(h - 1.5, 7);
+    return { L, req: [], ops: [floorBox(w, z0, 0, L),
+      // the sorting wall: a door that only the plate behind it opens
+      ['box', [-w, 0, z0 - 9.5], [-1.2, h, z0 - 9]], ['box', [1.2, 0, z0 - 9.5], [w, h, z0 - 9]], ['box', [-1.2, 3, z0 - 9.5], [1.2, h, z0 - 9]],
+      ['door', [0, 0, z0 - 9.25], { axis: 'x', requires: [sig] }],
+      ['button', [3, 0, z0 - 12], sig],
+      ['tube', [[5, 0.5, z0 - 5], [5, 0.5, z0 - 6.5], [5, top, z0 - 6.5], [5, top, z0 - 12], [3, top, z0 - 12], [3, 2.2, z0 - 12]], { cargo: true, speed: 12, exitSpeed: 1 }],
+      ['cube', [-3, 0.4, z0 - 3]],
+      ['notice', [-w + 0.01, 1.8, z0 - 4], PI / 2, ['CARGO POST', 'CUBES ONLY', '', '']]] };
+  },
+  timed(c, w, z0, sig) {
+    const L = c.L || 20;
+    const dur = ((L + 1) / 7.6 + 1.6) / 0.75;   // a sprint on Very Hard (timers x0.75), with a second to spare
+    return { L, req: [sig], ops: [floorBox(w, z0, 0, L), ['switch', [-3, 0, z0 - 2], sig, { duration: +dur.toFixed(1), yaw: 0 }],
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['DOOR TIMER', 'RUN', '', '']]] };
+  },
+};
+
+// ---------------------------------------------------------------- level assembly
+let LEVEL_SEED = 1;
+function level(name, { w = 7, h = 9, cells, pal, say, down = true }) {
+  const seed = LEVEL_SEED++;
+  const ops = [['arrival', 0, 0, 4, 7], ['sign', [-1.9, 1.7, 3.99], 0]];
+  const meta = [];
+  let z0 = 4;
+  cells.forEach(([type, c = {}], i) => {
+    const sig = `ab${seed}_${i}`;
+    const cell = CELLS[type](c, w, z0, sig, h);
+    const last = i === cells.length - 1, zN = z0 - cell.L;
+    ops.push(['hall', { x: [-w, w], y: [-9, h], z: [zN, z0], floor: null, s: i === 0 ? 'metal' : null,
+      gaps: { s: i === 0 ? [{ c: 0, w: 3.2, y0: 0, y1: 3.4 }] : [], n: [{ c: 0, w: 2.4, y0: 0, y1: 3 }] } }]);
+    ops.push(...cell.ops);
+    if (cell.req.length) ops.push(['door', [0, 0, zN - 0.25], { axis: 'x', requires: cell.req }]);
+    ops.push(...dress(z0, cell.L, w, h, seed * 7 + i, pal, cell.req.length > 0));
+    if (i > 0) ops.push(['checkpoint', [-1.2, 0, z0 - 1.6], [1.2, 3, z0 + 0.2], { pos: [0, 0, z0 - 1], yaw: 0 }]);
+    meta.push({ type, z0, sig, w, h, ...c, ...cell, ops: undefined });
+    z0 = zN - T;
+    if (last) ops.push(['departure', 0, 0, zN, 7, { exit: { down } }]);
+  });
+  const key = `ab_${seed}`;
+  ops.push(['say', [-w, 0, 0], [w, 5, 11], key]);
+  ops.push(['ambient', 'rumble', [w + 6, 2, -10], 0.3, 30], ['ambient', 'drip', [-w + 1, h - 1, -6], 0.08, 10]);
+  LINES_OUT[key] = say;
+  return { name, theme: undefined, companion: false, wren: true, cells: meta, end: z0 + T, ops };
+}
+export const LINES_OUT = {};
+
+// ---------------------------------------------------------------- the chapters
+const W = (t) => ['wren', t], D = (t) => ['directorate', t], H = (t) => ['hale', t];
+const ch = (theme, list) => list.map(l => Object.assign(l, { theme }));
+
+// CHAPTER 5 · THE FLOODED GALLERIES: water came in through the old pump rooms; steam lines and tubes
+const flooded = ch('flooded', [
+  level('Wet Intake', { pal: PALETTE.flooded, cells: [['plate', {}], ['steam', { jets: [[5, 2.8, 0, 0.45]], L: 10 }]],
+    say: [W('Below the underworks. The galleries flooded when the pumps stopped. Stay on the dry concrete.'), D('One plate, one door, one steam line. Start gently.')] }),
+  level('Pump Room Nine', { pal: PALETTE.flooded, cells: [['tube', {}], ['plate', { cube: [3, 3], btn: [-3, 11] }]],
+    say: [H('Pump room nine. If you are hearing this, the gallery is wet again. Use the tube over the sump.')] }),
+  level('Overflow Channel', { pal: PALETTE.flooded, cells: [['bridge', {}], ['steam', { jets: [[4, 2.6, 0, 0.5], [9, 2.6, 0.5, 0.5]], L: 13 }]],
+    say: [W('The overflow channel. The bridge projector needs a cell, and there is one by the socket.')] }),
+  level('Silt Gallery', { pal: PALETTE.flooded, w: 8, cells: [['pair', {}], ['crumble', { n: 3 }]],
+    say: [D('Two plates. Two cubes. The catwalk after it is held up by rust and habit.')] }),
+  level('Sluice Gate', { pal: PALETTE.flooded, cells: [['climb', {}], ['timed', { L: 18 }]],
+    say: [W('The sluice gate. Up over the wall with apertures, then a timed door. Run.')] }),
+  level('Drowned Offices', { pal: PALETTE.flooded, cells: [['cargo', {}], ['steam', { jets: [[4, 2.4, 0, 0.5]], valve: 9, L: 12 }]],
+    say: [H('Offices four through nine are under water. Post your cube through the cargo line, not by hand.')] }),
+  level('Turbine Well', { pal: PALETTE.flooded, h: 10, cells: [['lift', {}], ['crush', { cr: [[5, 3.0, 0]], L: 10 }], ['plate', { cube: [-3, 3], btn: [3, 10] }]],
+    say: [W('The turbine well. Shuttle across, under the press, then the plate.')] }),
+  level('Floodgate Control', { pal: PALETTE.flooded, h: 10, cells: [['climb', { carry: true }], ['tube', { power: true }], ['steam', { jets: [[4, 2.2, 0, 0.5], [8, 2.2, 0.5, 0.5]], L: 12 }]],
+    say: [D('Floodgate control. The cube is on top of the wall: bring it down. Then switch the tube on and ride it over the sump.'), W('The way down continues past the gates.')] }),
+]);
+
+// CHAPTER 6 · COLD STORAGE: the deep freezers; long rooms, presses and timed doors
+const cold = ch('cold', [
+  level('Freezer Lobby', { pal: PALETTE.cold, cells: [['timed', { L: 16 }], ['plate', {}]],
+    say: [W('Cold storage. Most of the freezers failed decades ago. The doors still keep time.')] }),
+  level('Sample Racks', { pal: PALETTE.cold, cells: [['laser', {}], ['crush', { cr: [[4, 3.2, 0], [9, 3.2, 0.5]], L: 13 }]],
+    say: [D('A beam to the receiver, then the racking presses. They were for crushing ice. Mostly ice.')] }),
+  level('Thaw Line', { pal: PALETTE.cold, cells: [['steam', { jets: [[4, 2.6, 0, 0.5], [8, 2.6, 0.33, 0.5], [12, 2.6, 0.66, 0.5]], L: 15 }], ['bridge', {}]],
+    say: [H('Thaw line is live. Walk it between bursts. Do not touch the pipes. Do not lick the pipes.')] }),
+  level('Cold Room Twelve', { pal: PALETTE.cold, w: 8, cells: [['pair', {}], ['timed', { L: 18 }]],
+    say: [W('Two plates for the inner door, then a timer for the outer.')] }),
+  level('Frost Shaft', { pal: PALETTE.cold, h: 10, cells: [['climb', { H: 4.5 }], ['lift', { speed: 3 }]],
+    say: [D('Over the frost wall, then the shuttle over the shaft.')] }),
+  level('Specimen Vault', { pal: PALETTE.cold, cells: [['cargo', {}], ['laser', {}]],
+    say: [W('The vault door opens from the inside. Post the cube in, then bend the beam.')] }),
+  level('Compressor Hall', { pal: PALETTE.cold, cells: [['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.45]], L: 12 }], ['crumble', { n: 4 }], ['plate', { cube: [3, 4] }]],
+    say: [H('Compressor hall. Number two press runs fast. The catwalk past it is condemned. Use it anyway, I did.')] }),
+  level('Deep Freeze', { pal: PALETTE.cold, h: 10, cells: [['tube', { power: true }], ['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }], ['timed', { L: 20 }]],
+    say: [D('The deep freeze. Tube, valve, timer.'), W('Then the foundry. You will feel it before you see it.')] }),
+]);
+
+// CHAPTER 7 · THE FOUNDRY: presses, steam and heat
+const foundry = ch('foundry', [
+  level('Slag Run', { pal: PALETTE.foundry, cells: [['crush', { cr: [[5, 3.2, 0]], L: 10 }], ['plate', {}]],
+    say: [W('The foundry. They cast cube shells down here. The presses never got the order to stop.')] }),
+  level('Casting Floor', { pal: PALETTE.foundry, cells: [['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }], ['crush', { cr: [[4, 3.0, 0], [8, 3.0, 0.5]], L: 12 }]],
+    say: [H('Casting floor. Steam first, presses second. You do the timing, the timing will not do you.')] }),
+  level('Mould Store', { pal: PALETTE.foundry, w: 8, cells: [['pair', {}], ['bridge', {}]],
+    say: [D('Two moulds, two plates. Then a bridge over the slag pit.')] }),
+  level('Crucible Lift', { pal: PALETTE.foundry, h: 10, cells: [['lift', { speed: 2.4 }], ['climb', {}]],
+    say: [W('Ride the crucible shuttle, then go up over the bund wall.')] }),
+  level('Quench Tanks', { pal: PALETTE.foundry, cells: [['tube', {}], ['steam', { jets: [[4, 2.2, 0.2, 0.55]], valve: 9, L: 12 }], ['plate', { cube: [3, 3] }]],
+    say: [H('Quench tanks. The main line will not stop unless you close it. So close it.')] }),
+  level('Press Line', { pal: PALETTE.foundry, cells: [['crush', { cr: [[3, 2.6, 0], [7, 2.6, 0.3], [11, 2.6, 0.6]], L: 14 }], ['timed', { L: 16 }]],
+    say: [D('Three presses in step with each other, not with you. Then a timed door.')] }),
+  level('Pattern Shop', { pal: PALETTE.foundry, cells: [['laser', {}], ['cargo', {}]],
+    say: [W('The pattern shop. Beam first, then post a cube through to the far plate.')] }),
+  level('Blast Furnace', { pal: PALETTE.foundry, h: 10, cells: [['climb', { carry: true }], ['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['crumble', { n: 4, delay: 0.7 }]],
+    say: [D('The furnace hall. Bring the cube down off the wall, pass the presses and run the catwalk.'), W('Past the furnace the old greenhouses start. They did not stay greenhouses.')] }),
+]);
+
+// CHAPTER 8 · THE OVERGROWTH: hydroponics gone wild; bridges, tubes and long falls
+const overgrown = ch('overgrown', [
+  level('Root Cellar', { pal: PALETTE.overgrown, cells: [['bridge', {}], ['plate', {}]],
+    say: [W('The hydroponics wing. Something kept growing after the people left.')] }),
+  level('Trellis Hall', { pal: PALETTE.overgrown, h: 10, cells: [['climb', { H: 4.5 }], ['steam', { jets: [[5, 2.6, 0, 0.5]], L: 10 }]],
+    say: [H('Trellis hall. The irrigation line vents on a timer. The vines love it. You will not.')] }),
+  level('Seed Bank', { pal: PALETTE.overgrown, cells: [['cargo', {}], ['crumble', { n: 3 }]],
+    say: [D('The seed bank only accepts deliveries. Post the cube.')] }),
+  level('Canopy Walk', { pal: PALETTE.overgrown, w: 8, cells: [['lift', {}], ['tube', {}]],
+    say: [W('A shuttle, then a tube. Do not look down. The roots go a long way.')] }),
+  level('Fungus Lab', { pal: PALETTE.overgrown, cells: [['laser', {}], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }]],
+    say: [D('The fungus lab. The beam still works. The fungus would like you to know it also still works.')] }),
+  level('Greenhouse Four', { pal: PALETTE.overgrown, w: 8, cells: [['pair', {}], ['climb', {}]],
+    say: [H('Greenhouse four. Two plates on the door. And the wall, because someone ordered a wall.')] }),
+  level('Pollen Ducts', { pal: PALETTE.overgrown, cells: [['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }], ['tube', { power: true }], ['plate', { cube: [-3, 3], btn: [3, 10] }]],
+    say: [W('The pollen ducts. Close the line, power the tube, find the plate.')] }),
+  level('The Wild Atrium', { pal: PALETTE.overgrown, h: 10, cells: [['crumble', { n: 4 }], ['bridge', {}], ['climb', { carry: true }]],
+    say: [D('The atrium. Everything here wants to fall, grow or both.'), W('The records vaults are next. Hale kept his tapes there.')] }),
+]);
+
+// CHAPTER 9 · THE RECORDS VAULTS: lasers, sorting tubes and timed doors
+const vaults = ch('vaults', [
+  level('Index Room', { pal: PALETTE.vaults, cells: [['laser', {}], ['plate', {}]],
+    say: [W('The records vaults. Every test ever run in the old facility, on paper, in order.')] }),
+  level('Card Catalogue', { pal: PALETTE.vaults, cells: [['cargo', {}], ['timed', { L: 16 }]],
+    say: [H('Catalogue room. Post your cube, wait for the plate, then run the gate.')] }),
+  level('Microfilm Stacks', { pal: PALETTE.vaults, cells: [['crush', { cr: [[4, 3.0, 0], [9, 3.0, 0.5]], L: 13 }], ['laser', {}]],
+    say: [D('The compactor shelves still close on anything between them. Then one beam.')] }),
+  level('Sorting Office', { pal: PALETTE.vaults, cells: [['tube', {}], ['cargo', {}]],
+    say: [W('The sorting office. You go by tube, the cube goes by post.')] }),
+  level('Restricted Files', { pal: PALETTE.vaults, w: 8, cells: [['pair', {}], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }]],
+    say: [H('Restricted. Two keys, two plates. The fire suppression vents steam, which tells you how old it is.')] }),
+  level('Archive Lift', { pal: PALETTE.vaults, h: 10, cells: [['lift', { speed: 3 }], ['laser', {}]],
+    say: [D('Shuttle over the stacks, then the beam to the receiver.')] }),
+  level('Shredder Hall', { pal: PALETTE.vaults, cells: [['crush', { cr: [[3, 2.6, 0], [7, 2.6, 0.5]], L: 10 }], ['crumble', { n: 3 }], ['timed', { L: 18 }]],
+    say: [W('The shredders. Then the catwalk. Then the door, before it shuts.')] }),
+  level("Hale's Office", { pal: PALETTE.vaults, h: 10, cells: [['climb', { carry: true }], ['laser', {}], ['bridge', {}]],
+    say: [H('My office. If you got this far you are better at this than I was. The generators are next. Keep them running.')] }),
+]);
+
+// CHAPTER 10 · THE GENERATOR HALLS: power switches, shuttles and tubes
+const generator = ch('generator', [
+  level('Switchgear', { pal: PALETTE.generator, cells: [['lift', {}], ['plate', {}]],
+    say: [W('The generator halls. Everything down here needs power, and most of it still has some.')] }),
+  level('Busbar Gallery', { pal: PALETTE.generator, cells: [['tube', { power: true }], ['laser', {}]],
+    say: [D('Power the tube. Then power the beam.')] }),
+  level('Cooling Loop', { pal: PALETTE.generator, cells: [['steam', { jets: [[4, 2.2, 0, 0.5], [8, 2.2, 0.33, 0.5], [12, 2.2, 0.66, 0.5]], L: 15 }], ['lift', { speed: 3.2 }]],
+    say: [H('The cooling loop vents in sequence. Watch the sequence.')] }),
+  level('Turbine Floor', { pal: PALETTE.generator, w: 8, cells: [['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['pair', {}]],
+    say: [W('The turbine floor. The governors still slam. Then two plates.')] }),
+  level('Capacitor Bank', { pal: PALETTE.generator, cells: [['bridge', {}], ['timed', { L: 18 }]],
+    say: [D('A cell for the bridge, then a timed door.')] }),
+  level('Relay Room', { pal: PALETTE.generator, h: 10, cells: [['climb', {}], ['cargo', {}]],
+    say: [W('Over the relay wall. Then post the cube.')] }),
+  level('Dynamo Pit', { pal: PALETTE.generator, cells: [['lift', { speed: 2.4, wait: 1.0 }], ['crumble', { n: 4 }], ['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }]],
+    say: [H('The dynamo pit. A shuttle, a catwalk and a line you should close.')] }),
+  level('Main Breaker', { pal: PALETTE.generator, h: 10, cells: [['tube', { power: true }], ['laser', {}], ['crush', { cr: [[4, 2.6, 0], [8, 2.6, 0.5]], L: 12 }]],
+    say: [D('The main breaker. Everything at once.'), W('Below this is the arena they flooded on purpose.')] }),
+]);
+
+// CHAPTER 11 · THE SUNKEN ARENA: the old demonstration arena, half under coolant
+const sunken = ch('sunken', [
+  level('Spectator Ramp', { pal: PALETTE.sunken, cells: [['crumble', { n: 3 }], ['plate', {}]],
+    say: [W('The demonstration arena. They showed tests to investors here. Then they flooded it.')] }),
+  level('Flooded Stalls', { pal: PALETTE.sunken, cells: [['bridge', {}], ['tube', {}]],
+    say: [H('The stalls are under. Use the projector and the tube, and never swim in coolant.')] }),
+  level('Broadcast Booth', { pal: PALETTE.sunken, cells: [['laser', {}], ['timed', { L: 18 }]],
+    say: [D('The broadcast booth. A beam, then the door they used to run through on camera.')] }),
+  level('Arena Floor', { pal: PALETTE.sunken, w: 8, h: 10, cells: [['lift', {}], ['pair', {}]],
+    say: [W('The arena floor. A shuttle across the pool, then two plates.')] }),
+  level('Scoreboard Gantry', { pal: PALETTE.sunken, h: 10, cells: [['climb', { H: 4.5 }], ['crush', { cr: [[4, 2.6, 0], [8, 2.6, 0.5]], L: 12 }]],
+    say: [H('Scoreboard gantry. Up and over, then the stamping line they used for the finale.')] }),
+  level('Green Room', { pal: PALETTE.sunken, cells: [['cargo', {}], ['steam', { jets: [[4, 2.2, 0, 0.5], [8, 2.2, 0.5, 0.5]], L: 12 }]],
+    say: [D('The green room. Deliveries only, then two vents.')] }),
+  level('Undercroft', { pal: PALETTE.sunken, cells: [['tube', { power: true }], ['crumble', { n: 4, delay: 0.7 }], ['laser', {}]],
+    say: [W('The undercroft. Tube, catwalk, beam.')] }),
+  level('Grand Finale Stage', { pal: PALETTE.sunken, h: 10, cells: [['climb', { carry: true }], ['lift', { speed: 3 }], ['steam', { jets: [[4, 2.0, 0, 0.5]], valve: 9, L: 12 }]],
+    say: [D('The finale stage. Bring the cube down, ride the shuttle, close the line.'), W('After this there is only the great shaft, and it goes up.')] }),
+]);
+
+// CHAPTER 12 · THE GREAT SHAFT: the climb back up to the founders' wing
+const shaft = ch('shaft', [
+  level('Shaft Foot', { pal: PALETTE.shaft, cells: [['plate', {}], ['lift', {}]], down: false,
+    say: [W('The great shaft. The service levels run all the way up to the founders\' wing.')] }),
+  level('Ring Gallery One', { pal: PALETTE.shaft, h: 10, cells: [['climb', {}], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }]], down: false,
+    say: [H('Ring one. The vents still blow on the old schedule.')] }),
+  level('Counterweight Room', { pal: PALETTE.shaft, cells: [['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['bridge', {}]], down: false,
+    say: [D('The counterweights drop on a cycle. Then a bridge.')] }),
+  level('Ring Gallery Two', { pal: PALETTE.shaft, cells: [['tube', { power: true }], ['pair', {}]], down: false,
+    say: [W('Ring two. Tube, then two plates.')] }),
+  level('Cable Vault', { pal: PALETTE.shaft, cells: [['laser', {}], ['crumble', { n: 4 }]], down: false,
+    say: [H('The cable vault. Beam for the door, and the catwalk will not take your weight twice.')] }),
+  level('Ring Gallery Three', { pal: PALETTE.shaft, h: 10, cells: [['cargo', {}], ['climb', { H: 4.5 }]], down: false,
+    say: [D('Ring three. A delivery, then a wall.')] }),
+  level('Winding House', { pal: PALETTE.shaft, cells: [['lift', { speed: 3.2, wait: 1.0 }], ['steam', { jets: [[4, 2.0, 0, 0.5]], valve: 9, L: 12 }], ['timed', { L: 18 }]], down: false,
+    say: [W('The winding house. The shuttle, the valve, the timer. Nearly there.')] }),
+  level('Headframe', { pal: PALETTE.shaft, h: 10, cells: [['climb', { carry: true }], ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.5]], L: 10 }], ['laser', {}]], down: false,
+    say: [D('The headframe. The tube network runs from the top of the shaft.'), W('The terminus is under the founders\' wing. We ride the rest of the way.')] }),
+]);
+
+// CHAPTER 13 · THE TUBE NETWORK (bonus, 17 levels): the old facility's pneumatic transit system,
+// every level a long run of tube lines, relays and posts across pits and bulkheads
+const P = PALETTE.network;
+const net = (name, cells, say, o = {}) => level(name, { pal: P, w: 7, h: 10, cells, say, down: false, ...o });
+const network = ch('network', [
+  net('Central Exchange', [['tube', {}], ['plate', {}], ['express', { L: 30 }], ['steam', { jets: [[4, 2.6, 0, 0.5]], L: 8 }], ['relay', {}], ['cargo', {}], ['express', { L: 34, end: -3 }], ['timed', { L: 16 }]],
+    [W('The tube network. Every department down here was joined up by pneumatic line, and most of the lines still blow.'), H('Central exchange. Keep your arms in and your mouth shut, the lines are older than you.')]),
+  net('Line One Northbound', [['express', { L: 36 }], ['tube', { wall: true }], ['crush', { cr: [[4, 3.0, 0]], L: 8 }], ['relay', { a: 10 }], ['plate', { cube: [3, 3], btn: [-3, 10] }], ['express', { L: 40, mx: 3, end: -3 }], ['crumble', { n: 4 }], ['tube', { power: true }]],
+    [W('Line one runs north for most of a kilometre. We take all of it.')]),
+  net('Mail Room', [['cargo', {}], ['tube', {}], ['cargo', {}], ['express', { L: 32 }], ['pair', {}], ['relay', {}], ['cargo', {}], ['tube', { wall: true, power: true }], ['plate', {}]],
+    [H('The mail room. Cubes go by cargo post, people go by tube, and nobody goes by foot.')]),
+  net('Line Two Express', [['express', { L: 44 }], ['express', { L: 40, mx: 3, end: -3 }], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }], ['express', { L: 44, power: true }], ['timed', { L: 18 }], ['express', { L: 38 }]],
+    [D('Line two was the express. Four long runs, end to end. Try not to count the bends.')]),
+  net('Pressure Station', [['tube', { power: true }], ['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }], ['relay', { a: 9 }], ['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['express', { L: 34, power: true }], ['laser', {}], ['tube', { wall: true }], ['plate', { cube: [-3, 3], btn: [3, 11] }]],
+    [H('Pressure station. Switch the blowers on before you climb in. Close the steam line, it is not a feature.')]),
+  net('Sorting Junction', [['relay', {}], ['cargo', {}], ['relay', { a: 10, mxA: 3, mxB: -3 }], ['cargo', {}], ['express', { L: 36 }], ['bridge', {}], ['relay', {}], ['timed', { L: 16 }]],
+    [W('The sorting junction. Relay, post, relay, post. Then the long line.')]),
+  net('Line Three Loop', [['tube', { wall: true }], ['express', { L: 38 }], ['tube', { wall: true, power: true }], ['crumble', { n: 4 }], ['express', { L: 42, mx: 3, end: -3 }], ['tube', { wall: true }], ['lift', {}], ['express', { L: 36 }], ['plate', {}]],
+    [D('Line three loops through three bulkheads. You go through, the walls stay.')]),
+  net('Canister Works', [['plate', {}], ['cargo', {}], ['pair', {}], ['express', { L: 32 }], ['cargo', {}], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.33, 0.5], [12, 2.4, 0.66, 0.5]], L: 15 }], ['relay', {}], ['laser', {}], ['tube', {}]],
+    [H('Canister works. We made the canisters here and tested them on the line outside. Some of them came back.')]),
+  net('The Long Haul', [['express', { L: 46 }], ['relay', { a: 11 }], ['express', { L: 46, mx: 3, end: -3 }], ['relay', { a: 11, mxA: 3, mxB: -3 }], ['express', { L: 46 }], ['timed', { L: 20 }]],
+    [W('The long haul. Three express lines and two relays. Hold on.')]),
+  net('Blower House', [['tube', { power: true }], ['express', { L: 34, power: true }], ['crush', { cr: [[4, 2.6, 0], [8, 2.6, 0.5]], L: 12 }], ['tube', { power: true, wall: true }], ['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }], ['relay', {}], ['express', { L: 36, power: true }], ['plate', { cube: [3, 3] }]],
+    [D('The blower house. Every line here needs its blower switched on first.')]),
+  net('Dead Letter Office', [['cargo', {}], ['climb', { carry: true }], ['cargo', {}], ['relay', {}], ['laser', {}], ['express', { L: 34 }], ['cargo', {}], ['crumble', { n: 4 }], ['tube', { wall: true }]],
+    [H('Dead letter office. Everything that went nowhere ended up here. Including, nearly, me.')]),
+  net('Line Four Southbound', [['express', { L: 40, mx: 3, end: -3 }], ['bridge', {}], ['express', { L: 40 }], ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.5]], L: 10 }], ['express', { L: 40, power: true }], ['lift', { speed: 3 }], ['express', { L: 40, mx: 3, end: -3 }], ['plate', {}]],
+    [W('Line four. Long runs, short breaks.')]),
+  net('Signal Box', [['laser', {}], ['tube', { power: true }], ['laser', {}], ['relay', {}], ['timed', { L: 18 }], ['express', { L: 36 }], ['laser', {}], ['tube', { wall: true }]],
+    [D('The signal box. Three beams to route, three lines to ride.')]),
+  net('Flooded Line', [['tube', {}], ['relay', { a: 10 }], ['steam', { jets: [[4, 2.2, 0, 0.5], [8, 2.2, 0.5, 0.5]], L: 12 }], ['express', { L: 42 }], ['crumble', { n: 5 }], ['relay', { a: 10, mxA: 3, mxB: -3 }], ['bridge', {}], ['express', { L: 38 }]],
+    [H('This line flooded in the big leak. The tubes are sealed, the pits are not.')]),
+  net('Interchange', [['relay', {}], ['express', { L: 34 }], ['cargo', {}], ['tube', { wall: true, power: true }], ['pair', {}], ['express', { L: 36, mx: 3, end: -3 }], ['crush', { cr: [[4, 2.6, 0], [8, 2.6, 0.5]], L: 12 }], ['relay', { a: 9 }], ['timed', { L: 18 }], ['plate', {}]],
+    [W('The interchange. Every line meets here. So do we.')]),
+  net('Terminus Approach', [['express', { L: 44, power: true }], ['climb', {}], ['express', { L: 44 }], ['steam', { jets: [[4, 2.0, 0, 0.5]], valve: 9, L: 12 }], ['relay', { a: 11 }], ['laser', {}], ['express', { L: 44, mx: 3, end: -3 }], ['crumble', { n: 5, delay: 0.7 }], ['tube', { wall: true }]],
+    [D('The approach to the terminus. The longest lines are the last ones.')]),
+  net('Grand Terminus', [['tube', { power: true }], ['express', { L: 46 }], ['relay', { a: 11 }], ['cargo', {}], ['express', { L: 46, mx: 3, end: -3 }], ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.5]], L: 10 }], ['relay', { a: 11, mxA: 3, mxB: -3 }], ['laser', {}], ['express', { L: 46, power: true }], ['timed', { L: 20 }]],
+    [W('The grand terminus. Every line ends here, and the founders\' wing starts right above it.'), H('Last stop. Mind the gap. There was always a gap.')]),
+]);
+
+export const CHAPTERS_ABANDONED = [
+  { id: 5, title: 'The Flooded Galleries', theme: 'flooded', intro: 'ch_ab5_intro', desc: 'Pump rooms and galleries under the underworks, half full of water.', chambers: flooded },
+  { id: 6, title: 'Cold Storage', theme: 'cold', intro: 'ch_ab6_intro', desc: 'Failed freezers, ice presses and timed doors.', chambers: cold },
+  { id: 7, title: 'The Foundry', theme: 'foundry', intro: 'ch_ab7_intro', desc: 'Where cube shells were cast. The presses never stopped.', chambers: foundry },
+  { id: 8, title: 'The Overgrowth', theme: 'overgrown', intro: 'ch_ab8_intro', desc: 'Hydroponics that kept growing after everyone left.', chambers: overgrown },
+  { id: 9, title: 'The Records Vaults', theme: 'vaults', intro: 'ch_ab9_intro', desc: 'Every old test on paper, behind beams and sorting tubes.', chambers: vaults },
+  { id: 10, title: 'The Generator Halls', theme: 'generator', intro: 'ch_ab10_intro', desc: 'Switchgear, turbines and the main breaker.', chambers: generator },
+  { id: 11, title: 'The Sunken Arena', theme: 'sunken', intro: 'ch_ab11_intro', desc: 'The demonstration arena, flooded on purpose.', chambers: sunken },
+  { id: 12, title: 'The Great Shaft', theme: 'shaft', intro: 'ch_ab12_intro', desc: 'The climb back up to the founders\' wing.', chambers: shaft },
+  { id: 13, title: 'The Tube Network', theme: 'network', intro: 'ch_ab13_intro', bonus: true, desc: 'Bonus chapter: seventeen very long levels across the old pneumatic transit network.', chambers: network },
+];
+
+// chapter intros (spoken over the chapter card)
+Object.assign(LINES_OUT, {
+  ch_ab5_intro: [W('Chapter five. Below the underworks: the flooded galleries.'), D('[dry] Eight more chapters of abandoned facility. Someone built a great deal of it.')],
+  ch_ab6_intro: [W('Chapter six. Cold storage.'), H('Freezers one through forty. Thirty-nine are broken. Guess which one works.')],
+  ch_ab7_intro: [W('Chapter seven. The foundry.'), D('Mind the presses. They have had sixty years of practice.')],
+  ch_ab8_intro: [W('Chapter eight. The overgrowth.'), H('Hydroponics. We grew lunch. Lunch grew back.')],
+  ch_ab9_intro: [W('Chapter nine. The records vaults.'), D('Every failure they ever had, filed in triplicate.')],
+  ch_ab10_intro: [W('Chapter ten. The generator halls.'), H('If the lights are on down here, thank the halls. If they are off, blame them.')],
+  ch_ab11_intro: [W('Chapter eleven. The sunken arena.'), D('Their showroom. The investors did not stay for the flood.')],
+  ch_ab12_intro: [W('Chapter twelve. The great shaft. Up, finally.'), D('The founders\' wing is at the top. So is KESTREL\'s blind spot.')],
+  ch_ab13_intro: [W('Chapter thirteen. The tube network. Seventeen lines, and every one of them is long.'), D('[dry] The founders liked to travel. They did not like to walk.')],
+});

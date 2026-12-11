@@ -13,6 +13,7 @@ import BOSS from './boss.js';
 import L from './chapter_lockdown.js';
 import R from './chapter_ruins.js';
 import U from './chapter_deep.js';
+import { CHAPTERS_ABANDONED } from './chapter_abandoned.js';
 
 export const LEVELS_PER_CHAPTER = 8;
 // take chamber i of an original chapter file, keeping that file's theme as the default
@@ -39,36 +40,38 @@ export const CHAPTERS = [
   },
   {
     id: 4, title: 'The Underworks', theme: 'deep', intro: 'ch_u4_intro',
-    desc: 'WREN\'s service route runs down before it runs up: through the abandoned underworks below the Annex. Dead lifts, forgotten offices, steam lines, the old pneumatic exchange and the test track, then the deep lift to the founders\' wing.',
+    desc: 'WREN\'s service route runs down before it runs up: through the abandoned underworks below the Annex. Dead lifts, forgotten offices, steam lines, the old pneumatic exchange and the test track, then the deep lift further down.',
     chambers: U.CH,
   },
+  // chapters 5-12: the abandoned area below the underworks (chapter_abandoned.js)
+  ...CHAPTERS_ABANDONED,
   {
-    id: 5, title: "Founders' Wing", theme: 'ruins', intro: 'ch_r4_intro',
+    id: 14, title: "Founders' Wing", theme: 'ruins', intro: 'ch_r4_intro',
     desc: 'At the bottom of the deep lift: the first test labs, built long before the Annex and falling apart around you. Old blue jump gel still runs in the pipes.',
     chambers: R.CH4,
   },
   {
-    id: 6, title: 'The Speedworks', theme: 'ruins', intro: 'ch_r5_intro',
+    id: 15, title: 'The Speedworks', theme: 'ruins', intro: 'ch_r5_intro',
     desc: 'The founders tested speed down here. Orange run gel turns a walk into a sprint you cannot stop, across trenches, through apertures and past closing doors.',
     chambers: R.CH5,
   },
   {
-    id: 7, title: 'The Mirror Labs', theme: 'ruins', intro: 'ch_r6_intro',
+    id: 16, title: 'The Mirror Labs', theme: 'ruins', intro: 'ch_r6_intro',
     desc: 'Bare metal labs where nothing takes an aperture, until it is painted. Pale silver portal gel makes any solid surface an aperture surface.',
     chambers: R.CH6,
   },
   {
-    id: 8, title: 'The Long Climb', theme: 'ruins', intro: 'ch_r7_intro',
+    id: 17, title: 'The Long Climb', theme: 'ruins', intro: 'ch_r7_intro',
     desc: 'The way back up to the Annex runs through the founders\' last labs. Blue, orange and silver together: bounce, run and paint your way to the top.',
     chambers: R.CH7,
   },
   {
-    id: 9, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
+    id: 18, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
     desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],
   },
 ];
-for (const ch of CHAPTERS) if (ch.chambers.length !== LEVELS_PER_CHAPTER) throw new Error(`Chapter ${ch.id} has ${ch.chambers.length} levels; every chapter needs exactly ${LEVELS_PER_CHAPTER}`);
+for (const ch of CHAPTERS) if (!ch.bonus && ch.chambers.length !== LEVELS_PER_CHAPTER) throw new Error(`Chapter ${ch.id} has ${ch.chambers.length} levels; every chapter needs exactly ${LEVELS_PER_CHAPTER}`);
 
 export const CHAMBERS = [];
 for (const ch of CHAPTERS) {
@@ -92,9 +95,9 @@ CHAMBERS.forEach((c, i) => { c.number = i + 1; c.total = CHAMBERS.length; c.code
 // full-width hydraulic crushers across the arrival corridor between the lift and the chamber door.
 // One piston in chapter 1 (levels 5-8 that start in an arrival corridor: 1-5 starts on a ledge; the
 // first four stay a gentle introduction) and chapter 2; two
-// out of step, with a 1.1 m gap to wait in, in chapter 3 and chapter 9 (one in the underworks, chapter 4, from its third level). Not in the 3-6 trap room or
+// out of step, with a 1.1 m gap to wait in, in chapter 3 and chapter 18 (one in the underworks, chapter 4, from its third level). Not in the 3-6 trap room or
 // the boss arena, which have their own tuning. Dying here puts you back in the lift.
-const GAUNTLETS = { 1: { from: 4, period: 3.6, phases: [0] }, 2: { period: 3.2, phases: [0] }, 3: { period: 3.0, phases: [0, 0.4] }, 4: { from: 2, period: 3.4, phases: [0] }, 9: { period: 2.4, phases: [0, 0.5] } };
+const GAUNTLETS = { 1: { from: 4, period: 3.6, phases: [0] }, 2: { period: 3.2, phases: [0] }, 3: { period: 3.0, phases: [0, 0.4] }, 4: { from: 2, period: 3.4, phases: [0] }, 18: { period: 2.4, phases: [0, 0.5] } };
 const NO_GAUNTLET = new Set(['Directorate Core']);
 for (const c of CHAMBERS) {
   const gt = GAUNTLETS[c.chapter];
