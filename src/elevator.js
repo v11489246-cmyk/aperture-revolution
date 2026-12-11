@@ -55,8 +55,11 @@ export function makeCar() {
   const floor = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.14, 28), m.floor); floor.position.y = 0.07; g.add(floor);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(R - 0.12, 0.025, 4, 32), m.glow); rim.rotation.x = Math.PI / 2; rim.position.y = 0.15; g.add(rim);
   const sill = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.03, 28, 1, true, back0 + backLen, DOOR_ARC), m.warn); sill.position.y = 0.155; g.add(sill);
-  // back wall: white panels with ribs
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 28, 1, true, back0, backLen), m.panel); wall.position.y = H / 2; g.add(wall);
+  // back wall: white panels below the hand rail and above head height, a glass band between
+  // them so you can see out of the car all the way round as it rides
+  const low = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.0, 28, 1, true, back0, backLen), m.panel); low.position.y = 0.5; g.add(low);
+  const high = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H - 2.5, 28, 1, true, back0, backLen), m.panel); high.position.y = (H + 2.5) / 2; g.add(high);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.5, 28, 1, true, back0, backLen), m.door); band.position.y = 1.75; g.add(band);
   for (let i = 0; i <= 6; i++) {
     const a = back0 + (i / 6) * backLen;
     const rib = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, 0.08), m.rib);
@@ -100,10 +103,10 @@ export function makeCar() {
   return bake(g);
 }
 
-// The shaft around the car: dark steel tube with glass bands and guide rails, from y0 to y1.
-export function makeShaft(y0, y1) {
+// The shaft around the car: dark steel tube (or a glass one) with ribs and guide rails, from y0 to y1.
+export function makeShaft(y0, y1, glass = false) {
   const m = M(), g = new THREE.Group(), h = y1 - y0;
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.35, R + 0.35, h, 24, 1, true), m.shaft); tube.position.y = y0 + h / 2; g.add(tube);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.35, R + 0.35, h, 24, 1, true), glass ? m.shaftGlass : m.shaft); tube.position.y = y0 + h / 2; g.add(tube);
   for (let y = y0 + 0.6; y < y1; y += 1.2) {           // ribs: they slide past the windows during a ride
     const ring = new THREE.Mesh(new THREE.TorusGeometry(R + 0.3, 0.05, 4, 24), m.rib); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring);
   }
@@ -117,6 +120,59 @@ export function makeShaft(y0, y1) {
   return bake(g);
 }
 
+// The view from a glass shaft: other test chambers hanging in the dark round the shaft, plain
+// boxes with dark edge frames and lit windows, joined by box corridors and held up by struts.
+// `avoid` is the level's bounding box: nothing is placed where it could poke into the level.
+function makeView(pos, avoid, ruins, seed) {
+  let a = seed >>> 0;
+  const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const panel = new THREE.MeshLambertMaterial({ color: ruins ? 0xb3a17f : 0xdde2e5 });
+  const frame = new THREE.MeshLambertMaterial({ color: ruins ? 0x4a3f30 : 0x3b4146 });
+  const glow = new THREE.MeshBasicMaterial({ color: ruins ? 0xffd9a0 : 0xbfeaff });
+  const g = new THREE.Group(), box = new THREE.Box3(), pad = new THREE.Vector3(2, 2, 2);
+  const clear = (c, s) => { box.setFromCenterAndSize(c, s).expandByVector(pad); return !box.intersectsBox(avoid) && Math.hypot(c.x - pos.x, c.z - pos.z) - Math.max(s.x, s.z) / 2 > 4; };
+  const add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); };
+  const cubes = [];
+  for (let i = 0; i < 160 && cubes.length < 26; i++) {
+    const ang = rnd() * Math.PI * 2, r = 12 + rnd() * 34;
+    const s = new THREE.Vector3(6 + rnd() * 8, 4 + rnd() * 5, 6 + rnd() * 8);
+    const c = new THREE.Vector3(pos.x + Math.sin(ang) * r, pos.y - 6 + rnd() * 42, pos.z + Math.cos(ang) * r);
+    if (!clear(c, s) || cubes.some(o => Math.abs(o.c.x - c.x) < (o.s.x + s.x) / 2 + 2 && Math.abs(o.c.y - c.y) < (o.s.y + s.y) / 2 + 2 && Math.abs(o.c.z - c.z) < (o.s.z + s.z) / 2 + 2)) continue;
+    cubes.push({ c, s });
+    add(new THREE.BoxGeometry(s.x, s.y, s.z), panel, c.x, c.y, c.z);
+    // edge frames: the four vertical corners and the top and bottom rims
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.3, s.y + 0.3, 0.3), frame, c.x + sx * s.x / 2, c.y, c.z + sz * s.z / 2);
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) add(new THREE.BoxGeometry(s.x, 0.3, 0.3), frame, c.x, c.y + sy * s.y / 2, c.z + sz * s.z / 2);
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.3, 0.3, s.z), frame, c.x + sx * s.x / 2, c.y + sy * s.y / 2, c.z);
+    }
+    // a lit observation window on the side facing the shaft
+    const fx = Math.abs(pos.x - c.x) > Math.abs(pos.z - c.z);
+    const sg = fx ? Math.sign(pos.x - c.x) : Math.sign(pos.z - c.z);
+    const ww = (fx ? s.z : s.x) * 0.55;
+    if (fx) add(new THREE.BoxGeometry(0.1, 1.1, ww), glow, c.x + sg * (s.x / 2 + 0.05), c.y + s.y * 0.15, c.z);
+    else add(new THREE.BoxGeometry(ww, 1.1, 0.1), glow, c.x, c.y + s.y * 0.15, c.z + sg * (s.z / 2 + 0.05));
+    // a strut down into the dark
+    add(new THREE.BoxGeometry(0.6, 30, 0.6), frame, c.x, c.y - s.y / 2 - 15, c.z);
+  }
+  // corridors: each chamber to its nearest neighbour, as three straight box runs (x, z, then y)
+  const seg = (p, q) => {
+    const c = p.clone().add(q).multiplyScalar(0.5), d = q.clone().sub(p);
+    const s = new THREE.Vector3(Math.abs(d.x) + 1.8, Math.abs(d.y) + 1.8, Math.abs(d.z) + 1.8);
+    if (box.setFromCenterAndSize(c, s).expandByVector(pad).intersectsBox(avoid)) return false;
+    add(new THREE.BoxGeometry(s.x, s.y, s.z), panel, c.x, c.y, c.z);
+    return true;
+  };
+  for (const A of cubes) {
+    let B = null, bd = Infinity;
+    for (const o of cubes) { const dd = o === A ? Infinity : o.c.distanceTo(A.c); if (dd < bd) { bd = dd; B = o; } }
+    if (!B || bd > 40) continue;
+    const p1 = new THREE.Vector3(B.c.x, A.c.y, A.c.z), p2 = new THREE.Vector3(B.c.x, A.c.y, B.c.z);
+    seg(A.c, p1) && seg(p1, p2) && seg(p2, B.c);
+  }
+  return bake(g);
+}
+
 const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
 // Exit lift. opts.yaw aims the doors (default PI: doors face +Z, the usual approach).
@@ -124,12 +180,13 @@ export class Elevator {
   constructor(game, world, pos, opts = {}) {
     this.game = game; this.world = world; this.pos = new THREE.Vector3(...pos); this.used = false;
     this.yaw = opts.yaw ?? Math.PI;
-    this.ride = opts.ride ?? 2.4;                 // seconds of ride before the next level loads
+    this.ride = opts.ride ?? 5.0;                 // seconds of ride before the next level loads
     this.car = makeCar(); this.car.position.copy(this.pos); this.car.rotation.y = this.yaw;
     // the shaft starts at the corridor ceiling: below it the room shows round the car
-    this.shaft = makeShaft(opts.shaftFrom ?? 3.3, 18); this.shaft.position.copy(this.pos); this.shaft.rotation.y = this.yaw;
     // plunge (3-6): KESTREL drives the car down the shaft and it breaks; a deep shaft below for the fall
     this.plunge = !!opts.plunge;
+    // an ordinary exit shaft is glass: on the way up you see the other test chambers round it
+    this.shaft = makeShaft(opts.shaftFrom ?? 3.3, 34, !this.plunge); this.shaft.position.copy(this.pos); this.shaft.rotation.y = this.yaw;
     if (this.plunge) { const deep = makeShaft(-120, 0); deep.position.copy(this.pos); deep.rotation.y = this.yaw; world.scene.add(deep); this.deep = deep; }
     this.requires = opts.requires || null;
     world.scene.add(this.car, this.shaft);
@@ -161,11 +218,11 @@ export class Elevator {
     } else if (this.phase === 'closing') {
       this.t += dt; this.door = Math.max(0, 1 - this.t / 0.8);
       this.hold();
-      if (this.t > 1.0) { this.phase = this.plunge ? 'plunge' : 'riding'; this.t = 0; g.sfx?.elevator?.(); }
+      if (this.t > 1.0) { this.phase = this.plunge ? 'plunge' : 'riding'; this.t = 0; g.sfx?.elevator?.(); if (!this.plunge) this.openView(); }
     } else if (this.phase === 'riding') {
       this.t += dt; this.hold();
       const k = Math.min(1, this.t / this.ride);
-      const y = 7 * ease(k) + (k >= 1 ? (this.t - this.ride) * 3 : 0);
+      const y = 20 * ease(k) + (k >= 1 ? (this.t - this.ride) * 3 : 0);
       this.car.position.y = this.pos.y + y; g.player.camLift = y;
       if (this.light) this.light.position.y = this.pos.y + 2.6 + y;
       if (this.t > this.ride + 0.15) { this.phase = 'gone'; g.completeChamber(); }
@@ -206,6 +263,23 @@ export class Elevator {
       const u = t - this.brokeAt, fallen = this.brokeV * u + 6 * u * u;
       this.deep.position.y = this.pos.y + this.brokeY + 60 + (fallen % 6);   // camera mid-shaft
     }
+  }
+  // build the chambers outside the glass when the ride starts (the level is complete by then), and
+  // push the fog back so they show; the next level sets its own fog
+  openView() {
+    if (this.view) return;
+    const scene = this.world.scene, avoid = new THREE.Box3(), b = new THREE.Box3();
+    scene.traverse(o => {
+      if (!o.isMesh || o === this.car || o === this.shaft || o.parent === this.car || o.parent === this.shaft || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      if (b.getSize(new THREE.Vector3()).length() < 400) avoid.union(b);   // skip anything sky-sized
+    });
+    if (avoid.isEmpty()) avoid.setFromCenterAndSize(this.pos, new THREE.Vector3(1, 1, 1));
+    const seed = Math.round(this.pos.x * 73 + this.pos.z * 31 + this.pos.y * 17 + (this.game.chamber || 0) * 977);
+    this.view = makeView(this.pos, avoid, !!this.game.themeDef?.crumble, seed);
+    scene.add(this.view);
+    if (scene.fog) { scene.fog.near = Math.max(scene.fog.near, 25); scene.fog.far = Math.max(scene.fog.far, 110); }
   }
   // keep the player still in the middle of the car while the doors close and it rides
   hold() {

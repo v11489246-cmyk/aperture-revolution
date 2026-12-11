@@ -92,7 +92,7 @@ Status legend:
 | Maintenance tunnels and underground industrial areas | Done | Chapter 4 (`maintenance`, `industrial`: steam, embers, pipes) |
 | Storage and machinery | Done | 4-2, 4-3 |
 | Experimental facility | Done | 5-1, 5-2 (`experimental`) |
-| Elevators and transition corridors | Done | Detailed lift car with curved doors that open and close; you ride up the shaft into each level and out of it (`src/elevator.js`); in 3-6 the lift is pushed down, breaks apart and you fall; tests/elevator.cjs |
+| Elevators and transition corridors | Done | Detailed lift car with curved doors that open and close; you ride up the shaft into each level and out of it (`src/elevator.js`); the exit shaft is glass and the car has a window band, so on the way up you see other test chambers (plain boxes with edge frames and lit windows, joined by box corridors) placed clear of the level; in 3-6 the lift is pushed down, breaks apart and you fall; tests/elevator.cjs |
 | Founders' wing (old crumbling labs) | Done | Chapters 4–7 and 3-7, 3-8 (`ruins`: sepia, dust, quakes, falling rubble) |
 | Finale environment | Done | 5-3 Directorate Core (`finale` theme) |
 

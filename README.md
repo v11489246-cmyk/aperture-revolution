@@ -33,7 +33,7 @@ All keys can be rebound in Settings → Controls.
 
 ## The game
 
-A campaign of **8 chapters × 8 levels (64 levels)**, linked by animated lifts (doors open and close; you ride up the shaft between levels) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
+A campaign of **8 chapters × 8 levels (64 levels)**, linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
 
 | Chapter | Levels | New mechanics |
 | --- | --- | --- |

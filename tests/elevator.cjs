@@ -37,7 +37,7 @@ const shots = process.argv[2];
     return { doorNear, ph, done };
   });
   if (shots) await page.screenshot({ path: shots + '/lift_ride.png' });
-  const out4 = await ev(() => { const g = window.__game; for (let i = 0; i < 160; i++) g.tick(1 / 60); return { phase: window.__ex.phase, done: window.__done() }; });
+  const out4 = await ev(() => { const g = window.__game; for (let i = 0; i < 400; i++) g.tick(1 / 60); return { phase: window.__ex.phase, done: window.__done() }; });
   const passed = out.start === 'wait' && out.midRise.locked && out.midRise.cam < -1 && out2.phase === 'open' && !out2.locked && out3.doorNear > 0.9 && out3.ph[2] === 'riding' && out3.ph[3] > 0.5 && out4.done;
   console.log(JSON.stringify({ out, out2, out3, out4 }));
   console.log(passed ? 'ELEVATOR PASS' : 'ELEVATOR FAIL', errs);
