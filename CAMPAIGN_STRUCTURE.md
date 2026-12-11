@@ -86,6 +86,8 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 3-7 | The Breach | Difficult | You land in the founders' wing after the lift falls. KESTREL's rebuilt chamber: sentries, a purge field, an orb, a conduit, a slamming door | Sentries, purge field, orb, conduit, switch | Hostile KESTREL behind glass; PELL helps you | Playable | solve_levels |
 | 3-8 | Archive Vault | Finale | Laser into the north receiver with the redirection cube AND the high-shelf cube on the plate blows WREN's vault open | Walk-in aperture climb, laser + redirection cube, plate, AND/latch logic, breach plug | **WREN** (blue-eyed archive core) is freed and joins you | Playable | solve_levels |
 
+**Arrival gauntlets (chapters 4–7).** Every founders' wing level starts with hydraulic crushers spanning the arrival corridor between the lift and the lab door. Chapter 4 has one (3.2 s cycle). Chapters 5, 6 and 7 have two, out of step, with a 1.1 m gap between them to wait in (cycles 2.6 s, 3.0 s and 2.2 s). Being under one when it slams kills you; you respawn in the lift.
+
 ## Chapter 4: Founders' Wing (jump gel)
 
 *KESTREL dropped the lift down the shaft into the first test labs, built long before the Annex. They crumble around you (quakes, falling chunks). Blue jump gel throws you about 3 m up.*

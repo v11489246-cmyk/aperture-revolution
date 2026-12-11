@@ -52,6 +52,8 @@ A campaign of **8 chapters × 8 levels (64 levels)**, linked by animated lifts (
 
 **Difficulty.** Settings → Difficulty: **Hard** (the default) makes hazards hurt 1.5× as much, delays healing by 2 s and halves its speed, lets sentries see further (20 m, 62° cone) and fire sooner (0.5 s lock), runs generous timed switches (5 s or more) 15% shorter, makes old floors give way faster and drops rubble more often in the founders' wing. **Normal** keeps the original tuning. The boss fight keeps its own tuning on both.
 
+**Traps in the founders' wing.** Every level of chapters 4–7 opens with a crusher gauntlet in the arrival corridor (one piston in chapter 4, two out-of-step pistons in chapters 5–7, faster each chapter), on top of the collapsing floors, falling rubble, acid and sentries inside the labs.
+
 The portal device uses a user-supplied fan-made textured model (`src/assets/models/device.glb`, converted from "HD Portal Gun.blend" by `tools/convert-hd-gun.py`, with trademark decals painted out). The original procedural rig is still available in Settings. See ASSET_INVENTORY.md for licensing notes. The weighted cube uses "Aperture Weighted Test Cube" by TheMoongladeForgee (Thingiverse 6855361, CC BY-SA) and the sentry uses "Portal Aperture Science Sentry turret" by swesen (Thingiverse 2963088, CC BY-NC), and KESTREL and WREN use the core shell "Wheatley Homepod Mini V2" by ryanfiller (Thingiverse 6132847, CC BY), converted by `tools/decimate-stl.py` and `tools/convert-stl.mjs` into `src/assets/models/cube.bin`, `sentry.bin` and `core.bin`.
 
 ## Testing

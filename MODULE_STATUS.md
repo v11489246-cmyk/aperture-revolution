@@ -78,7 +78,8 @@ Status legend:
 | Momentum / falling puzzles | Done | 2-1 |
 | Vertical traversal | Done | 1-2, 2-2, 5-3 |
 | Gels (`src/gels.js`): jump gel (bounce ≥3 m, wall kick, cubes bounce), run gel (≈17 m/s, low friction), portal gel (any non-glass static surface takes an aperture); pre-painted patches, splats that merge, newer gel paints over older; pipe dispensers whose blobs fly ballistically, pass through apertures and splat | Done | Chapters 4–7; tests/solve_ruins.cjs |
-| Traps (`src/traps.js`): crushers (kill, respawn cubes, stop on a signal), collapsing floor slabs (reset on respawn), falling ceiling rubble with quakes (hurts once) | Done | 3-6, 4-5, 7-4, founders' wing; tests/ruins.cjs |
+| Traps (`src/traps.js`): crushers (kill, respawn cubes, stop on a signal), collapsing floor slabs (reset on respawn), falling ceiling rubble with quakes (hurts once; never aimed at where you stand) | Done | 3-6, 4-5, 7-4, founders' wing; tests/ruins.cjs |
+| Arrival crusher gauntlets: every founders' wing level (chapters 4–7) opens with full-width crushers across the arrival corridor: one in chapter 4 (3.2 s cycle), two out of step in chapters 5 (2.6 s), 6 (3.0 s) and 7 (2.2 s) with a 1.1 m gap to wait in | Done | tests/ruins.cjs (careless timing is crushed, timed run gets through); every solve in solve_ruins.cjs crosses it |
 | Core swap (`src/directorate.js`): Directorate arm with a blue-eyed core, floor cradle, beam transfer, ejected core becomes the rig screen on the gun | Done | 3-6; tests/solve_new.cjs (`5-3`) |
 | Rooms that interconnect *within* a chamber beyond simple adjacency | Partial | Chambers connect in sequence by lifts; no hub map |
 
