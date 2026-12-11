@@ -33,7 +33,7 @@ All keys can be rebound in Settings → Controls.
 
 ## The game
 
-A campaign of **8 chapters × 8 levels (64 levels)**, linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
+A campaign of **9 chapters × 8 levels (72 levels)**, linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
 
 | Chapter | Levels | New mechanics |
 | --- | --- | --- |
@@ -46,13 +46,15 @@ A campaign of **8 chapters × 8 levels (64 levels)**, linked by animated lifts (
 | 7 The Long Climb | Mixed Coats · Coated Express · Bounce House · Crusher Sprint · Silver Pipeworks · Long Way Round · Up and Over · The Long Climb | all three gels together, crushers |
 | 8 Lockdown | Lockdown · Coolant · Orbital · Twin Plates · Firewall · Countdown · Gauntlet · **The Core Chamber (final boss)** | everything combined, then the boss |
 
-**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 you cross a trap room, hit the override and put KESTREL into a cradle in the floor: it replaces EVELYN, the Directorate (a blue-eyed core in a jointed ceiling arm), the Directorate is ejected into a small screen clipped to your portal gun, and KESTREL, now in charge, drops your lift down the shaft. The lift breaks apart as it falls and you land in the founders' wing, the original labs, which crumble around you. Chapters 4–7 climb back up through them with three gels. In 3-8 you free WREN, a yellow-eyed archive core KESTREL had locked away. Chapter 8 (Lockdown) has KESTREL hunting you along its ceiling rails. In 8-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles. Then it reboots, and WREN leads you out through a hole in the wall that KESTREL's rails cannot reach (BOSS_STATUS.md, COMPANION_STATUS.md). EVELYN goes back to its chassis; PELL (who hides from KESTREL) and DR. VELDE complete the cast.
+**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 you cross a trap room, hit the override and put KESTREL into a cradle in the floor: it replaces EVELYN, the Directorate (a blue-eyed core in a jointed ceiling arm), the Directorate is ejected into a small screen clipped to your portal gun, and KESTREL, now in charge, drops your lift down the shaft. The lift breaks apart as it falls and you land in the founders' wing, the original labs, which crumble around you. In 3-8 you free WREN, a yellow-eyed archive core KESTREL had locked away. Her service route goes down before it goes up: chapter 4 (The Underworks) crosses the abandoned service levels under the Annex, and its deep lift takes you down to the founders' wing proper. Chapters 5–8 climb back up through the founders' labs with three gels. Chapter 9 (Lockdown) has KESTREL hunting you along its ceiling rails. In 9-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles. Then it reboots, and WREN leads you out through a hole in the wall that KESTREL's rails cannot reach (BOSS_STATUS.md, COMPANION_STATUS.md). EVELYN goes back to its chassis; PELL (who hides from KESTREL) and DR. VELDE complete the cast.
 
 **Dialogue.** All dialogue is subtitled. The voices are synthesized (Web Speech API with a robotic filter, or tonal blips when speech is unavailable). KESTREL's pitch and roughness can be adjusted in Settings. No recordings or lines from any other game are used. Evelyn also speaks with a natural, human woman's voice (en-US, preferring Natural/neural voices and never a male one) whose pitch and pace change with each line's mood.
 
-**Difficulty.** Settings → Difficulty: **Hard** (the default) makes hazards hurt 1.5× as much, delays healing by 2 s and halves its speed, lets sentries see further (20 m, 62° cone) and fire sooner (0.5 s lock), runs generous timed switches (5 s or more) 15% shorter, makes old floors give way faster and drops rubble more often in the founders' wing. **Normal** keeps the original tuning. The boss fight keeps its own tuning on both.
+**Difficulty.** Settings → Difficulty: **Very Hard** (the default) doubles hazard damage, waits 3 s before healing and heals slowly, gives sentries a 24 m, 70° view, a 0.35 s lock and harder shots, cuts generous timed switches by a quarter, makes old floors give way almost at once and brings the founders' wing down round you more than twice as often. Players still on the old Hard default are moved up once. **Hard** makes hazards hurt 1.5× as much, delays healing by 2 s and halves its speed, lets sentries see further (20 m, 62° cone) and fire sooner (0.5 s lock), runs generous timed switches (5 s or more) 15% shorter, makes old floors give way faster and drops rubble more often in the founders' wing. **Normal** keeps the original tuning. The boss fight keeps its own tuning on all three. The underworks levels are also tuned hard in themselves: fast steam cycles, a store door that shuts after 5 s, quick gratings, a fast press, a steam line over the track car.
 
-**Traps in the founders' wing.** Every level of chapters 4–7 opens with a crusher gauntlet in the arrival corridor (one piston in chapter 4, two out-of-step pistons in chapters 5–7, faster each chapter), on top of the collapsing floors, falling rubble, acid and sentries inside the labs. The other chapters have them too: one piston from 1-6 and in chapter 2, two out-of-step pistons in chapter 3 (not the 3-6 trap room) and chapter 8 (not the boss arena).
+**The Underworks (chapter 4).** Eight original levels in the abandoned service levels under the Annex, each a different kind of space: a lift lobby with dead shafts, the first test chamber with a storeroom you crawl into, an office block a laser crosses through three rooms, steam-filled service ducts, a condemned chamber with no floor (a fling), labs fallen into the coolant (hard-light bridge, press line), the pneumatic exchange, and the test track with a twelve-metre shaft lift. New systems: pneumatic tubes (passenger tubes carry you, cargo tubes carry cubes), steam jets with shut-off valves, service lifts that ride down, printed wall notices, and positional machinery, wind and drip sounds. Five recorder tapes from the foreman, three hidden rooms. Screenshots and the full level list are in docs/UNDERWORKS.md.
+
+**Traps in the founders' wing.** Every level of chapters 5–8 (the founders' wing) opens with a crusher gauntlet in the arrival corridor (one piston in chapter 5, two out-of-step pistons in chapters 6–8, faster each chapter), on top of the collapsing floors, falling rubble, acid and sentries inside the labs. The other chapters have them too: one piston from 1-6 and in chapter 2, two out-of-step pistons in chapter 3 (not the 3-6 trap room) and chapter 9 (not the boss arena), and one piston in the underworks from 4-3.
 
 **Apertures on gel.** Gel is drawn just in front of the surface it coats, so the gel shader cuts a hole wherever an aperture is open: an aperture on painted portal gel (or any gel) shows in full, framed by the gel around it.
 
@@ -65,9 +67,10 @@ The tests drive the production build in headless Chromium through a small harnes
 ```bash
 npm run build
 npx vite preview --port 4173 &   # the tests expect this server
-node tests/campaign_smoke.cjs    # all 64 levels build without errors
+node tests/campaign_smoke.cjs    # all 72 levels build without errors
+node tests/solve_deep.cjs        # scripted solves of the 8 underworks levels (chapter 4)
 node tests/solve_levels.cjs      # scripted solves of 1-4, 1-8, 2-4, 2-8, 3-2, 3-4, 3-5, 3-7, 3-8, Lockdown 8-1 … 8-7 and the boss (test names 4-8, 4-8-attacks)
-node tests/solve_ruins.cjs       # scripted solves of all 32 founders' wing levels (chapters 4-7)
+node tests/solve_ruins.cjs       # scripted solves of all 32 founders' wing levels (chapters 5-8)
 node tests/solve_ruins.cjs "Long Jump"   # one level, by name
 node tests/elevator.cjs          # the real lift ride: doors, ride up the shaft, arrival
 node tests/ruins.cjs             # quakes and falling ceiling chunks in the founders' wing
@@ -78,7 +81,7 @@ node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
 ```
 
-Each of the 64 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
+Each of the 72 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
 
 ## Architecture (`src/`)
 

@@ -43,6 +43,10 @@ function grime(w, d, h, seed, fy = 0) {
     ['decor', 'puddle', [w * (r(7) - 0.5) * 1.2, fy < 0 ? 0 : fy, -d * (0.1 + r(8) * 0.15)], 0],
     ['decor', 'debris', [-w + 1.4, fy < 0 ? 0 : fy, -2.5], 0, { args: [3 + seed] }],
     ['decor', 'ventGrille', [-w + 0.05, 2.6, -d * 0.6], PI / 2],
+    ['decor', 'brokenCeiling', [w * 0.35, h, -d * (0.35 + r(9) * 0.3)], r(10) * 3],
+    ['decor', 'warnLight', [-1.9, fy < 0 ? 3.1 : fy + 3.1, -d + 0.15], 0],
+    ['decor', 'hazardStrip', [0, fy < 0 ? 0 : fy, -d + 0.5], 0, { args: [Math.min(2 * w, 16)] }],
+    ['decor', 'gearPair', [-w + 0.08, h * 0.55, -d * 0.82], PI / 2],
     ['ambient', 'rumble', [w + 6, 2, -d * 0.5], 0.35, 30],
     ['ambient', 'drip', [-w + 1, h - 1, -d * 0.3], 0.08, 10],
   ];
@@ -57,7 +61,7 @@ const liftGraveyard = {
   ops: [
     ...room({ w: 10, d: 26, h: 12, ey: 4, seed: 1 }),
     ['box', [-10, 0, -26], [10, 4, -20], 'floor'],                       // exit ledge
-    ['platform', { points: [[6, -0.14, -18.5], [6, 3.86, -18.5]], size: [3, 0.3, 3], speed: 1.4, wait: 2.5, requires: 'p41' }],
+    ['platform', { points: [[6, -0.14, -18.5], [6, 3.86, -18.5]], size: [3, 0.3, 3], speed: 1.4, wait: 1.6, requires: 'p41' }],
     ['box', [-10, 0, -12], [-6, 5, -6], 'floor'],                        // west balcony
     ['box', [-10, 5.5, -10.5], [-9.9, 8.5, -7.5], 'white'],             // high panel above it
     ['box', [9.9, 0, -11], [10, 3, -7], 'white'],                       // low panel, east wall
@@ -71,6 +75,7 @@ const liftGraveyard = {
     ['decor', 'railing', [0, 4, -19.95], 0, { args: [18] }],
     ['decor', 'crate', [-8.6, 5, -11.2], 0.2], ['decor', 'barrel', [-9.3, 5, -6.8], 0],
     ['decor', 'controlPanel', [8.6, 4, -24], -PI / 2],
+    ['decor', 'callPanel', [7.9, 0, -19.9], PI], ['decor', 'warnLight', [4.4, 0, -19.6], 0], ['decor', 'hazardStrip', [6, 0, -16.8], 0, { args: [3] }],
     ['notice', [7.5, 2.0, -0.4], 0, ['LIFT 3', 'OUT OF SERVICE', 'DO NOT RIDE', 'UNDERWORKS SVC']],
     ['notice', [-9.95, 2.0, -15], PI / 2, ['LIFT 7', 'CABLE FAILURE', 'SHAFT SEALED', 'BY ORDER']],
     ['notice', [3, 5.8, -25.99], 0, ['FREIGHT LIFT', 'POWER: PLATE 1', 'MAX LOAD', '2 PERSONS']],
@@ -94,7 +99,7 @@ const firstTests = {
     // storeroom west of the hall (shares the hall's west wall)
     ['hall', { x: [-14, -9.5], y: [0, 3.4], z: [-13, -4], e: null }],
     ['door', [-9.25, 0, -11], { axis: 'z', requires: ['closet42'] }],
-    ['switch', [-13.2, 0, -8], 'closet42', { toggle: true, yaw: PI / 2 }],
+    ['switch', [-13.2, 0, -8], 'closet42', { duration: 5, yaw: PI / 2 }],   // the store door shuts again after 5 s (less on harder settings)
     ['cube', [-12.2, 0.4, -11.5]],
     ['light', [-12, 2.9, -8.5], 0xffd9a0, 6, 8],
     ['decor', 'shelf', [-13.6, 0, -5], PI / 2], ['decor', 'cabinet', [-13.6, 0, -12.2], PI / 2],
@@ -166,7 +171,7 @@ const observation = {
 // past two venting steam lines (time them), shut the third with the valve in bay 2, cross the
 // condemned grating (it drops behind you) and seat the cell by the door.
 const ductBridge = [];
-for (let i = 0; i < 3; i++) ductBridge.push(['fallingFloor', [-1.5, -0.4, -23 - (i + 1) * 2 + 0.04], [1.5, 0, -23 - i * 2 - 0.04], { delay: 0.7 }]);
+for (let i = 0; i < 3; i++) ductBridge.push(['fallingFloor', [-1.5, -0.4, -23 - (i + 1) * 2 + 0.04], [1.5, 0, -23 - i * 2 - 0.04], { delay: 0.5 }]);
 const serviceDucts = {
   name: 'Service Ducts', ...DEEP,
   ops: [
@@ -178,8 +183,9 @@ const serviceDucts = {
     ...ductBridge,
     ['box', [-6, 0, -3], [-3.5, 1.0, 0], 'metal'],                    // pipe housing
     ['cube', [-4.75, 1.4, -1.5], { type: 'cell' }],
-    ['steam', [-6, 0, -8], [6, 5.5, -6], { period: 3, phase: 0, on: 0.45 }],
-    ['steam', [-6, 0, -14], [6, 5.5, -12], { period: 3, phase: 0.5, on: 0.45 }],
+    ['steam', [-6, 0, -8], [6, 5.5, -6], { period: 2.4, phase: 0, on: 0.55 }],
+    ['steam', [-6, 0, -14], [6, 5.5, -12], { period: 2.4, phase: 0.5, on: 0.55 }],
+    ['steam', [-6, 0, -10.6], [-1, 5.5, -9.4], { period: 1.8, phase: 0.2, on: 0.5 }],   // a leak across the west half of bay 2
     ['steam', [-6, 0, -20], [6, 5.5, -18], { on: 1, off: 'valve44' }],
     ['switch', [5, 0, -10], 'valve44', { toggle: true, yaw: -PI / 2 }],
     ['socket', [-3, 0, -31.5], 'cell44'],
@@ -207,7 +213,7 @@ const serviceDucts = {
 // and come out of the tilted panel fast enough to clear the coolant, then cross the last broken
 // grating before it gives way.
 const condemnedSlabs = [];
-for (let i = 0; i < 3; i++) condemnedSlabs.push(['fallingFloor', [13 + i + 0.04, 2.6, -1.5], [14 + i - 0.04, 3, 1.5], { delay: 0.7 }]);
+for (let i = 0; i < 3; i++) condemnedSlabs.push(['fallingFloor', [13 + i + 0.04, 2.6, -1.5], [14 + i - 0.04, 3, 1.5], { delay: 0.45 }]);
 const condemned = {
   name: 'Condemned Chambers', ...DEEP,
   spawn: { pos: [-18.5, 10, 0], yaw: -PI / 2 },
@@ -275,7 +281,7 @@ const damagedLabs = {
     ['button', [0, 0.3, -21.5], 'p46'],
     // the press line in front of the door: walls either side, one crusher
     ['box', [-8, 0.3, -25.9], [-3, 8, -23], 'metal'], ['box', [3, 0.3, -25.9], [8, 8, -23], 'metal'],
-    ['crusher', [-3, 0.3, -25.6], [3, 4.6, -23.4], { period: 2.8, phase: 0, height: 1.2 }],
+    ['crusher', [-3, 0.3, -25.6], [3, 4.6, -23.4], { period: 2.3, phase: 0, height: 1.2 }],
     ['door', [0, 0.3, -26.25], { axis: 'x', requires: ['p46'] }],
     ['departure', 0, 0.3, -26, 7, { exit: { down: true } }],
     ['lamp', 0, 8, -21, 3, 0.6], ['lamp', 0, 8, -1, 3, 0.6],
@@ -289,6 +295,9 @@ const damagedLabs = {
     ['decor', 'brokenPanel', [-7.9, 4, -12], PI / 2], ['decor', 'brokenPanel', [7.9, 5, -15], -PI / 2],
     ['decor', 'debris', [5, 0, -2], 0, { args: [5] }], ['decor', 'debris', [-6, 0.3, -24.5], 0, { args: [9] }],
     ['decor', 'generator', [6.2, 0, 1.6], -PI / 2],
+    ['decor', 'pistonRig', [-6.6, 0.3, -21.6], 0, { args: [3] }], ['decor', 'pistonRig', [6.6, 0.3, -21.4], 0, { args: [3] }],
+    ['decor', 'warnLight', [3.3, 4.6, -23.2], 0], ['decor', 'warnLight', [-3.3, 4.6, -23.2], 0],
+    ['decor', 'hazardStrip', [0, 0.3, -23.2], 0, { args: [6] }],
     ['decor', 'hangingWires', [-2, 8, -12], 0], ['decor', 'vines', [-7.9, 8, -6], PI / 2], ['decor', 'vines', [7.9, 8, -20], -PI / 2],
     ['decor', 'pipeBundle', [-7.6, 6.8, -11], PI / 2, { args: [14] }],
     ['notice', [-7.99, 1.8, 1.6], PI / 2, ['PROJECTOR B', 'POWER CELL', 'REQUIRED', '']],
@@ -331,6 +340,9 @@ const pneumatic = {
     ['cube', [4, 0.4, -2]],
     ['button', [-4, 0, -30], 'p47a'], ['button', [4, 0, -30], 'p47b'],
     ['decor', 'generator', [8.5, 0, -6], -PI / 2], ['decor', 'wallFan', [9.9, 4, -2], -PI / 2],
+    ['decor', 'conveyor', [-6, 0, -27], 0, { args: [6] }], ['decor', 'conveyor', [7, 0, -33.5], 0, { args: [5] }],
+    ['decor', 'pistonRig', [8.4, 0, -24], 0, { args: [3] }], ['decor', 'crate', [-7.5, 0.95, -27], 0.3],
+    ['decor', 'brokenCeiling', [-6, 5, -10], 1.1],
     ['decor', 'serverRack', [9.4, 0, -26], -PI / 2], ['decor', 'serverRack', [9.4, 0, -28], -PI / 2],
     ['decor', 'catwalk', [0, 9, -17], 0, { args: [6] }],
     ['notice', [-3, 2.4, 0.9], PI, ['PASSENGER', 'TUBE A', 'STEP IN', 'KEEP ARMS IN']],
@@ -365,13 +377,15 @@ const testTrack = {
     ['box', [-2, -14, -34], [2, 0, -30], 'floor'],
     ['box', [-2, -9, -44.5], [2, 0, -38], 'floor'],
     ['box', [-2, -14, -44.5], [2, -12, -34], 'floor'],
-    ['platform', { points: [[0, -0.14, -5.6], [0, -0.14, -28.4]], size: [3, 0.3, 3], speed: 2.5, wait: 2.5, requires: 'track48' }],
-    ['platform', { points: [[0, -0.14, -36], [0, -12.14, -36]], size: [3.6, 0.3, 3.6], speed: 2.4, wait: 3.5, requires: 'p48' }],
+    ['platform', { points: [[0, -0.14, -5.6], [0, -0.14, -28.4]], size: [3, 0.3, 3], speed: 3.2, wait: 1.5, requires: 'track48' }],
+    // the track runs under a steam line at mid-span: it fires while the car passes, crouch-free, so time your boarding
+    ['steam', [-1.6, -0.2, -17.6], [1.6, 4, -16.4], { period: 4.0, phase: 0.1, on: 0.3 }],
+    ['platform', { points: [[0, -0.14, -36], [0, -12.14, -36]], size: [3.6, 0.3, 3.6], speed: 2.4, wait: 2.0, requires: 'p48' }],
     ['switch', [-5, 0, -1], 'track48', { toggle: true, yaw: PI / 2 }],
     ['cube', [4, 0.4, 1]],
     ['button', [5, 0, -33], 'p48'],
-    ['steam', [-2, -12, -40], [2, -9, -39], { period: 2.6, phase: 0, on: 0.4 }],
-    ['steam', [-2, -12, -43], [2, -9, -42], { period: 2.6, phase: 0.5, on: 0.4 }],
+    ['steam', [-2, -12, -40], [2, -9, -39], { period: 2.0, phase: 0, on: 0.5 }],
+    ['steam', [-2, -12, -43], [2, -9, -42], { period: 2.0, phase: 0.5, on: 0.5 }],
     ['departure', 0, -12, -44, 7, { exit: { down: true } }],
     ['lamp', 0, 10, -2, 3, 0.6], ['lamp', 0, 10, -17, 3, 0.6], ['lamp', 0, 10, -34, 3, 0.6],
     ['light', [0, 7, -2], 0xd6f0e0, 22, 18], ['light', [0, 7, -18], 0xd6f0e0, 22, 22], ['light', [0, 6, -34], 0xd6f0e0, 18, 16],
@@ -383,6 +397,9 @@ const testTrack = {
     ['decor', 'beacon', [-7.5, 0, -30.5], 0], ['decor', 'beacon', [7.5, 0, -30.5], 0],
     ['decor', 'railing', [-2.05, 0, -36], PI / 2, { args: [4] }],
     ['decor', 'controlPanel', [-6.5, 0, -32], PI / 2],
+    ['decor', 'callPanel', [-2.3, 0, -33.95], 0], ['decor', 'warnLight', [2.3, 0, -33.8], 0], ['decor', 'warnLight', [-2.3, 0, -38.2], 0],
+    ['decor', 'hazardStrip', [0, 0, -33.9], 0, { args: [4] }], ['decor', 'hazardStrip', [0, 0, -4.15], 0, { args: [16] }],
+    ['decor', 'pistonRig', [-6.5, 0, -40], 0, { args: [3] }], ['decor', 'gearPair', [7.9, 4, -36], -PI / 2],
     ['decor', 'vines', [-7.9, 10, -26], PI / 2], ['decor', 'vines', [7.9, 10, -10], -PI / 2],
     ['decor', 'hangingWires', [3, 10, -24], 0],
     ['decor', 'steamVent', [0, -12, -39.5], 0], ['decor', 'steamVent', [0, -12, -42.5], 0],

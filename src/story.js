@@ -279,7 +279,7 @@ export const LINES = {
     D('Their first test chamber. The plate is up on the ledge, and the cube is locked in the storeroom.'),
     W('There is a draught from that vent low on the west wall. You will have to crouch.'),
   ],
-  u42_closet: [W('Store two. The door opens from inside, on that switch.')],
+  u42_closet: [W('Store two. The door opens from inside, on that switch, and it does not stay open long. Set the cube by the door first, then hit the switch and go.')],
   u42_done: [D('Plate down. Every test in this building began exactly like that.')],
   u43_start: [
     W('The observation offices. The emitter is in the west office, the receiver in the north office, the redirection cube in the east office.'),

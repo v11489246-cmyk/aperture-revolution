@@ -97,9 +97,12 @@ const only = process.argv[2];
     const g = window.__game;
     g.holdGauntlets = true;   // the arrival crushers are crossed for real in solve_ruins/ruins.cjs
     // walk through a steam jet (an entity with active()) at x, from zFrom to zTo, once it will stay off
+    // (only the stretch spent inside the jet's box counts: walking from rest, ~0.45 s to top speed)
     T.steamCross = (jet, x, y, zTo) => {
-      const pz = g.player.pos.z, t = Math.abs(pz - zTo) / 4.2 + 0.3;
-      const w = T.until(() => { for (let s = 0; s <= t; s += 1 / 30) if (jet.active(s)) return false; return true; }, 900);
+      const pz = g.player.pos.z, near = pz > zTo ? jet.max[2] : jet.min[2], far = pz > zTo ? jet.min[2] : jet.max[2];
+      const at = (d) => (d <= 1.2 ? Math.sqrt(2 * d / 11) : 0.47 + (d - 1.2) / 5.2);
+      const t0 = Math.max(0, at(Math.abs(pz - near) - 0.4) - 0.05), t1 = at(Math.abs(pz - far) + 0.4) + 0.1;
+      const w = T.until(() => { for (let s = t0; s <= t1; s += 1 / 60) if (jet.active(s)) return false; return true; }, 900);
       T.walkTo([x, y, zTo], 300, 0.3); return w;
     };
     T.jets = () => g.world.entities.filter(e => e.active && e.dps !== undefined).sort((a, b) => b.max[2] - a.max[2]);
@@ -131,11 +134,15 @@ const only = process.argv[2];
     const g = window.__game; await T.start('First Tests'); const o = {};
     T.walkTo([-7, 0, -6], 400, 0.3);
     T.walkTo([-11.5, 0, -6], 400, 0.3, ['KeyC']); T.run(10, ['KeyC']); o.inside = T.p();
-    T.walkTo([-12, 0, -8], 300, 0.3, ['KeyC']); T.run(20);
+    T.run(20);   // stand up inside the store
+    // the store door only stays open a few seconds: set the cube by it first, then hit the switch
+    o.grab0 = T.grab(g.cubes[0]);
+    T.dropOn([-10.6, 0, -10.2]);
+    T.walkTo([-12, 0, -8], 300, 0.3);
     for (let i = 0; i < 20; i++) { T.lookAt([-13.2, 1.2, -8]); g.input.down = new Set(); g.tick(1 / 60); }
-    T.use(); T.run(60); o.open = T.sig('closet42');
+    T.use(); T.run(2); o.open = T.sig('closet42');
     o.grab = T.grab(g.cubes[0]);
-    T.walkTo([-10.5, 0, -11], 300, 0.3); T.walkTo([-5, 0, -11], 300, 0.3);
+    T.walkTo([-10.5, 0, -11], 300, 0.3); T.walkTo([-5, 0, -11], 300, 0.3); o.out = T.p();
     o.blue = T.fire(0, [0, 1.6, -5], [9, 1.3, -5]);
     o.red = T.fire(1, [6, 1.6, -14], [-8.9, 4.6, -21.5]);
     T.walkTo([7, 0, -5], 300, 0.3); g.player.yaw = -Math.PI / 2; T.run(80, ['KeyW']); T.run(40);
@@ -169,16 +176,16 @@ const only = process.argv[2];
     T.walkTo([-4.75, 0, 0.6], 300, 0.3);
     for (let i = 0; i < 20; i++) { T.lookAt([-4.75, 1.4, -1.5]); g.input.down = new Set(); g.tick(1 / 60); }
     o.grab = T.pickup(cell);
-    const [j1, j2, j3] = T.jets();
-    T.walkTo([2, 0, -4.8], 300, 0.3);
-    o.w1 = T.steamCross(j1, 2, 0, -9.5);
+    const [j1, j2, j3] = T.jets().filter(j => j.max[0] - j.min[0] > 10);   // the three full-width lines (the bay 2 leak is off the route)
+    T.walkTo([2, 0, -5.4], 300, 0.3); T.run(20);
+    o.w1 = T.steamCross(j1, 2, 0, -8.9);
     T.dropOn([1, 0, -10]);
     T.walkTo([3.8, 0, -10], 200, 0.3);
     for (let i = 0; i < 20; i++) { T.lookAt([5, 1.1, -10]); g.input.down = new Set(); g.tick(1 / 60); }
     T.use(); T.run(10); o.valve = T.sig('valve44');
     o.regrab = T.grab(cell);
-    T.walkTo([1, 0, -10.8], 200, 0.3);
-    o.w2 = T.steamCross(j2, 1, 0, -16);
+    T.walkTo([1, 0, -11.4], 200, 0.3); T.run(20);
+    o.w2 = T.steamCross(j2, 1, 0, -14.9);
     T.walkTo([0, 0, -21.6], 300, 0.3);
     o.hp = Math.round(g.player.health);
     T.walkTo([0, 0, -30], 300, 0.3); o.across = T.p();
@@ -262,9 +269,9 @@ const only = process.argv[2];
     T.walkTo([0, 0, -36], 300, 0.2);
     o.down = T.ride(lift, 1, 1200); o.bottom = T.y();
     const [j1, j2] = T.jets();
-    T.walkTo([0, -12, -38.2], 200, 0.2);
-    o.w1 = T.steamCross(j1, 0, -12, -41);
-    o.w2 = T.steamCross(j2, 0, -12, -44.6);
+    T.walkTo([0, -12, -38.4], 200, 0.2); T.run(20);
+    o.w1 = T.steamCross(j1, 0, -12, -40.8); T.run(10);
+    o.w2 = T.steamCross(j2, 0, -12, -43.9);
     o.hp = Math.round(g.player.health);
     o.exit = T.exit(0, -12, 44);
     return { ...o, passed: o.track && o.plate && o.bottom < -10 && o.exit };

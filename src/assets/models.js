@@ -197,6 +197,46 @@ export const MODELS = {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.12), materials().glowOrange); lamp.position.z = 0.03; lamp.userData.sharedGeo = false;
     rot.add(lamp); rot.position.y = 0.15; root.add(rot);
   } }),
+  // ---- underworks machinery (all original): moving parts use the cheap named-node animation below
+  // hydraulic piston rig: housing, guide columns and a ram that pumps up and down
+  pistonRig: (h = 3) => build('pistonRig' + h, () => [box(1.4, 0.3, 1.4, 'gunmetal', 0, h), box(1.2, 0.15, 1.2, 'hazard', 0, h - 0.22), cyl(0.06, 0.06, h, 'steel', -0.5, h / 2, -0.5, 0, 0, 0, 6), cyl(0.06, 0.06, h, 'steel', 0.5, h / 2, 0.5, 0, 0, 0, 6),
+    box(1.5, 0.2, 1.5, 'dark', 0, 0.1), cyl(0.3, 0.34, 0.5, 'gunmetal', 0, h - 0.4, 0, 0, 0, 0, 12)], { animated: (root) => {
+    const M = materials(), ram = new THREE.Group(); ram.name = 'pump'; ram.userData.pump = [h * 0.28, 1.6, h * 0.45];
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, h * 0.6, 10), M.steel); ram.add(rod);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.25, 1.0), M.dark); foot.position.y = -h * 0.3; ram.add(foot);
+    ram.position.y = h * 0.45; root.add(ram);
+  } }),
+  // meshing gear pair on a wall plate
+  gearPair: () => build('gearPair', () => [box(2.6, 1.6, 0.1, 'gunmetal', 0, 0, -0.05)], { animated: (root) => {
+    const M = materials();
+    const gear = (r, n, x, y, sp, m) => {
+      const g = new THREE.Group(); g.name = 'gear'; g.userData.spin = [0, 0, sp];
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.12, 20), m); disc.rotation.x = Math.PI / 2; g.add(disc);
+      for (let k = 0; k < n; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.12), m); const a = k / n * Math.PI * 2; t.position.set(Math.cos(a) * (r + 0.06), Math.sin(a) * (r + 0.06), 0); t.rotation.z = a; g.add(t); }
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 8), M.dark); hub.rotation.x = Math.PI / 2; g.add(hub);
+      g.position.set(x, y, 0.1); root.add(g);
+    };
+    gear(0.55, 14, -0.55, 0, 0.8, M.gunmetal); gear(0.4, 10, 0.55, 0.2, -1.1, M.steel);
+  } }),
+  // red rotating warning light on a bracket
+  warnLight: () => build('warnLight', () => [box(0.2, 0.06, 0.2, 'dark', 0, 0.03), cyl(0.11, 0.11, 0.2, 'glass', 0, 0.16, 0, 0, 0, 0, 10)], { animated: (root) => {
+    const rot = new THREE.Group(); rot.name = 'spin'; rot.userData.spin = [0, 7, 0];
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.16), materials().glowRed); lamp.position.z = 0.04; rot.add(lamp);
+    rot.position.y = 0.16; root.add(rot);
+  } }),
+  // faded yellow-black hazard strip along a floor edge
+  hazardStrip: (len = 4) => build('hazardStrip' + len, () => Array.from({ length: Math.max(1, Math.floor(len / 0.5)) }, (_, i) => box(0.25, 0.012, 0.3, i % 2 ? 'dark' : 'hazard', -len / 2 + 0.25 + i * 0.5, 0.006, 0, 0, 0.6, 0))),
+  // a broken suspended ceiling: hanging tiles and a dangling fluorescent tube
+  brokenCeiling: () => build('brokenCeiling', () => [box(0.6, 0.02, 0.6, 'offwhite', 0.3, -0.5, 0, 0.9, 0, 0.3), box(0.6, 0.02, 0.6, 'offwhite', -0.4, -0.2, 0.4, -0.5, 0.4, 0.2), box(0.04, 0.9, 0.04, 'gunmetal', 0, -0.45, -0.3, 0, 0, 0.4),
+    cyl(0.03, 0.03, 1.2, 'glowWhite', -0.2, -0.9, -0.3, 0, 0, 1.2, 6), box(1.4, 0.03, 0.04, 'gunmetal', 0, 0, 0), box(0.04, 0.03, 1.4, 'gunmetal', 0, 0, 0)]),
+  // conveyor: frame, belt and turning rollers
+  conveyor: (len = 6) => build('conveyor' + len, () => [box(len, 0.08, 1.0, 'rubber', 0, 0.9), box(len, 0.25, 0.08, 'hazard', 0, 0.82, 0.54), box(len, 0.25, 0.08, 'hazard', 0, 0.82, -0.54),
+    ...Array.from({ length: Math.floor(len / 1.5) + 1 }, (_, i) => box(0.1, 0.8, 1.1, 'gunmetal', -len / 2 + i * 1.5, 0.4, 0))], { animated: (root) => {
+    const M = materials();
+    for (let i = 0; i < Math.floor(len / 0.8); i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.0, 6), M.steel); const g = new THREE.Group(); g.name = 'roller'; g.userData.spin = [0, 0, -6]; r.rotation.x = Math.PI / 2; g.add(r); g.position.set(-len / 2 + 0.4 + i * 0.8, 0.82, 0); root.add(g); }
+  } }),
+  // an old elevator call panel: two lit buttons and a floor indicator
+  callPanel: () => build('callPanel', () => [box(0.4, 0.7, 0.06, 'gunmetal', 0, 1.3), box(0.3, 0.08, 0.02, 'glowOrange', 0, 1.55, 0.04), cyl(0.05, 0.05, 0.03, 'glowGreen', 0, 1.35, 0.04, Math.PI / 2), cyl(0.05, 0.05, 0.03, 'glowRed', 0, 1.18, 0.04, Math.PI / 2)]),
   debris: (seed = 1) => build('debris' + seed, () => {
     const p = []; let r = seed * 9301;
     const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
@@ -293,6 +333,7 @@ export function model(name, ...args) {
 export function animateModels(list, dt, time, camPos) {
   for (const n of list) {
     if (n.userData.spin) { const s = n.userData.spin; n.rotation.x += s[0] * dt; n.rotation.y += s[1] * dt; n.rotation.z += s[2] * dt; }
+    else if (n.userData.pump) { const [amp, sp, base] = n.userData.pump; n.position.y = base - Math.max(0, Math.sin(time * sp + n.id)) * amp; }
     else if (n.name === 'track' && camPos) {
       const wp = n.getWorldPosition(new THREE.Vector3());
       const local = n.parent.worldToLocal(camPos.clone());
@@ -308,7 +349,7 @@ export function animateModels(list, dt, time, camPos) {
 }
 export function collectAnimated(root) {
   const out = [];
-  root.traverse(n => { if (n.userData.spin || ['track', 'arm1', 'arm2', 'head', 'sway'].includes(n.name)) out.push(n); });
+  root.traverse(n => { if (n.userData.spin || n.userData.pump || ['track', 'arm1', 'arm2', 'head', 'sway'].includes(n.name)) out.push(n); });
   return out;
 }
 export function modelStats() {
