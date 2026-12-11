@@ -26,6 +26,7 @@ npm run build:single   # one offline file: release/aperture-revolution.html
 | Rotate carried object | Z / X |
 | Sprint | Shift |
 | Pick up / drop | E |
+| Throw held object | G |
 | Reset to checkpoint | R |
 | Pause (save / load, restart, settings) | Esc or P |
 

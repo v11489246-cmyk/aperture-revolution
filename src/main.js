@@ -468,11 +468,12 @@ class Game {
   processActions() {
     const inp = this.input;
     if (inp.pressed('pause')) { if (document.pointerLockElement) document.exitPointerLock(); this.pause(); return; }
-    if (this.lockInput) { for (const a of ['jump', 'use', 'portal0', 'portal1', 'rotL', 'rotR']) inp.pressed(a); if (inp.pressed('skip')) this.dialogue.skip(); return; }
+    if (this.lockInput) { for (const a of ['jump', 'use', 'portal0', 'portal1', 'rotL', 'rotR', 'throw']) inp.pressed(a); if (inp.pressed('skip')) this.dialogue.skip(); return; }
     if (inp.pressed('jump')) this.jumpQueued = true;
     if (inp.pressed('use')) this.use();
     if (inp.pressed('reset')) this.killPlayer('reset', true);
     if (inp.pressed('skip')) this.dialogue.skip();
+    if (inp.pressed('throw')) this.throwHeld();
     if (inp.pressed('rotL')) this.rotateHeld(1);
     if (inp.pressed('rotR')) this.rotateHeld(-1);
     if (this.player.hasGun) {
@@ -957,6 +958,16 @@ class Game {
     if (!this.held) return;
     this.heldRot = (this.heldRot + dir * Math.PI / 4) % (Math.PI * 2);
     sfx.step();
+  }
+  // Throw the carried object along the view (plus your own motion): lands about 4-6 m away
+  throwHeld(speed = 8.5) {
+    const c = this.held;
+    if (!c) return false;
+    this.dropHeld();
+    const f = this.player.forward(), v = this.player.vel;
+    c.body.setLinvel({ x: f.x * speed + v.x, y: f.y * speed + Math.max(0, v.y) + 1.5, z: f.z * speed + v.z }, true);
+    sfx.drop();
+    return true;
   }
   dropHeld() {
     const c = this.held;

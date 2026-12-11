@@ -13,7 +13,7 @@ const DEEP = { theme: 'deep', companion: false, wren: true };
 
 // Standard room: arrival from the south (spawn z 10.1 facing -Z), hall x -w..w, z -d..4, exit
 // corridor north at x = ex, y = ey; extra wall gaps per side; req: signals the exit door waits for.
-function room({ w = 9, d = 26, h = 9, ex = 0, ey = 0, req = [], fy = 0, floor, gaps = {}, seed = 1, exit }) {
+function room({ w = 9, d = 26, h = 9, ex = 0, ey = 0, req = [], fy = 0, floor, gaps = {}, seed = 1, exit, clear = [] }) {
   const ops = [
     ['arrival', 0, 0, 4, 7],
     ['hall', { x: [-w, w], y: [fy, h], z: [-d, 4], ...(floor !== undefined ? { floor } : {}),
@@ -21,8 +21,22 @@ function room({ w = 9, d = 26, h = 9, ex = 0, ey = 0, req = [], fy = 0, floor, g
     ['departure', ex, ey, -d, 7, { exit: { down: true, ...(exit || {}) } }],
     ['sign', [-1.9, 1.7, 3.99], 0],
     ...grime(w, d, h, seed, fy),
+    ...structure(w, d, h, fy, gaps, clear),
   ];
   if (req.length) ops.push(['door', [ex, ey, -d - 0.25], { axis: 'x', requires: req }]);
+  return ops;
+}
+
+// Structure: concrete-cased columns along both side walls every 6 m and steel beams across the
+// ceiling, skipping wall gaps and `clear` z ranges (pale panels, balconies). Visual only.
+function structure(w, d, h, fy, gaps, clear) {
+  const ops = [], base = fy < 0 ? fy : 0;
+  const blocked = (side, z) => (gaps[side] || []).some(g => Math.abs(z - g.c) < g.w / 2 + 0.8) || clear.some(([a, b]) => z > Math.min(a, b) - 0.8 && z < Math.max(a, b) + 0.8);
+  for (let z = -3; z > -d + 2; z -= 6) {
+    if (!blocked('w', z)) ops.push(['decor', 'pillar', [-w + 0.28, base, z], 0, { args: [h - base] }]);
+    if (!blocked('e', z)) ops.push(['decor', 'pillar', [w - 0.28, base, z], 0, { args: [h - base] }]);
+    ops.push(['decor', 'ibeam', [0, h - 0.3, z], 0, { args: [2 * w] }]);
+  }
   return ops;
 }
 
@@ -59,7 +73,7 @@ function grime(w, d, h, seed, fy = 0) {
 const liftGraveyard = {
   name: 'Lift Graveyard', ...DEEP,
   ops: [
-    ...room({ w: 10, d: 26, h: 12, ey: 4, seed: 1 }),
+    ...room({ w: 10, d: 26, h: 12, ey: 4, seed: 1, clear: [[-12, -6]] }),
     ['box', [-10, 0, -26], [10, 4, -20], 'floor'],                       // exit ledge
     ['platform', { points: [[6, -0.14, -18.5], [6, 3.86, -18.5]], size: [3, 0.3, 3], speed: 1.4, wait: 1.6, requires: 'p41' }],
     ['box', [-10, 0, -12], [-6, 5, -6], 'floor'],                        // west balcony
@@ -94,7 +108,7 @@ const liftGraveyard = {
 const firstTests = {
   name: 'First Tests', ...DEEP,
   ops: [
-    ...room({ w: 9, d: 24, h: 8, ey: 3, req: ['p42'], seed: 2,
+    ...room({ w: 9, d: 24, h: 8, ey: 3, req: ['p42'], seed: 2, clear: [[-7, -3], [-23, -20]],
       gaps: { w: [{ c: -6, w: 1.4, y0: 0, y1: 1.15 }, { c: -11, w: 2.4, y0: 0, y1: 3 }] } }),
     // storeroom west of the hall (shares the hall's west wall)
     ['hall', { x: [-14, -9.5], y: [0, 3.4], z: [-13, -4], e: null }],
@@ -130,7 +144,7 @@ const firstTests = {
 const observation = {
   name: 'Observation Deck', ...DEEP,
   ops: [
-    ...room({ w: 10, d: 28, h: 10, ex: 4, req: ['r43L'], seed: 3,
+    ...room({ w: 10, d: 28, h: 10, ex: 4, req: ['r43L'], seed: 3, clear: [[-11, -9]],
       gaps: { w: [{ c: -12, w: 2.4, y0: 0, y1: 2.8 }], e: [{ c: -12, w: 2.4, y0: 0, y1: 2.8 }], n: [{ c: -6, w: 2.4, y0: 0, y1: 2.8 }] } }),
     // west office (laser)
     ['hall', { x: [-16, -10.5], y: [0, 3.4], z: [-15, -9], e: null }],
@@ -175,7 +189,7 @@ for (let i = 0; i < 3; i++) ductBridge.push(['fallingFloor', [-1.5, -0.4, -23 - 
 const serviceDucts = {
   name: 'Service Ducts', ...DEEP,
   ops: [
-    ...room({ w: 6, d: 34, h: 6, req: ['cell44'], fy: -4.5, floor: null, seed: 4,
+    ...room({ w: 6, d: 34, h: 6, req: ['cell44'], fy: -4.5, floor: null, seed: 4, clear: [[-10, -8.4]],
       gaps: { e: [{ c: -16, w: 1.4, y0: 0, y1: 1.15 }] } }),
     ['box', [-6.5, -4.5, -23], [6.5, 0, 4.5], 'floor'],
     ['box', [-6.5, -4.5, -34.5], [6.5, 0, -29], 'floor'],
@@ -249,6 +263,8 @@ const condemned = {
     ['decor', 'steamVent', [3, -5, -4], 0],
     ['decor', 'debris', [11, 3, 4], 0, { args: [8] }], ['decor', 'debris', [-12, 10, -4.5], 0, { args: [4] }],
     ['decor', 'truss', [5, 14.4, 0], 0, { args: [12] }],
+    ...[-4, 4, 12, 20].map(x => ['decor', 'ibeam', [x, 14.7, 0], PI / 2, { args: [12] }]),
+    ...[8, 14, 20].flatMap(x => [['decor', 'pillar', [x, 3, -5.72], 0, { args: [12] }], ['decor', 'pillar', [x, 3, 5.72], 0, { args: [12] }]]),
     ['decor', 'securityCamera', [23.7, 9, 5.6], -PI * 0.75],
     ['notice', [-13.99, 11.8, 2.6], PI / 2, ['CHAMBER 19', 'CONDEMNED', 'FLOOR UNSAFE', 'NO TESTING']],
     ['notice', [12.5, 4.6, 5.99], PI, ['GRATING', 'WILL NOT HOLD', '', '']],
@@ -300,6 +316,8 @@ const damagedLabs = {
     ['decor', 'hazardStrip', [0, 0.3, -23.2], 0, { args: [6] }],
     ['decor', 'hangingWires', [-2, 8, -12], 0], ['decor', 'vines', [-7.9, 8, -6], PI / 2], ['decor', 'vines', [7.9, 8, -20], -PI / 2],
     ['decor', 'pipeBundle', [-7.6, 6.8, -11], PI / 2, { args: [14] }],
+    ...[-3, -9, -15, -21].map(z => ['decor', 'ibeam', [0, 7.7, z], 0, { args: [16] }]),
+    ...[-7, -13].flatMap(z => [['decor', 'pillar', [-7.72, -8, z], 0, { args: [16] }], ['decor', 'pillar', [7.72, -8, z], 0, { args: [16] }]]),
     ['notice', [-7.99, 1.8, 1.6], PI / 2, ['PROJECTOR B', 'POWER CELL', 'REQUIRED', '']],
     ['notice', [3.2, 2.0, -22.99], PI, ['PRESS LINE', 'KEEP CLEAR', 'WHEN CYCLING', '']],
     ['ambient', 'motor', [0, 3, -24.5], 0.3, 14], ['ambient', 'rumble', [0, -12, -11], 0.4, 26],
@@ -317,7 +335,7 @@ const damagedLabs = {
 const pneumatic = {
   name: 'Pneumatic Exchange', ...DEEP,
   ops: [
-    ...room({ w: 10, d: 36, h: 12, req: ['p47a', 'p47b'], fy: -4.5, floor: null, seed: 7, gaps: { w: [{ c: -7.5, w: 2.4, y0: 5, y1: 7.4 }] } }),
+    ...room({ w: 10, d: 36, h: 12, req: ['p47a', 'p47b'], fy: -4.5, floor: null, seed: 7, clear: [[-2.5, -1.5]], gaps: { w: [{ c: -7.5, w: 2.4, y0: 5, y1: 7.4 }] } }),
     ['box', [-10.5, -4.5, -12], [10.5, 0, 4.5], 'floor'],
     ['box', [-10.5, -4.5, -36.5], [10.5, 0, -22], 'floor'],
     ['pit', [-10, 10], [-22, -12], -4],
@@ -393,6 +411,8 @@ const testTrack = {
     ['sign', [-1.9, 1.7, 3.99], 0],
     ['decor', 'ibeam', [-5.2, -0.2, -17], PI / 2, { args: [24] }], ['decor', 'ibeam', [5.2, -0.2, -17], PI / 2, { args: [24] }],
     ['decor', 'truss', [0, 9.4, -17], PI / 2, { args: [24] }],
+    ...[-2, -10, -18, -26, -34, -42].map(z => ['decor', 'ibeam', [0, 9.7, z], 0, { args: [16] }]),
+    ...[-8, -16, -24].flatMap(z => [['decor', 'pillar', [-7.72, -14, z], 0, { args: [24] }], ['decor', 'pillar', [7.72, -14, z], 0, { args: [24] }]]),
     ['decor', 'pillar', [-6, -10, -12], 0, { args: [10] }], ['decor', 'pillar', [6, -10, -22], 0, { args: [10] }],
     ['decor', 'beacon', [-7.5, 0, -30.5], 0], ['decor', 'beacon', [7.5, 0, -30.5], 0],
     ['decor', 'railing', [-2.05, 0, -36], PI / 2, { args: [4] }],

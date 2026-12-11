@@ -171,13 +171,41 @@ export class Crumble {
 // whoever stands in it (`dps`, scaled by difficulty in damagePlayer) and shoves them out along
 // `push`. Close the valve (`off`: a signal) and it stops for good. Cubes pass through unharmed.
 let steamMat = null;
+// soft, streaky steam: vertical wisps that fade out towards the top of the plume and scroll upwards
+function steamTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 70; i++) {
+    const px = Math.random() * 64, w = 3 + Math.random() * 9, a = 0.15 + Math.random() * 0.35;
+    const g = x.createLinearGradient(px - w, 0, px + w, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(px - w, Math.random() * 128, w * 2, 20 + Math.random() * 60);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1);
+  return t;
+}
+function steamFade() {   // alpha: dense at the nozzle, gone at the top
+  const c = document.createElement('canvas'); c.width = 4; c.height = 64;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 64);
+  g.addColorStop(0, '#000'); g.addColorStop(0.35, '#777'); g.addColorStop(0.85, '#fff'); g.addColorStop(1, '#444');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 64);
+  return new THREE.CanvasTexture(c);
+}
+let puffMat = null;
+function puffMaterial() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,0.8)'); g.addColorStop(0.45, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return Object.assign(new THREE.PointsMaterial({ color: 0xe4eeee, map: new THREE.CanvasTexture(c), size: 1.6, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false }), { userData: { shared: true } });
+}
 export class SteamJet {
   constructor(game, world, min, max, opts = {}) {
     this.game = game; this.world = world; this.min = min; this.max = max;
     this.period = opts.period ?? 3; this.on = opts.on ?? 0.45; this.t = (opts.phase ?? 0) * this.period;
     this.dps = opts.dps ?? 70; this.off = opts.off || null; this.push = opts.push || null;
     this.id = 'steam' + Math.random().toString(36).slice(2, 7);
-    steamMat ||= Object.assign(new THREE.MeshBasicMaterial({ color: 0xe8f0f0, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }), { userData: { shared: true } });
+    steamMat ||= Object.assign(new THREE.MeshBasicMaterial({ color: 0xe8f0f0, map: steamTexture(), alphaMap: steamFade(), transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }), { userData: { shared: true } });
     const sx = max[0] - min[0], sy = max[1] - min[1], sz = max[2] - min[2];
     this.mesh = new THREE.Group();
     // three soft overlapping plumes
@@ -186,6 +214,15 @@ export class SteamJet {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.2, r * 0.45, sy, 10, 1, true), steamMat);
       m.position.set((i - 1) * sx * 0.18, sy / 2, (1 - i) * sz * 0.12); this.mesh.add(m);
     }
+    // rising puffs (billboards): each has a phase along the plume and a drift; they swell as they rise
+    puffMat ||= puffMaterial();
+    const n = Math.min(48, Math.max(14, Math.round(sx * sz * 2)));
+    this.puffs = Array.from({ length: n }, () => ({ u: Math.random(), x: (Math.random() - 0.5) * sx * 0.7, z: (Math.random() - 0.5) * sz * 0.7, dx: (Math.random() - 0.5) * 0.6, dz: (Math.random() - 0.5) * 0.6 }));
+    this.sy = sy;
+    this.puffGeo = new THREE.BufferGeometry();
+    this.puffGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    this.points = new THREE.Points(this.puffGeo, puffMat); this.points.frustumCulled = false;
+    this.mesh.add(this.points);
     this.mesh.position.set((min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2);
     world.scene.add(this.mesh);
     this.mesh.scale.set(1, 0.01, 1); this.mesh.visible = false;
@@ -203,6 +240,17 @@ export class SteamJet {
     const u = (this.t / this.period) % 1, lv = this.level(u);
     const flick = lv >= 1 ? 0.9 + Math.random() * 0.1 : lv * (0.5 + Math.random() * 0.5);
     this.mesh.visible = lv > 0; this.mesh.scale.set(1, Math.max(0.01, flick), 1);
+    if (lv > 0) {
+      steamMat.map.offset.y = (performance.now() / 1000 * -0.9) % 1;
+      // the group is scaled by the flicker in y; puffs live in group space, so rise to the plume top
+      const arr = this.puffGeo.attributes.position.array, rise = dt * (lv >= 1 ? 1.6 : 0.8);
+      this.puffs.forEach((q, i) => {
+        q.u += rise; if (q.u > 1) q.u -= 1;
+        const spread = 0.4 + q.u;
+        arr[i * 3] = q.x * spread + q.dx * q.u; arr[i * 3 + 1] = q.u * this.sy; arr[i * 3 + 2] = q.z * spread + q.dz * q.u;
+      });
+      this.puffGeo.attributes.position.needsUpdate = true;
+    }
     if (lv >= 1) {
       const p = this.game.player.pos;
       if (this.game.state === 'playing' && p.x > this.min[0] && p.x < this.max[0] && p.z > this.min[2] && p.z < this.max[2] && p.y > this.min[1] - 0.5 && p.y < this.max[1] + 0.9) {

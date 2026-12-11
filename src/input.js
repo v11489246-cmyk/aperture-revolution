@@ -13,6 +13,7 @@ export const ACTIONS = [
   ['portal0', 'Blue portal', ['Mouse0', 'KeyQ']],
   ['portal1', 'Red portal', ['Mouse2', 'KeyF']],
   ['use', 'Use / pick up', ['KeyE', '']],
+  ['throw', 'Throw held object', ['KeyG', '']],
   ['rotL', 'Rotate held object left', ['KeyZ', 'WheelUp']],
   ['rotR', 'Rotate held object right', ['KeyX', 'WheelDown']],
   ['reset', 'Restart from checkpoint', ['KeyR', '']],

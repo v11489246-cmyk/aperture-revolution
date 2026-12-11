@@ -53,10 +53,29 @@ chapter is also in `tests/campaign_smoke.cjs` (all 72 levels build without conso
 
 ## Performance (Low preset)
 
-The underworks use the same budget as the rest of the game: one shared material per tube part, no shadows on
-Low, point lights capped by the quality preset (`maxLights`), procedural 256 px textures cached per theme, and
-the props are low-poly primitives shared between instances. Each level is built and disposed on its own when it
-loads. The steam jets are three transparent cylinders each; tube sound loops fade out by distance.
+The underworks use the same budget as the rest of the game: no shadows on Low, point lights capped by the quality
+preset (`maxLights`), procedural 256 px textures cached per theme, low-poly props. Since the quality pass:
+
+- Static props (columns, beams, pipes, furniture...) are merged per material when a chamber is built
+  (`Builder.flushProps`), in every chapter. Moving props (pistons, gears, beacons) stay separate.
+- Each pneumatic tube is two meshes (all glass, all collars) instead of one mesh per segment and collar.
+- Steam is a faint plume core plus rising billboard puffs (one `Points` draw per jet).
+
+Measured at 1280x720 on Low (SwiftShader, `renderer.info`, wide view of each level):
+
+| Level | Draw calls before | After | Triangles |
+|---|---|---|---|
+| 4-1 | 191 | 122 | 58k |
+| 4-2 | 189 | 132 | 51k |
+| 4-3 | 175 | 118 | 44k |
+| 4-4 | 216 | 149 | 42k |
+| 4-5 | 97 | 61 | 35k |
+| 4-6 | 163 | 115 | 47k |
+| 4-7 | 399 | 211 | 73k |
+| 4-8 | 197 | 139 | 49k |
+
+For comparison, older chapters measure 51-68 calls. The underworks are still the heaviest rooms in the game (more
+props and lights per room); 4-7 is the worst case. Not measured on real Chromebook hardware.
 
 ## Known limits
 

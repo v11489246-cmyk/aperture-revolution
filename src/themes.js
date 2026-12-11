@@ -34,8 +34,8 @@ export const THEMES = {
   // the underworks: service levels, offices and test tracks between the Annex and the founders'
   // wing, abandoned for decades. Raw concrete, rust, water, dead strip lights, distant machinery
   deep: {
-    label: 'The Underworks', fog: [0x0e1112, 7, 36], sky: 0xb8c4c4, ground: 0x2c3230, hemi: 1.25,
-    key: 0xd8e4dc, keyI: 0.7, lamp: 0xd6f0e0, particles: 'dust', flicker: 0.5, music: 'uneasy',
+    label: 'The Underworks', fog: [0x1b2221, 9, 46], sky: 0xc4d0d0, ground: 0x3a4240, hemi: 1.6,
+    key: 0xd8e4dc, keyI: 0.85, lamp: 0xd6f0e0, particles: 'dust', flicker: 0.5, music: 'uneasy',
   },
   finale: {
     label: 'Directorate Core', fog: [0x120a0a, 12, 48], sky: 0xffd0c8, ground: 0x3a1a1a, hemi: 1.5,

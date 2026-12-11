@@ -7,7 +7,7 @@ const only = process.argv[2];
   const { browser, ev, errs } = await open();
   let failed = 0;
   const run = async (name, fn) => {
-    if (only && name !== only) return;
+    if (only && !only.split(',').includes(name)) return;
     let r; try { r = await ev(fn); } catch (e) { r = { passed: false, err: String(e).slice(0, 300) }; }
     console.log(name, JSON.stringify(r));
     if (!r.passed) failed++;
@@ -220,7 +220,9 @@ const only = process.argv[2];
     o.blue = T.fire(0, [4, 1.5, 0], [7.6, 1.2, 0]);
     o.red = T.fire(1, [-4, 1.5, -2], [-4, 1.2, 4]);
     o.grab = T.grab(cube);
-    T.walkTo([-4, 0, 2.6], 300, 0.2);
+    T.walkTo([-4, 0, 2.6], 300, 0.2); T.run(20);
+    // line up on the bridge and step on square to its edge, then walk it
+    for (let k = 0; k < 3 && T.p()[2] > 0; k++) { T.walkTo([-4, 0, 2.6], 200, 0.15); g.player.yaw = 0; T.run(10); T.walkTo([-4, 0.3, -1.5], 300, 0.3); }
     T.walkTo([-4, 0.3, -19.5], 500, 0.3); o.across = T.p();
     T.dropOn([0, 0.3, -21.5]); o.plate = T.sig('p46');
     T.walkTo([0, 0.3, -22.4], 200, 0.2);
@@ -275,6 +277,17 @@ const only = process.argv[2];
     o.hp = Math.round(g.player.health);
     o.exit = T.exit(0, -12, 44);
     return { ...o, passed: o.track && o.plate && o.bottom < -10 && o.exit };
+  });
+
+  await run('Throw', async () => {
+    // object throwing: carry a cube, throw it (G) and check it flies several metres and lands
+    const g = window.__game; await T.start('The Test Track'); const o = {};
+    const c = g.cubes[0]; o.grab = T.grab(c);
+    for (let i = 0; i < 20; i++) { T.lookAt([-8, 1.6, 1.8]); g.input.down = new Set(); g.tick(1 / 60); }
+    const x0 = c.pos.x; o.thrown = g.throwHeld(); o.free = g.held !== c;
+    T.run(180); o.dist = +(x0 - c.pos.x).toFixed(2); o.y = +c.pos.y.toFixed(2);
+    o.empty = g.throwHeld() === false;
+    return { ...o, passed: o.grab && o.thrown && o.free && o.dist > 3 && o.y > -0.2 && o.y < 1 && o.empty };
   });
 
   console.log('errors:', errs.join('\n') || 'none');

@@ -7,6 +7,7 @@
 // walls, floors and ceilings. Optional `signal`: switched on for `hold` seconds each time a cube
 // comes out of the outlet (send a cube to another room). `requires`: the signal that powers it.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loopAt, sfx } from './audio.js';
 
 let mats = null;
@@ -57,24 +58,23 @@ export class PneumaticTube {
 
   build() {
     const m = materials(), scene = this.world.scene, r = this.radius;
+    // every glass segment and joint is merged into one mesh, every collar into another (2 draw calls a tube)
+    const glassGeos = [], ringGeos = [], mx = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
+    const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+    const ringGeo = new THREE.TorusGeometry(r + 0.04, 0.07, 6, 16), mid = new THREE.Vector3(), rq = new THREE.Quaternion();
     for (let i = 1; i < this.pts.length; i++) {
       const a = this.pts[i - 1], b = this.pts[i], len = this.lens[i - 1];
       const d = _a.subVectors(b, a).normalize();
       const q = new THREE.Quaternion().setFromUnitVectors(UP, d);
-      const glass = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16, 1, true), m.glass);
-      glass.position.lerpVectors(a, b, 0.5); glass.quaternion.copy(q); scene.add(glass);
+      glassGeos.push(new THREE.CylinderGeometry(r, r, len, 16, 1, true).applyMatrix4(mx.compose(mid.lerpVectors(a, b, 0.5), q, one)));
       // brass collars every 2.5 m
       const n = Math.max(1, Math.floor(len / 2.5));
-      for (let k = 0; k <= n; k++) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.04, 0.07, 6, 16), m.ring);
-        ring.position.lerpVectors(a, b, k / n); ring.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
-        scene.add(ring);
-      }
+      for (let k = 0; k <= n; k++) ringGeos.push(ringGeo.clone().applyMatrix4(mx.compose(mid.lerpVectors(a, b, k / n), rq.copy(q).multiply(tilt), one)));
     }
     // joints
-    for (let i = 1; i < this.pts.length - 1; i++) {
-      const j = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), m.glass); j.position.copy(this.pts[i]); scene.add(j);
-    }
+    for (let i = 1; i < this.pts.length - 1; i++) glassGeos.push(new THREE.SphereGeometry(r, 12, 8).applyMatrix4(mx.makeTranslation(this.pts[i].x, this.pts[i].y, this.pts[i].z)));
+    const merge = (geos, mat) => { const g = mergeGeometries(geos, false); geos.forEach(x => x.dispose()); const mesh = new THREE.Mesh(g, mat); scene.add(mesh); return mesh; };
+    merge(glassGeos, m.glass); merge(ringGeos, m.ring); ringGeo.dispose();
     // intake and outlet bells with a status lamp
     const bell = (p, d, intake) => {
       const g = new THREE.Group();

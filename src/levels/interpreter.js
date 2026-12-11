@@ -11,6 +11,7 @@ import { Builder } from './builder.js';
 
 export function buildChamber(game, world, def) {
   const b = new Builder(game, world, def);
+  b.batching = true;   // static decor is merged once the chamber is built (builder.flushProps)
   let spawn = def.spawn || null;
   def.ops.forEach((op, i) => {
     const [name, ...args] = op;
@@ -31,5 +32,6 @@ export function buildChamber(game, world, def) {
     const [x, y, z] = spawn.pos;
     b.wren([x - 1, y + 1.4, z - 1.5], { follow: true, mood: def.wrenMood || 'neutral' });
   }
+  b.flushProps();
   return { spawn, gun: def.gun !== false };
 }

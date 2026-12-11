@@ -5,6 +5,7 @@ import { Companion } from '../companion.js';
 import { BossCore } from '../boss.js';
 import { PellBot } from '../pell.js';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Cube, FloorButton, Door, LaserEmitter, LaserReceiver, BridgeEmitter, PurgeField, Hazard, Trigger, Pedestal, ExitLift, Dropper } from '../props.js';
 import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry, LaunchPad, BreachPlug } from '../mechanics.js';
 import { model, collectAnimated } from '../assets/models.js';
@@ -209,8 +210,10 @@ export class Builder {
     m.position.set(...pos); m.rotation.y = yaw;
     if (opts.rot) m.rotation.set(opts.rot[0], yaw, opts.rot[2] || 0);
     if (opts.scale) m.scale.setScalar(opts.scale);
-    this.world.scene.add(m);
     const anim = collectAnimated(m); if (anim.length) this.world.animated.push(...anim);
+    // static props (no moving parts, no LOD) are batched: merged per material when the chamber is built
+    if (this.batching && !anim.length && !m.isLOD && m.children.every(c => c.isMesh && !c.children.length)) (this.staticProps ||= []).push(m);
+    else this.world.scene.add(m);
     if (opts.collide) {
       const R = this.game.R, [hx, hy, hz] = opts.collide;
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
@@ -219,6 +222,27 @@ export class Builder {
     }
     if (opts.light) { const [c, i, d, dy = 0.5] = opts.light; this.world.pointLight(c, i, d, new THREE.Vector3(pos[0], pos[1] + dy, pos[2])); }
     return m;
+  }
+  // Merge the batched static props: one mesh per material for the whole chamber instead of one per prop part
+  flushProps() {
+    const props = this.staticProps; this.staticProps = null; this.batching = false;
+    if (!props?.length) return;
+    const groups = new Map();
+    for (const m of props) {
+      m.updateMatrixWorld(true);
+      for (const c of m.children) {
+        const g = c.geometry.clone().applyMatrix4(c.matrixWorld);
+        (groups.get(c.material) || groups.set(c.material, []).get(c.material)).push(g);
+      }
+    }
+    for (const [mat, geos] of groups) {
+      const merged = mergeGeometries(geos, false); geos.forEach(g => g.dispose());
+      if (!merged) continue;
+      merged.computeBoundingSphere();
+      const mesh = new THREE.Mesh(merged, mat);
+      mesh.castShadow = mat.transparent !== true; mesh.receiveShadow = true; mesh.userData.batchedProps = props.length;
+      this.world.scene.add(mesh);
+    }
   }
   // Repeat a decor item along a line: from, to, count.
   decorRow(name, from, to, count, yaw = 0, opts = {}) {
