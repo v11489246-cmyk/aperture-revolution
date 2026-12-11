@@ -55,8 +55,10 @@ const arg = process.argv[2];
     };
     // walk up behind a tube mouth (1.1 m short of it), then walk in and ride to the far landing
     const rideTube = (mx, zStart, zDone) => {
-      T.walkTo([mx, 0, zStart], 400, 0.15);
-      g.player.yaw = 0; g.player.pitch = 0; T.run(40, ['KeyW']);
+      // step in short bursts: a sideways approach can brush the intake, and then the ride must not be walked out of
+      for (let k = 0; k < 100; k++) if (T.walkTo([mx, 0, zStart], 4, 0.15) >= 0 || g.player.pos.y > 0.92) break;
+      g.input.down = new Set();
+      if (g.player.pos.y <= 0.92) { g.player.yaw = 0; g.player.pitch = 0; T.run(40, ['KeyW']); }
       return T.until(() => g.player.pos.z < zDone && g.player.grounded && g.player.pos.y > 0.6, 2400);
     };
     window.SOLVE = {
