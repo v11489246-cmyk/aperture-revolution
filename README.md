@@ -33,15 +33,20 @@ All keys can be rebound in Settings → Controls.
 
 ## The game
 
-A campaign of **4 chapters × 8 levels (32 levels)**, linked by lifts and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
+A campaign of **8 chapters × 8 levels (64 levels)**, linked by animated lifts (doors open and close; you ride up the shaft between levels) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
 
 | Chapter | Levels | New mechanics |
 | --- | --- | --- |
 | 1 Reactivation | Awakening · Upper Landing · Timed Passage · Proving Hall · Momentum · Lift Shaft · Sentry Gallery · The Shortcut | portals, cubes, plates, timed switches, flings, latched lift, sentries |
 | 2 Currents | Redirection · Hard Light · Prism Lab · Light Foundry · Conduit · Power Cell · Undercroft · Crosscurrent | lasers, redirection cubes, hard-light bridges, gravity conduits, orbs, power cells, logic gates |
-| 3 The Relay | Calibration Annex · Launch Pads · The Relay · Skyworks · Logic Hall · Directorate Core · The Breach · **The Core Chamber (final boss)** | launch pads, logic halls, everything combined, then the boss |
+| 3 The Relay | Calibration Annex · Launch Pads · The Relay · Skyworks · Logic Hall · Directorate Core · The Breach · Archive Vault | launch pads, logic halls, the trap room and core swap, the lift plunge |
+| 4 Founders' Wing | Wreckage · Pipeworks · Stepping Stones · Assembly Hall · Crumbling Bridge · Signal Tower · Sentry Bounce · Founders' Atrium | blue jump gel, gel pipes, gel through apertures, collapsing floors, falling ceilings |
+| 5 The Speedworks | Long Jump · Outrun · High Arc · Paint the Runway · Dash and Carry · Express Lane · Breakneck · The Speedworks | orange run gel (≈17 m/s) |
+| 6 The Mirror Labs | First Coat · Paint Job · Across the Divide · Beam Splitter · Shelf Life · Fling Coat · Silver Backs · The Mirror Gallery | silver portal gel (any solid surface takes an aperture) |
+| 7 The Long Climb | Mixed Coats · Coated Express · Bounce House · Crusher Sprint · Silver Pipeworks · Long Way Round · Up and Over · The Long Climb | all three gels together, crushers |
+| 8 Lockdown | Lockdown · Coolant · Orbital · Twin Plates · Firewall · Countdown · Gauntlet · **The Core Chamber (final boss)** | everything combined, then the boss |
 
-**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 it betrays you by seizing the facility grid. In 3-8 you free WREN, a blue-eyed archive core it had locked away. Chapter 4 (Lockdown) has KESTREL hunting you along its ceiling rails while WREN guides you. In 4-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles. Then it reboots, and WREN leads you out through a hole in the wall that KESTREL's rails cannot reach (BOSS_STATUS.md, COMPANION_STATUS.md). THE DIRECTORATE, PELL (who hides from KESTREL) and DR. VELDE complete the cast.
+**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 you cross a trap room, hit the override and put KESTREL into a cradle in the floor: it replaces THE DIRECTORATE (a blue-eyed core in a jointed ceiling arm), the Directorate is ejected into a small screen clipped to your portal gun, and KESTREL, now in charge, drops your lift down the shaft. The lift breaks apart as it falls and you land in the founders' wing, the original labs, which crumble around you. Chapters 4–7 climb back up through them with three gels. In 3-8 you free WREN, a yellow-eyed archive core KESTREL had locked away. Chapter 8 (Lockdown) has KESTREL hunting you along its ceiling rails. In 8-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles. Then it reboots, and WREN leads you out through a hole in the wall that KESTREL's rails cannot reach (BOSS_STATUS.md, COMPANION_STATUS.md). THE DIRECTORATE goes back to its chassis; PELL (who hides from KESTREL) and DR. VELDE complete the cast.
 
 **Dialogue.** All dialogue is subtitled. The voices are synthesized (Web Speech API with a robotic filter, or tonal blips when speech is unavailable). KESTREL's pitch and roughness can be adjusted in Settings. No recordings or lines from any other game are used.
 
@@ -54,8 +59,12 @@ The tests drive the production build in headless Chromium through a small harnes
 ```bash
 npm run build
 npx vite preview --port 4173 &   # the tests expect this server
-node tests/campaign_smoke.cjs    # all 32 levels build without errors
-node tests/solve_levels.cjs      # scripted solves of 1-4, 1-8, 2-4, 2-8, 3-2, 3-4, 3-5, 3-7, 3-8, 4-1 … 4-7 and the boss (4-8, 4-8-attacks)
+node tests/campaign_smoke.cjs    # all 64 levels build without errors
+node tests/solve_levels.cjs      # scripted solves of 1-4, 1-8, 2-4, 2-8, 3-2, 3-4, 3-5, 3-7, 3-8, Lockdown 8-1 … 8-7 and the boss (test names 4-8, 4-8-attacks)
+node tests/solve_ruins.cjs       # scripted solves of all 32 founders' wing levels (chapters 4-7)
+node tests/solve_ruins.cjs "Long Jump"   # one level, by name
+node tests/elevator.cjs          # the real lift ride: doors, ride up the shaft, arrival
+node tests/ruins.cjs             # quakes and falling ceiling chunks in the founders' wing
 node tests/solve_levels.cjs 4-8  # one level only: the whole boss fight and escape through credits and post-credits
 node tests/solve_new.cjs         # scripted playthroughs of the original chambers (by original id: 1-3 ... 5-3)
 node tests/weapon.cjs            # recoil, firing and red/blue portal tests
@@ -63,7 +72,7 @@ node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
 ```
 
-Each of the 32 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
+Each of the 64 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
 
 ## Architecture (`src/`)
 

@@ -77,6 +77,9 @@ Status legend:
 | Multi-stage rooms (several sub-goals feed one door) | Done | 4-2, 4-3, 5-1, 5-3 (three pylons) |
 | Momentum / falling puzzles | Done | 2-1 |
 | Vertical traversal | Done | 1-2, 2-2, 5-3 |
+| Gels (`src/gels.js`): jump gel (bounce ≥3 m, wall kick, cubes bounce), run gel (≈17 m/s, low friction), portal gel (any non-glass static surface takes an aperture); pre-painted patches, splats that merge, newer gel paints over older; pipe dispensers whose blobs fly ballistically, pass through apertures and splat | Done | Chapters 4–7; tests/solve_ruins.cjs |
+| Traps (`src/traps.js`): crushers (kill, respawn cubes, stop on a signal), collapsing floor slabs (reset on respawn), falling ceiling rubble with quakes (hurts once) | Done | 3-6, 4-5, 7-4, founders' wing; tests/ruins.cjs |
+| Core swap (`src/directorate.js`): Directorate arm with a blue-eyed core, floor cradle, beam transfer, ejected core becomes the rig screen on the gun | Done | 3-6; tests/solve_new.cjs (`5-3`) |
 | Rooms that interconnect *within* a chamber beyond simple adjacency | Partial | Chambers connect in sequence by lifts; no hub map |
 
 ## 2. Environments (`src/themes.js`, `src/levels/`)
@@ -89,7 +92,8 @@ Status legend:
 | Maintenance tunnels and underground industrial areas | Done | Chapter 4 (`maintenance`, `industrial`: steam, embers, pipes) |
 | Storage and machinery | Done | 4-2, 4-3 |
 | Experimental facility | Done | 5-1, 5-2 (`experimental`) |
-| Elevators and transition corridors | Partial | Arrival and departure lift corridors in every chamber, plus the 2-2 lift; no ride-along elevator cutscene |
+| Elevators and transition corridors | Done | Detailed lift car with curved doors that open and close; you ride up the shaft into each level and out of it (`src/elevator.js`); in 3-6 the lift is pushed down, breaks apart and you fall; tests/elevator.cjs |
+| Founders' wing (old crumbling labs) | Done | Chapters 4–7 and 3-7, 3-8 (`ruins`: sepia, dust, quakes, falling rubble) |
 | Finale environment | Done | 5-3 Directorate Core (`finale` theme) |
 
 Each theme sets its own fog, lighting colours, lamp flicker, particles and music mood, plus per-area dressing.

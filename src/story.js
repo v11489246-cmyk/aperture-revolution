@@ -417,9 +417,9 @@ export const LINES = {
     W('Up we go.'),
   ],
 
-  // ================================================================ CHAPTER 4 · LOCKDOWN
+  // ================================================================ CHAPTER 8 · LOCKDOWN
   ch4_intro: [
-    B('[furious] Chapter four! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
+    B('[furious] You climbed back up? From the founders\' wing? Fine! Chapter eight! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
     W('[neutral] It is following us on the ceiling rails. Ignore it. It hates being ignored.'),
   ],
   c41l_start: [
@@ -526,6 +526,7 @@ export const LINES = {
     W('[neutral] Lift is live. I rerouted the relay while it was busy shouting at you.'),
     D('Archive core. You were decommissioned.'),
     W('[confident] I was filed. There is a difference. Grid control is yours again. Do try to keep it this time.'),
+    D('KESTREL is out of my chassis and stuck on its rails. Unclip me from your rig, subject. I am going back where I belong.'),
     D('Subject. The surface hatch is open. KESTREL is contained behind its own rails.'),
     P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, yellow one!'),
     W('[sad] I will stay and keep the logs. Someone should write down that a person walked out of here.'),

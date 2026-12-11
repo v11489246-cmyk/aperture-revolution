@@ -132,7 +132,7 @@ export class Crumble {
       if (c.settled) continue;
       const t = c.body.translation(), v = c.body.linvel();
       c.mesh.position.set(t.x, t.y, t.z); const q = c.body.rotation(); c.mesh.quaternion.set(q.x, q.y, q.z, q.w);
-      if (v.y < -3 && Math.hypot(t.x - p.x, t.z - p.z) < c.r + 0.5 && Math.abs(t.y - p.y) < c.r + 1) { g.damagePlayer(35); c.hit = true; }
+      if (!c.hit && v.y < -3 && Math.hypot(t.x - p.x, t.z - p.z) < c.r + 0.5 && Math.abs(t.y - p.y) < c.r + 1) { g.damagePlayer(35); c.hit = true; }
       if (Math.abs(v.y) < 0.05 && t.y < c.startY - 1) { c.rest = (c.rest || 0) + dt; if (c.rest > 1) c.settled = true; }
     }
   }
