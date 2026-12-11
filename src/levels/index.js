@@ -82,6 +82,26 @@ CHAMBERS.forEach((c, i) => { c.number = i + 1; c.total = CHAMBERS.length; c.code
 // after the 3-6 core swap EVELYN rides on your rig (a little screen clipped to its side)
 { const swap = CHAMBERS.findIndex(c => c.name === 'Directorate Core'); CHAMBERS.forEach((c, i) => { if (i > swap && c.rigCore === undefined) c.rigCore = true; }); }
 
+// Arrival crusher gauntlets outside the founders' wing (which builds its own in chapter_ruins.js):
+// full-width hydraulic crushers across the arrival corridor between the lift and the chamber door.
+// One piston in chapter 1 (levels 5-8 that start in an arrival corridor: 1-5 starts on a ledge; the
+// first four stay a gentle introduction) and chapter 2; two
+// out of step, with a 1.1 m gap to wait in, in chapter 3 and chapter 8. Not in the 3-6 trap room or
+// the boss arena, which have their own tuning. Dying here puts you back in the lift.
+const GAUNTLETS = { 1: { from: 4, period: 3.6, phases: [0] }, 2: { period: 3.2, phases: [0] }, 3: { period: 3.0, phases: [0, 0.4] }, 8: { period: 2.4, phases: [0, 0.5] } };
+const NO_GAUNTLET = new Set(['Directorate Core']);
+for (const c of CHAMBERS) {
+  const gt = GAUNTLETS[c.chapter];
+  if (!gt || c.indexInChapter < (gt.from || 0) || NO_GAUNTLET.has(c.name) || c.boss || c.ops.some(o => o[0] === 'boss')) continue;
+  const arr = c.ops.find(o => o[0] === 'arrival');
+  if (!arr) continue;
+  const [, x, y, zDoor, length = 7] = arr;
+  if (length < 7) continue;
+  const z = zDoor + 0.5;   // corridor floor starts past the wall slab; the lift car fills the far 2.8 m
+  const spans = gt.phases.length === 1 ? [[z + 1.1, z + 3.1]] : [[z + 0.1, z + 1.4], [z + 2.5, z + 3.8]];
+  spans.forEach(([z0, z1], i) => c.ops.push(['crusher', [x - 1.6, y, z0], [x + 1.6, y + 3.4, z1], { period: gt.period, phase: gt.phases[i], height: 1.2, gauntlet: true }]));
+}
+
 export const SECRET_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'secret').map(o => o[1]));
 export const LOG_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'log').map(o => o[1]));
 export const chamberIndex = (id) => CHAMBERS.findIndex(c => c.id === id);

@@ -14,6 +14,7 @@ const only = process.argv[2];
   };
   await ev(() => {
     const g = window.__game;
+    g.holdGauntlets = false;   // these solves cross the arrival gauntlets for real
     g.completeChamber = async () => { window.__completed = g.chamber; };
     // cross the arrival gauntlet like a player: for each crusher (nearest first) wait until it will stay
     // up for the whole time you are under it (walking from rest: fast 5.2 m/s in, slow 3.4 m/s out),

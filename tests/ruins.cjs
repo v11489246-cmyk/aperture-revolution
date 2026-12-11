@@ -33,27 +33,39 @@ const { open } = require('./helpers.cjs');
   // timing the run (or waiting in the gap between two) gets you through
   const gt = await ev(async () => {
     const g = window.__game, o = {};
+    g.holdGauntlets = false;
     T.until = (pred, n = 600) => { for (let i = 0; i < n; i++) { if (pred()) return i; g.input.down = new Set(); g.tick(1 / 60); } return -1; };
-    const count = async (name) => { await T.load('@' + name); return g.world.entities.filter(e => e.bottomAt && e.min[2] > 4.4).length; };
-    o.counts = [await count('Wreckage'), await count('Outrun'), await count('First Coat'), await count('The Long Climb')];
-    await T.load('@Outrun'); g.state = 'playing'; T.run(5);
-    const cr = g.world.entities.filter(e => e.bottomAt && e.min[2] > 4.4).sort((a, b) => b.max[2] - a.max[2]);
+    const gaunt = () => g.world.entities.filter(e => e.bottomAt && e.gauntlet).sort((a, b) => b.max[2] - a.max[2]);
+    const count = async (ref) => { await T.load(ref); return gaunt().length; };
+    // founders' wing: 1 in ch4, 2 in ch5-7; elsewhere: none in 1-1..1-4, 1 in 1-6 and ch2, 2 in ch3 and ch8,
+    // none in the 3-6 trap room or the boss arena
+    o.counts = [];
+    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '3-6', '8-1', '8-8']) o.counts.push(await count(ref));
     let died = false; const k0 = g.killPlayer.bind(g); g.killPlayer = (r, q) => { died = died || r === 'crushed'; return (window.__kp = k0(r, q)); };
-    // careless: walk in late in the first crusher's up phase, so you are under it as it slams
-    T.until(() => ((cr[0].t / cr[0].period) % 1) > 0.24 && ((cr[0].t / cr[0].period) % 1) < 0.28, 400);
-    T.walkTo([0, 0, 3], 200, 0.3); T.run(90);
-    o.blindDied = died;
-    if (window.__kp) await window.__kp;
-    died = false; g.state = 'playing'; T.set([0, 0, 10.1], 0); T.run(5);
-    // timed: the same crossing the level solves use
-    const z0 = g.player.pos.z;
-    for (const [i, c] of cr.entries()) {
-      const next = cr[i + 1], stop = next ? (c.min[2] + next.max[2]) / 2 : 3.2;
-      T.until(() => { const pz = g.player.pos.z, t0 = (pz - (c.max[2] + 0.5)) / 5.2, t1 = (pz - (c.min[2] - 0.5)) / 3.4 + 0.25; for (let t = Math.max(0, t0); t <= t1; t += 1 / 30) if (c.bottomAt(((c.t + t) / c.period) % 1) < 2.05) return false; return true; }, 900);
-      T.walkTo([0, 0, stop], 300, 0.15); T.run(2);
-    }
-    o.timedThrough = g.player.pos.z < 3.5 && !died && g.state === 'playing';
-    o.passed = o.counts.join() === '1,2,2,2' && o.blindDied && o.timedThrough;
+    const trial = async (ref) => {
+      const t = {};
+      await T.load(ref); g.state = 'playing'; T.run(5);
+      const sp = g.player.pos.clone(), cr = gaunt();
+      // careless: walk in late in the nearest crusher's up phase, so you are under it as it slams
+      const u = (c) => ((c.t / c.period) % 1);
+      const lead = (sp.z - (cr[0].min[2] + cr[0].max[2]) / 2) / 4.2 / cr[0].period;   // time to reach its middle, in cycles
+      T.until(() => Math.abs(((u(cr[0]) + lead) % 1) - 0.5) < 0.02, 600);
+      died = false; T.walkTo([sp.x, sp.y, cr[cr.length - 1].min[2] - 2], 200, 0.3); T.run(90);
+      t.carelessDied = died;
+      if (window.__kp) await window.__kp;
+      died = false; g.state = 'playing'; T.set([sp.x, sp.y, sp.z], 0); T.run(5);
+      // timed: wait for each crusher to stay up for the whole crossing, then walk to the gap after it
+      for (const [i, c] of cr.entries()) {
+        const next = cr[i + 1], stop = next ? (c.min[2] + next.max[2]) / 2 : c.min[2] - 1.2;
+        T.until(() => { const pz = g.player.pos.z, t0 = (pz - (c.max[2] + 0.5)) / 5.2, t1 = (pz - (c.min[2] - 0.5)) / 3.4 + 0.25; for (let tt = Math.max(0, t0); tt <= t1; tt += 1 / 30) if (c.bottomAt(((c.t + tt) / c.period) % 1) < 2.05) return false; return true; }, 900);
+        T.walkTo([sp.x, sp.y, stop], 300, 0.15); T.run(2);
+      }
+      t.timedThrough = g.player.pos.z < cr[cr.length - 1].min[2] && !died && g.state === 'playing';
+      return t;
+    };
+    o.outrun = await trial('@Outrun'); o.ch2 = await trial('2-1'); o.ch8 = await trial('8-1');
+    o.passed = o.counts.join() === '1,2,2,2,0,0,1,1,2,0,2,0' && [o.outrun, o.ch2, o.ch8].every(t => t.carelessDied && t.timedThrough);
+    g.holdGauntlets = true;
     return o;
   });
   console.log('gauntlet', JSON.stringify(gt));

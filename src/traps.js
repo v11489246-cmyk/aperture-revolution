@@ -17,7 +17,7 @@ export class Crusher {
     this.game = game; this.world = world; this.min = min; this.max = max;
     this.period = opts.period ?? 3.2; this.t = (opts.phase ?? 0) * this.period;
     this.h = opts.height ?? 1.2;                       // block thickness
-    this.stopOn = opts.stopOn || null;
+    this.stopOn = opts.stopOn || null; this.gauntlet = !!opts.gauntlet;
     const sx = max[0] - min[0], sz = max[2] - min[2];
     crushMat ||= Object.assign(new THREE.MeshLambertMaterial({ color: 0x5a6066 }), { userData: { shared: true } });
     stripeMat ||= Object.assign(new THREE.MeshBasicMaterial({ color: 0xffb020 }), { userData: { shared: true } });
@@ -51,7 +51,8 @@ export class Crusher {
   get down() { const u = (this.t / this.period) % 1; return u >= 0.45 && u < 0.70; }
   tick(dt) {
     // switched off (opts.stopOn signal): rise back to the top and stay there
-    if (this.stopOn && this.world.signal(this.stopOn)) {
+    // (tests that are not about traps can hold the arrival gauntlets raised: game.holdGauntlets)
+    if ((this.stopOn && this.world.signal(this.stopOn)) || (this.gauntlet && this.game.holdGauntlets)) {
       this.prevY = this.y; this.y = Math.min(this.max[1] - this.h / 2, this.y + dt * 3); this.place(); this.stopped = true; return;
     }
     this.t += dt;

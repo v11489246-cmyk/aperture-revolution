@@ -12,7 +12,8 @@ async function open(url = 'http://localhost:4173/') {
     const g = window.__game;
     const V = (a) => new (g.player.pos.constructor)(a[0], a[1], a[2]);
     g.skipCrumble = true;    // falling ceiling chunks are random; tests/ruins.cjs covers them
-    g.skipLiftRide = true;   // tests teleport through lifts; tests/elevator.cjs drives the real ride
+    g.skipLiftRide = true;
+    g.holdGauntlets = true;  // arrival crushers stay raised; tests/ruins.cjs and solve_ruins.cjs run them for real   // tests teleport through lifts; tests/elevator.cjs drives the real ride
     window.T = {
       async load(i, cp) { document.querySelector('#title').classList.add('hidden'); await g.loadChamber(i, cp); g.state = 'scripted'; document.querySelector('#card').classList.remove('on'); g.dialogue.clear(); },
       run(n, keys = [], each) { const log = []; for (let k = 0; k < n; k++) { g.input.down = new Set(keys); g.tick(1 / 60); g.dialogue.update(1 / 60); if (each) { const r = each(k); if (r === 'stop') break; log.push(r); } } g.input.down = new Set(); return log; },
