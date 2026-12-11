@@ -372,7 +372,7 @@ const only = process.argv[2];
 
   await run('Paint Job', async () => {
     const g = window.__game; await T.start('Paint Job'); const o = {};
-    o.before = T.fire(0, [0, 1.6, -3], [-3, 0, -8]);          // bare metal: refused
+    o.before = T.fire(0, [0, 1.6, -3], [4, 0, -8]);           // bare metal away from the pipe: refused
     o.puddle = T.until(() => T.fire(0, [0, 1.6, -3], [-3, 0, -8]), 900);
     o.red = T.fire(1, [0, 1.6, -2], [-5, 6.8, -25.98]);
     T.into([-3, 0, -5.8], 0, () => g.player.pos.y > 5.5); T.run(40);
