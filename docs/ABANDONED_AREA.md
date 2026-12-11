@@ -72,9 +72,9 @@ Draw calls / triangles at 1280x720 on Low (SwiftShader, `renderer.info`), at the
 | Level | Before slicing and culling | After |
 |---|---|---|
 | 5-8 Floodgate Control | 101 / 50k, 75 / 61k | 108 / 48k, 91 / 58k |
-| 13-1 Central Exchange (182 m) | 244 / 102k, 155 / 93k | 126 / 49k, 132 / 63k |
-| 13-9 The Long Haul (250 m) | 188 / 122k, 148 / 110k | 67 / 47k, 122 / 82k |
-| 13-17 Grand Terminus (312 m) | 269 / 147k, 202 / 126k | 78 / 46k, 128 / 69k |
+| 13-1 Central Exchange (472 m) | 244 / 102k, 155 / 93k (at 182 m) | 124 / 50k, 111 / 68k |
+| 13-9 The Long Haul (559 m) | 188 / 122k, 148 / 110k (at 250 m) | 55 / 45k, 89 / 61k |
+| 13-17 Grand Terminus (621 m) | 269 / 147k, 202 / 126k (at 312 m) | 76 / 49k, 80 / 75k |
 
 Screenshots: `docs/abandoned/` (`node tests/shots_abandoned.cjs`).
 
