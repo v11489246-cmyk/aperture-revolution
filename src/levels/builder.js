@@ -11,9 +11,11 @@ import { model, collectAnimated } from '../assets/models.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
 import { Elevator, ArrivalLift, makeCar } from '../elevator.js';
-import { Crusher, Crumble, FallingFloor } from '../traps.js';
+import { Crusher, Crumble, FallingFloor, SteamJet } from '../traps.js';
 import { gelSystem, GelDispenser } from '../gels.js';
 import { DirectorateArm, CoreCradle } from '../directorate.js';
+import { PneumaticTube } from '../tubes.js';
+import { loopAt } from '../audio.js';
 
 export const T = 0.5; // wall thickness
 
@@ -141,6 +143,16 @@ export class Builder {
 
   // hydraulic crusher: footprint/travel box, { period, phase, height }
   crusher(min, max, opts) { return this.world.addEntity(new Crusher(this.game, this.world, min, max, opts)); }
+  // ruptured steam line venting on a cycle: { period, phase, on, dps, off: signal that shuts it, push }
+  steam(min, max, opts) { return this.world.addEntity(new SteamJet(this.game, this.world, min, max, opts)); }
+  // a printed notice on a wall (warning signs, maintenance notes): up to four lines
+  notice(pos, rotY, lines, size = 1.0) {
+    const tex = signTexture(lines.concat(['', '', '', '']).slice(0, 4));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshLambertMaterial({ map: tex }));
+    m.userData.ownMaterial = true; m.material.userData.ownMap = true;
+    m.position.set(...pos); m.rotation.y = rotY; this.world.scene.add(m);
+    return m;
+  }
   // a floor slab that gives way shortly after you step on it: { delay }
   fallingFloor(min, max, opts) { return this.world.addEntity(new FallingFloor(this.game, this.world, min, max, opts)); }
   // the old facility falling apart: { area: [min, max], every, avoid: [[min, max]...], shake }
@@ -153,6 +165,15 @@ export class Builder {
   gel(type, min, max, n = [0, 1, 0]) { return gelSystem(this.game, this.world).rect(type, min, max, n); }
   // gel dispenser: pours blobs along dir; { requires, rate, speed, spread }
   gelPipe(type, pos, dir, opts) { return this.world.addEntity(new GelDispenser(this.game, this.world, type, pos, dir, opts)); }
+
+  // pneumatic transport tube: points [[x,y,z]...] from intake mouth to outlet; { speed, exitSpeed, requires, signal, hold }
+  tube(points, opts) { return this.world.addEntity(new PneumaticTube(this.game, this.world, points, opts)); }
+
+  // ambient sound source (distant machinery, dripping, wind): loop kind at pos, fades out over `range`
+  ambient(kind, pos, vol = 0.5, range = 22) {
+    const p = new THREE.Vector3(...pos), id = 'amb' + (this.world.entities.length) + kind;
+    return this.world.addEntity({ tick: () => loopAt(id, kind, p, Math.max(0, 1 - this.game.camera.position.distanceTo(p) / range) * vol) });
+  }
 
   // ---- triggers (data actions, see actions.js)
   on(min, max, action, opts) { return this.world.addEntity(new Trigger(this.game, min, max, g => runAction(g, action), opts)); }

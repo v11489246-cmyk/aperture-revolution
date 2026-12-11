@@ -185,8 +185,11 @@ export class Elevator {
     // the shaft starts at the corridor ceiling: below it the room shows round the car
     // plunge (3-6): KESTREL drives the car down the shaft and it breaks; a deep shaft below for the fall
     this.plunge = !!opts.plunge;
+    // down: an underworks service lift that takes you deeper (the glass shaft runs below the car)
+    this.down = !!opts.down;
     // an ordinary exit shaft is glass: on the way up you see the other test chambers round it
     this.shaft = makeShaft(opts.shaftFrom ?? 3.3, 34, !this.plunge); this.shaft.position.copy(this.pos); this.shaft.rotation.y = this.yaw;
+    if (this.down) { const below = makeShaft(-34, 0, true); below.position.copy(this.pos); below.rotation.y = this.yaw; world.scene.add(below); this.below = below; }
     if (this.plunge) { const deep = makeShaft(-120, 0); deep.position.copy(this.pos); deep.rotation.y = this.yaw; world.scene.add(deep); this.deep = deep; }
     this.requires = opts.requires || null;
     world.scene.add(this.car, this.shaft);
@@ -222,7 +225,7 @@ export class Elevator {
     } else if (this.phase === 'riding') {
       this.t += dt; this.hold();
       const k = Math.min(1, this.t / this.ride);
-      const y = 20 * ease(k) + (k >= 1 ? (this.t - this.ride) * 3 : 0);
+      const y = (this.down ? -1 : 1) * (20 * ease(k) + (k >= 1 ? (this.t - this.ride) * 3 : 0));
       this.car.position.y = this.pos.y + y; g.player.camLift = y;
       if (this.light) this.light.position.y = this.pos.y + 2.6 + y;
       if (this.t > this.ride + 0.15) { this.phase = 'gone'; g.completeChamber(); }
@@ -277,7 +280,7 @@ export class Elevator {
     });
     if (avoid.isEmpty()) avoid.setFromCenterAndSize(this.pos, new THREE.Vector3(1, 1, 1));
     const seed = Math.round(this.pos.x * 73 + this.pos.z * 31 + this.pos.y * 17 + (this.game.chamber || 0) * 977);
-    this.view = makeView(this.pos, avoid, !!this.game.themeDef?.crumble, seed);
+    this.view = makeView(this.down ? this.pos.clone().setY(this.pos.y - 34) : this.pos, avoid, !!this.game.themeDef?.crumble, seed);
     scene.add(this.view);
     if (scene.fog) { scene.fog.near = Math.max(scene.fog.near, 25); scene.fog.far = Math.max(scene.fog.far, 110); }
   }

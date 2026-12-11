@@ -65,7 +65,7 @@ export class Player {
     this.pos.set(spawn.pos[0], spawn.pos[1] + HH_STAND + RADIUS + 0.02, spawn.pos[2]);
     this.vel.set(0, 0, 0);
     this.yaw = spawn.yaw ?? 0; this.pitch = 0; this.rollQ.identity();
-    this.funnel = null; this.groundPlatform = null; this.landDip = 0;
+    this.funnel = null; this.tube = null; this.groundPlatform = null; this.landDip = 0;
     this.inside = [false, false];
     this.health = 100;
     this.eyeOffset = this.eyeVisual = EYE_STAND;
@@ -110,6 +110,13 @@ export class Player {
   tick(dt, input) {
     const R = this.game.R;
     this.eye(this.prevEye);
+    // riding a pneumatic tube (tubes.js): the tube sets the position, nothing else moves you
+    if (this.tube) {
+      this.pos.copy(this.tube.pos); this.vel.copy(this.tube.vel); this.tube = null;
+      this.grounded = false; this.groundPlatform = null; this.groundGel = null; this.coyote = 0;
+      this.body.setNextKinematicTranslation(this.pos);
+      return;
+    }
     // ---- crouch ----
     if (input.crouch && !this.crouched) {
       this.crouched = true;

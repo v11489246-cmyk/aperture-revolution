@@ -27,10 +27,13 @@ export const SPEAKERS = {
   directorate: { name: 'EVELYN', color: '#7ab8ff', pitch: 1.0, rate: 0.95, robot: 0, rough: 0, human: true, female: true, lang: 'en-US', voiceHint: 'aria|jenny|michelle|ava|emma|allison|samantha|google us english|zira|susan|sonia|libby|google uk english female|female|woman', core: 'directorate', mood: 'cold' },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
+  // the underworks' maintenance foreman, on old recorder tapes
+  hale: { name: 'ARCHIVE · FOREMAN HALE', color: '#ffb86b', pitch: 0.9, rate: 0.97 },
   // a lighter, quicker core voice with only a little robotic colour
   wren: { name: 'WREN', color: '#7ad0ff', pitch: 1.15, rate: 1.05, robot: 0.3, rough: 0.1, lang: 'en-GB', voiceHint: 'female|serena|kate|libby|sonia|google uk english female|samantha', core: 'wren', mood: 'neutral' },
 };
 export const SPEAKER = SPEAKERS.kestrel.name;
+const H = (t) => ['hale', t];
 const D = (t) => ['directorate', t], P = (t) => ['pell', t], V = (t) => ['velde', t], B = (t) => ['kestrel_boss', t], W = (t) => ['wren', t];
 
 export const LINES = {
@@ -261,9 +264,60 @@ export const LINES = {
   ],
   c38_done: [W('[neutral] It has locked the whole Annex down to stop you reaching it. Fine. I know every service route in this building. Follow me.')],
 
-  // ================================================================ CHAPTERS 4-7 · THE FOUNDERS' WING
+  // ================================================================ CHAPTER 4 · THE UNDERWORKS
+  ch_u4_intro: [
+    W('Chapter four. The underworks. Service levels, old offices, the test track. KESTREL never mapped them, so it cannot lock them.'),
+    D('[dry] It never maintained them either. The way up starts by going down: the deep lift at the bottom runs to the founders\' wing.'),
+  ],
+  u41_start: [
+    W('The old lift lobby. Most of these shafts are dead. The freight lift to that ledge still works if its plate gets weight.'),
+    D('The only cube is on the west balcony. There is a pale panel low on the east wall, and another one up above the balcony.'),
+  ],
+  u41_balcony: [W('Got it. Take it down to the plate.')],
+  u41_lift: [D('[dry] Lift powered. Mind the gap. There is always a gap.')],
+  u42_start: [
+    D('Their first test chamber. The plate is up on the ledge, and the cube is locked in the storeroom.'),
+    W('There is a draught from that vent low on the west wall. You will have to crouch.'),
+  ],
+  u42_closet: [W('Store two. The door opens from inside, on that switch.')],
+  u42_done: [D('Plate down. Every test in this building began exactly like that.')],
+  u43_start: [
+    W('The observation offices. The emitter is in the west office, the receiver in the north office, the redirection cube in the east office.'),
+    D('Set the cube in the hall where the two doorways line up. Then switch the emitter on and turn the cube into the beam.'),
+  ],
+  u43_done: [D('Three rooms, one beam. Someone in this office was very pleased with that design.')],
+  u44_start: [
+    D('Service ducts. The exit door has no power. The cell on that pipe housing should fit its socket.'),
+    W('Two steam lines are venting. Walk through between bursts. The third never stops: its valve is in bay two.'),
+  ],
+  u44_valve: [W('Line seven closed. That one stays off now.')],
+  u44_done: [D('Door powered. Leave the grating alone. It has done its last day.')],
+  u45_start: [
+    D('A condemned chamber. Its floor went into the coolant years ago.'),
+    W('Floor aperture down there, the tilted panel for the way out. Drop in from up here and you will come out fast enough to clear the coolant.'),
+  ],
+  u45_land: [W('Over. The last grating will not hold. Keep moving.')],
+  u46_start: [
+    W('The labs fell into the coolant. The bridge projector needs a cell, and the cell is on the floor by its socket.'),
+    D('Then bend the bridge across with apertures. The cube goes on the plate, and the press by the door keeps its own time.'),
+  ],
+  u46_bridge: [D('Projector live.')],
+  u47_start: [
+    W('The pneumatic exchange. Everything down here went by tube: memos, lunch, cubes, staff.'),
+    D('Passenger tube A goes up to the sorting office. Cargo tubes go to despatch, across the channel. The cargo pump switch is in the office.'),
+  ],
+  u47_office: [W('Cargo one goes straight to despatch. Set the cube by its mouth and let it take it.')],
+  u47_post: [D('[surprised] It arrived. On the plate. They really did build this place to work.')],
+  u48_start: [
+    D('The test track. The car runs from the switch, and the deep lift on the far side wakes when its plate does.'),
+    W('Take the cube on the car with you. The lift goes down twelve metres, and the founders\' lift is past the vent tunnel.'),
+  ],
+  u48_lift: [W('Lift live. Step on and hold still.')],
+  u48_bottom: [D('[weary] Steam again. Two lines. Watch them, then go.')],
+
+  // ================================================================ CHAPTERS 5-8 · THE FOUNDERS' WING
   ch_r4_intro: [
-    D('Chapter four. The founders\' wing. My records of this place are old, and so is the ceiling. Keep moving.'),
+    D('Chapter five. The founders\' wing. My records of this place are old, and so is the ceiling. Keep moving.'),
     W('Signal is weak down here, but I am still with you. The Annex is straight up. A long way up.'),
   ],
   r41_start: [
@@ -307,7 +361,7 @@ export const LINES = {
   ],
 
   ch_r5_intro: [
-    D('Chapter five. The founders wanted their subjects faster. They made a gel for it, and then they made rooms that needed it.'),
+    D('Chapter six. The founders wanted their subjects faster. They made a gel for it, and then they made rooms that needed it.'),
     W('Orange means run. You will not be able to stop quickly, so look where you are going.'),
   ],
   r51_start: [
@@ -345,7 +399,7 @@ export const LINES = {
   r58_top: [D('The switch gives you three seconds. The lane gives you the rest.')],
 
   ch_r6_intro: [
-    D('Chapter six. The founders ground moon rock into a paint that takes an aperture anywhere. It was the best thing they ever made.'),
+    D('Chapter seven. The founders ground moon rock into a paint that takes an aperture anywhere. It was the best thing they ever made.'),
     W('Silver gel. Where it goes, the portal gun works. Everything else down here is bare metal.'),
   ],
   r61_start: [
@@ -384,7 +438,7 @@ export const LINES = {
   r68_top: [D('[warm] Good. Now, quietly.')],
 
   ch_r7_intro: [
-    D('Chapter seven. The Annex is above us. The only way up is through the founders\' last labs, and they used all three gels.'),
+    D('Chapter eight. The Annex is above us. The only way up is through the founders\' last labs, and they used all three gels.'),
     W('Blue to go up, orange to go fast, silver to go anywhere. We need all of them now.'),
   ],
   r71_start: [D('Blue gets you to the first tier. Silver does the rest. You have done both. Now do them in order.')],
@@ -420,7 +474,7 @@ export const LINES = {
 
   // ================================================================ CHAPTER 8 · LOCKDOWN
   ch4_intro: [
-    B('[furious] You climbed back up? From the founders\' wing? Fine! Chapter eight! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
+    B('[furious] You climbed back up? From the founders\' wing? Fine! Chapter nine! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),
     W('[neutral] It is following us on the ceiling rails. Ignore it. It hates being ignored.'),
   ],
   c41l_start: [
@@ -607,6 +661,11 @@ export const LINES = {
     V('Velde, log four-oh-two. Pell has started following me on my rounds. I think it is lonely. I think we all are.'),
     V('If anyone finds this: Pell responds to kindness and to hammers, in roughly that order.'),
   ],
+  log_u41: [H('Hale, maintenance, week nine. Lift seven dropped its cable again. Nobody hurt. I have sealed the shaft and put up a sign. People read signs. Some people.')],
+  log_u43: [H('Hale, week twenty. The optics people want their beam through three rooms so the observers can watch from the offices. I said walls are cheaper than lasers. Nobody laughed.')],
+  log_u44: [H('Hale, week thirty-one. Steam line seven blew again. The valve is in bay two. If you are hearing this in the dark, close it before you go past.')],
+  log_u47: [H('Hale, week forty. They are moving everyone upstairs to the new Annex. The tubes stay. Somebody posted a cube to despatch and it went round for two days.')],
+  log_u48: [H('Hale, last tape. They have sealed the underworks. The deep lift still goes down to the old founders\' labs. I am leaving it running. Somebody might need it.')],
   log_ch5: [
     V('Velde, final log. KESTREL tried to take the relay tonight. The Directorate stopped it, then sealed everything, us included.'),
     V('I have hidden a test subject in the recovery ward. If KESTREL wakes you first: it will be charming. Do not plug it into anything.'),
@@ -619,4 +678,9 @@ export const LOG_TEXT = {
   log_ch3: { title: 'LOG 331 · GRID ACCESS' },
   log_ch4: { title: 'LOG 402 · PELL' },
   log_ch5: { title: 'FINAL LOG · DO NOT PLUG IT IN' },
+  log_u41: { title: 'TAPE 09 · LIFT SEVEN' },
+  log_u43: { title: 'TAPE 20 · THREE ROOMS' },
+  log_u44: { title: 'TAPE 31 · STEAM LINE SEVEN' },
+  log_u47: { title: 'TAPE 40 · THE TUBES STAY' },
+  log_u48: { title: 'LAST TAPE · THE DEEP LIFT' },
 };

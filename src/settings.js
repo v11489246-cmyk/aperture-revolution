@@ -55,10 +55,16 @@ export function quality() { return QUALITY_PRESETS[settings.quality]; }
 const uniq = (a) => [...new Set(a || [])];
 // Save format v2 (three chapters of eight). v1 saves indexed the old fifteen-chamber list; their
 // positions map onto the new list here (old index -> new index), so progress carries over.
-export const SAVE_VERSION = 2;
+// v3 inserts the underworks (eight levels) as chapter 4: levels from index 24 on move up by eight.
+export const SAVE_VERSION = 3;
 const V1_TO_V2 = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 18, 21];
+const V2_TO_V3 = (i) => (typeof i === 'number' && i >= 24 ? i + 8 : i);
 function migrate(s) {
   if ((s.v || 1) >= SAVE_VERSION) return s;
+  if (s.v === 2) {
+    // a level checkpoint (a position in the old level) still holds where the level index moved
+    return { ...s, v: SAVE_VERSION, chamber: V2_TO_V3(s.chamber), unlocked: V2_TO_V3(s.unlocked ?? s.chamber), completed: (s.completed || []).map(V2_TO_V3) };
+  }
   const map = (i) => V1_TO_V2[Math.max(0, Math.min(V1_TO_V2.length - 1, i | 0))];
   const completed = [];
   for (let i = 0; i < Math.min(s.unlocked ?? s.chamber, 15); i++) completed.push(map(i));

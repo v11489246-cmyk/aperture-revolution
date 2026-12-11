@@ -212,6 +212,7 @@ const LOOP_KINDS = {
   laser: ['sawtooth', 180, 700], field: ['triangle', 520, 900], bridge: ['sine', 240, 900],
   motor: ['sawtooth', 70, 300], funnel: ['triangle', 110, 600], orb: ['sine', 420, 1600], fan: ['sawtooth', 48, 220],
   hum: ['sine', 60, 200], steam: ['noise', 900, 2500],
+  rumble: ['sawtooth', 34, 120], wind: ['noise', 260, 700], drip: ['noise', 2400, 5200],
 };
 export function loopAt(id, kind, pos, vol) {
   if (!ctx) return;

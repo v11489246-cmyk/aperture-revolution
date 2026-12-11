@@ -235,6 +235,12 @@ const THEME_TEX = {
     metal: (g, s) => { drawPadded(g, s, { base: [96, 108, 88], seam: [24, 28, 22], gloss: 0.08, seed: 9 }); stains(g, s, 16, 'rgba(150,80,30,.35)', 34); drips(g, s, 16, 'rgba(130,60,20,.25)', 12); cracks(g, s, 6, 2); },
     floor: (g, s) => { g.fillStyle = '#7a7466'; g.fillRect(0, 0, s, s); speckle(g, s, 4000, 0.22); g.strokeStyle = '#4c473d'; g.lineWidth = 3; for (let i = 0; i <= s; i += s / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke(); } stains(g, s, 14, 'rgba(20,15,5,.35)', 40); cracks(g, s, 10, 17); },
   },
+  deep: {
+    white: (g, s) => { drawTiles(g, s, { base: [190, 194, 188], seam: '#5d6463', vary: 20, mottle: 0.14 }); stains(g, s, 14, 'rgba(60,70,50,.3)', 44, 6); cracks(g, s, 8, 31); drips(g, s, 16, 'rgba(70,60,30,.2)', 14); },
+    wfloor: (g, s) => { tiles(g, s, 4, '#b4b8b0', '#5d6463', { vary: '40,50,30', seed: 12 }); stains(g, s, 12, 'rgba(30,35,20,.35)', 36, 8); cracks(g, s, 6, 33); },
+    metal: (g, s) => { g.fillStyle = '#4a4e4b'; g.fillRect(0, 0, s, s); speckle(g, s, 5000, 0.2); g.strokeStyle = 'rgba(20,22,20,.6)'; g.lineWidth = 2; for (let y = 0; y <= s; y += s / 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke(); } g.fillStyle = 'rgba(30,30,28,.5)'; for (let x = s / 8; x < s; x += s / 4) for (let y = s / 8; y < s; y += s / 4) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } stains(g, s, 18, 'rgba(140,70,25,.3)', 36, 15); drips(g, s, 20, 'rgba(110,55,20,.25)', 16); cracks(g, s, 8, 35); },
+    floor: (g, s) => { g.fillStyle = '#3d413e'; g.fillRect(0, 0, s, s); speckle(g, s, 5000, 0.25); g.strokeStyle = '#272a28'; g.lineWidth = 3; for (let i = 0; i <= s; i += s / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke(); } stains(g, s, 10, 'rgba(70,90,90,.25)', 50, 19); stains(g, s, 14, 'rgba(10,10,5,.4)', 40, 23); cracks(g, s, 12, 37); },
+  },
   finale: {
     white: (g, s) => { drawTiles(g, s, { base: [210, 214, 216], seam: '#6b777e' }); stains(g, s, 4, 'rgba(120,20,20,.12)', 50); },
     wfloor: (g, s) => { tiles(g, s, 4, '#c6cacc', '#7a858b'); },

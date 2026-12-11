@@ -37,10 +37,10 @@ const { open } = require('./helpers.cjs');
     T.until = (pred, n = 600) => { for (let i = 0; i < n; i++) { if (pred()) return i; g.input.down = new Set(); g.tick(1 / 60); } return -1; };
     const gaunt = () => g.world.entities.filter(e => e.bottomAt && e.gauntlet).sort((a, b) => b.max[2] - a.max[2]);
     const count = async (ref) => { await T.load(ref); return gaunt().length; };
-    // founders' wing: 1 in ch4, 2 in ch5-7; elsewhere: none in 1-1..1-4, 1 in 1-6 and ch2, 2 in ch3 and ch8,
+    // founders' wing: 1 in ch4, 2 in ch5-7; elsewhere: none in 1-1..1-4, 1 in 1-6 and ch2, 2 in ch3 and ch9 (Lockdown), 1 in the underworks from 4-3,
     // none in the 3-6 trap room or the boss arena
     o.counts = [];
-    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '3-6', '8-1', '8-8']) o.counts.push(await count(ref));
+    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '3-6', '4-2', '4-3', '9-1', '9-8']) o.counts.push(await count(ref));
     let died = false; const k0 = g.killPlayer.bind(g); g.killPlayer = (r, q) => { died = died || r === 'crushed'; return (window.__kp = k0(r, q)); };
     const trial = async (ref) => {
       const t = {};
@@ -63,8 +63,8 @@ const { open } = require('./helpers.cjs');
       t.timedThrough = g.player.pos.z < cr[cr.length - 1].min[2] && !died && g.state === 'playing';
       return t;
     };
-    o.outrun = await trial('@Outrun'); o.ch2 = await trial('2-1'); o.ch8 = await trial('8-1');
-    o.passed = o.counts.join() === '1,2,2,2,0,0,1,1,2,0,2,0' && [o.outrun, o.ch2, o.ch8].every(t => t.carelessDied && t.timedThrough);
+    o.outrun = await trial('@Outrun'); o.ch2 = await trial('2-1'); o.ch8 = await trial('9-1');
+    o.passed = o.counts.join() === '1,2,2,2,0,0,1,1,2,0,0,1,2,0' && [o.outrun, o.ch2, o.ch8].every(t => t.carelessDied && t.timedThrough);
     g.holdGauntlets = true;
     return o;
   });
