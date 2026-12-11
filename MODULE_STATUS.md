@@ -112,7 +112,7 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 | Environmental storytelling | Done | Logs, dressing, signage |
 | Final boss (4-8): 4 phases, each beaten with a portal puzzle; telegraphed attacks, stuns, checkpoints | Done | See BOSS_STATUS.md; the `4-8` and `4-8-attacks` tests pass |
 | Escape: boss reboot, WREN's wall breach (`BreachPlug`), tunnel the core's rails can't reach | Done | The `4-8` test walks through the hole and checks the core stops at its rail end |
-| WREN, blue-eyed archive core (companion styles, blue eye palette, free-flying, own voice and barks) | Done | Freed in 3-8 (test checks caged → following); travels with you in chapter 4 |
+| WREN, archive core (companion styles, own eye palette, own voice and barks) on her own ceiling rails: on your left, set in from the wall (0.38 of the hall's width), hanging about 1.45 m above your body centre and always 1 m clear of whatever is under her; yellow trolley lamp | Done | Freed in 3-8 (test checks caged → following); travels with you through chapters 4–8 |
 | PELL hides from hostile KESTREL (`src/pell.js`) | Done | Boss test checks PELL hid at least once; placed in 4-1, 4-3, 4-5, 4-8 |
 | Chapter 4 · Lockdown (4-1 … 4-7) and Archive Vault (3-8) | Done | Scripted solves for all eight in solve_levels.cjs |
 | Ending: boss power-down, escape, ending dialogue, credits, post-credits scene | Done | The `4-8` test reaches credits and post-credits and checks the save has `finished` |
