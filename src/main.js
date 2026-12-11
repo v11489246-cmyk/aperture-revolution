@@ -82,6 +82,7 @@ const PROSODY = {
 const MALE_VOICE = /\b(male|man|guy|ryan|thomas|daniel|george|arthur|oliver|david|mark|james|fred|alex|tom|aaron|christopher|eric|roger|andrew|brian|liam|william|reed|rocco|ralph|albert|bruce|eddy|grandpa|junior|steffan|guy|davis|tony|jason)\b/i;
 // Lines may start with a mood tag, e.g. '[boast] Watch and learn.' The tag sets KESTREL's mood.
 const MOOD_TAG = /^\[([a-z]+)\]\s*/;
+const _hv1 = new THREE.Vector3(), _hv2 = new THREE.Vector3();
 class Dialogue {
   constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.el = $('#subtitle'); }
   play(key, onDone) {
@@ -985,6 +986,19 @@ class Game {
       }
     }
     if (best > 3.2) { this.dropHeld(); return; }
+    // carrying it into an aperture: steer it to the middle of the opening so an off-centre
+    // approach does not wedge it against the rim (it slides in and comes out the other side)
+    if (this.portals.linked()) {
+      for (const p of this.portals.portals) {
+        const q = p.toLocal(pos, _hv1), a = p.toLocal(aim, _hv2);
+        if (q.z > -0.2 && q.z < 1.3 && a.z < q.z && Math.abs(q.x) < PW + 0.9 && Math.abs(q.y) < PH + 0.6) {
+          const k = 1 - Math.max(0, q.z) / 1.3;          // stronger the closer it gets
+          a.x *= 1 - 0.95 * k; a.y = THREE.MathUtils.lerp(a.y, THREE.MathUtils.clamp(a.y, -(PH - 0.75), PH - 0.75), k);
+          aim = a.applyMatrix4(p.matrix);
+          break;
+        }
+      }
+    }
     const v = aim.sub(pos).multiplyScalar(14);
     // fast enough to keep up with a launched or flung player
     const cap = 16 + this.player.vel.length();

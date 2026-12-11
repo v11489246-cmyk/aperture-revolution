@@ -213,7 +213,10 @@ const only = process.argv[2];
       if (g.player.pos.y < 3) { T.walkTo([-12, 0, -5], 300, 0.2); through(Math.PI / 2, () => g.player.pos.y > 4); }   // back up for it
       T.walkTo(attempt ? [T.cpos(cell)[0] + 0.6, 5, T.cpos(cell)[2] - 0.4] : [-11.5, 5, -20.8], 300, 0.2);
       heldCell = T.pickup(cell);
-      T.walkTo([-12.6, 5, -20], 300, 0.05);
+      T.walkTo([-12.2, 5, -20], 300, 0.05);
+      // square up to the aperture and let the cell settle in front of you before walking in
+      for (let k = 0; k < 90; k++) { const dz = -20 - g.player.pos.z; g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.input.down = new Set(Math.abs(dz) > 0.06 ? [dz < 0 ? 'KeyD' : 'KeyA'] : []); g.tick(1 / 60); }
+      g.input.down = new Set();
       before = [T.p(), T.cpos(cell), g.held === cell];
       through(Math.PI / 2, () => g.player.pos.y < 3);                     // back down through the apertures
       // a cell that lagged behind is still held through the apertures: face them to pull it across
