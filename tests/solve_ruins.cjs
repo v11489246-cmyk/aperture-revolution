@@ -445,6 +445,115 @@ const only = process.argv[2];
     return { ...o, passed: o.plate && o.top[1] > 6.6 && o.k[0] && o.k[1] && o.alive && o.exit };
   });
 
+  // ------------------------------------------------------------------ chapter 7
+  await run('Mixed Coats', async () => {
+    const g = window.__game; await T.start('Mixed Coats'); const o = {};
+    T.leave(); o.red = T.fire(1, [0, 1.6, -12], [-6, 10.4, -29.98]);
+    T.walkTo([0, 0, -11], 400, 0.4); T.walkTo([0, 2.4, -21], 400, 0.4);
+    o.t1 = T.y();
+    T.walkTo([0, 2.4, -19], 300, 0.3); T.walkTo([5, 2.4, -18.6], 300, 0.3);
+    o.blue = T.fire(0, [5, 4, -18.6], [5, 2.4, -21.2]);
+    T.into([5, 2.4, -18.9], 0, () => g.player.pos.y > 8); T.run(40);
+    o.top = T.y();
+    o.exit = T.exit(0, 7.4, 30);
+    return { ...o, passed: o.t1 > 3.2 && o.top > 8.2 && o.exit };
+  });
+
+  await run('Coated Express', async () => {
+    const g = window.__game; await T.start('Coated Express'); const o = {};
+    o.blue = T.fire(0, [0, 1.6, -3], [-11.98, 1.4, -3]);
+    o.red = T.fire(1, [0, 1.6, -6], [-11.98, 9.1, -24]);
+    T.walkTo([0, 0, 1], 300, 0.4); T.walkTo([10.9, 0, -6], 400, 0.2); T.walkTo([10.9, 0, -3], 200, 0.12); T.run(30);
+    T.runAt([-14, 0, -3], () => (g.player.pos.x > 0.5 && g.player.pos.z < -15 && g.player.grounded) || g.player.pos.y < -2, 400);
+    o.land = T.p(); o.alive = T.alive();
+    o.exit = T.exit(7, 0, 32);
+    return { ...o, passed: o.land[0] > 0 && o.land[1] > 0.5 && o.alive && o.exit };
+  });
+
+  await run('Bounce House', async () => {
+    const g = window.__game; await T.start('Bounce House'); const o = {};
+    T.walkTo([0, 0, -0.5], 300, 0.2); T.run(10);
+    T.runJump(0, () => g.player.pos.z < -33.6, () => (g.player.pos.z < -45 && g.player.grounded) || g.player.pos.y < -2, 400);
+    o.land = T.p(); o.alive = T.alive();
+    o.exit = T.exit(0, 2.4, 54);
+    return { ...o, passed: o.land[1] > 3.2 && o.land[2] < -44 && o.alive && o.exit };
+  });
+
+  await run('Crusher Sprint', async () => {
+    const g = window.__game; await T.start('Crusher Sprint'); const o = {};
+    const cr = g.world.entities.filter(e => e.bottomAt);
+    const u2 = () => (cr[0].t / cr[0].period) % 1;
+    T.walkTo([0, 0, -3.2], 300, 0.15); T.run(10);
+    T.until(() => u2() > 0.70 && u2() < 0.74, 400);     // go as they start to lift
+    T.runAt([0, 0, -40], () => g.player.pos.z < -28 || !T.alive(), 300);
+    o.ran = T.p(); o.alive = T.alive();
+    o.exit = T.exit(0, 0, 40);
+    return { ...o, passed: o.alive && o.ran[2] < -27 && o.exit };
+  });
+
+  await run('Silver Pipeworks', async () => {
+    const g = window.__game; await T.start('Silver Pipeworks'); const o = {};
+    o.puddle = T.until(() => T.gelAt(5.2, 0, -12.8) === 'jump', 900);
+    T.leave(); T.walkTo([4.2, 0, -8], 400, 0.3);
+    T.walkTo([4.2, 2.4, -19], 400, 0.4);
+    o.mid = T.y();
+    o.blue = T.fire(0, [5.2, 4.0, -17], [5.2, 0, -12.8]);
+    o.red = T.fire(1, [0, 4.0, -17], [0, 3.7, -22.98]);
+    const side = () => T.gelSpot(1.2, 2.8, -22.5, -16.4, 2.4) || T.gelSpot(-2.8, -1.2, -22.5, -16.4, 2.4);   // beside the aperture in the face
+    o.midGel = T.until(side, 1500);
+    const spot = side(); o.spot = spot;
+    if (spot) T.bounceUp(spot, 2.4, -16, -26);
+    o.top = T.y();
+    o.exit = T.exit(0, 5, 28);
+    return { ...o, passed: o.mid > 3.2 && o.top > 5.8 && o.exit };
+  });
+
+  await run('Long Way Round', async () => {
+    const g = window.__game; await T.start('Long Way Round'); const o = {};
+    o.blue = T.fire(0, [0, 1.6, -3], [-11.98, 1.4, -3]);
+    o.red = T.fire(1, [-6, 1.6, -30], [-11.98, 1.4, -44]);
+    T.walkTo([0, 0, 1], 300, 0.4); T.walkTo([10.9, 0, -6.5], 400, 0.2); T.walkTo([10.9, 0, -3], 200, 0.12); T.run(30);
+    T.walkTo([10.9, 0, -4.6], 100, 0.1); for (let i = 0; i < 20; i++) { T.lookAt([10, 1, -6]); g.input.down = new Set(); g.tick(1 / 60); }
+    T.use(); T.run(2); o.gate = T.sig('gate76');
+    T.walkTo([10.9, 0, -3], 200, 0.12);
+    const t0 = g.world.time ?? 0;
+    T.runAt([-14, 0, -3], () => g.player.pos.z < -40, 200); o.through = T.p();
+    T.walkTo([-8, 0, -47], 300, 0.4); T.walkTo([-8, 0, -50], 200, 0.4);
+    o.past = T.p(); o.gateNow = T.sig('gate76');
+    o.exit = T.exit(-8, 0, 48);
+    return { ...o, passed: o.gate && o.through[2] < -40 && o.exit };
+  });
+
+  await run('Up and Over', async () => {
+    const g = window.__game; await T.start('Up and Over'); const o = {};
+    T.walkTo([0, 0, -1], 300, 0.2); T.run(10);
+    T.runJump(0, () => g.player.pos.z < -11.6, () => (g.player.pos.z < -31.5 && g.player.grounded) || g.player.pos.y < -2, 400);
+    o.ledge = T.p();
+    T.walkTo([5, 2.6, -33], 300, 0.3);
+    o.blue = T.fire(0, [5, 4.2, -33], [5, 2.6, -37.8]);
+    o.red = T.fire(1, [0, 4.2, -33], [-5, 10.6, -45.98]);
+    T.into([5, 2.6, -35.4], 0, () => g.player.pos.y > 8.2); T.run(40);
+    o.top = T.y();
+    o.exit = T.exit(0, 7.6, 46);
+    return { ...o, passed: o.ledge[1] > 3.3 && o.top > 8.4 && o.exit };
+  });
+
+  await run('The Long Climb', async () => {
+    const g = window.__game; await T.start('The Long Climb'); const o = {};
+    T.walkTo([0, 0, -11], 400, 0.4); T.walkTo([0, 2.4, -19.6], 400, 0.4);
+    o.t1 = T.y();
+    T.walkTo([0, 2.4, -18.8], 200, 0.15); T.run(20);
+    T.runJump(0, () => g.player.pos.z < -25.6, () => (g.player.pos.z < -37 && g.player.grounded) || g.player.pos.y < -2, 300);
+    o.plat = T.p();
+    T.walkTo([5, 2.4, -37.4], 300, 0.3);
+    o.blue = T.fire(0, [5, 4, -37.4], [5, 2.4, -40.2]);
+    o.red = T.fire(1, [0, 4, -38], [-5, 9.4, -49.98]);
+    T.into([5, 2.4, -37.6], 0, () => g.player.pos.y > 8); T.run(40);
+    o.top = T.y();
+    o.exit = T.exit(0, 7.4, 50);
+    return { ...o, passed: o.t1 > 3.2 && o.plat[1] > 3.2 && o.top > 8.2 && o.exit };
+  });
+
   console.log('errors:', errs.length ? errs.slice(0, 5) : 'none');
   await browser.close();
   process.exit(failed ? 1 : 0);

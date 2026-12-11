@@ -52,6 +52,11 @@ export const CHAPTERS = [
     chambers: R.CH6,
   },
   {
+    id: 7, title: 'The Long Climb', theme: 'ruins', intro: 'ch_r7_intro',
+    desc: 'The way back up to the Annex runs through the founders\' last labs. Blue, orange and silver together: bounce, run and paint your way to the top.',
+    chambers: R.CH7,
+  },
+  {
     id: 8, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
     desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],

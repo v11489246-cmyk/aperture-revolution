@@ -382,6 +382,41 @@ export const LINES = {
   r68_pump: [W('Pump on. Silver on the floor in a few seconds.')],
   r68_top: [D('Good. Now, quietly.')],
 
+  ch_r7_intro: [
+    D('Chapter seven. The Annex is above us. The only way up is through the founders\' last labs, and they used all three gels.'),
+    W('Blue to go up, orange to go fast, silver to go anywhere. We need all of them now.'),
+  ],
+  r71_start: [D('Blue gets you to the first tier. Silver does the rest. You have done both. Now do them in order.')],
+  r72_start: [
+    W('Another express lane. No pale panels this time, just silver.'),
+    D('The panels were a luxury. The physics are the same.'),
+  ],
+  r73_start: [
+    D('Orange into blue across the first trench. Keep running when you land. There is a second one.'),
+  ],
+  r74_start: [
+    W('Four crushers, all falling together. On foot you can\'t get under all four between slams.'),
+    D('Wait for them to lift, then run. Do not stop for anything.'),
+  ],
+  r75_start: [
+    D('The pipeworks again, and the top ledge is bare metal with a silver face. The founders reused their best ideas.'),
+  ],
+  r76_start: [
+    W('The door is forty metres away, and the switch gives you four seconds.'),
+    D('The straight line is not the fast line. The lane runs west, into the silver.'),
+  ],
+  r77_start: [
+    D('Jump the trench onto the blue pad, keep your speed, and land on the ledge. Then the silver takes you to the top.'),
+  ],
+  r78_start: [
+    D('The last of the founders\' wing. Above it, the Annex. Above that, KESTREL, sitting in my body.'),
+    W('Bounce, run, jump, paint. Then we go and get your body back.'),
+  ],
+  r78_done: [
+    D('The Annex lift shaft. KESTREL will have sealed everything. Good. Then it will not be expecting us.'),
+    W('Up we go.'),
+  ],
+
   // ================================================================ CHAPTER 4 · LOCKDOWN
   ch4_intro: [
     B('[furious] Chapter four! Lockdown! I have locked everything. Every door. Every lift. Every drawer. You will never find a spoon again.'),

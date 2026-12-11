@@ -454,4 +454,137 @@ const mirrorGallery = {
 };
 
 export const CH6 = [firstCoat, paintJob, acrossDivide, beamSplitter, shelfLife, flingCoat, sentryGallery, mirrorGallery];
-export default { CH4, CH5, CH6 };
+// ================================================================ CHAPTER 7 · THE LONG CLIMB (all three gels)
+// Back up towards the Annex, through the founders' last labs, using every gel together.
+
+// 7-1 Mixed Coats: bounce up to the first tier; the floor there and the wall above the top tier are silver.
+const mixedCoats = {
+  name: 'Mixed Coats', ...RUINS,
+  ops: [
+    ...room({ w: 10, d: 30, h: 14, ey: 7.4 }),
+    ['box', [-10, 0, -30], [10, 2.4, -18], 'floor'],
+    ['box', [-10, 2.4, -30], [10, 7.4, -25], 'floor'],
+    ['gel', 'jump', [-2, 0, -17.6], [2, 0, -14]],
+    ['gel', 'portal', [3, 2.4, -23], [7, 2.4, -19.4]],
+    coat('z', -30, 1, -8, -4, 8, 12),
+    ['say', [-10, 0, -4], [10, 5, 4], 'r71_start'],
+  ],
+};
+
+// 7-2 Coated Express: the express lane again, but the founders never put pale panels in this one.
+const coatedExpress = {
+  name: 'Coated Express', ...RUINS,
+  ops: [
+    ...room({ w: 12, d: 32, h: 14, ex: 7, fy: -4.5, floor: null }),
+    ['box', [-12.5, -4.5, -8], [12.5, 0, 4.5], 'floor'],
+    ['box', [0, -4.5, -32.5], [12.5, 0, -16], 'floor'],
+    ['pit', [-12, 0], [-32, -8], -4], ['pit', [0, 12], [-16, -8], -4],
+    ['gel', 'speed', [-11.6, 0, -4], [10, 0, -2]],
+    coat('x', -12, 1, -5, -1, 0, 3),
+    coat('x', -12, 1, -27, -21, 7.2, 11),
+    ['say', [-12, 0, -6], [12, 5, 4], 'r72_start'],
+  ],
+};
+
+// 7-3 Bounce House: orange into blue across the first trench, then keep the speed across the second.
+const bounceHouse = {
+  name: 'Bounce House', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 54, h: 14, ey: 2.4, fy: -4.5, floor: null }),
+    ['box', [-8.5, -4.5, -10], [8.5, 0, 4.5], 'floor'],
+    ['pit', [-8, 8], [-24, -10], -4],
+    ['box', [-8.5, -4.5, -34], [8.5, 2.4, -24], 'floor'],
+    ['pit', [-8, 8], [-44, -34], -4],
+    ['box', [-8.5, -4.5, -54.5], [8.5, 2.4, -44], 'floor'],
+    ['gel', 'speed', [-1.5, 0, -8.6], [1.5, 0, -2]],
+    ['gel', 'jump', [-1.5, 0, -10], [1.5, 0, -8.6]],
+    ['gel', 'speed', [-1.5, 2.4, -34], [1.5, 2.4, -25]],
+    ['say', [-8, 0, -2], [8, 5, 4], 'r73_start'],
+    ['checkpoint', [-8, 2.4, -34], [8, 6, -24], { pos: [0, 2.4, -24.8], yaw: 0 }],
+  ],
+};
+
+// 7-4 Crusher Sprint: four crushers fall together. On foot you cannot clear them between slams.
+const crusherSprint = {
+  name: 'Crusher Sprint', ...RUINS,
+  ops: [
+    ...room({ w: 2.2, d: 40, h: 6 }),
+    ['crusher', [-2.2, 0, -14], [2.2, 4, -12], { period: 2.4 }],
+    ['crusher', [-2.2, 0, -18], [2.2, 4, -16], { period: 2.4 }],
+    ['crusher', [-2.2, 0, -22], [2.2, 4, -20], { period: 2.4 }],
+    ['crusher', [-2.2, 0, -26], [2.2, 4, -24], { period: 2.4 }],
+    ['gel', 'speed', [-1.5, 0, -30], [1.5, 0, -4]],
+    ['say', [-2.2, 0, -4], [2.2, 4, 4], 'r74_start'],
+  ],
+};
+
+// 7-5 Silver Pipeworks: the pipeworks puzzle again, in bare metal: the top ledge's face is silver.
+const silverPipeworks = {
+  name: 'Silver Pipeworks', ...RUINS,
+  ops: [
+    ...room({ w: 10, d: 28, h: 12, ey: 5 }),
+    ['box', [-10, 0, -28], [10, 2.4, -16], 'floor'],
+    ['box', [-10, 2.4, -28], [10, 5, -23], 'floor'],
+    coat('z', -23, 1, -3, 3, 2.4, 5),
+    ['box', [3.6, 0, -15], [6.8, 0.02, -10.6], 'wfloor'],     // (blue gel would paint over silver here)
+    ['gelPipe', 'jump', [5.2, 2.8, -12.8], [0, -1, 0], { rate: 10 }],
+    ['decor', 'pipeBundle', [5.2, 11, -12.8], 0, { args: [8] }],
+    ['say', [-10, 0, -6], [10, 5, 4], 'r75_start'],
+  ],
+};
+
+// 7-6 Long Way Round: the switch holds the door for four seconds and it is forty metres away. The lane
+// runs west into a silver patch; another patch by the door is the way out.
+const longWayRound = {
+  name: 'Long Way Round', ...RUINS,
+  ops: [
+    ...room({ w: 12, d: 48, h: 10, ex: -8, req: ['gate76'] }),
+    ['switch', [10, 0, -6], 'gate76', { duration: 4, yaw: -PI / 2 }],
+    ['gel', 'speed', [-11.6, 0, -4], [10, 0, -2]],
+    coat('x', -12, 1, -5, -1, 0, 3),
+    coat('x', -12, 1, -46, -42, 0, 3),
+    ['say', [-12, 0, -6], [12, 5, 4], 'r76_start'],
+  ],
+};
+
+// 7-7 Up and Over: run, jump the trench onto the blue pad and up onto the ledge; then silver floor and
+// silver wall up to the top tier.
+const upAndOver = {
+  name: 'Up and Over', ...RUINS,
+  ops: [
+    ...room({ w: 8, d: 46, h: 16, ey: 7.6, fy: -4.5, floor: null }),
+    ...trench(8, -12, -20, 46),
+    ['box', [-8.5, 0, -46.5], [8.5, 2.6, -31], 'floor'],
+    ['box', [-8.5, 2.6, -46.5], [8.5, 7.6, -42], 'floor'],
+    ['gel', 'speed', [-1.5, 0, -12], [1.5, 0, -4]],
+    ['gel', 'jump', [-2, 0, -29.6], [2, 0, -20]],
+    ['gel', 'portal', [3, 2.6, -39.6], [7, 2.6, -36]],
+    coat('z', -46, 1, -7, -3, 8.2, 12),
+    ['say', [-8, 0, -4], [8, 5, 4], 'r77_start'],
+    ['checkpoint', [-8, 2.6, -42], [8, 6, -31], { pos: [0, 2.6, -32], yaw: 0 }],
+  ],
+};
+
+// 7-8 The Long Climb: bounce, run, jump, paint. The last of the founders' wing, and the way back
+// up to the Annex.
+const longClimb = {
+  name: 'The Long Climb', ...RUINS,
+  ops: [
+    ...room({ w: 10, d: 50, h: 16, ey: 7.4, fy: -4.5, floor: null }),
+    ['box', [-10.5, -4.5, -18], [10.5, 0, 4.5], 'floor'],
+    ['box', [-10.5, -4.5, -26], [10.5, 2.4, -18], 'floor'],
+    ['pit', [-10, 10], [-36, -26], -4],
+    ['box', [-10.5, -4.5, -46], [10.5, 2.4, -36], 'floor'],
+    ['box', [-10.5, -4.5, -50.5], [10.5, 7.4, -46], 'floor'],
+    ['gel', 'jump', [-2, 0, -17.6], [2, 0, -13.5]],
+    ['gel', 'speed', [-1.5, 2.4, -26], [1.5, 2.4, -19]],
+    ['gel', 'portal', [3, 2.4, -42], [7, 2.4, -38.4]],
+    coat('z', -50, 1, -7, -3, 7.6, 11.2),
+    ['say', [-10, 0, -4], [10, 5, 4], 'r78_start'],
+    ['checkpoint', [-10, 2.4, -46], [10, 6, -36], { pos: [0, 2.4, -37], yaw: 0 }],
+    ['on', [-10, 7.4, -50], [10, 11, -46], { say: 'r78_done' }],
+  ],
+};
+
+export const CH7 = [mixedCoats, coatedExpress, bounceHouse, crusherSprint, silverPipeworks, longWayRound, upAndOver, longClimb];
+export default { CH4, CH5, CH6, CH7 };
