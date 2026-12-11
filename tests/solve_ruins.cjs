@@ -15,7 +15,25 @@ const only = process.argv[2];
   await ev(() => {
     const g = window.__game;
     g.completeChamber = async () => { window.__completed = g.chamber; };
-    T.start = async (name) => { await T.load('@' + name); window.__completed = -1; g.state = 'playing'; T.run(5); };
+    // cross the arrival gauntlet like a player: for each crusher (nearest first) wait until it will stay
+    // up for the whole time you are under it (walking from rest: fast 5.2 m/s in, slow 3.4 m/s out),
+    // then walk to the gap after it (or out into the hall)
+    T.gauntlet = () => {
+      const cr = g.world.entities.filter(e => e.bottomAt && e.min[2] > 4.4).sort((a, b) => b.max[2] - a.max[2]);
+      const log = [];
+      cr.forEach((c, i) => {
+        const next = cr[i + 1], stop = next ? (c.min[2] + next.max[2]) / 2 : 3.2;
+        const safe = () => {
+          const pz = g.player.pos.z, t0 = (pz - (c.max[2] + 0.5)) / 5.2, t1 = (pz - (c.min[2] - 0.5)) / 3.4 + 0.25;
+          for (let t = Math.max(0, t0); t <= t1; t += 1 / 30) if (c.bottomAt(((c.t + t) / c.period) % 1) < 2.05) return false;
+          return true;
+        };
+        log.push(T.until(safe, 900));
+        T.walkTo([0, 0, stop], 300, 0.15); T.run(2);
+      });
+      return log;
+    };
+    T.start = async (name) => { await T.load('@' + name); window.__completed = -1; g.state = 'playing'; T.run(5); window.__gl = T.gauntlet(); };
     T.done = () => window.__completed === g.chamber;
     T.use = () => g.use();
     T.alive = () => g.player.health > 0 && g.state === 'playing';

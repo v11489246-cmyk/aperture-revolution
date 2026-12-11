@@ -58,8 +58,9 @@ export class Crusher {
     const u = (this.t / this.period) % 1, u0 = ((this.t - dt) / this.period) % 1;
     this.prevY = this.y; this.y = this.bottomAt(u) + this.h / 2;
     this.place();
-    if (u0 < 0.53 && u >= 0.53) this.game.sfx?.door?.();
     const g = this.game, p = g.player.pos, bottom = this.y - this.h / 2;
+    // the slam is heard nearby only (the gauntlet pistons keep cycling while you work in the lab)
+    if (u0 < 0.53 && u >= 0.53 && Math.hypot(p.x - (this.min[0] + this.max[0]) / 2, p.z - (this.min[2] + this.max[2]) / 2) < 14) g.sfx?.door?.();
     // the block is coming down (or resting) on someone
     if (this.y <= this.prevY && inFoot(p, this.min, this.max) && bottom < p.y + 0.9 && p.y < bottom + 0.2 + this.h) g.killPlayer('crushed');
     for (const c of g.cubes) if (!c.held && inFoot(c.pos, this.min, this.max) && bottom < c.pos.y + 0.3 && this.y < this.prevY) c.respawn?.();
@@ -137,8 +138,9 @@ export class Crumble {
       if (Math.abs(v.y) < 0.05 && t.y < c.startY - 1) { c.rest = (c.rest || 0) + dt; if (c.rest > 1) c.settled = true; }
     }
   }
-  drop() {
+  drop({ allowPlayer = false } = {}) {
     let area = this.area;
+    const pp = this.game.player.pos;
     if (!area) {   // default: a random roofed hall of the chamber
       const hs = (this.world.halls || []).filter(h => (h.x1 - h.x0) * (h.z1 - h.z0) > 30); if (!hs.length) return;
       const h = hs[Math.floor(Math.random() * hs.length)]; area = [[h.x0 + 1, h.y0, h.z0 + 1], [h.x1 - 1, h.y1, h.z1 - 1]];
@@ -147,6 +149,8 @@ export class Crumble {
     for (let k = 0; k < 8; k++) {
       const x = a[0] + Math.random() * (b[0] - a[0]), z = a[2] + Math.random() * (b[2] - a[2]);
       if (this.blocked(x, z)) continue;
+      // never aimed at you: rubble lands where you are not standing (you can still walk under it)
+      if (!allowPlayer && Math.hypot(x - pp.x, z - pp.z) < 1.8) continue;
       const r = 0.25 + Math.random() * 0.35, y = b[1] - r - 0.1;
       const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rubbleMat); mesh.position.set(x, y, z); w.scene.add(mesh);
       const body = w.physics.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x, y, z).setLinvel(0, -2, 0).setAngvel({ x: Math.random() * 4, y: 0, z: Math.random() * 4 }));
