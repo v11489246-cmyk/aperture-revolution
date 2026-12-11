@@ -27,6 +27,7 @@ const DEFAULTS = {
   coreRough: 1.0,       // KESTREL voice: roughness / distortion multiplier (0 = clean)
   musicVolume: 0.5,
   deviceModel: 'supplied',
+  difficulty: 'hard',  // see difficulty.js
   roboticVoice: true,   // synthesized robotic layer under PELL and WREN (KESTREL and Evelyn are human voices)
 };
 

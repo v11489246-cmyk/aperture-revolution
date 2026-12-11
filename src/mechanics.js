@@ -3,6 +3,7 @@
 // and sentries. Every element reads/writes named signals on the world.
 import * as THREE from 'three';
 import { sfx, loopAt } from './audio.js';
+import { diff } from './difficulty.js';
 import { Cube, traceBeam, distToSegment } from './props.js';
 import { model } from './assets/models.js';
 import { materials } from './assets/materials.js';
@@ -327,7 +328,7 @@ export class PedestalSwitch {
   press() {
     sfx.click();
     if (this.toggle) this.on = !this.on;
-    else { this.timer = Math.max(this.duration, 0.3); this.on = true; }
+    else { this.timer = Math.max(this.duration * diff().timer, 0.3); this.on = true; }
   }
   tick(dt) {
     if (!this.toggle && this.timer > 0) {
@@ -444,7 +445,8 @@ export class Sentry extends Cube {
     const fwd = _v2.set(0, 0, 1).applyQuaternion(_q);
     const target = this.game.player.pos.clone(); target.y += 0.2;
     const to = target.clone().sub(eyeP); const dist = to.length(); to.normalize();
-    let sees = dist < 16 && fwd.dot(to) > Math.cos(50 * Math.PI / 180);
+    const D = diff();
+    let sees = dist < D.sentryRange && fwd.dot(to) > Math.cos(D.sentryCone * Math.PI / 180);
     if (sees) {
       const R = this.game.R, world = this.world;
       const hit = world.physics.castRay(new R.Ray(eyeP.clone().addScaledVector(to, 0.3), to), dist, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.collider, undefined,
@@ -453,13 +455,13 @@ export class Sentry extends Cube {
     }
     if (sees) {
       if (this.state === 'idle') sfx.sentryAlert();
-      this.state = this.lock > 0.8 ? 'fire' : 'lock';
+      this.state = this.lock > D.sentryLock ? 'fire' : 'lock';
       this.lock += dt;
       this.sight.geometry.setFromPoints([eyeP, target]);
       this.sight.visible = true;
       this.sight.material.opacity = this.state === 'fire' ? 1 : 0.35 + Math.sin(this.lock * 30) * 0.2;
       if (this.state === 'fire') {
-        this.game.damagePlayer(80 * dt, 'sentry');
+        this.game.damagePlayer(D.sentryDps * dt, 'sentry');
         if (Math.random() < dt * 14) sfx.sentryShot();
       }
     } else {

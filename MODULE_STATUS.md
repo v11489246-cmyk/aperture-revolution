@@ -145,7 +145,7 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 All of the following are **Done**:
 
 - Main menu, New Game, Continue (tested by ui.cjs), Chapter select
-- Settings: graphics preset, render scale, FOV, sensitivity, invert Y, audio volumes, subtitles, device model
+- Settings: difficulty (Normal / Hard, `src/difficulty.js`), graphics preset, render scale, FOV, sensitivity, invert Y, audio volumes, subtitles, device model
 - Key rebinding: capture; a key moved to a new action is cleared from its old one; reset; stored in settings
 - Pause menu: restart from checkpoint, restart chamber, save and load slots, archive logs, settings, quit (tested by ui.cjs)
 - Crosshair: blue and red split arcs that fill when each portal is placed

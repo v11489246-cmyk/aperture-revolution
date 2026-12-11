@@ -6,6 +6,7 @@
 //    land and stay as rubble, hurt the player if they hit them on the way down, and are never
 //    placed on the solution path (see the `avoid` boxes in a level's crumble options).
 import * as THREE from 'three';
+import { diff } from './difficulty.js';
 
 const inFoot = (p, min, max) => p.x > min[0] && p.x < max[0] && p.z > min[2] && p.z < max[2];
 let crushMat = null, stripeMat = null, rubbleMat = null;
@@ -91,7 +92,7 @@ export class FallingFloor {
     this.t += dt;
     const q = this.home.clone();
     // the slab only trembles visually (moving the collider would jostle whoever stands on it)
-    if (this.t < this.delay) { this.mesh.position.set(q.x + (Math.random() - 0.5) * 0.06, q.y, q.z + (Math.random() - 0.5) * 0.06); return; }
+    if (this.t < this.delay * diff().floorDelay) { this.mesh.position.set(q.x + (Math.random() - 0.5) * 0.06, q.y, q.z + (Math.random() - 0.5) * 0.06); return; }
     this.v += 15 * dt; this.drop += this.v * dt; q.y -= this.drop; if (this.drop > 12) { this.gone = true; this.col.setEnabled(false); this.mesh.visible = false; }
     this.set(q);
   }
@@ -119,7 +120,7 @@ export class Crumble {
     if (g.skipCrumble) return;          // tests that need a deterministic room
     this.next -= dt;
     if (this.next <= 0) {
-      this.next = this.every * (0.6 + Math.random() * 0.8);
+      this.next = this.every * diff().crumble * (0.6 + Math.random() * 0.8);
       this.quake = 1;
       g.sfx?.powerDown?.();
       if (this.chunks.length < this.max) this.drop();

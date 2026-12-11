@@ -1,4 +1,5 @@
 // Aperture Revolution — game bootstrap, main loop, chamber flow, UI and save system.
+import { diff } from './difficulty.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
@@ -848,9 +849,11 @@ class Game {
     this.toast('DISPLACEMENT RIG ACQUIRED');
   }
 
-  damagePlayer(amount) {
+  damagePlayer(amount, source) {
     if (this.state !== 'playing') return;
-    this.player.health -= amount;
+    // the boss fight has its own tuning; every other hazard follows the difficulty
+    if (!/slam|rain|bolt/.test(source || '')) amount *= diff().damage;
+    this.player.health -= amount; this.lastHurt = this.time ?? 0;
     this.hurtLevel = Math.min(1, this.hurtLevel + amount / 40);
     if (Math.random() < 0.15) sfx.hurt();
     if (this.player.health <= 0) this.killPlayer('laser');
@@ -1033,7 +1036,9 @@ class Game {
     this.player.postStep();
     for (const c of this.cubes) c.postStep();
     if (this.player.pos.y < -40) this.killPlayer('fall');
-    this.player.health = Math.min(100, this.player.health + dt * 25 * (this.regenScale ?? 1));
+    this.time = (this.time ?? 0) + dt;
+    const D = diff();
+    if (this.time - (this.lastHurt ?? -99) >= D.regenDelay) this.player.health = Math.min(100, this.player.health + dt * D.regen * (this.regenScale ?? 1));
     this.fireCooldown = Math.max(0, this.fireCooldown - dt);
   }
 
