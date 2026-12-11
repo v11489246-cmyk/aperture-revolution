@@ -395,7 +395,7 @@ class Game {
     });
     this.weapon = new WeaponAnimator();
     this.sway = new THREE.Vector2();
-    // THE DIRECTORATE after the 3-6 swap: a little blue-eyed screen clipped to the side of the rig
+    // EVELYN after the 3-6 swap: a little blue-eyed screen clipped to the side of the rig
     this.rigCore = makeRigCore(); this.rigCore.visible = false; this.device.add(this.rigCore);
   }
   setRigCore(on) { this.rigCoreOn = !!on; }

@@ -145,7 +145,7 @@ export class Builder {
   fallingFloor(min, max, opts) { return this.world.addEntity(new FallingFloor(this.game, this.world, min, max, opts)); }
   // the old facility falling apart: { area: [min, max], every, avoid: [[min, max]...], shake }
   crumble(opts) { return this.world.addEntity(new Crumble(this.game, this.world, opts)); }
-  // THE DIRECTORATE's ceiling arm (mount = ceiling point) and the transfer cradle under it
+  // EVELYN's ceiling arm (mount = ceiling point) and the transfer cradle under it
   directorateArm(mount, opts) { return (this.dirArm = this.world.addEntity(new DirectorateArm(this.game, this.world, mount, opts))); }
   cradle(pos, opts = {}) { return this.world.addEntity(new CoreCradle(this.game, this.world, pos, { arm: this.dirArm, ...opts })); }
 

@@ -82,7 +82,7 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 3-3 | The Relay | Combine | Laser, bridge and redirection to open the relay | Laser, bridge, redirection cube | Log, secret | Playable | logic |
 | 3-4 | Skyworks | Larger chamber | Carry a redirection cube through a launch, then set the beam to power a bridge | Launch pad while carrying, laser, bridge | | Playable | solve_levels |
 | 3-5 | Logic Hall | Advanced | The orb only runs while the receiver is dark: catch the orb first, then light the receiver | NOT gate, latch, orb, laser, redirection cube | KESTREL turns suspicious | Playable | solve_levels |
-| 3-6 | Directorate Core | Multi-stage | Three pylons (laser, orb, cell); cross the trap room (crushers, acid, a sentry) to the override switch; carry KESTREL to the cradle in the floor | Everything so far, crushers, sentry, core carrying | **Core swap**: KESTREL replaces THE DIRECTORATE in its ceiling arm, the Directorate ends up as a small screen on your gun, and KESTREL drops your lift down the shaft | Playable | solve_new (`5-3`) |
+| 3-6 | Directorate Core | Multi-stage | Three pylons (laser, orb, cell); cross the trap room (crushers, acid, a sentry) to the override switch; carry KESTREL to the cradle in the floor | Everything so far, crushers, sentry, core carrying | **Core swap**: KESTREL replaces EVELYN in its ceiling arm, the Directorate ends up as a small screen on your gun, and KESTREL drops your lift down the shaft | Playable | solve_new (`5-3`) |
 | 3-7 | The Breach | Difficult | You land in the founders' wing after the lift falls. KESTREL's rebuilt chamber: sentries, a purge field, an orb, a conduit, a slamming door | Sentries, purge field, orb, conduit, switch | Hostile KESTREL behind glass; PELL helps you | Playable | solve_levels |
 | 3-8 | Archive Vault | Finale | Laser into the north receiver with the redirection cube AND the high-shelf cube on the plate blows WREN's vault open | Walk-in aperture climb, laser + redirection cube, plate, AND/latch logic, breach plug | **WREN** (blue-eyed archive core) is freed and joins you | Playable | solve_levels |
 
@@ -166,15 +166,15 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | Chapter | Beat |
 |---|---|
 | 1 | KESTREL reactivates you. It is cheerful and boastful and wants to "lead an expedition" to the surface relay. |
-| 2 | KESTREL keeps tapping the grid for power. THE DIRECTORATE warns you, and PELL (maintenance) is nervous of it. |
+| 2 | KESTREL keeps tapping the grid for power. EVELYN warns you, and PELL (maintenance) is nervous of it. |
 | 3, levels 1–5 | KESTREL grows impatient and suspicious. |
-| 3-6 | You cross a trap room, hit the override and put KESTREL into the floor cradle. It takes THE DIRECTORATE's place in the ceiling arm; the Directorate is ejected into a little screen clipped to your gun. KESTREL turns on you and drops your lift down the shaft. |
+| 3-6 | You cross a trap room, hit the override and put KESTREL into the floor cradle. It takes EVELYN's place in the ceiling arm; the Directorate is ejected into a little screen clipped to your gun. KESTREL turns on you and drops your lift down the shaft. |
 | 3-7 | You land in the founders' wing, the original labs, falling apart. KESTREL's death-trap chamber is waiting. |
 | 3-8 | You free WREN, the archive core KESTREL locked away for keeping a record of it. |
 | 4–7 | The founders' wing: jump gel, run gel, portal gel, then all three together on the long climb back to the Annex. |
 | 8-1 – 8-7 | Lockdown: KESTREL hunts you along its ceiling rails; WREN leads you through the service routes. |
 | 8-8 | You fight it. It reboots on emergency power; WREN blows a hole in the arena wall and leads you down a tunnel too narrow for KESTREL's rails. It cannot follow. |
-| Ending | THE DIRECTORATE goes back to its chassis; WREN restores grid control and stays to keep the logs; the surface hatch opens. In the post-credits scene, KESTREL wakes up alone at the end of its rails. |
+| Ending | EVELYN goes back to its chassis; WREN restores grid control and stays to keep the logs; the surface hatch opens. In the post-credits scene, KESTREL wakes up alone at the end of its rails. |
 
 ## Completion
 

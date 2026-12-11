@@ -79,7 +79,7 @@ Each mood sets:
 
 - **Line counts:**
   - 113 lines for friendly KESTREL and 24 for boss KESTREL.
-  - These sit among 85 dialogue keys, alongside THE DIRECTORATE, PELL and DR. VELDE.
+  - These sit among 85 dialogue keys, alongside EVELYN, PELL and DR. VELDE.
 - **Content:** every line is original writing. It covers chapter intros, level start and finish beats, the betrayal, 3-7 taunts, the boss phases and hits, defeat, the ending and post-credits.
 - **Moods in lines:** a line can carry a mood tag such as `[boast]`, which drives the eye and body while it is spoken.
 - **Contextual barks:** pools that play one random line when nothing else is being said. They fire on:

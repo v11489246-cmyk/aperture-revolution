@@ -26,7 +26,7 @@ export const CHAPTERS = [
   },
   {
     id: 2, title: 'Currents', theme: 'clean', intro: 'ch2_intro',
-    desc: 'Lasers, hard-light bridges, gravity conduits and energy orbs. KESTREL keeps drawing power from the walls, and the Directorate keeps warning you about it.',
+    desc: 'Lasers, hard-light bridges, gravity conduits and energy orbs. KESTREL keeps drawing power from the walls, and Evelyn, the Directorate, keeps warning you about it.',
     chambers: [from(ch3, 0), from(ch3, 1), from(ch3, 2), N.foundry,
       from(ch4, 0, { intro: 'area_pell' }), from(ch4, 1), from(ch4, 2), N.crosscurrent],
   },
@@ -79,7 +79,7 @@ for (const ch of CHAPTERS) {
   });
 }
 CHAMBERS.forEach((c, i) => { c.number = i + 1; c.total = CHAMBERS.length; c.code = c.id; });
-// after the 3-6 core swap THE DIRECTORATE rides on your rig (a little screen clipped to its side)
+// after the 3-6 core swap EVELYN rides on your rig (a little screen clipped to its side)
 { const swap = CHAMBERS.findIndex(c => c.name === 'Directorate Core'); CHAMBERS.forEach((c, i) => { if (i > swap && c.rigCore === undefined) c.rigCore = true; }); }
 
 export const SECRET_IDS = CHAMBERS.flatMap(c => c.ops.filter(o => o[0] === 'secret').map(o => o[1]));

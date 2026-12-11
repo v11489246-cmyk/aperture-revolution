@@ -5,8 +5,8 @@
 //   KESTREL          - Expedition Core KS-7: a green-eyed personality core who believes it is the
 //                      greatest explorer who ever lived. It has never left the building. It is your
 //                      friend for most of the campaign, and the final boss at the end of it.
-//   THE DIRECTORATE  - the oversight intelligence that sealed the Annex. Cold, and - it turns out -
-//                      right about KESTREL.
+//   EVELYN           - the Directorate: the oversight intelligence that sealed the Annex, a blue-eyed
+//                      core in a ceiling arm. Cold, and - it turns out - right about KESTREL.
 //   PELL             - a small maintenance robot that still does its rounds; speaks in short bursts.
 //                      It is frightened of KESTREL and hides whenever the core turns hostile.
 //   WREN             - Archive Core AR-2: a yellow-eyed personality core Velde built to keep the
@@ -23,7 +23,7 @@ export const SPEAKERS = {
   // the same core with its limiters off: lower, slower, heavier distortion
   kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.9, rate: 1.0, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'hostile' },
   // a blue-eyed core on its ceiling arm in 3-6; after the swap, a little screen clipped to your rig
-  directorate: { name: 'THE DIRECTORATE', color: '#7ab8ff', pitch: 0.6, rate: 0.9, robot: 0.35, core: 'directorate' },
+  directorate: { name: 'EVELYN', color: '#7ab8ff', pitch: 0.6, rate: 0.9, robot: 0.35, core: 'directorate' },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
   // a lighter, quicker core voice with only a little robotic colour
@@ -206,8 +206,8 @@ export const LINES = {
   ],
   c53_ledge: ['[confident] The power cell is on that ledge with a sentry. Come at it from behind. Sneaky. Like me.'],
   c53_open: [
-    D('Stop. You are standing under me. Look up, subject. I am not a voice in the walls. I never was.'),
-    '[surprised] Oh. Oh, it has a body. A big dangly one. That is the Directorate, partner. That is who has been running this place.',
+    D('Stop. You are standing under me. Look up, subject. I am not a voice in the walls. I never was. My name is Evelyn.'),
+    '[surprised] Oh. Oh, it has a body. A big dangly one. Evelyn. The Directorate herself, partner. That is who has been running this place.',
     '[confident] See the cradle in the floor? Put me in it and the transfer swaps us over: me in charge, the old thing out. Then we open the surface hatch together.',
     D('The cradle is locked. The override is in the maintenance room through the east door. I rigged that room for exactly this reason.'),
     '[boast] Rigged it? With what, strong words? Go on, partner. East door. I will wait here and look heroic.',

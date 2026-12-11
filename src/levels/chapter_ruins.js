@@ -1,7 +1,7 @@
 // The founders' wing: four chapters (4-7) deep under the Annex, after KESTREL drops you down the
 // lift shaft in 3-6. Old, crumbling labs (theme 'ruins': shudders, falling ceiling, collapsing
 // floors) and the three gels (gels.js): jump gel (blue), run gel (orange-red) and portal gel (pale
-// silver). WREN travels with you; THE DIRECTORATE rides on your rig. Every level has a scripted
+// silver). WREN travels with you; EVELYN rides on your rig. Every level has a scripted
 // solve in tests/solve_ruins.cjs. Same data vocabulary as the other chapter files (builder.js).
 const PI = Math.PI;
 const RUINS = { theme: 'ruins', companion: false, wren: true };

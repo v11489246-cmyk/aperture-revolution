@@ -213,12 +213,14 @@ const only = process.argv[2];
     T.walkTo([-12.6, 5, -20], 300, 0.05);
     const before = [T.p(), T.cpos(cell), g.held === cell];
     through(Math.PI / 2, () => g.player.pos.y < 3);                     // back down through the apertures
+    // a cell that lagged behind is still held through the apertures: face them to pull it across
+    for (let k = 0; k < 120 && g.held === cell && T.cpos(cell)[1] > 3 && g.player.pos.y < 3; k++) { g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.tick(1 / 60); }
     const down = [before, T.p(), T.cpos(cell)], stillHeld = g.held === cell;
     for (let tries = 0; tries < 3 && !T.sig('pyl3'); tries++) {
       if (tries) { T.pickup(cell); T.run(10); }
       T.dropOn([-6, 0, -6]); T.run(60);
     }
-    const pyl3 = T.sig('pyl3');
+    const pyl3 = T.sig("pyl3");
     // pylon 2: orb via the narrow east panel and the north panel into the catcher
     const p2 = [T.fire(0, [8, 2.5, -9], [14, 2.5, -9]), T.fire(1, [8, 1.5, -24], [8, 1.5, -30])];
     T.walkTo([0, 0, -6], 400, 0.3);

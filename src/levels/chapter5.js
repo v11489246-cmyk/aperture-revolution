@@ -93,7 +93,7 @@ export default {
         ['box', [3.5, 0, -19.5], [3.8, 5, -12.5], 'glass'],
         ['box', [-3.8, 5, -19.5], [3.8, 5.3, -12.5], 'glass'],                // glass roof: the Directorate's arm hangs above
         ['door', [0, 0, -12.65], { axis: 'x', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
-        // THE DIRECTORATE: a jointed arm from the ceiling with a blue-eyed core where its head would be,
+        // EVELYN: a jointed arm from the ceiling with a blue-eyed core where its head would be,
         // right above the transfer cradle in the floor of the shield
         ['directorateArm', [-4.343, 14, -16.143]],
         ['cradle', [0, 0, -16], { signal: 'override', then: { say: 'betrayal', event: 'swapped' } }],

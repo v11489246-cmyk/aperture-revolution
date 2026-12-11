@@ -69,7 +69,7 @@ You cannot hurt KESTREL by shooting it. Each phase is won by overloading one str
 - **Defeat and ending:**
   1. KESTREL plays its defeat lines; its eye dims over 7 s and the supports and blades retract.
   2. Every light in the arena fades to 25 % (facility power-down) while a power-down sound plays.
-  3. The ending dialogue (THE DIRECTORATE and PELL) plays.
+  3. The ending dialogue (EVELYN and PELL) plays.
   4. Fade to the credits ("THE SURFACE · THANK YOU FOR PLAYING").
   5. When you leave the credits, the post-credits scene plays: a black screen where one dim green pixel eye flickers back on and KESTREL speaks two lines from a skip.
   6. You return to the title screen.

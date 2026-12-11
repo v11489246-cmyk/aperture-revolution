@@ -297,7 +297,7 @@ const logicHall = {
 };
 
 // ---------------------------------------------------------------- 3-7 Breach (after the plunge)
-// You land in the founders' wing, far below the Annex, with THE DIRECTORATE clipped to your rig.
+// You land in the founders' wing, far below the Annex, with EVELYN clipped to your rig.
 // KESTREL runs the facility now and has followed you down with its sentries. Get behind its two sentries by aperture and tip them over, cross
 // its purge field, send an orb into the catcher to power the lift conduit, ride up to the exit
 // ledge and beat the three-second door it keeps slamming.

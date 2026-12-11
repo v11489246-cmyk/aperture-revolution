@@ -120,7 +120,7 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 
 | Module | Status | Notes |
 | --- | --- | --- |
-| Original characters: KESTREL (companion, later the boss), THE DIRECTORATE, PELL, DR. VELDE | Done | All writing is original. KESTREL replaces LANTERN everywhere; see COMPANION_STATUS.md |
+| Original characters: KESTREL (companion, later the boss), EVELYN, PELL, DR. VELDE | Done | All writing is original. KESTREL replaces LANTERN everywhere; see COMPANION_STATUS.md |
 | KESTREL companion: procedural model, LED pixel eye (6 iris shapes, rectangular pupil, lids, eye tracking), 13 moods, independent arms, floating follow, mood-tagged lines, contextual barks | Done | Exported GLB in `src/assets/models/kestrel.glb` |
 | Story arc: friendly companion → betrayal (3-6) → hostile (3-7) → WREN freed (3-8) → Lockdown (ch. 4) → boss and escape (4-8) | Done | |
 | Dialogue sequences, chapter interstitials, trigger-driven lines | Done | |

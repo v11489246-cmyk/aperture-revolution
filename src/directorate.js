@@ -1,4 +1,4 @@
-// THE DIRECTORATE's chassis in 3-6 and the core swap.
+// EVELYN (the Directorate)'s chassis in 3-6 and the core swap.
 //  - DirectorateArm: the jointed ceiling arm (supplied model, tools/convert-arm.mjs) with a large
 //    blue-eyed core mounted where the model's sphere was.
 //  - CoreCradle: a transfer cradle in the floor. Its hatch opens when `signal` turns on (the override
@@ -132,7 +132,7 @@ export class CoreCradle {
     }
     if (crossed(4.6) && head) {
       w.scene.remove(head.root); if (head.light) head.light.visible = false; g.directorate = null;
-      g.setRigCore(true); g.toast('THE DIRECTORATE IS NOW CLIPPED TO YOUR RIG');
+      g.setRigCore(true); g.toast('EVELYN IS NOW CLIPPED TO YOUR RIG');
     }
     // 4.8 - 7.0 s: KESTREL rides the beam up into the arm and grows into the socket
     if (k && t > 4.8 && t < 7.0) {
