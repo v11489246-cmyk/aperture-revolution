@@ -127,16 +127,16 @@ const arg = process.argv[2];
       },
       tube(m) {
         if (m.power) { T.press(3, Z(m, 2.5)); if (!T.sig(m.sig)) return 'power'; }
-        const r = rideTube(m.mx, Z(m, 0.4), Z(m, m.p1 + 2));
+        const r = rideTube(m.mx, Z(m, 0.6), Z(m, m.p1 + 2));
         return r >= 0 || 'ride' + T.p();
       },
       express(m) {
         if (m.power) { T.press(3, Z(m, 2.5)); if (!T.sig(m.sig)) return 'power'; }
-        const r = rideTube(m.mx, Z(m, 0.4), Z(m, m.p1 + 2));
+        const r = rideTube(m.mx, Z(m, 0.6), Z(m, m.p1 + 2));
         return r >= 0 || 'ride' + T.p();
       },
       relay(m) {
-        if (rideTube(m.mxA, Z(m, 0.4), Z(m, m.i0 + 2)) < 0) return 'rideA' + T.p();
+        if (rideTube(m.mxA, Z(m, 0.6), Z(m, m.i0 + 2)) < 0) return 'rideA' + T.p();
         T.run(10);
         if (rideTube(m.mxB, Z(m, m.i0 + 5.7), Z(m, m.p1 + 2)) < 0) return 'rideB' + T.p();
         return true;
