@@ -3,7 +3,7 @@
 const { open } = require('./helpers.cjs');
 const path = require('path');
 const OUT = path.join(__dirname, '..', 'docs', 'abandoned');
-const views = [['5-8', 'climb'], ['6-7', 'crush'], ['7-8', 'crush'], ['8-8', 'bridge'], ['9-6', 'laser'], ['10-7', 'lift'], ['11-8', 'climb'], ['12-8', 'crush'], ['13-4', 'express'], ['13-9', 'relay'], ['13-17', 'express'], ['13-3', 'cargo']];
+const views = [['5-8', 'climb'], ['6-7', 'crush'], ['7-8', 'crush'], ['8-8', 'bridge'], ['9-6', 'laser'], ['10-7', 'lift'], ['11-8', 'climb'], ['12-8', 'crush'], ['13-4', 'express'], ['13-9', 'relay'], ['13-17', 'express'], ['13-3', 'cargo'], ['13-1', 'rush'], ['13-1', 'drop'], ['13-2', 'switchyard']];
 (async () => {
   const { browser, ev, page, errs } = await open();
   await page.setViewportSize({ width: 1280, height: 720 });

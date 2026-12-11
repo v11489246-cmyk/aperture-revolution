@@ -16,6 +16,9 @@ export const SURF = {
   light:  { portalable: false, mat: 'lightPanel' },
   trim:   { portalable: false, mat: 'trim' },
 };
+// glowing route colours for the tube network's lines (bands, station signs, tube collars)
+export const LINE_COLORS = { red: 0xff5a46, blue: 0x4aa8ff, green: 0x4ee07a, amber: 0xffb23a, violet: 0xc07cff };
+for (const k of Object.keys(LINE_COLORS)) SURF['line_' + k] = { portalable: false, mat: 'line_' + k };
 
 export class GameWorld {
   constructor(RAPIER, textures, materials) {
@@ -169,5 +172,6 @@ export function makeMaterials(tex) {
     trim: M({ color: 0x2a3135 }),
     lightPanel: new THREE.MeshBasicMaterial({ color: 0xf4f7ff }),
     lightWarm: new THREE.MeshBasicMaterial({ color: 0xffd9a8 }),
+    ...Object.fromEntries(Object.entries(LINE_COLORS).map(([k, c]) => ['line_' + k, new THREE.MeshBasicMaterial({ color: c })])),
   };
 }

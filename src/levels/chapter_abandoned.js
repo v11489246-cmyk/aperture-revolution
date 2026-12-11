@@ -129,24 +129,97 @@ const CELLS = {
     const ops = c.wall ? [floorBox(w, z0, 0, L), ['box', [-w, 0, z0 - 9], [w, h, z0 - 8], 'metal']]
       : [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L)];
     ops.push(
-      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3], [mx, top, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 2.5)]], c.power ? { requires: sig } : {}]);
+      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3], [mx, top, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 2.5)]], { ring: c.ring, ...(c.power ? { requires: sig } : {}) }]);
     if (c.power) ops.push(['switch', [3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }]);
     return { L, req: [], mx, p1, ops };
   },
-  // a long winding tube over a long pit: it swings from wall to wall and rises and dips on the way
+  // a long tube over a long pit. `shape` sets the ride:
+  //   zigzag  swings wall to wall, rising and dipping        dive    plunges into the pit, then climbs out
+  //   helix   corkscrews down the middle of the hall          ridge   runs high, just under the roof beams
+  //   slalom  low and fast, weaving every few metres
   express(c, w, z0, sig, h) {
-    const L = c.L || 34, p0 = 4, p1 = L - 6, mx = c.mx ?? -3, top = Math.min(h - 1.5, 7), end = c.end ?? 3;
-    const pts = [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3]];
-    const n = Math.max(2, Math.floor((p1 - 4) / 5));
-    for (let i = 1; i <= n; i++) {
-      const d = 3 + (p1 - 2) * i / (n + 1), side = i % 2 ? 1 : -1;
-      pts.push([side * (w - 2), top - (i % 3 === 1 ? 2 : 0.5), z0 - d]);
+    const L = c.L || 34, p0 = 4, p1 = L - 6, mx = c.mx ?? -3, top = Math.min(h - 1.5, 7), end = c.end ?? 3, shape = c.shape || 'zigzag';
+    const pts = [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3]];
+    const run = p1 - 2;   // the middle of the ride, d 3 .. p1 + 1
+    if (shape === 'zigzag') {
+      pts.push([mx, top, z0 - 3]);
+      const n = Math.max(2, Math.floor((p1 - 4) / 5));
+      for (let i = 1; i <= n; i++) pts.push([(i % 2 ? 1 : -1) * (w - 2), top - (i % 3 === 1 ? 2 : 0.5), z0 - (3 + run * i / (n + 1))]);
+    } else if (shape === 'dive') {
+      // down into the coolant pit (well above the coolant), along the bottom, and back up at the far end
+      const low = -3.4, n = Math.max(2, Math.floor(run / 9));
+      pts.push([mx, 0.95, z0 - 4.6], [mx * 0.5, low, z0 - 8.5]);
+      for (let i = 1; i <= n; i++) pts.push([(i % 2 ? -1 : 1) * (w - 2.5), low + (i % 2) * 0.8, z0 - (8 + (run - 12) * i / (n + 1))]);
+      pts.push([0, low, z0 - (p1 - 4)], [end, top, z0 - (p1 - 1)]);
+    } else if (shape === 'helix') {
+      const R = Math.min(w - 2, 3.4), yc = Math.max(3.2, top - 2.2), turns = Math.max(2, Math.round(run / 12)), steps = turns * 8;
+      pts.push([mx, yc, z0 - 3]);
+      for (let k = 1; k < steps; k++) {
+        const a = (mx < 0 ? PI : 0) + k * PI / 4;
+        pts.push([R * Math.cos(a), yc + R * 0.55 * Math.sin(a), z0 - (4 + (run - 4) * k / steps)]);
+      }
+    } else if (shape === 'ridge') {
+      const hi = h - 2;   // tube crown just under the ceiling beams
+      pts.push([mx, hi, z0 - 3]);
+      const n = Math.max(2, Math.floor(run / 8));
+      for (let i = 1; i <= n; i++) pts.push([mx * (1 - i / (n + 1)) + end * i / (n + 1), hi - (i % 2) * 0.6, z0 - (3 + run * i / (n + 1))]);
+    } else {   // slalom
+      pts.push([mx, 2.2, z0 - 3.5]);
+      const n = Math.max(4, Math.floor(run / 3.2));
+      for (let i = 1; i <= n; i++) pts.push([(i % 2 ? 1 : -1) * (w - 2), 1.8 + (i % 3) * 0.5, z0 - (3.5 + (run - 1) * i / (n + 1))]);
     }
     pts.push([end, top, z0 - (p1 + 1)], [end, 2, z0 - (p1 + 1)], [end, 2, z0 - (p1 + 2.5)]);
-    const ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L), ['tube', pts, { speed: c.speed || 10, ...(c.power ? { requires: sig } : {}) }]];
+    const ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L), ['tube', pts, { speed: c.speed || 10, ring: c.ring, ...(c.power ? { requires: sig } : {}) }]];
     if (c.power) ops.push(['switch', [3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }]);
-    ops.push(['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['EXPRESS LINE', 'KEEP ARMS IN', '', '']]);
-    return { L, req: [], mx, p1, ops };
+    if (shape === 'dive') ops.push(['light', [0, -2.5, z0 - L / 2], 0x5ad8ff, 14, L * 0.7]);
+    ops.push(['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['EXPRESS LINE', { dive: 'SUBSURFACE RUN', helix: 'SPIRAL SECTION', ridge: 'HIGH LEVEL', slalom: 'LOW LEVEL', zigzag: 'KEEP ARMS IN' }[shape], '', '']]);
+    return { L, req: [], mx, p1, shape, ops };
+  },
+  // a blower on a timer: the switch powers the line for a few seconds, and the mouth is down the platform
+  rush(c, w, z0, sig, h) {
+    const D = c.D || 16, L = c.L || D + 22, p1 = L - 6, m0 = D - 2, mx = c.mx ?? 3, top = Math.min(h - 1.5, 6.5);
+    const walk = Math.hypot(mx + 3, m0 - 1.1 - 2) + 1;
+    const dur = ((walk / 7.6 + 1.6) / 0.75 + 1).toFixed(1);   // a sprint on Very Hard, with time to step in
+    const pts = [[mx, 0.95, z0 - m0], [mx, 0.95, z0 - m0 - 1.5], [mx, top, z0 - m0 - 1.5]];
+    for (let d = m0 + 6, i = 0; d < p1 - 2; d += 6, i++) pts.push([(i % 2 ? 1 : -1) * (w - 2.5), top - 1 + (i % 2), z0 - d]);
+    pts.push([0, top, z0 - (p1 + 1)], [0, 2, z0 - (p1 + 1)], [0, 2, z0 - (p1 + 2.5)]);
+    return { L, req: [], D, m0, mx, p1, ops: [floorBox(w, z0, 0, D), pitAt(w, z0, D, p1), floorBox(w, z0, p1, L),
+      ['tube', pts, { speed: 11, requires: sig, ring: c.ring }],
+      ['switch', [-3, 0, z0 - 2], sig, { duration: +dur, yaw: 0 }],
+      ['decor', 'warnLight', [mx - 1.6, 2.6, z0 - m0 + 0.6], 0],
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['BLOWER TIMER', 'PRESS AND RUN', 'TO THE MOUTH', '']]] };
+  },
+  // a sunken gallery: dive tube down over the pit to a floor 4 m below, cross it (a vent on a cycle),
+  // then a riser tube back up to the platform level
+  drop(c, w, z0, sig, h) {
+    const L = c.L || 32, lo = -4, mx = c.mx ?? -3, mB = c.mxB ?? 3, dA = 10.5, dB = L - 10;
+    const ops = [floorBox(w, z0, 0, 4), pitAt(w, z0, 4, 8), ['box', [-w - T, -9, z0 - (L - 4)], [w + T, lo, z0 - 8], 'floor'], floorBox(w, z0, L - 4, L),
+      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, -2, z0 - 6], [mx, lo + 2, z0 - (dA - 1.5)], [mx, lo + 2, z0 - dA]], { speed: 8, ring: c.ring }],
+      ['tube', [[mB, lo + 0.95, z0 - dB], [mB, lo + 0.95, z0 - (dB + 1.5)], [mB, 3, z0 - (dB + 1.5)], [mB, 3, z0 - (L - 3)], [mB, 2, z0 - (L - 3)], [mB, 2, z0 - (L - 1.5)]], { speed: 8, ring: c.ring }],
+      ['light', [0, lo + 3, z0 - (dA + dB) / 2], 0xff9a5a, 16, 18],
+      ['decor', 'warnLight', [-w + 0.4, lo + 2.6, z0 - (dB - 1)], PI / 2],
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['LOWER GALLERY', 'RISER AT', 'FAR END', '']],
+      ['notice', [w - 0.01, lo + 1.8, z0 - (dB - 1)], -PI / 2, ['RISER', 'UP LINE', '', '']]];
+    const jet = c.jet ? (dA + dB) / 2 + 0.5 : null;
+    if (jet) ops.push(['steam', [-w, lo, z0 - jet - 1], [w, lo + 5, z0 - jet + 1], { period: 2.6, phase: 0, on: 0.5 }],
+      ['decor', 'steamVent', [-w + 0.6, lo, z0 - jet], PI / 2], ['decor', 'steamVent', [w - 0.6, lo, z0 - jet], -PI / 2]);
+    return { L, req: [], mx, mxB: mB, dA, dB, lo, jet, ops };
+  },
+  // a switchyard: two mouths side by side and one lever. Line A (lit until you pull the lever) is the
+  // return loop that drops you back on this platform; line B, the through line, needs the lever
+  switchyard(c, w, z0, sig, h) {
+    const L = c.L || 32, p0 = 7, p1 = L - 6, top = Math.min(h - 1.5, 6.5), xa = -4, xr = -1.5, xb = 3;
+    // the loop goes out along the west wall, turns over the pit and comes back to drop you east across the platform
+    const loop = [[xa, 0.95, z0 - 1.5], [xa, 0.95, z0 - 3], [xa, top, z0 - 3], [-(w - 1.8), top, z0 - (p1 - 4)], [-(w - 1.8) + 1.2, top, z0 - (p1 - 1.5)],
+      [xr, top - 0.6, z0 - (p1 - 3)], [xr, top - 1, z0 - 7.5], [xr, 2.2, z0 - 6.2], [xr + 1.5, 2.2, z0 - 6.2]];
+    const thru = [[xb, 0.95, z0 - 1.5], [xb, 0.95, z0 - 3], [xb, top, z0 - 3], [w - 2, top - 1.5, z0 - (p1 * 0.5)], [1, top, z0 - (p1 - 1)],
+      [1, top, z0 - (p1 + 1)], [1, 2, z0 - (p1 + 1)], [1, 2, z0 - (p1 + 2.5)]];
+    return { L, req: [], p1, xb, ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
+      ['logic', { op: 'not', inputs: [sig], output: sig + 'n' }],
+      ['tube', loop, { speed: 9, requires: sig + 'n', ring: 0x9a9a9a }],
+      ['tube', thru, { speed: 10, requires: sig, ring: c.ring }],
+      ['switch', [0.4, 0, z0 - 3.6], sig, { toggle: true, yaw: 0 }],
+      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['SWITCHYARD', 'LEFT: LOOP LINE', 'RIGHT: THROUGH', 'LEVER SETS ROUTE']]] };
   },
   // two tubes with a concrete island between two pits: ride one, cross the island, ride the next
   relay(c, w, z0, sig, h) {
@@ -154,7 +227,7 @@ const CELLS = {
     const A = c.mxA ?? -3, B = c.mxB ?? 3;
     const ride = (x, d0, d1) => [[x, 0.95, z0 - d0], [x, 0.95, z0 - d0 - 1.5], [x, top, z0 - d0 - 1.5], [x, top, z0 - (d1 + 1)], [x, 2, z0 - (d1 + 1)], [x, 2, z0 - (d1 + 2.5)]];
     return { L, req: [], i0, i1, p1, mxA: A, mxB: B, ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, i0), floorBox(w, z0, i0, i1), pitAt(w, z0, i1, p1), floorBox(w, z0, p1, L),
-      ['tube', ride(A, 1.5, i0)], ['tube', ride(B, i0 + 7, p1)],
+      ['tube', ride(A, 1.5, i0), { ring: c.ring }], ['tube', ride(B, i0 + 7, p1), { ring: c.ring }],
       ['decor', 'callPanel', [B + 1.6, 0, z0 - (i0 + 7)], 0], ['decor', 'beacon', [-w + 1, 0, z0 - (i0 + 4.5)], 0]] };
   },
   lift(c, w, z0, sig) {
@@ -189,29 +262,51 @@ const CELLS = {
 };
 
 // ---------------------------------------------------------------- level assembly
+// tube network stations: each tube room belongs to a coloured line, with bands along both walls, a
+// tinted lamp, a platform board and (some rooms) a background line with canisters running along it
+const LINE_HEX = { red: 0xff5a46, blue: 0x4aa8ff, green: 0x4ee07a, amber: 0xffb23a, violet: 0xc07cff };
+const LINE_NO = { red: 1, blue: 2, green: 3, amber: 4, violet: 5 };
+const STOPS = ['NORTH YARD', 'PUMP CROSS', 'FILING', 'BLOWER ROW', 'KILN GATE', 'CANAL STREET', 'EAST LOOP', 'SOUTH SIDING', 'DEPOT', 'QUARRY',
+  'BELLOWS', 'LAMPWORKS', 'COPPER LANE', 'SLUICE', 'OLD MARKET', 'VALVE HOUSE', 'RECORDS', 'FURNACE END', 'GLASSWORKS', 'HALE STREET'];
+function station(z0, L, w, h, line, n, traffic) {
+  const col = LINE_HEX[line], mat = 'line_' + line;
+  const ops = [
+    ['box', [-w, 2.45, z0 - L + 0.4], [-w + 0.04, 2.62, z0 - 0.4], mat, { noCollide: true }],
+    ['box', [w - 0.04, 2.45, z0 - L + 0.4], [w, 2.62, z0 - 0.4], mat, { noCollide: true }],
+    ['box', [-w, 0.02, z0 - 3.9], [w, 0.04, z0 - 3.7], mat, { noCollide: true }],
+    ['light', [0, Math.min(h - 2, 6), z0 - Math.min(6, L * 0.3)], col, 9, 16],
+    ['notice', [w - 0.01, 2.0, z0 - 1.6], -PI / 2, [`LINE ${LINE_NO[line]} \u00b7 ${line.toUpperCase()}`, STOPS[n % STOPS.length], `PLATFORM ${(n % 4) + 1}`, 'NORTHBOUND']],
+  ];
+  if (traffic) ops.push(['tube', [[w - 1.3, h - 1.3, z0 - 0.3], [w - 1.3, h - 1.3, z0 - L + 0.3]], { decor: true, traffic: Math.max(2, Math.round(L / 18)), ring: col, radius: 0.42, trafficSpeed: 14 }]);
+  return ops;
+}
+
 let LEVEL_SEED = 1;
-function level(name, { w = 7, h = 9, cells, pal, say, down = true }) {
+function level(name, { w: W0 = 7, h: H0 = 9, cells, pal, say, down = true }) {
   const seed = LEVEL_SEED++;
   const ops = [['arrival', 0, 0, 4, 7], ['sign', [-1.9, 1.7, 3.99], 0]];
   const meta = [];
-  let z0 = 4;
+  let z0 = 4, pw = W0, ph = H0;
   cells.forEach(([type, c = {}], i) => {
-    const sig = `ab${seed}_${i}`;
+    const sig = `ab${seed}_${i}`, w = c.rw || W0, h = c.rh || H0;
     const cell = CELLS[type](c, w, z0, sig, h);
     const last = i === cells.length - 1, zN = z0 - cell.L;
-    ops.push(['hall', { x: [-w, w], y: [-9, h], z: [zN, z0], floor: null, s: i === 0 ? 'metal' : null,
-      gaps: { s: i === 0 ? [{ c: 0, w: 3.2, y0: 0, y1: 3.4 }] : [], n: [{ c: 0, w: 2.4, y0: 0, y1: 3 }] } }]);
+    // a room bigger than the one before it closes the step in size with a wall ring round the opening
+    const ring = i > 0 && (w > pw || h > ph) ? [{ c: 0, w: 2 * (Math.min(w, pw) + T), y0: -9, y1: ph + T }] : null;
+    ops.push(['hall', { x: [-w, w], y: [-9, h], z: [zN, z0], floor: null, s: i === 0 || ring ? 'metal' : null,
+      gaps: { s: i === 0 ? [{ c: 0, w: 3.2, y0: 0, y1: 3.4 }] : ring || [], n: [{ c: 0, w: 2.4, y0: 0, y1: 3 }] } }]);
     ops.push(...cell.ops);
     if (cell.req.length) ops.push(['door', [0, 0, zN - 0.25], { axis: 'x', requires: cell.req }]);
     ops.push(...dress(z0, cell.L, w, h, seed * 7 + i, pal, cell.req.length > 0));
+    if (c.line) ops.push(...station(z0, cell.L, w, h, c.line, seed * 3 + i, c.traffic));
     if (i > 0) ops.push(['checkpoint', [-1.2, 0, z0 - 1.6], [1.2, 3, z0 + 0.2], { pos: [0, 0, z0 - 1], yaw: 0 }]);
     meta.push({ type, z0, sig, w, h, ...c, ...cell, ops: undefined });
-    z0 = zN - T;
+    z0 = zN - T; pw = w; ph = h;
     if (last) ops.push(['departure', 0, 0, zN, 7, { exit: { down } }]);
   });
   const key = `ab_${seed}`;
-  ops.push(['say', [-w, 0, 0], [w, 5, 11], key]);
-  ops.push(['ambient', 'rumble', [w + 6, 2, -10], 0.3, 30], ['ambient', 'drip', [-w + 1, h - 1, -6], 0.08, 10]);
+  ops.push(['say', [-W0, 0, 0], [W0, 5, 11], key]);
+  ops.push(['ambient', 'rumble', [W0 + 6, 2, -10], 0.3, 30], ['ambient', 'drip', [-W0 + 1, H0 - 1, -6], 0.08, 10]);
   LINES_OUT[key] = say;
   return { name, theme: undefined, companion: false, wren: true, cells: meta, end: z0 + T, ops };
 }
@@ -384,17 +479,45 @@ const shaft = ch('shaft', [
 // CHAPTER 13 · THE TUBE NETWORK (bonus, 17 levels): the old facility's pneumatic transit system,
 // every level a long run of tube lines, relays and posts across pits and bulkheads
 const P = PALETTE.network;
-// Every tube level is extended: its express lines run 25% longer (up to 60 m), and six more tube rooms
-// (long express lines, relays, a powered line, a bulkhead tube) go in before its last room. The extra rooms
-// rotate from level to level, so no two levels get the same run.
-const EXTRA = [['express', { L: 52 }], ['relay', { a: 12 }], ['express', { L: 56, mx: 3, end: -3 }], ['tube', { wall: true, power: true }],
-  ['relay', { a: 12, mxA: 3, mxB: -3 }], ['express', { L: 60, power: true }], ['tube', { wall: true }], ['express', { L: 48, mx: 3, end: -3 }]];
+// Every tube level is extended: its express lines run 25% longer (up to 60 m), and six more tube rooms go in
+// before its last room. To keep the long runs from blurring together:
+//  - express rides take turns between five shapes (zigzag, dive, helix, ridge, slalom), never the same twice running
+//  - every level gets two of the three set-piece rooms (a timed blower, a sunken gallery, a switchyard)
+//  - every tube room is a station on a coloured line, with its own width, height, lamp colour and board,
+//    and every other one has a background line with canisters running past
+const SHAPES = ['zigzag', 'dive', 'helix', 'ridge', 'slalom'];
+const LINE_ORDER = ['red', 'blue', 'green', 'amber', 'violet'];
+const TUBEY = new Set(['tube', 'express', 'relay', 'rush', 'drop', 'switchyard']);
 let NET_N = 0;
 const net = (name, cells, say, o = {}) => {
   const k = NET_N++;
-  const longer = cells.map(([t, c]) => (t === 'express' ? [t, { ...c, L: Math.min(60, Math.round((c.L || 34) * 1.25)) }] : [t, c]));
-  const extra = Array.from({ length: 6 }, (_, i) => EXTRA[(k * 3 + i) % EXTRA.length]).map(([t, c]) => [t, { ...c }]);
-  return level(name, { pal: P, w: 7, h: 10, cells: [...longer.slice(0, -1), ...extra, longer[longer.length - 1]], say, down: false, ...o });
+  let si = k * 2;
+  const shape = () => SHAPES[si++ % SHAPES.length];
+  const longer = cells.map(([t, c]) => (t === 'express' ? [t, { ...c, L: Math.min(60, Math.round((c.L || 34) * 1.25)), shape: shape() }] : [t, { ...c }]));
+  const set = [['rush', {}], ['drop', { jet: true }], ['switchyard', {}]];
+  const extra = [
+    ['express', { L: 52, shape: shape() }],
+    set[k % 3],
+    ['relay', { a: 12, ...(k % 2 ? { mxA: 3, mxB: -3 } : {}) }],
+    ['express', { L: 56, mx: 3, end: -3, shape: shape(), power: k % 3 === 1 }],
+    set[(k + 1) % 3],
+    k % 2 ? ['tube', { wall: true, power: true }] : ['express', { L: 44, shape: shape() }],
+  ].map(([t, c]) => [t, { ...c }]);
+  const all = [...longer.slice(0, -1), ...extra, longer[longer.length - 1]];
+  // stations: line colour, room size and background traffic for every tube room
+  let n = 0;
+  for (const [t, c] of all) {
+    if (!TUBEY.has(t)) continue;
+    const r = (j) => (Math.sin((k + 1) * 12.9898 + n * 78.233 + j * 37.719) * 43758.5453 % 1 + 1) % 1;
+    c.line = LINE_ORDER[(k + n) % LINE_ORDER.length];
+    c.ring = LINE_HEX[c.line];
+    c.rw = [6.5, 7, 8, 9][Math.floor(r(1) * 4)];
+    if (t === 'switchyard' || t === 'relay') c.rw = Math.max(7, c.rw);
+    c.rh = c.shape === 'ridge' ? 13 : [9, 10, 12, 14][Math.floor(r(2) * 4)];
+    c.traffic = n % 2 === 0;
+    n++;
+  }
+  return level(name, { pal: P, w: 7, h: 10, cells: all, say, down: false, ...o });
 };
 const network = ch('network', [
   net('Central Exchange', [['tube', {}], ['plate', {}], ['express', { L: 30 }], ['steam', { jets: [[4, 2.6, 0, 0.5]], L: 8 }], ['relay', {}], ['cargo', {}], ['express', { L: 34, end: -3 }], ['timed', { L: 16 }]],

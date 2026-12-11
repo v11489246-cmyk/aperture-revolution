@@ -54,12 +54,12 @@ const arg = process.argv[2];
       const w = T.until(safe, 1200); T.walkTo([0, 0, zTo], 300, 0.15); return w;
     };
     // walk up behind a tube mouth (1.1 m short of it), then walk in and ride to the far landing
-    const rideTube = (mx, zStart, zDone) => {
+    const rideTube = (mx, zStart, zDone, yFloor = 0) => {
       // step in short bursts: a sideways approach can brush the intake, and then the ride must not be walked out of
       for (let k = 0; k < 100; k++) if (T.walkTo([mx, 0, zStart], 4, 0.15) >= 0 || g.player.pos.y > 0.92) break;
       g.input.down = new Set();
       if (g.player.pos.y <= 0.92) { g.player.yaw = 0; g.player.pitch = 0; T.run(40, ['KeyW']); }
-      return T.until(() => g.player.pos.z < zDone && g.player.grounded && g.player.pos.y > 0.6, 2400);
+      return T.until(() => g.player.pos.z < zDone && g.player.grounded && g.player.pos.y > yFloor + 0.6, 2400);
     };
     window.SOLVE = {
       plate(m) {
@@ -142,6 +142,28 @@ const arg = process.argv[2];
         T.run(10);
         if (rideTube(m.mxB, Z(m, m.i0 + 5.7), Z(m, m.p1 + 2)) < 0) return 'rideB' + T.p();
         return true;
+      },
+      rush(m) {
+        T.press(-3, Z(m, 2)); if (!T.sig(m.sig)) return 'switch';
+        const r = rideTube(m.mx, Z(m, m.m0 - 0.9), Z(m, m.p1 + 2));
+        return r >= 0 || 'ride' + T.p();
+      },
+      drop(m) {
+        if (rideTube(m.mx, Z(m, 0.6), Z(m, m.dA + 0.5), m.lo) < 0) return 'down' + T.p();
+        T.run(10);
+        if (m.jet) {
+          const jet = byZ(T.ents(e => e.active && e.dps !== undefined), Z(m, m.jet));
+          T.walkTo([0, 0, Z(m, m.jet) + 2.2], 300, 0.25); T.run(10);
+          steamCross(jet, Z(m, m.jet) - 2);
+          if (g.player.health <= 0 || g.state !== 'playing') return 'steam';
+        }
+        if (rideTube(m.mxB, Z(m, m.dB - 0.9), Z(m, m.L - 4)) < 0) return 'up' + T.p();
+        return true;
+      },
+      switchyard(m) {
+        T.press(0.4, Z(m, 3.6)); if (!T.sig(m.sig)) return 'lever';
+        const r = rideTube(m.xb, Z(m, 0.6), Z(m, m.p1 + 2));
+        return r >= 0 || 'ride' + T.p();
       },
       lift(m) {
         T.press(-3, Z(m, 2.5)); if (!T.sig(m.sig)) return 'switch';

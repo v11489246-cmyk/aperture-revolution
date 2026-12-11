@@ -22,6 +22,13 @@ function materials() {
   };
   return mats;
 }
+const ringMats = new Map();
+// a line's collars: brass washed with the line colour, faintly lit
+const ringMat = (c) => {
+  if (!ringMats.has(c)) { const col = new THREE.Color(0x6d6a62).lerp(new THREE.Color(c), 0.55); ringMats.set(c, new THREE.MeshLambertMaterial({ color: col, emissive: c, emissiveIntensity: 0.12 })); }
+  return ringMats.get(c);
+};
+let canGeo = null;
 const UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 let uid = 0;
@@ -34,6 +41,8 @@ export class PneumaticTube {
     this.requires = o.requires || null; this.signal = o.signal || null; this.hold = o.hold ?? 1.5;
     this.cargo = !!o.cargo;   // cargo tubes are too narrow for a person: cubes only
     this.radius = o.radius || (this.cargo ? 0.55 : 0.85);
+    // decor lines (background traffic) take nobody and have no bells; `traffic` canisters shuttle along them
+    this.decor = !!o.decor; this.ring = o.ring ?? null; this.trafficN = o.traffic || 0; this.trafficSpeed = o.trafficSpeed || 12;
     this.id = 'tube' + (uid++);
     this.lens = []; this.total = 0;
     for (let i = 1; i < this.pts.length; i++) { const l = this.pts[i].distanceTo(this.pts[i - 1]); this.lens.push(l); this.total += l; }
@@ -74,7 +83,17 @@ export class PneumaticTube {
     // joints
     for (let i = 1; i < this.pts.length - 1; i++) glassGeos.push(new THREE.SphereGeometry(r, 12, 8).applyMatrix4(mx.makeTranslation(this.pts[i].x, this.pts[i].y, this.pts[i].z)));
     const merge = (geos, mat) => { const g = mergeGeometries(geos, false); geos.forEach(x => x.dispose()); const mesh = new THREE.Mesh(g, mat); scene.add(mesh); return mesh; };
-    merge(glassGeos, m.glass); merge(ringGeos, m.ring); ringGeo.dispose();
+    merge(glassGeos, m.glass); merge(ringGeos, this.ring != null ? ringMat(this.ring) : m.ring); ringGeo.dispose();
+    // canisters: brass capsules running the line end to end, evenly spaced, looping
+    this.traffic = [];
+    if (this.trafficN) {
+      canGeo ||= new THREE.CapsuleGeometry(r * 0.55, r * 1.4, 4, 10).rotateX(Math.PI / 2);
+      for (let k = 0; k < this.trafficN; k++) {
+        const c = new THREE.Mesh(canGeo, m.mouth); scene.add(c);
+        this.traffic.push({ mesh: c, s: this.total * k / this.trafficN });
+      }
+    }
+    if (this.decor) { this.lamps = []; this.mouthDir = new THREE.Vector3(); this.outDir = new THREE.Vector3(); this.lit = true; return; }
     // intake and outlet bells with a status lamp
     const bell = (p, d, intake) => {
       const g = new THREE.Group();
@@ -103,6 +122,11 @@ export class PneumaticTube {
   onRespawn() { this.riders = this.riders.filter(r => r.obj !== 'player'); this.game.player.tube = null; }
 
   tick(dt) {
+    for (const t of this.traffic) {
+      t.s = (t.s + this.trafficSpeed * dt) % this.total;
+      this.at(t.s, t.mesh.position, _b); t.mesh.lookAt(_a.copy(t.mesh.position).add(_b));
+    }
+    if (this.decor) return;
     const on = this.powered;
     if (this.lit !== on) { this.lit = on; for (const l of this.lamps) l.material = on ? materials().on : materials().off; }
     for (const [k, v] of this.cool) this.cool.set(k, v - dt);
