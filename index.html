@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1014" />
+    <title>Aperture Revolution</title>
+    <meta name="claude:search" content="A first-person 3D portal puzzle game played in the browser. Place linked blue and red portals on pale walls, carry cubes, bend lasers, ride hard-light bridges and gravity conduits across 15 test chambers in an abandoned research facility. A puzzle-platformer in the style of the portal puzzle genre, with an original story and characters.">
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <div id="reticle">
+        <!-- two split arcs: left = blue aperture, right = red; each fills in once that aperture is open -->
+        <svg viewBox="-20 -20 40 40" width="40" height="40" aria-hidden="true">
+          <path class="half left"  d="M -3.5 -13.5 A 9 14 -18 0 0 1.5 13.8" />
+          <path class="half right" d="M 3.5 13.5 A 9 14 -18 0 0 -1.5 -13.8" />
+          <circle class="dot" cx="0" cy="0" r="1.3" />
+        </svg>
+      </div>
+      <div id="prompt"></div>
+      <div id="subtitle"><span class="speaker"></span><span class="text"></span></div>
+      <div id="card"><div class="num"></div><div class="name"></div><div class="sub">HALCYON OPTICS ANNEX</div></div>
+      <div id="fps"></div>
+      <div id="hurt"></div>
+      <div id="toast"></div>
+    </div>
+    <div id="fade"></div>
+
+    <!-- Title screen -->
+    <div id="title" class="screen">
+      <div class="title-wrap">
+        <div class="eyebrow">HALCYON OPTICS ANNEX · TEST TRACK</div>
+        <h1>APERTURE<br><span>REVOLUTION</span></h1>
+        <p class="tag">The lights are failing. Somebody has to reach the surface.</p>
+        <nav class="menu">
+          <button data-act="continue" id="btn-continue">Continue</button>
+          <button data-act="new">New Game</button>
+          <button data-act="chapters">Chapter Select</button>
+          <button data-act="settings">Settings</button>
+          <button data-act="credits">Credits</button>
+        </nav>
+        <div id="chapters" class="panel hidden"></div>
+        <p class="foot">WASD move · Shift sprint · Space jump · Ctrl/C crouch · LMB/RMB (or Q/F) apertures · E use · G throw held · Z/X or wheel rotate held · R reset · Esc pause · all keys rebindable in Settings</p>
+      </div>
+      <div class="title-art"><div class="ring blue"></div><div class="ring red"></div></div>
+    </div>
+
+    <!-- Pause menu -->
+    <div id="pause" class="screen hidden">
+      <div class="panel-box">
+        <div class="eyebrow">PAUSED</div>
+        <h2 id="pause-chamber"></h2>
+        <nav class="menu">
+          <button data-act="resume">Resume</button>
+          <button data-act="checkpoint">Restart from Checkpoint</button>
+          <button data-act="restart">Restart Chamber</button>
+          <button data-act="settings">Settings</button>
+          <button data-act="quit">Quit to Title</button>
+        </nav>
+        <div class="eyebrow" style="margin-top:14px">SAVE SLOTS</div>
+        <div id="slots"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="screen hidden">
+      <div class="panel-box wide">
+        <div class="eyebrow">SETTINGS</div>
+        <form id="settings-form">
+          <label>Difficulty
+            <select name="difficulty"><option value="normal">Normal</option><option value="hard">Hard</option><option value="veryhard">Very Hard</option></select>
+            <small style="grid-column:1/3;color:#6d7f8a">Hard: more damage, slower healing, sharper sentries, shorter long timers, faster collapsing floors.</small>
+          </label>
+          <label>Graphics quality
+            <select name="quality"><option value="low">Low (Chromebook)</option><option value="medium">Medium</option><option value="high">High</option></select>
+            <small style="grid-column:1/3;color:#6d7f8a">Anti-aliasing changes apply after reloading the page.</small>
+          </label>
+          <label>Field of view <output></output><input type="range" name="fov" min="65" max="100" step="1"></label>
+          <label>Mouse sensitivity <output></output><input type="range" name="sensitivity" min="0.2" max="3" step="0.05"></label>
+          <label class="check"><input type="checkbox" name="invertY"> Invert mouse Y</label>
+          <label>Master volume <output></output><input type="range" name="masterVolume" min="0" max="1" step="0.05"></label>
+          <label>Effects volume <output></output><input type="range" name="sfxVolume" min="0" max="1" step="0.05"></label>
+          <label>Ambience volume <output></output><input type="range" name="ambienceVolume" min="0" max="1" step="0.05"></label>
+          <label>Music volume <output></output><input type="range" name="musicVolume" min="0" max="1" step="0.05"></label>
+          <label>Voice speed <output></output><input type="range" name="voiceRate" min="0.6" max="1.6" step="0.05"></label>
+          <label>KESTREL voice pitch <output></output><input type="range" name="corePitch" min="0.7" max="1.4" step="0.05"></label>
+          <label>KESTREL voice roughness <output></output><input type="range" name="coreRough" min="0" max="2" step="0.1"></label>
+          <label class="check"><input type="checkbox" name="voice"> Synthesized voices (placeholder)</label>
+          <label class="check"><input type="checkbox" name="roboticVoice"> Robotic voice layer for machine characters</label>
+          <label>Subtitle size
+            <select name="subtitleSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
+          </label>
+          <label>Device model
+            <select name="deviceModel"><option value="supplied">Supplied model</option><option value="original">Original rig</option></select>
+            <small style="grid-column:1/3;color:#6d7f8a">Applies after reloading the page.</small>
+          </label>
+          <label class="check"><input type="checkbox" name="subtitles"> Subtitles</label>
+          <label class="check"><input type="checkbox" name="viewBob"> View bobbing</label>
+          <label class="check"><input type="checkbox" name="portalPreview"> Aperture placement preview</label>
+          <label class="check"><input type="checkbox" name="showFps"> Show FPS</label>
+        </form>
+        <div class="eyebrow" style="margin-top:12px">CONTROLS <small id="bind-capture" style="color:#ffb347"></small></div>
+        <div id="bindings"></div>
+        <nav class="menu row">
+          <button data-act="back">Back</button>
+          <button data-act="reset-binds">Reset Controls</button>
+          <button data-act="reset-save" class="danger">Erase Progress</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Credits / ending -->
+    <div id="credits" class="screen hidden">
+      <div class="panel-box">
+        <div class="eyebrow" id="credits-eyebrow">CREDITS</div>
+        <h2>Aperture Revolution</h2>
+        <p>An original first-person portal puzzle game made with Three.js, Rapier and Vite.</p>
+        <p>Story, characters, chambers, textures, music and sound are original and generated procedurally in the browser. No code, recordings or dialogue from any commercial game are used.</p>
+        <p class="small">Device model: "HD Portal Gun" (fan-made textured model; creator not named in the file), supplied by the project owner, who confirmed it may be reused; converted to glTF with smaller textures and trademark decals removed. Select "Original rig" in Settings to use the project's own design.</p>
+        <p class="small">Weighted cube model: "Aperture Weighted Test Cube" by TheMoongladeForgee (thingiverse.com/thing:6855361), CC BY-SA. Sentry model: "Portal Aperture Science Sentry turret" by swesen (thingiverse.com/thing:2963088), CC BY-NC. Core shell for KESTREL and WREN: "Wheatley Homepod Mini V2" by ryanfiller (thingiverse.com/thing:6132847), CC BY. All reduced, coloured and adapted for the game.</p>
+        <p class="small">Three.js (MIT) · Rapier physics (Apache-2.0) · Vite (MIT)</p>
+        <nav class="menu"><button data-act="back">Back</button></nav>
+      </div>
+    </div>
+
+    <!-- Post-credits scene -->
+    <div id="postcredits" class="hidden"><div class="line"></div><nav class="menu"><button data-act="postcredits-done">Return to title</button></nav></div>
+
+    <!-- Archive logs -->
+    <div id="logs" class="screen hidden">
+      <div class="panel-box wide">
+        <div class="eyebrow">ARCHIVE LOGS</div>
+        <div id="logs-list"></div>
+        <nav class="menu"><button data-act="logs-back">Back</button></nav>
+      </div>
+    </div>
+
+    <div id="loading" class="screen"><div class="spinner"></div><div>Powering up the Annex…</div></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

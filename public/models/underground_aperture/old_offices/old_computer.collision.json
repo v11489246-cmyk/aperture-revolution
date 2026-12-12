@@ -1,0 +1,19 @@
+{
+ "model": "old_computer",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.5,
+    0,
+    -0.35
+   ],
+   "max": [
+    0.5,
+    2,
+    0.36
+   ]
+  }
+ ]
+}

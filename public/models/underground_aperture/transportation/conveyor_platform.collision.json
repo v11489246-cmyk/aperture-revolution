@@ -1,0 +1,20 @@
+{
+ "model": "conveyor_platform",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1,
+    1.38,
+    -1
+   ],
+   "max": [
+    1,
+    1.52,
+    1
+   ],
+   "node": "carrier"
+  }
+ ]
+}

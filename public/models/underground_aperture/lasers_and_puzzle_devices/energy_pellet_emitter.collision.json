@@ -1,0 +1,19 @@
+{
+ "model": "energy_pellet_emitter",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.4,
+    -0.4,
+    0
+   ],
+   "max": [
+    0.4,
+    0.4,
+    0.7
+   ]
+  }
+ ]
+}

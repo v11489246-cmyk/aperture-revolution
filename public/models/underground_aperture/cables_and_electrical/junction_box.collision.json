@@ -1,0 +1,19 @@
+{
+ "model": "junction_box",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.3,
+    0,
+    0
+   ],
+   "max": [
+    0.3,
+    0.8,
+    0.25
+   ]
+  }
+ ]
+}

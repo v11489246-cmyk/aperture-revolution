@@ -1,0 +1,19 @@
+{
+ "model": "lab_table",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1.2,
+    0,
+    -0.4
+   ],
+   "max": [
+    1.2,
+    0.92,
+    0.4
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "model": "shelf_unit",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.9,
+    0,
+    -0.25
+   ],
+   "max": [
+    0.9,
+    2,
+    0.25
+   ]
+  }
+ ]
+}

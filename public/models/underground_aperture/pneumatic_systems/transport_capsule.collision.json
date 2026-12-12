@@ -1,0 +1,17 @@
+{
+ "model": "transport_capsule",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "capsule",
+   "r": 0.33,
+   "h": 1.38,
+   "axis": "x",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

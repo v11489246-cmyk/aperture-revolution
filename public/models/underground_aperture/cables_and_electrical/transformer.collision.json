@@ -1,0 +1,19 @@
+{
+ "model": "transformer",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1.2,
+    0,
+    -0.9
+   ],
+   "max": [
+    1.2,
+    2.3,
+    0.9
+   ]
+  }
+ ]
+}

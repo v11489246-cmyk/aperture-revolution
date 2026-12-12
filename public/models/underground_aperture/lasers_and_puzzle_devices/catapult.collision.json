@@ -1,0 +1,19 @@
+{
+ "model": "catapult",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.8,
+    0,
+    -0.8
+   ],
+   "max": [
+    0.8,
+    0.26,
+    0.8
+   ]
+  }
+ ]
+}

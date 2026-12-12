@@ -1,0 +1,5 @@
+{
+ "model": "pneumatic_tube_bend",
+ "units": "m",
+ "colliders": []
+}

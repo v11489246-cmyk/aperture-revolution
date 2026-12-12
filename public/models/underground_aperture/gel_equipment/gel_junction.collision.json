@@ -1,0 +1,19 @@
+{
+ "model": "gel_junction",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1.2,
+    -1.2,
+    -1.2
+   ],
+   "max": [
+    1.2,
+    0.5,
+    1.2
+   ]
+  }
+ ]
+}

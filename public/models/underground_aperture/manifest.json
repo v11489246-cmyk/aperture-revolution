@@ -1,0 +1,4362 @@
+{
+ "models": {
+  "support_beam": {
+   "name": "support_beam",
+   "folder": "architecture",
+   "file": "architecture/support_beam.glb",
+   "title": "Support beam (I-beam)",
+   "desc": "Steel I-beam 6 m long with web stiffeners and bolted end plates.",
+   "use": "Ceiling beams, bridge stringers, frame members.",
+   "size": [
+    0.32,
+    0.48,
+    6.03
+   ],
+   "tris": 396,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "railing": {
+   "name": "railing",
+   "folder": "architecture",
+   "file": "architecture/railing.glb",
+   "title": "Railing section",
+   "desc": "2 m safety railing: posts with base plates, top rail, mid rail and kick plate.",
+   "use": "Edges of catwalks, galleries and pits.",
+   "size": [
+    2.02,
+    1.084,
+    0.12
+   ],
+   "tris": 404,
+   "materials": [
+    "paint_yellow",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ladder": {
+   "name": "ladder",
+   "folder": "architecture",
+   "file": "architecture/ladder.glb",
+   "title": "Wall ladder",
+   "desc": "4 m steel ladder with stand-off brackets and a safety cage over the top half.",
+   "use": "Maintenance access, shaft walls.",
+   "size": [
+    0.744,
+    4,
+    0.792
+   ],
+   "tris": 1192,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "stairs": {
+   "name": "stairs",
+   "folder": "architecture",
+   "file": "architecture/stairs.glb",
+   "title": "Steel stairs",
+   "desc": "Open steel stair, 12 treads rising 2.4 m over 3 m, checker-plate treads, stringers and handrails.",
+   "use": "Between gallery levels.",
+   "size": [
+    1.184,
+    3.398,
+    3.226
+   ],
+   "tris": 1336,
+   "materials": [
+    "paint_grey",
+    "paint_yellow",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "12 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "catwalk": {
+   "name": "catwalk",
+   "folder": "architecture",
+   "file": "architecture/catwalk.glb",
+   "title": "Catwalk section",
+   "desc": "4 m grated catwalk 1.2 m wide on two channel stringers, with railings both sides and hanger rods.",
+   "use": "Over pits and machinery, between galleries.",
+   "size": [
+    1.26,
+    3.68,
+    4
+   ],
+   "tris": 1620,
+   "materials": [
+    "paint_grey",
+    "metal_galv",
+    "paint_yellow",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": {
+    "file": "architecture/catwalk_lod1.glb",
+    "tris": 1260
+   },
+   "interactive": ""
+  },
+  "bridge_industrial": {
+   "name": "bridge_industrial",
+   "folder": "architecture",
+   "file": "architecture/bridge_industrial.glb",
+   "title": "Industrial bridge",
+   "desc": "10 m truss bridge, 2.4 m deck of checker plate on cross-beams, Warren trusses both sides with gusset plates.",
+   "use": "Spanning shafts, flooded halls and mine galleries.",
+   "size": [
+    2.72,
+    1.74,
+    10.35
+   ],
+   "tris": 2388,
+   "materials": [
+    "metal_galv",
+    "paint_grey",
+    "metal_dark",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": {
+    "file": "architecture/bridge_industrial_lod1.glb",
+    "tris": 612
+   },
+   "interactive": ""
+  },
+  "door_frame_chamber": {
+   "name": "door_frame_chamber",
+   "folder": "architecture",
+   "file": "architecture/door_frame_chamber.glb",
+   "title": "Large chamber door frame",
+   "desc": "4 x 4.5 m reinforced portal frame for a chamber door: stepped steel jambs, lintel with a status lamp bar, hazard-striped sill and anchor bolts.",
+   "use": "Around chamber exits and big doors.",
+   "size": [
+    5.122,
+    5.2,
+    0.8
+   ],
+   "tris": 1368,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "light_green",
+    "hazard",
+    "hazard_black"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_wall_panel": {
+   "name": "concrete_wall_panel",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/concrete_wall_panel.glb",
+   "title": "Concrete wall panel",
+   "desc": "4 x 4 m cast concrete wall panel, 0.3 m thick: chamfered edges, form-tie holes, cold joint and floor kicker.",
+   "use": "Plain walls of old test areas, shafts and machinery rooms.",
+   "size": [
+    4,
+    4,
+    0.35
+   ],
+   "tris": 516,
+   "materials": [
+    "concrete",
+    "concrete_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_wall_cracked": {
+   "name": "concrete_wall_cracked",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/concrete_wall_cracked.glb",
+   "title": "Cracked concrete wall section",
+   "desc": "4 x 4 m concrete panel with three branching cracks, water staining and a spalled patch.",
+   "use": "Ageing walls; mix with plain panels to break repetition.",
+   "size": [
+    4.225,
+    4,
+    0.35
+   ],
+   "tris": 972,
+   "materials": [
+    "concrete_stained",
+    "concrete_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_wall_damaged": {
+   "name": "concrete_wall_damaged",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/concrete_wall_damaged.glb",
+   "title": "Damaged concrete wall",
+   "desc": "4 x 4 m concrete wall with a broken-out corner and hole: jagged edges, exposed bent rebar mesh and rubble at the foot.",
+   "use": "Collapsed areas, breach points, ruined offices.",
+   "size": [
+    4.01,
+    4.102,
+    1.226
+   ],
+   "tris": 1376,
+   "materials": [
+    "concrete_stained",
+    "concrete_dark",
+    "metal_rust",
+    "concrete"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "portal_wall_panel": {
+   "name": "portal_wall_panel",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/portal_wall_panel.glb",
+   "title": "Aperture-ready wall panel",
+   "desc": "2 x 2 m pale matte panel on a steel sub-frame, inset 4 cm, with gap lines and corner fixings: the surface apertures will take.",
+   "use": "Tile it to make portalable walls (pair with the game's \"white\" surface type).",
+   "size": [
+    2,
+    2,
+    0.15
+   ],
+   "tris": 440,
+   "materials": [
+    "metal_dark",
+    "portal_panel",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "metal_wall_panel": {
+   "name": "metal_wall_panel",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/metal_wall_panel.glb",
+   "title": "Riveted metal wall panel",
+   "desc": "2 x 3 m painted steel wall panel with stiffener ribs, rivet rows and a louvred vent.",
+   "use": "Non-portalable walls in machinery rooms and stations.",
+   "size": [
+    2,
+    3,
+    0.127
+   ],
+   "tris": 1332,
+   "materials": [
+    "paint_green",
+    "metal_steel",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_floor_panel": {
+   "name": "concrete_floor_panel",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/concrete_floor_panel.glb",
+   "title": "Concrete floor panel",
+   "desc": "4 x 4 m floor slab with sawn control joints, a drain grate and worn walking lines.",
+   "use": "Floors of halls, offices and pump rooms.",
+   "size": [
+    4,
+    0.22,
+    4
+   ],
+   "tris": 444,
+   "materials": [
+    "concrete",
+    "concrete_dark",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "metal_floor_panel": {
+   "name": "metal_floor_panel",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/metal_floor_panel.glb",
+   "title": "Checker-plate floor panel",
+   "desc": "2 x 2 m steel checker plate with raised diamond pattern, countersunk screws and worn edges.",
+   "use": "Plant rooms, gantries, lift floors.",
+   "size": [
+    2,
+    0.036,
+    2
+   ],
+   "tris": 1884,
+   "materials": [
+    "metal_galv",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "floors_and_ceilings/metal_floor_panel_lod1.glb",
+    "tris": 156
+   },
+   "interactive": ""
+  },
+  "metal_grate": {
+   "name": "metal_grate",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/metal_grate.glb",
+   "title": "Floor grating",
+   "desc": "2 x 1 m open bar grating with bearing bars, cross rods and a binding frame. See-through.",
+   "use": "Walkways over pits and ducts; drain covers.",
+   "size": [
+    2,
+    0.04,
+    1
+   ],
+   "tris": 636,
+   "materials": [
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ceiling_panel": {
+   "name": "ceiling_panel",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/ceiling_panel.glb",
+   "title": "Suspended ceiling panel",
+   "desc": "2 x 2 m ceiling module: T-bar grid with four acoustic tiles, one tile missing to show the duct above.",
+   "use": "Office and corridor ceilings (hangs below y = 0).",
+   "size": [
+    2.025,
+    0.63,
+    2.025
+   ],
+   "tris": 1060,
+   "materials": [
+    "paint_offwhite",
+    "paint_cream",
+    "metal_galv",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ceiling_broken": {
+   "name": "ceiling_broken",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/ceiling_broken.glb",
+   "title": "Broken ceiling section",
+   "desc": "3 x 3 m collapsed ceiling: snapped T-bar grid hanging down, dangling tiles, cut cables and a torn duct.",
+   "use": "Hangs below a ceiling in ruined rooms.",
+   "size": [
+    3.013,
+    2.036,
+    3.062
+   ],
+   "tris": 880,
+   "materials": [
+    "paint_offwhite",
+    "paint_cream",
+    "rubber",
+    "paint_red",
+    "metal_galv",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pillar_concrete": {
+   "name": "pillar_concrete",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/pillar_concrete.glb",
+   "title": "Structural pillar",
+   "desc": "0.8 m square concrete column, 6 m tall, with a flared capital, steel base collar, impact guard and painted height bands.",
+   "use": "Halls, pump stations, mine galleries.",
+   "size": [
+    1.5,
+    6,
+    1.5
+   ],
+   "tris": 496,
+   "materials": [
+    "concrete",
+    "paint_yellow",
+    "hazard",
+    "hazard_black",
+    "paint_red",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "arch_large": {
+   "name": "arch_large",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/arch_large.glb",
+   "title": "Large concrete arch",
+   "desc": "8 m wide, 7 m tall segmental arch with keystone, ribbed intrados and footing blocks.",
+   "use": "Gateways between big halls, mine galleries, the transit concourse.",
+   "size": [
+    10,
+    7.85,
+    1.6
+   ],
+   "tris": 1248,
+   "materials": [
+    "concrete",
+    "concrete_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "tunnel_maintenance": {
+   "name": "tunnel_maintenance",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/tunnel_maintenance.glb",
+   "title": "Maintenance tunnel section",
+   "desc": "4 m section of 2.6 m-wide arched service tunnel: concrete shell, walkway with drain channel, cable trays and a caged bulkhead lamp.",
+   "use": "Connecting routes; chain sections end to end.",
+   "size": [
+    3.1,
+    2.68,
+    4.001
+   ],
+   "tris": 1148,
+   "materials": [
+    "concrete",
+    "concrete_dark",
+    "metal_dark",
+    "metal_steel",
+    "metal_galv",
+    "rubber",
+    "light_warm"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "shaft_section": {
+   "name": "shaft_section",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/shaft_section.glb",
+   "title": "Underground shaft section",
+   "desc": "6 m tall, 6 m diameter shaft ring: segmented concrete lining with ring beams, a spiral of service pipes and a ladder track.",
+   "use": "Stack sections for deep vertical shafts.",
+   "size": [
+    6.69,
+    6.174,
+    6.69
+   ],
+   "tris": 3144,
+   "materials": [
+    "concrete_stained",
+    "concrete",
+    "paint_grey",
+    "paint_green",
+    "copper",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "16 primitives",
+   "lod1": {
+    "file": "concrete_structures/shaft_section_lod1.glb",
+    "tris": 2664
+   },
+   "interactive": ""
+  },
+  "observation_window": {
+   "name": "observation_window",
+   "folder": "observation_rooms",
+   "file": "observation_rooms/observation_window.glb",
+   "title": "Observation window",
+   "desc": "3 x 1.6 m angled observation window: steel frame with mullion, dirty laminated glass, sloped sill and wiper-blind housing.",
+   "use": "Set into walls above chambers; pairs with an observation room behind.",
+   "size": [
+    3.28,
+    2.05,
+    0.514
+   ],
+   "tris": 288,
+   "materials": [
+    "metal_dark",
+    "glass_dirty",
+    "paint_grey",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "generator": {
+   "name": "generator",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/generator.glb",
+   "title": "Diesel generator set",
+   "desc": "Skid-mounted generator: engine block with rocker covers and exhaust stack, alternator drum, radiator with fan guard, control box and fuel lines. 4.2 x 2.4 x 1.6 m.",
+   "use": "Generator halls, emergency power rooms.",
+   "size": [
+    4.699,
+    2.65,
+    1.6
+   ],
+   "tris": 2412,
+   "materials": [
+    "metal_dark",
+    "paint_yellow",
+    "paint_green",
+    "metal_rust",
+    "metal_steel",
+    "paint_grey",
+    "screen",
+    "light_red",
+    "light_green",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/generator_lod1.glb",
+    "tris": 1996
+   },
+   "interactive": ""
+  },
+  "turbine": {
+   "name": "turbine",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/turbine.glb",
+   "title": "Steam turbine",
+   "desc": "Horizontal steam turbine 5 m long: split casing with bolted flange, steam inlet and governor valve, exposed shaft coupling and a turning rotor disc (animated).",
+   "use": "Turbine floors, generator halls.",
+   "size": [
+    4.984,
+    3.414,
+    2.2
+   ],
+   "tris": 1756,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "concrete_dark",
+    "metal_rust",
+    "paint_red"
+   ],
+   "nodes": [
+    "rotor"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/turbine_lod1.glb",
+    "tris": 1084
+   },
+   "interactive": ""
+  },
+  "electric_motor": {
+   "name": "electric_motor",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/electric_motor.glb",
+   "title": "Electric motor",
+   "desc": "1.2 m induction motor on a bedplate: ribbed cooling fins, end bells, terminal box, and a coupling that turns (animated).",
+   "use": "Next to pumps, fans and conveyors.",
+   "size": [
+    1.535,
+    0.897,
+    0.71
+   ],
+   "tris": 748,
+   "materials": [
+    "paint_blue",
+    "metal_dark",
+    "metal_steel",
+    "paint_yellow"
+   ],
+   "nodes": [
+    "coupling"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "hydraulic_piston": {
+   "name": "hydraulic_piston",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/hydraulic_piston.glb",
+   "title": "Hydraulic press piston",
+   "desc": "Vertical hydraulic ram 3 m tall: cylinder barrel with tie rods and hoses, chrome rod and a press head that strokes up and down (animated).",
+   "use": "Presses, crushers, lift jacks.",
+   "size": [
+    1.587,
+    3.147,
+    1.2
+   ],
+   "tris": 1096,
+   "materials": [
+    "metal_dark",
+    "paint_red",
+    "metal_steel",
+    "rubber",
+    "hazard",
+    "hazard_black"
+   ],
+   "nodes": [
+    "ram"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mechanical_arm": {
+   "name": "mechanical_arm",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/mechanical_arm.glb",
+   "title": "Mechanical arm",
+   "desc": "Ceiling-capable industrial arm: turntable base, shoulder, upper arm, forearm, wrist and two-finger gripper, hydraulic lines along the links. Shoulder and elbow sway (animated).",
+   "use": "Assembly lines, test-equipment handlers, cube factories.",
+   "size": [
+    1,
+    2.66,
+    2.14
+   ],
+   "tris": 1500,
+   "materials": [
+    "metal_dark",
+    "paint_yellow",
+    "rubber",
+    "metal_steel"
+   ],
+   "nodes": [
+    "turret",
+    "shoulder",
+    "elbow"
+   ],
+   "animations": [
+    "work"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gear_assembly": {
+   "name": "gear_assembly",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/gear_assembly.glb",
+   "title": "Gear assembly",
+   "desc": "Open gear train on a wall plate: a large spur gear driving a pinion and an idler, with hubs, keys and a guard rail. Gears turn in mesh (animated).",
+   "use": "Lift winding rooms, lock mechanisms, decorative machinery walls.",
+   "size": [
+    3.2,
+    2.4,
+    0.48
+   ],
+   "tris": 1984,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paint_yellow",
+    "brass",
+    "metal_dark"
+   ],
+   "nodes": [
+    "gear_big",
+    "gear_pinion",
+    "gear_idler"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/gear_assembly_lod1.glb",
+    "tris": 1348
+   },
+   "interactive": ""
+  },
+  "flywheel": {
+   "name": "flywheel",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/flywheel.glb",
+   "title": "Flywheel",
+   "desc": "2.4 m spoked cast-iron flywheel on pedestal bearings with a belt pulley, turning slowly (animated).",
+   "use": "Old winding houses, pump stations, generator halls.",
+   "size": [
+    2.4,
+    2.65,
+    1.4
+   ],
+   "tris": 972,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "concrete_dark",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [
+    "wheel"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "conveyor": {
+   "name": "conveyor",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/conveyor.glb",
+   "title": "Belt conveyor",
+   "desc": "4 m roller belt conveyor at waist height: side frames, legs with cross-bracing, rollers that turn (animated), drive motor and guard rails.",
+   "use": "Cube factories, cargo halls, the sorting office. The game moves objects on it.",
+   "size": [
+    4.04,
+    1.09,
+    1.38
+   ],
+   "tris": 1208,
+   "materials": [
+    "paint_yellow",
+    "paint_grey",
+    "metal_dark",
+    "rubber",
+    "paint_blue",
+    "metal_steel"
+   ],
+   "nodes": [
+    "roller0",
+    "roller1",
+    "roller2",
+    "roller3",
+    "roller4",
+    "roller5",
+    "roller6",
+    "roller7",
+    "roller8"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Pair with a surface-velocity trigger: objects on the belt are carried along +X."
+  },
+  "industrial_fan": {
+   "name": "industrial_fan",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/industrial_fan.glb",
+   "title": "Industrial wall fan",
+   "desc": "1.6 m extraction fan: square housing with shroud, five-blade rotor on a hub (animated), wire guard and motor pod.",
+   "use": "Ventilation walls, steam rooms, tunnels.",
+   "size": [
+    1.8,
+    1.8,
+    0.631
+   ],
+   "tris": 1344,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "paint_blue",
+    "metal_steel",
+    "metal_galv"
+   ],
+   "nodes": [
+    "rotor"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ventilation_unit": {
+   "name": "ventilation_unit",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/ventilation_unit.glb",
+   "title": "Air handling unit",
+   "desc": "Floor-standing ventilation unit 2.4 m long: filter section with access doors and handles, fan section with louvres, rectangular duct rising to the ceiling and flexible connector.",
+   "use": "Plant rooms, offices, observation decks.",
+   "size": [
+    2.4,
+    3.63,
+    1.25
+   ],
+   "tris": 648,
+   "materials": [
+    "paint_cream",
+    "metal_dark",
+    "metal_steel",
+    "rubber",
+    "metal_galv",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "control_panel_industrial": {
+   "name": "control_panel_industrial",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/control_panel_industrial.glb",
+   "title": "Industrial control panel",
+   "desc": "Free-standing control desk 1.8 m wide: sloped face with gauges, rotary switches, push buttons, lit annunciator tiles, a small CRT and a mushroom emergency stop.",
+   "use": "Plant rooms, pump stations, control rooms. Works as a switch in the game.",
+   "size": [
+    1.8,
+    1.6,
+    0.725
+   ],
+   "tris": 1876,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paint_offwhite",
+    "paint_blue",
+    "paint_red",
+    "light_amber",
+    "light_green",
+    "light_red",
+    "plastic_dark",
+    "screen",
+    "paint_yellow",
+    "plastic_white"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/control_panel_industrial_lod1.glb",
+    "tris": 1512
+   },
+   "interactive": "Use with the game's switch op (the E-stop is the press point)."
+  },
+  "support_frame": {
+   "name": "support_frame",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/support_frame.glb",
+   "title": "Industrial support frame",
+   "desc": "3 x 3 x 3 m steel equipment frame: H-section posts on base plates, braced bays, a grated top deck and lifting lugs.",
+   "use": "Raising tanks and machines; mezzanine bays; pipe supports.",
+   "size": [
+    3.4,
+    3.195,
+    3.4
+   ],
+   "tris": 1192,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "5 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "giant_pump": {
+   "name": "giant_pump",
+   "folder": "pump_stations",
+   "file": "pump_stations/giant_pump.glb",
+   "title": "Giant centrifugal pump",
+   "desc": "3.5 m volute pump: spiral casing with suction and discharge flanges, bearing housing, coupling guard, 2 m drive motor and a turning shaft (animated) on a concrete plinth.",
+   "use": "Pump stations, flood control, coolant plants.",
+   "size": [
+    5.925,
+    3.214,
+    2.77
+   ],
+   "tris": 2206,
+   "materials": [
+    "concrete_dark",
+    "paint_blue",
+    "metal_dark",
+    "metal_steel",
+    "paint_yellow",
+    "paint_green",
+    "paint_offwhite"
+   ],
+   "nodes": [
+    "shaft"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "2 primitives",
+   "lod1": {
+    "file": "pump_stations/giant_pump_lod1.glb",
+    "tris": 1674
+   },
+   "interactive": ""
+  },
+  "pressure_tank": {
+   "name": "pressure_tank",
+   "folder": "pump_stations",
+   "file": "pump_stations/pressure_tank.glb",
+   "title": "Pressure tank",
+   "desc": "Vertical pressure vessel 4.5 m tall: dished heads, four legs with base plates, manway with bolted cover, relief valve, sight glass, gauge and nameplate.",
+   "use": "Pump stations, steam plants, gel storage (re-tint).",
+   "size": [
+    2.06,
+    5.227,
+    2.285
+   ],
+   "tris": 2148,
+   "materials": [
+    "paint_cream",
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "paint_red",
+    "glass",
+    "paint_offwhite",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pump_stations/pressure_tank_lod1.glb",
+    "tris": 1016
+   },
+   "interactive": ""
+  },
+  "pump_manifold": {
+   "name": "pump_manifold",
+   "folder": "pump_stations",
+   "file": "pump_stations/pump_manifold.glb",
+   "title": "Pump manifold",
+   "desc": "Header pipe 4 m long with three branch valves, flanged spools, pipe supports and a pressure gauge per branch.",
+   "use": "Behind pumps, between tanks and pump rooms.",
+   "size": [
+    4.027,
+    1.679,
+    1.214
+   ],
+   "tris": 2136,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "paint_grey",
+    "metal_steel",
+    "paint_red",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pump_stations/pump_manifold_lod1.glb",
+    "tris": 1944
+   },
+   "interactive": ""
+  },
+  "pipe_straight": {
+   "name": "pipe_straight",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_straight.glb",
+   "title": "Pipe, straight 3 m",
+   "desc": "0.4 m steel pipe 3 m long with bolted flanges, a weld seam band and a stencilled flow arrow.",
+   "use": "Tile along walls and ceilings.",
+   "size": [
+    3.06,
+    0.54,
+    0.54
+   ],
+   "tris": 720,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "metal_steel",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_elbow": {
+   "name": "pipe_elbow",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_elbow.glb",
+   "title": "Pipe elbow 90°",
+   "desc": "0.4 m long-radius elbow with flanges on both ends.",
+   "use": "Turning pipe runs.",
+   "size": [
+    0.888,
+    0.888,
+    0.54
+   ],
+   "tris": 448,
+   "materials": [
+    "paint_green",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_tee_junction": {
+   "name": "pipe_tee_junction",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_tee_junction.glb",
+   "title": "Pipe tee junction",
+   "desc": "Equal tee with flanged branches, a drain plug and a reinforcing saddle.",
+   "use": "Branching pipe runs.",
+   "size": [
+    1.427,
+    0.54,
+    0.984
+   ],
+   "tris": 424,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_cross_junction": {
+   "name": "pipe_cross_junction",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_cross_junction.glb",
+   "title": "Pipe cross junction",
+   "desc": "Four-way cross with flanged stubs and a central valve chest.",
+   "use": "Pipe hubs in pump rooms.",
+   "size": [
+    1.627,
+    0.929,
+    1.627
+   ],
+   "tris": 828,
+   "materials": [
+    "paint_red",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "valve_wheel": {
+   "name": "valve_wheel",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/valve_wheel.glb",
+   "title": "Gate valve with handwheel",
+   "desc": "Flanged gate valve: bonnet, rising stem and a spoked handwheel that turns (animated).",
+   "use": "On pipe runs; the game can use it as a valve switch.",
+   "size": [
+    0.927,
+    1.195,
+    0.55
+   ],
+   "tris": 944,
+   "materials": [
+    "paint_red",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "wheel"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Use with the game's switch op as a valve (steam lines take an \"off\" signal)."
+  },
+  "valve_assembly": {
+   "name": "valve_assembly",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/valve_assembly.glb",
+   "title": "Valve assembly",
+   "desc": "Actuated butterfly valve set: pipe spool, valve body, pneumatic actuator with position indicator, solenoid box, air line and bypass with hand valve.",
+   "use": "Process lines in pump stations and gel plants.",
+   "size": [
+    2.427,
+    1.305,
+    1.282
+   ],
+   "tris": 1360,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "paint_yellow",
+    "paint_red",
+    "plastic_dark",
+    "copper",
+    "paint_grey"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pressure_gauge": {
+   "name": "pressure_gauge",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pressure_gauge.glb",
+   "title": "Pressure gauge",
+   "desc": "0.3 m dial gauge on a siphon loop and isolation cock: bezel, printed dial with red zone, glass and a needle that flickers (animated).",
+   "use": "On tanks, pipes and panels.",
+   "size": [
+    0.3,
+    0.62,
+    0.07
+   ],
+   "tris": 640,
+   "materials": [
+    "brass",
+    "metal_steel",
+    "paint_offwhite",
+    "paint_red",
+    "plastic_dark"
+   ],
+   "nodes": [
+    "needle"
+   ],
+   "animations": [
+    "flicker"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_rack": {
+   "name": "pipe_rack",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_rack.glb",
+   "title": "Pipe rack",
+   "desc": "4 m wall-mounted pipe rack: three brackets carrying four pipes of different sizes and colours with U-bolt clamps and a cable tray on top.",
+   "use": "Corridor walls, shafts, pump rooms (mount on a wall facing +Z).",
+   "size": [
+    4.001,
+    1.7,
+    0.578
+   ],
+   "tris": 1764,
+   "materials": [
+    "paint_grey",
+    "paint_green",
+    "metal_steel",
+    "paint_red",
+    "copper",
+    "paint_blue",
+    "metal_galv",
+    "rubber",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pipes_and_valves/pipe_rack_lod1.glb",
+    "tris": 804
+   },
+   "interactive": ""
+  },
+  "cable_tray": {
+   "name": "cable_tray",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/cable_tray.glb",
+   "title": "Cable tray run",
+   "desc": "3 m ladder cable tray with rungs, a dozen cables of mixed sizes, cable ties and hanger brackets.",
+   "use": "Ceilings and walls of tunnels, plant rooms and shafts.",
+   "size": [
+    3.001,
+    0.73,
+    0.6
+   ],
+   "tris": 1656,
+   "materials": [
+    "metal_galv",
+    "rubber",
+    "paint_red",
+    "paint_yellow",
+    "paint_blue",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "cable_bundle": {
+   "name": "cable_bundle",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/cable_bundle.glb",
+   "title": "Hanging cable bundle",
+   "desc": "Five heavy cables sagging between two wall cleats over 4 m, with a tagged junction splice.",
+   "use": "Across ceilings and shafts; between equipment.",
+   "size": [
+    4.12,
+    0.932,
+    0.45
+   ],
+   "tris": 1516,
+   "materials": [
+    "rubber",
+    "paint_red",
+    "metal_dark",
+    "plastic_dark",
+    "paper"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "cables_and_electrical/cable_bundle_lod1.glb",
+    "tris": 1504
+   },
+   "interactive": ""
+  },
+  "large_cable_system": {
+   "name": "large_cable_system",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/large_cable_system.glb",
+   "title": "Large cable system",
+   "desc": "Two lattice pylons 6 m tall carrying three heavy power cables with insulator strings across a 10 m span.",
+   "use": "Over mine galleries, across big halls and shafts.",
+   "size": [
+    11.189,
+    6.617,
+    2.4
+   ],
+   "tris": 2944,
+   "materials": [
+    "metal_galv",
+    "glass_dirty",
+    "metal_dark",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": {
+    "file": "cables_and_electrical/large_cable_system_lod1.glb",
+    "tris": 1344
+   },
+   "interactive": ""
+  },
+  "junction_box": {
+   "name": "junction_box",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/junction_box.glb",
+   "title": "Junction box",
+   "desc": "Wall-mounted 0.6 x 0.8 m junction box: hinged door with latch and warning label, conduit entries top and bottom, earth strap.",
+   "use": "Walls everywhere power runs.",
+   "size": [
+    0.61,
+    1.8,
+    0.265
+   ],
+   "tris": 588,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "hazard",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "breaker_panel": {
+   "name": "breaker_panel",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/breaker_panel.glb",
+   "title": "Breaker panel",
+   "desc": "Old electrical distribution board: steel cabinet with an open door, two rows of breakers with toggles, a main switch handle, labels and busbars behind.",
+   "use": "Electrical rooms, offices; can be the switch for a lights-on puzzle.",
+   "size": [
+    0.9,
+    1.4,
+    0.31
+   ],
+   "tris": 972,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "plastic_dark",
+    "plastic_white",
+    "paper",
+    "paint_red",
+    "copper"
+   ],
+   "nodes": [
+    "door"
+   ],
+   "animations": [
+    "swing"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "The main handle is a natural press point for the game's switch op."
+  },
+  "transformer": {
+   "name": "transformer",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/transformer.glb",
+   "title": "Transformer",
+   "desc": "Oil-filled transformer 2 m tall: corrugated tank with cooling fins, three porcelain bushings, conservator tank, valve and a fenced plinth.",
+   "use": "Generator halls, substations in the mine.",
+   "size": [
+    2.443,
+    2.26,
+    1.85
+   ],
+   "tris": 1696,
+   "materials": [
+    "concrete_dark",
+    "paint_grey",
+    "plastic_white",
+    "copper",
+    "metal_dark",
+    "brass",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "cables_and_electrical/transformer_lod1.glb",
+    "tris": 1552
+   },
+   "interactive": ""
+  },
+  "gel_tank_blue": {
+   "name": "gel_tank_blue",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_tank_blue.glb",
+   "title": "Jump gel tank (blue)",
+   "desc": "Storage tank for blue jump gel: steel legs, glass sight band showing the gel, dished lid with hatch, outlet valve, ladder rungs and level gauge. 2.2 m dia x 3.5 m.",
+   "use": "Gel plants, beside dispensers on the same line.",
+   "size": [
+    2.2,
+    3.444,
+    2.613
+   ],
+   "tris": 2316,
+   "materials": [
+    "metal_dark",
+    "paint_offwhite",
+    "gel_blue",
+    "glass",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_tank_blue_lod1.glb",
+    "tris": 2196
+   },
+   "interactive": ""
+  },
+  "gel_tank_orange": {
+   "name": "gel_tank_orange",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_tank_orange.glb",
+   "title": "Run gel tank (orange)",
+   "desc": "Storage tank for orange run gel (same body as the blue tank, orange contents and valve).",
+   "use": "Gel plants.",
+   "size": [
+    2.2,
+    3.444,
+    2.613
+   ],
+   "tris": 2316,
+   "materials": [
+    "metal_dark",
+    "paint_offwhite",
+    "gel_orange",
+    "glass",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_tank_orange_lod1.glb",
+    "tris": 2196
+   },
+   "interactive": ""
+  },
+  "gel_tank_white": {
+   "name": "gel_tank_white",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_tank_white.glb",
+   "title": "Portal gel tank (white)",
+   "desc": "Storage tank for white portal gel.",
+   "use": "Gel plants.",
+   "size": [
+    2.2,
+    3.444,
+    2.613
+   ],
+   "tris": 2316,
+   "materials": [
+    "metal_dark",
+    "paint_offwhite",
+    "gel_white",
+    "glass",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_tank_white_lod1.glb",
+    "tris": 2196
+   },
+   "interactive": ""
+  },
+  "gel_pipe": {
+   "name": "gel_pipe",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_pipe.glb",
+   "title": "Gel pipe with sight window",
+   "desc": "3 m gel line: thick-walled pipe with flanges, a glass window section showing the gel inside, and two wall clamps. Built with blue gel; re-tint the gel material for other colours.",
+   "use": "Ceilings and walls of gel plants, feeding dispensers.",
+   "size": [
+    3.027,
+    0.915,
+    0.48
+   ],
+   "tris": 772,
+   "materials": [
+    "paint_offwhite",
+    "metal_dark",
+    "gel_blue",
+    "glass",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_dispenser": {
+   "name": "gel_dispenser",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_dispenser.glb",
+   "title": "Gel dispenser",
+   "desc": "Ceiling-mounted gel dispenser: feed pipe, motorised valve housing with status lamp, conical hopper and a fan-shaped nozzle with three outlets.",
+   "use": "Above gel puzzle areas; drop the game's gel op under it.",
+   "size": [
+    0.84,
+    2.744,
+    0.935
+   ],
+   "tris": 1528,
+   "materials": [
+    "paint_offwhite",
+    "metal_dark",
+    "light_green",
+    "plastic_dark",
+    "metal_steel",
+    "gel_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_dispenser_lod1.glb",
+    "tris": 1228
+   },
+   "interactive": "Visual for the game's gel dispenser (src/gels.js): place it where a gel source op pours, mouth at y = 0."
+  },
+  "gel_nozzle": {
+   "name": "gel_nozzle",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_nozzle.glb",
+   "title": "Gel nozzle",
+   "desc": "Wall-mounted spray nozzle: mounting plate, swivel joint and a flared nozzle that sweeps side to side (animated).",
+   "use": "Spraying gel onto walls and floors.",
+   "size": [
+    0.4,
+    0.4,
+    0.543
+   ],
+   "tris": 576,
+   "materials": [
+    "metal_dark",
+    "metal_steel",
+    "paint_offwhite",
+    "gel_blue"
+   ],
+   "nodes": [
+    "head"
+   ],
+   "animations": [
+    "sweep"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_valve": {
+   "name": "gel_valve",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_valve.glb",
+   "title": "Gel valve",
+   "desc": "Inline gel valve with a coloured lever handle that swings between open and closed (animated), position flag and flanged ends.",
+   "use": "On gel lines; works as a lever switch that stops a gel pour.",
+   "size": [
+    1.073,
+    0.59,
+    0.44
+   ],
+   "tris": 536,
+   "materials": [
+    "paint_offwhite",
+    "metal_dark",
+    "metal_steel",
+    "light_green",
+    "gel_blue",
+    "rubber"
+   ],
+   "nodes": [
+    "lever"
+   ],
+   "animations": [
+    "toggle"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Natural press point for the game's switch op wired to a gel dispenser."
+  },
+  "gel_junction": {
+   "name": "gel_junction",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_junction.glb",
+   "title": "Gel flow junction",
+   "desc": "Three-way gel mixing junction: central glass bowl showing three gel colours meeting, three flanged inlets each with a coloured band, and a bottom outlet.",
+   "use": "Gel plant hubs, where lines split or merge.",
+   "size": [
+    1.984,
+    1.65,
+    2.289
+   ],
+   "tris": 2172,
+   "materials": [
+    "glass",
+    "gel_white",
+    "metal_dark",
+    "paint_offwhite",
+    "gel_blue",
+    "gel_orange"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_reservoir": {
+   "name": "gel_reservoir",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_reservoir.glb",
+   "title": "Gel reservoir",
+   "desc": "5 m open concrete vat of blue gel with a steel rim, inspection walkway on one side with railing, agitator paddle on a gantry (animated) and an overflow pipe.",
+   "use": "Large gel halls; the open surface reads well from catwalks above.",
+   "size": [
+    5.974,
+    3.7,
+    4.765
+   ],
+   "tris": 1028,
+   "materials": [
+    "concrete_stained",
+    "concrete_dark",
+    "gel_blue",
+    "metal_steel",
+    "metal_galv",
+    "paint_yellow",
+    "paint_grey",
+    "paint_blue",
+    "paint_offwhite",
+    "metal_dark"
+   ],
+   "nodes": [
+    "paddle"
+   ],
+   "animations": [
+    "stir"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_surface": {
+   "name": "gel_surface",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_surface.glb",
+   "title": "Gel-covered surface patches",
+   "desc": "Set of three gel splat decals (blue, orange, white), each a lumpy puddle with droplets, 0.01 m proud of the surface so they sit on any floor or wall.",
+   "use": "Dressing floors and walls where gel has been spilled. The game paints real gel itself; these are static decoration.",
+   "size": [
+    4.066,
+    0.024,
+    1.363
+   ],
+   "tris": 1092,
+   "materials": [
+    "gel_blue",
+    "gel_orange",
+    "gel_white"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_collector": {
+   "name": "gel_collector",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_collector.glb",
+   "title": "Gel collection drain",
+   "desc": "Floor collector for spent gel: 1.2 m square grated sump with a funnel below, a return pipe and a small sump pump with a running impeller cover (animated).",
+   "use": "Under dispensers to \"catch\" gel; floors of gel plants.",
+   "size": [
+    1.9,
+    1.38,
+    1.8
+   ],
+   "tris": 360,
+   "materials": [
+    "metal_dark",
+    "metal_galv",
+    "metal_steel",
+    "gel_blue",
+    "paint_offwhite",
+    "paint_blue"
+   ],
+   "nodes": [
+    "impeller"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pneumatic_tube_straight": {
+   "name": "pneumatic_tube_straight",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/pneumatic_tube_straight.glb",
+   "title": "Pneumatic transport tube, straight 6 m",
+   "desc": "Glass passenger tube 1.8 m bore with brass rings every 1.5 m, two hanger saddles and a stencilled line band. Same bore as the game's working tubes.",
+   "use": "Tile to build tube runs; the game's Tube system supplies the airflow.",
+   "size": [
+    6.114,
+    3.21,
+    2.14
+   ],
+   "tris": 1800,
+   "materials": [
+    "glass",
+    "brass",
+    "metal_dark",
+    "paint_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "pneumatic_systems/pneumatic_tube_straight_lod1.glb",
+    "tris": 1656
+   },
+   "interactive": "Ride-able when used through the game's tube op (src/tubes.js); the GLB is the shell."
+  },
+  "pneumatic_tube_bend": {
+   "name": "pneumatic_tube_bend",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/pneumatic_tube_bend.glb",
+   "title": "Pneumatic tube bend 90°",
+   "desc": "Curved glass tube section, 3 m bend radius, with brass rings.",
+   "use": "Turning tube runs.",
+   "size": [
+    4.067,
+    4.067,
+    2.02
+   ],
+   "tris": 1992,
+   "materials": [
+    "glass",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "tube_junction": {
+   "name": "tube_junction",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/tube_junction.glb",
+   "title": "Tube junction",
+   "desc": "Pneumatic tube switching hub: a brass-banded drum with three tube sockets, a rotating diverter vane visible through the glass top (animated), and an air manifold with gauges.",
+   "use": "Where tube lines meet; the game's switchyard rooms.",
+   "size": [
+    3.985,
+    3.45,
+    4.569
+   ],
+   "tris": 2072,
+   "materials": [
+    "paint_cream",
+    "brass",
+    "glass",
+    "metal_dark",
+    "metal_steel",
+    "paint_offwhite"
+   ],
+   "nodes": [
+    "vane"
+   ],
+   "animations": [
+    "switch"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pneumatic_systems/tube_junction_lod1.glb",
+    "tris": 1960
+   },
+   "interactive": ""
+  },
+  "transport_capsule": {
+   "name": "transport_capsule",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/transport_capsule.glb",
+   "title": "Transport capsule",
+   "desc": "1.4 m cargo capsule for the tube system: brass-banded canister with felt bumper rings, latched door, handle and an amber status lamp.",
+   "use": "Riding the tubes (the game's tube traffic), stacked at delivery stations, as throwable props.",
+   "size": [
+    1.64,
+    0.74,
+    0.74
+   ],
+   "tris": 1512,
+   "materials": [
+    "paint_cream",
+    "brass",
+    "fabric",
+    "metal_dark",
+    "light_amber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pneumatic_systems/transport_capsule_lod1.glb",
+    "tris": 1156
+   },
+   "interactive": ""
+  },
+  "cargo_delivery": {
+   "name": "cargo_delivery",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/cargo_delivery.glb",
+   "title": "Cargo delivery station",
+   "desc": "Pneumatic receiving station: tube drops vertically into a brass catch bell, capsule rack with three capsules, a counter with a ledger, ticket printer and a call bell, signal lamps.",
+   "use": "Station platforms, sorting offices, end of tube lines.",
+   "size": [
+    5.9,
+    4.5,
+    2.2
+   ],
+   "tris": 2888,
+   "materials": [
+    "glass",
+    "brass",
+    "metal_dark",
+    "wood_dark",
+    "wood",
+    "paper",
+    "paint_grey",
+    "paint_cream",
+    "light_green",
+    "light_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": {
+    "file": "pneumatic_systems/cargo_delivery_lod1.glb",
+    "tris": 2876
+   },
+   "interactive": ""
+  },
+  "pneumatic_intake": {
+   "name": "pneumatic_intake",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/pneumatic_intake.glb",
+   "title": "Pneumatic intake",
+   "desc": "Floor-standing tube mouth: flared brass intake on a riveted collar, ring of warning lamps, a loading grille and a mesh guard, with the tube rising out of the top.",
+   "use": "Start of a ride-able tube (matches the intake the game draws).",
+   "size": [
+    3.2,
+    4.1,
+    3.2
+   ],
+   "tris": 2104,
+   "materials": [
+    "brass",
+    "metal_dark",
+    "metal_steel",
+    "light_amber",
+    "glass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pneumatic_systems/pneumatic_intake_lod1.glb",
+    "tris": 1088
+   },
+   "interactive": "Visual for a tube intake; the game's tube op supplies the suction."
+  },
+  "elevator_car": {
+   "name": "elevator_car",
+   "folder": "doors_and_elevators",
+   "file": "doors_and_elevators/elevator_car.glb",
+   "title": "Elevator car",
+   "desc": "2.4 x 2.4 x 3 m glass-walled elevator: steel floor and roof, four corner posts, glass panels, handrail, ceiling light, control panel, and two sliding doors that open and close (animated).",
+   "use": "Level transitions, service shafts. The game's own elevator (src/elevator.js) is a separate working system; this is the library version.",
+   "size": [
+    2.4,
+    3.125,
+    2.455
+   ],
+   "tris": 648,
+   "materials": [
+    "metal_dark",
+    "metal_galv",
+    "paint_offwhite",
+    "light_white",
+    "metal_steel",
+    "glass",
+    "light_green",
+    "light_amber",
+    "hazard"
+   ],
+   "nodes": [
+    "door_l",
+    "door_r"
+   ],
+   "animations": [
+    "doors"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "Doors are nodes door_l / door_r; play \"doors\" or drive their x position."
+  },
+  "elevator_doors": {
+   "name": "elevator_doors",
+   "folder": "doors_and_elevators",
+   "file": "doors_and_elevators/elevator_doors.glb",
+   "title": "Elevator landing doors",
+   "desc": "Landing door set in a 3.6 m wide concrete surround: two-leaf steel doors that slide apart (animated), floor sill, indicator lamps and call button.",
+   "use": "Shaft landings in every underground level.",
+   "size": [
+    3.6,
+    3.8,
+    0.5
+   ],
+   "tris": 328,
+   "materials": [
+    "concrete",
+    "metal_galv",
+    "metal_dark",
+    "light_amber",
+    "light_dead",
+    "metal_steel",
+    "light_green",
+    "paint_grey",
+    "rubber"
+   ],
+   "nodes": [
+    "door_l",
+    "door_r"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "door_l / door_r nodes; pair with the game's door or trigger op."
+  },
+  "lift_cables": {
+   "name": "lift_cables",
+   "folder": "doors_and_elevators",
+   "file": "doors_and_elevators/lift_cables.glb",
+   "title": "Lift cable head",
+   "desc": "Shaft-top winding head: steel beams, a 1.4 m grooved sheave (animated), counterweight guide rails, four hoist cables dropping 6 m, and a brake drum.",
+   "use": "Top of elevator shafts and mine lifts.",
+   "size": [
+    3.075,
+    7.7,
+    1.4
+   ],
+   "tris": 1480,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "hazard",
+    "metal_galv",
+    "paint_red"
+   ],
+   "nodes": [
+    "sheave"
+   ],
+   "animations": [
+    "wind"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "lift_platform": {
+   "name": "lift_platform",
+   "folder": "transportation",
+   "file": "transportation/lift_platform.glb",
+   "title": "Scissor lift platform",
+   "desc": "2.5 x 2 m scissor lift: base frame, two scissor stages, hydraulic ram, grated deck with hazard edges and railings, rising and falling (animated).",
+   "use": "Moving platforms between levels; pair with the game's moving-platform op.",
+   "size": [
+    2.5,
+    2.225,
+    2.1
+   ],
+   "tris": 436,
+   "materials": [
+    "paint_yellow",
+    "hazard_black",
+    "metal_dark",
+    "paint_red",
+    "metal_galv"
+   ],
+   "nodes": [
+    "deck"
+   ],
+   "animations": [
+    "lift"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "The deck node is the moving surface; the game's platform op moves the collider."
+  },
+  "freight_cart": {
+   "name": "freight_cart",
+   "folder": "transportation",
+   "file": "transportation/freight_cart.glb",
+   "title": "Underground freight cart",
+   "desc": "Rail freight wagon 3 m long: steel tub with ribs, four flanged wheels on axles turning (animated), buffers, couplings and a load of crates.",
+   "use": "Freight lines, salt mine tracks (pairs with the mine track model).",
+   "size": [
+    3.45,
+    1.62,
+    1.48
+   ],
+   "tris": 2096,
+   "materials": [
+    "metal_dark",
+    "paint_green",
+    "metal_steel",
+    "wood"
+   ],
+   "nodes": [
+    "axle0",
+    "axle1"
+   ],
+   "animations": [
+    "roll"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "transportation/freight_cart_lod1.glb",
+    "tris": 1784
+   },
+   "interactive": ""
+  },
+  "conveyor_platform": {
+   "name": "conveyor_platform",
+   "folder": "transportation",
+   "file": "transportation/conveyor_platform.glb",
+   "title": "Conveyor platform",
+   "desc": "Overhead-rail moving platform: 2 x 2 m pallet hanging from a trolley with four wheels, swinging on its hangers as it shuttles along a 6 m rail (animated).",
+   "use": "Moving platforms across pits; freight halls.",
+   "size": [
+    6.5,
+    3.63,
+    2.06
+   ],
+   "tris": 392,
+   "materials": [
+    "paint_grey",
+    "paint_yellow",
+    "metal_dark",
+    "metal_steel",
+    "wood_dark",
+    "wood",
+    "hazard"
+   ],
+   "nodes": [
+    "carrier"
+   ],
+   "animations": [
+    "shuttle"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Trolley node \"carrier\" moves; drive the game's platform op along the same path."
+  },
+  "mechanical_lift": {
+   "name": "mechanical_lift",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/mechanical_lift.glb",
+   "title": "Mechanical rack lift",
+   "desc": "Goods lift: two lattice masts with toothed racks, a cage car with gate and motor pod, counterweight and a cable chain. The car travels 3 m (animated).",
+   "use": "Moving cargo between gallery levels; works as an elevator with the game's platform op.",
+   "size": [
+    2.6,
+    5.075,
+    2.405
+   ],
+   "tris": 1532,
+   "materials": [
+    "paint_yellow",
+    "metal_dark",
+    "hazard_black",
+    "metal_steel",
+    "metal_galv",
+    "paint_blue"
+   ],
+   "nodes": [
+    "car"
+   ],
+   "animations": [
+    "travel"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/mechanical_lift_lod1.glb",
+    "tris": 164
+   },
+   "interactive": "The car node carries a deck collider for the game's platform op."
+  },
+  "rotating_machinery": {
+   "name": "rotating_machinery",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/rotating_machinery.glb",
+   "title": "Rotating crusher drum",
+   "desc": "Heavy rotating drum on trunnion rollers: 2 m riveted drum with lifting flights inside, girth gear, pinion and drive motor, feed chute. Drum turns (animated).",
+   "use": "Salt processing, the mine works, any hall that needs big turning machinery.",
+   "size": [
+    5.247,
+    2.95,
+    3.1
+   ],
+   "tris": 3316,
+   "materials": [
+    "concrete_dark",
+    "metal_dark",
+    "metal_steel",
+    "paint_green",
+    "metal_galv",
+    "metal_rust"
+   ],
+   "nodes": [
+    "drum"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/rotating_machinery_lod1.glb",
+    "tris": 1588
+   },
+   "interactive": ""
+  },
+  "rock_wall": {
+   "name": "rock_wall",
+   "folder": "salt_mine",
+   "file": "salt_mine/rock_wall.glb",
+   "title": "Rock wall section",
+   "desc": "6 x 5 m rough rock face with veins of salt, pinned flat at its edges so sections tile into long cavern walls. Up to 0.9 m relief.",
+   "use": "Cavern and mine walls (tile side by side, rotate 180° for variety).",
+   "size": [
+    6,
+    5,
+    1.288
+   ],
+   "tris": 972,
+   "materials": [
+    "rock",
+    "salt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "salt_formations": {
+   "name": "salt_formations",
+   "folder": "salt_mine",
+   "file": "salt_mine/salt_formations.glb",
+   "title": "Salt crystal formations",
+   "desc": "Cluster of white and pink salt crystals (hexagonal spikes up to 1.4 m) growing from a crusted rock base, with smaller crystals around.",
+   "use": "Cavern floors, ledges and corners; light them from below.",
+   "size": [
+    2.658,
+    1.735,
+    1.966
+   ],
+   "tris": 792,
+   "materials": [
+    "rock_dark",
+    "salt",
+    "salt_pink"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mine_support": {
+   "name": "mine_support",
+   "folder": "salt_mine",
+   "file": "salt_mine/mine_support.glb",
+   "title": "Mine support set",
+   "desc": "Three-piece timber mine set: two splayed posts on sill blocks, a cap beam with steel strap plates and wedges, lagging boards above, and a hanging lamp hook.",
+   "use": "Every 2-3 m along mine tunnels; standalone in caverns.",
+   "size": [
+    4.3,
+    3.564,
+    1.4
+   ],
+   "tris": 304,
+   "materials": [
+    "wood_dark",
+    "wood",
+    "metal_rust",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mine_tunnel": {
+   "name": "mine_tunnel",
+   "folder": "salt_mine",
+   "file": "salt_mine/mine_tunnel.glb",
+   "title": "Mine tunnel segment",
+   "desc": "4 m long hand-cut tunnel, 4 m wide x 3.8 m high: rough rock walls and roof, gravel floor, two timber sets, a cable on hooks, a track bed and a wall lamp.",
+   "use": "Chain end to end (+Z to -Z) for mine galleries.",
+   "size": [
+    4.6,
+    3.927,
+    4.009
+   ],
+   "tris": 1724,
+   "materials": [
+    "rock",
+    "rock_dark",
+    "dirt",
+    "wood_dark",
+    "wood",
+    "rubber",
+    "metal_rust",
+    "metal_dark",
+    "light_warm"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "4 primitives",
+   "lod1": {
+    "file": "salt_mine/mine_tunnel_lod1.glb",
+    "tris": 1556
+   },
+   "interactive": ""
+  },
+  "ore_cart": {
+   "name": "ore_cart",
+   "folder": "salt_mine",
+   "file": "salt_mine/ore_cart.glb",
+   "title": "Ore cart",
+   "desc": "Tipping mine cart: tapered riveted steel tub full of salt rock, pivot frame, four flanged wheels turning (animated), coupling hooks and a brake lever.",
+   "use": "On mine tracks; can be a pushable prop.",
+   "size": [
+    2.024,
+    1.398,
+    1.82
+   ],
+   "tris": 1400,
+   "materials": [
+    "metal_dark",
+    "metal_rust",
+    "rock",
+    "salt",
+    "metal_steel"
+   ],
+   "nodes": [
+    "axle0",
+    "axle1"
+   ],
+   "animations": [
+    "roll"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mine_track": {
+   "name": "mine_track",
+   "folder": "salt_mine",
+   "file": "salt_mine/mine_track.glb",
+   "title": "Mine track, straight 4 m",
+   "desc": "0.7 m gauge mine railway: two steel rails with fishplates at the joints, timber sleepers with spikes, ballast bed.",
+   "use": "Tile along mine galleries; the ore cart sits on it at y 0.2.",
+   "size": [
+    1.4,
+    0.24,
+    4.2
+   ],
+   "tris": 968,
+   "materials": [
+    "dirt",
+    "wood_dark",
+    "metal_dark",
+    "metal_steel",
+    "metal_rust",
+    "rock"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "suspended_bridge": {
+   "name": "suspended_bridge",
+   "folder": "salt_mine",
+   "file": "salt_mine/suspended_bridge.glb",
+   "title": "Suspended bridge",
+   "desc": "10 m suspension footbridge across a chasm: two steel A-frame towers each end, main cables, hanger rods every metre, a plank deck on steel stringers that sags gently, rope handrails. Sways slightly (animated).",
+   "use": "Crossing chasms in caverns and salt mines.",
+   "size": [
+    10.5,
+    3.113,
+    2.2
+   ],
+   "tris": 2912,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "wood",
+    "metal_steel",
+    "fabric"
+   ],
+   "nodes": [
+    "deck"
+   ],
+   "animations": [
+    "sway"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "cavern_platform": {
+   "name": "cavern_platform",
+   "folder": "salt_mine",
+   "file": "salt_mine/cavern_platform.glb",
+   "title": "Cavern platform",
+   "desc": "Natural rock ledge 5 x 4 m with a flattened top and rough underside tapering into the dark, a bolted steel deck extension with railing on one edge, and a ladder down.",
+   "use": "Platforms in big caverns; portal targets on their flat faces.",
+   "size": [
+    6.937,
+    4.125,
+    4.297
+   ],
+   "tris": 848,
+   "materials": [
+    "rock",
+    "metal_galv",
+    "metal_dark",
+    "paint_yellow",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "large_rock_formation": {
+   "name": "large_rock_formation",
+   "folder": "salt_mine",
+   "file": "salt_mine/large_rock_formation.glb",
+   "title": "Large rock formation",
+   "desc": "An 8 m tall cluster of three leaning rock spires with salt crust bands and a boulder apron.",
+   "use": "Set dressing in caverns; landmarks across large spaces.",
+   "size": [
+    5.895,
+    9.594,
+    5.625
+   ],
+   "tris": 1440,
+   "materials": [
+    "rock",
+    "rock_dark",
+    "salt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "underground_water": {
+   "name": "underground_water",
+   "folder": "salt_mine",
+   "file": "salt_mine/underground_water.glb",
+   "title": "Underground water pool",
+   "desc": "8 x 6 m still pool: translucent dark water surface over a sloping rock basin, rocky rim, a few salt-crusted stones breaking the surface, and a drip column.",
+   "use": "Cavern floors; the water is visual (pair with a death plane or slow-zone in game).",
+   "size": [
+    9.577,
+    2.4,
+    7.641
+   ],
+   "tris": 1638,
+   "materials": [
+    "rock_dark",
+    "water",
+    "rock",
+    "salt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "distant_industrial_structure": {
+   "name": "distant_industrial_structure",
+   "folder": "salt_mine",
+   "file": "salt_mine/distant_industrial_structure.glb",
+   "title": "Distant industrial structure",
+   "desc": "Low-detail 30 m backdrop silhouette: a lattice headframe tower with a sheave wheel, a boxy processing plant with stacks and lit windows, and conveyor gantries between them. Meant to be seen across a cavern.",
+   "use": "Far backgrounds in salt mine caverns (no collision; keep 40 m+ from the player).",
+   "size": [
+    27.95,
+    29.959,
+    10.1
+   ],
+   "tris": 764,
+   "materials": [
+    "metal_dark",
+    "concrete_dark",
+    "light_warm",
+    "light_dead",
+    "metal_rust",
+    "light_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "rock_pillar": {
+   "name": "rock_pillar",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/rock_pillar.glb",
+   "title": "Rock pillar",
+   "desc": "Floor-to-ceiling natural pillar 7 m tall: a waisted rock column with flared base and capital, salt crust bands.",
+   "use": "Holding up cavern roofs; breaking up big open spaces.",
+   "size": [
+    4.289,
+    7.381,
+    4.385
+   ],
+   "tris": 1008,
+   "materials": [
+    "rock",
+    "salt",
+    "rock_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "cavern_floor": {
+   "name": "cavern_floor",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/cavern_floor.glb",
+   "title": "Cavern floor tile",
+   "desc": "8 x 8 m uneven rock floor with gentle relief (0.3 m), scattered stones and a salt-crusted patch; edges pinned level so tiles join.",
+   "use": "Tiling cavern floors.",
+   "size": [
+    8,
+    0.668,
+    8
+   ],
+   "tris": 1092,
+   "materials": [
+    "rock",
+    "salt",
+    "rock_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "stalactite_cluster": {
+   "name": "stalactite_cluster",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/stalactite_cluster.glb",
+   "title": "Stalactite cluster",
+   "desc": "Ceiling cluster of nine dripping salt-and-rock stalactites up to 2.5 m long on a rock boss.",
+   "use": "Cavern ceilings (hang from y = 0, points down).",
+   "size": [
+    2.883,
+    2.952,
+    2.241
+   ],
+   "tris": 558,
+   "materials": [
+    "rock_dark",
+    "salt",
+    "rock"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "boulder_set": {
+   "name": "boulder_set",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/boulder_set.glb",
+   "title": "Boulder set",
+   "desc": "Five loose boulders, 0.4 to 1.4 m, as one model laid out in a rockfall spread.",
+   "use": "Blocking tunnels, rockfalls, cover.",
+   "size": [
+    3.685,
+    1.258,
+    2.788
+   ],
+   "tris": 900,
+   "materials": [
+    "rock",
+    "rock_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "5 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "old_desk": {
+   "name": "old_desk",
+   "folder": "old_offices",
+   "file": "old_offices/old_desk.glb",
+   "title": "Old steel desk",
+   "desc": "Mid-century steel office desk 1.6 m: linoleum top with metal edge strip, pedestal of three drawers with handles, modesty panel, a blotter, pen tray and a scatter of papers.",
+   "use": "Offices, observation rooms, records rooms.",
+   "size": [
+    1.62,
+    0.799,
+    0.825
+   ],
+   "tris": 564,
+   "materials": [
+    "fabric",
+    "metal_steel",
+    "paint_green",
+    "leather",
+    "paper",
+    "bakelite",
+    "paint_red",
+    "plastic_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "office_chair": {
+   "name": "office_chair",
+   "folder": "old_offices",
+   "file": "old_offices/office_chair.glb",
+   "title": "Office swivel chair",
+   "desc": "Old swivel chair: five-star base with casters, gas column, padded leather seat and tilting backrest, armrests. The seat swivels (animated).",
+   "use": "At desks and consoles.",
+   "size": [
+    0.613,
+    1.049,
+    0.637
+   ],
+   "tris": 1072,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "metal_steel",
+    "leather",
+    "plastic_dark"
+   ],
+   "nodes": [
+    "seat"
+   ],
+   "animations": [
+    "swivel"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "filing_cabinet": {
+   "name": "filing_cabinet",
+   "folder": "old_offices",
+   "file": "old_offices/filing_cabinet.glb",
+   "title": "Filing cabinet",
+   "desc": "Four-drawer steel filing cabinet 1.35 m: drawer fronts with label frames and cup handles, top drawer half open with folders inside (animated slide), dented side.",
+   "use": "Offices and records rooms; tip one over for a ruined look.",
+   "size": [
+    0.5,
+    1.35,
+    0.69
+   ],
+   "tris": 828,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paper",
+    "paint_cream"
+   ],
+   "nodes": [
+    "drawer"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "crt_monitor": {
+   "name": "crt_monitor",
+   "folder": "old_offices",
+   "file": "old_offices/crt_monitor.glb",
+   "title": "CRT monitor",
+   "desc": "Boxy cream-coloured CRT terminal monitor: deep tapered case with vents, curved green phosphor screen showing lines of text, brightness knobs and a swivel foot.",
+   "use": "Desks, consoles, observation rooms.",
+   "size": [
+    0.42,
+    0.44,
+    0.457
+   ],
+   "tris": 884,
+   "materials": [
+    "plastic_white",
+    "screen",
+    "light_green",
+    "plastic_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "keyboard": {
+   "name": "keyboard",
+   "folder": "old_offices",
+   "file": "old_offices/keyboard.glb",
+   "title": "Terminal keyboard",
+   "desc": "Heavy wedge keyboard: 60 individual keys in four rows, a space bar, function row and a coiled cable.",
+   "use": "In front of CRT monitors and old computers.",
+   "size": [
+    0.46,
+    0.064,
+    0.354
+   ],
+   "tris": 1188,
+   "materials": [
+    "plastic_white",
+    "paint_cream",
+    "plastic_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "telephone": {
+   "name": "telephone",
+   "folder": "old_offices",
+   "file": "old_offices/telephone.glb",
+   "title": "Rotary telephone",
+   "desc": "Bakelite desk telephone: sloped body, rotary dial with finger holes, handset in the cradle and a curly cord.",
+   "use": "Desks, reception counters, wall alcoves.",
+   "size": [
+    0.422,
+    0.165,
+    0.176
+   ],
+   "tris": 1068,
+   "materials": [
+    "bakelite",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "radio": {
+   "name": "radio",
+   "folder": "old_offices",
+   "file": "old_offices/radio.glb",
+   "title": "Valve radio",
+   "desc": "Wooden cabinet radio with an arched top, cloth speaker grille behind fretwork, a lit tuning dial and three knobs.",
+   "use": "Desks, shelves, break rooms.",
+   "size": [
+    0.45,
+    0.505,
+    0.223
+   ],
+   "tris": 668,
+   "materials": [
+    "wood",
+    "fabric",
+    "wood_dark",
+    "light_warm",
+    "paint_red",
+    "bakelite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "microphone": {
+   "name": "microphone",
+   "folder": "old_offices",
+   "file": "old_offices/microphone.glb",
+   "title": "Desk microphone",
+   "desc": "Chrome broadcast microphone: weighted round base, stand, sprung yoke and a ribbed capsule with grille, cable to the base.",
+   "use": "Announcer booths, observation rooms, the overseer's desk.",
+   "size": [
+    0.254,
+    0.385,
+    0.404
+   ],
+   "tris": 1120,
+   "materials": [
+    "metal_dark",
+    "metal_steel",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "paper_documents": {
+   "name": "paper_documents",
+   "folder": "old_offices",
+   "file": "old_offices/paper_documents.glb",
+   "title": "Paper documents",
+   "desc": "A loose spill of typed reports, folders with tabs, a stapled memo and a curled sheet, 1 m across.",
+   "use": "Scatter on desks and floors.",
+   "size": [
+    1.052,
+    0.08,
+    0.805
+   ],
+   "tris": 260,
+   "materials": [
+    "paint_cream",
+    "paper",
+    "paint_blue",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "clipboard": {
+   "name": "clipboard",
+   "folder": "old_offices",
+   "file": "old_offices/clipboard.glb",
+   "title": "Clipboard",
+   "desc": "Hardboard clipboard with a steel spring clip, a test checklist sheet and a pencil on a string.",
+   "use": "Hung on hooks beside test equipment, on desks.",
+   "size": [
+    0.23,
+    0.344,
+    0.019
+   ],
+   "tris": 912,
+   "materials": [
+    "wood",
+    "paper",
+    "plastic_dark",
+    "metal_steel",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "shelf_unit": {
+   "name": "shelf_unit",
+   "folder": "old_offices",
+   "file": "old_offices/shelf_unit.glb",
+   "title": "Steel shelving unit",
+   "desc": "1.8 x 2 m bolted angle-iron shelving with five shelves stocked with binders, boxes, jars and a spare monitor.",
+   "use": "Storerooms, labs, records rooms; fill corridors with rows.",
+   "size": [
+    1.8,
+    2,
+    0.505
+   ],
+   "tris": 3428,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paint_blue",
+    "paint_red",
+    "paint_green",
+    "paint_cream",
+    "glass",
+    "glass_dirty",
+    "wood",
+    "plastic_white",
+    "screen_off"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "old_offices/shelf_unit_lod1.glb",
+    "tris": 2816
+   },
+   "interactive": ""
+  },
+  "old_computer": {
+   "name": "old_computer",
+   "folder": "old_offices",
+   "file": "old_offices/old_computer.glb",
+   "title": "Mainframe cabinet",
+   "desc": "A 2 m tall tape-drive computer cabinet: two reel-to-reel tape decks behind glass (reels turn, animated), rows of indicator lamps, toggle switches and a vented lower panel.",
+   "use": "Computer rooms, records vaults, control rooms; line several up.",
+   "size": [
+    1,
+    2,
+    0.736
+   ],
+   "tris": 2812,
+   "materials": [
+    "paint_cream",
+    "metal_dark",
+    "glass",
+    "light_amber",
+    "light_dead",
+    "light_red",
+    "metal_steel",
+    "rubber"
+   ],
+   "nodes": [
+    "reel_a",
+    "reel_b"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "old_offices/old_computer_lod1.glb",
+    "tris": 1684
+   },
+   "interactive": ""
+  },
+  "recording_equipment": {
+   "name": "recording_equipment",
+   "folder": "old_offices",
+   "file": "old_offices/recording_equipment.glb",
+   "title": "Reel-to-reel recorder",
+   "desc": "Portable tape recorder in a leather-cornered case with lid open: two reels (turning, animated), tape path over heads, VU meters, piano keys and a headphone set.",
+   "use": "Desks in labs and observation rooms; the source of old test recordings.",
+   "size": [
+    0.609,
+    0.497,
+    0.457
+   ],
+   "tris": 1252,
+   "materials": [
+    "leather",
+    "metal_steel",
+    "paint_red",
+    "metal_dark",
+    "paint_cream",
+    "plastic_dark",
+    "plastic_white"
+   ],
+   "nodes": [
+    "reel_l",
+    "reel_r"
+   ],
+   "animations": [
+    "play"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "speaker": {
+   "name": "speaker",
+   "folder": "old_offices",
+   "file": "old_offices/speaker.glb",
+   "title": "Wall speaker",
+   "desc": "Public-address speaker: horn-shaped steel housing with mounting bracket, protective mesh and a cable gland.",
+   "use": "High on walls and pillars: where the facility voice comes from.",
+   "size": [
+    0.355,
+    0.44,
+    0.49
+   ],
+   "tris": 484,
+   "materials": [
+    "metal_dark",
+    "paint_grey",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "wall_poster": {
+   "name": "wall_poster",
+   "folder": "old_offices",
+   "file": "old_offices/wall_poster.glb",
+   "title": "Wall posters (set of three)",
+   "desc": "Three original period posters on the wall plane, slightly curled and torn: a safety poster with a stick-figure hazard pictogram, a \"WORK SAFE\" lettered notice, and a faded staff-bulletin grid.",
+   "use": "Office and corridor walls.",
+   "size": [
+    2.26,
+    0.868,
+    0.016
+   ],
+   "tris": 1724,
+   "materials": [
+    "paint_cream",
+    "paint_red",
+    "hazard",
+    "hazard_black",
+    "plastic_dark",
+    "paper",
+    "paint_blue",
+    "paint_yellow",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "old_offices/wall_poster_lod1.glb",
+    "tris": 1308
+   },
+   "interactive": ""
+  },
+  "wall_clock": {
+   "name": "wall_clock",
+   "folder": "old_offices",
+   "file": "old_offices/wall_clock.glb",
+   "title": "Wall clock",
+   "desc": "0.35 m institutional wall clock: steel bezel, numbered dial, hour and minute hands and a sweeping red second hand (animated).",
+   "use": "Offices, test-room control booths.",
+   "size": [
+    0.36,
+    0.36,
+    0.065
+   ],
+   "tris": 548,
+   "materials": [
+    "metal_steel",
+    "paint_offwhite",
+    "plastic_dark",
+    "glass",
+    "paint_red"
+   ],
+   "nodes": [
+    "second"
+   ],
+   "animations": [
+    "tick"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "filing_boxes": {
+   "name": "filing_boxes",
+   "folder": "old_offices",
+   "file": "old_offices/filing_boxes.glb",
+   "title": "Archive box stack",
+   "desc": "Stack of seven cardboard archive boxes with lids, handle holes and labels, one lid off and spilling folders.",
+   "use": "Records rooms, corridors, under desks.",
+   "size": [
+    1.495,
+    0.97,
+    0.857
+   ],
+   "tris": 2400,
+   "materials": [
+    "paint_cream",
+    "plastic_dark",
+    "paper",
+    "paint_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "old_offices/filing_boxes_lod1.glb",
+    "tris": 2232
+   },
+   "interactive": ""
+  },
+  "storage_container": {
+   "name": "storage_container",
+   "folder": "old_offices",
+   "file": "old_offices/storage_container.glb",
+   "title": "Steel storage crate",
+   "desc": "Ribbed steel storage crate 1.2 m with corner castings, stencilled number, hinged lid with latches and forklift slots.",
+   "use": "Storerooms, freight halls, cover in large rooms; stack them.",
+   "size": [
+    1.22,
+    0.92,
+    0.855
+   ],
+   "tris": 816,
+   "materials": [
+    "paint_blue",
+    "metal_dark",
+    "rubber",
+    "metal_steel",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "lab_table": {
+   "name": "lab_table",
+   "folder": "laboratory_equipment",
+   "file": "laboratory_equipment/lab_table.glb",
+   "title": "Laboratory bench",
+   "desc": "2.4 m lab bench: black resin top with raised lip, steel frame and cupboards, a reagent shelf, sink with gooseneck tap, gas tap, and glassware (flasks, beakers, test tube rack).",
+   "use": "Labs, testing prep rooms.",
+   "size": [
+    2.4,
+    1.58,
+    0.825
+   ],
+   "tris": 1468,
+   "materials": [
+    "plastic_dark",
+    "paint_cream",
+    "metal_steel",
+    "glass_dirty",
+    "glass",
+    "light_green",
+    "gel_orange",
+    "wood",
+    "brass",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "fume_hood": {
+   "name": "fume_hood",
+   "folder": "laboratory_equipment",
+   "file": "laboratory_equipment/fume_hood.glb",
+   "title": "Fume hood",
+   "desc": "Laboratory fume hood 1.5 m: steel cabinet, sliding glass sash (raises and lowers, animated), interior lamp, airflow gauge and exhaust duct.",
+   "use": "Chemistry and gel labs.",
+   "size": [
+    1.5,
+    3.2,
+    0.85
+   ],
+   "tris": 228,
+   "materials": [
+    "paint_cream",
+    "plastic_dark",
+    "paint_offwhite",
+    "light_white",
+    "metal_galv",
+    "glass",
+    "metal_steel"
+   ],
+   "nodes": [
+    "sash"
+   ],
+   "animations": [
+    "sash"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "specimen_tank": {
+   "name": "specimen_tank",
+   "folder": "laboratory_equipment",
+   "file": "laboratory_equipment/specimen_tank.glb",
+   "title": "Specimen tank",
+   "desc": "Upright glass specimen cylinder 2 m tall filled with cloudy green fluid, bubbles rising, brass end caps, feed hoses and a status panel.",
+   "use": "Research labs, the founders' wing, eerie corridors.",
+   "size": [
+    1.489,
+    3.206,
+    1.475
+   ],
+   "tris": 1132,
+   "materials": [
+    "brass",
+    "glass",
+    "screen",
+    "rubber",
+    "metal_dark",
+    "light_amber",
+    "light_green"
+   ],
+   "nodes": [
+    "bubbles"
+   ],
+   "animations": [
+    "bubble"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "test_console": {
+   "name": "test_console",
+   "folder": "testing_equipment",
+   "file": "testing_equipment/test_console.glb",
+   "title": "Test observation console",
+   "desc": "Long sloped control console: three CRT bays, rows of buttons and dials, a microphone gooseneck, a big red abort button under a flip cover, and a logbook.",
+   "use": "Observation rooms looking down into test chambers.",
+   "size": [
+    2.6,
+    1.325,
+    0.775
+   ],
+   "tris": 1812,
+   "materials": [
+    "paint_grey",
+    "plastic_dark",
+    "screen",
+    "paint_blue",
+    "plastic_white",
+    "bakelite",
+    "paint_red",
+    "glass",
+    "metal_steel",
+    "metal_dark",
+    "paper"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "testing_equipment/test_console_lod1.glb",
+    "tris": 408
+   },
+   "interactive": "Works as a switch with the game's switch op (the abort button)."
+  },
+  "test_dummy_rig": {
+   "name": "test_dummy_rig",
+   "folder": "testing_equipment",
+   "file": "testing_equipment/test_dummy_rig.glb",
+   "title": "Impact test rig",
+   "desc": "Old impact test stand: a gantry with a swinging pendulum weight (animated), a target plate with scuffed paint and a measuring scale.",
+   "use": "Testing labs, backgrounds of old test rooms.",
+   "size": [
+    2.3,
+    2.675,
+    1.475
+   ],
+   "tris": 492,
+   "materials": [
+    "paint_yellow",
+    "metal_dark",
+    "paint_grey",
+    "plastic_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "pendulum"
+   ],
+   "animations": [
+    "swing"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "measurement_station": {
+   "name": "measurement_station",
+   "folder": "testing_equipment",
+   "file": "testing_equipment/measurement_station.glb",
+   "title": "Measurement station",
+   "desc": "Wheeled instrument trolley: oscilloscope with a green trace, a chart recorder whose paper scrolls (animated), signal generator and coiled probe leads.",
+   "use": "Beside test elements, in labs and maintenance rooms.",
+   "size": [
+    0.916,
+    1.12,
+    0.713
+   ],
+   "tris": 1988,
+   "materials": [
+    "metal_steel",
+    "rubber",
+    "paint_blue",
+    "screen",
+    "light_green",
+    "plastic_dark",
+    "paint_cream",
+    "paint_grey",
+    "paint_red",
+    "paper"
+   ],
+   "nodes": [
+    "paper"
+   ],
+   "animations": [
+    "record"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "testing_equipment/measurement_station_lod1.glb",
+    "tris": 1632
+   },
+   "interactive": ""
+  },
+  "sign_set": {
+   "name": "sign_set",
+   "folder": "signage",
+   "file": "signage/sign_set.glb",
+   "title": "Facility signs (set of six)",
+   "desc": "Six original wall signs with raised block lettering on enamel plates: EXIT (lit), DANGER, TEST 04, LEVEL B2, NO ENTRY and a blank arrow plate.",
+   "use": "Corridors, doors, test entrances (split by mesh, or place the whole board).",
+   "size": [
+    4.03,
+    0.9,
+    0.06
+   ],
+   "tris": 5556,
+   "materials": [
+    "light_green",
+    "paint_offwhite",
+    "metal_steel",
+    "paint_red",
+    "plastic_dark",
+    "paint_blue",
+    "paint_yellow",
+    "hazard_black",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "signage/sign_set_lod1.glb",
+    "tris": 5316
+   },
+   "interactive": ""
+  },
+  "hazard_sign_board": {
+   "name": "hazard_sign_board",
+   "folder": "signage",
+   "file": "signage/hazard_sign_board.glb",
+   "title": "Hazard warning board",
+   "desc": "Free-standing warning board on a weighted base: diagonal hazard stripes, a triangular pictogram of a falling figure, and a flashing amber beacon on top (animated).",
+   "use": "Edges of pits, broken floors, closed areas.",
+   "size": [
+    0.991,
+    1.52,
+    0.4
+   ],
+   "tris": 488,
+   "materials": [
+    "rubber",
+    "metal_steel",
+    "paint_offwhite",
+    "hazard",
+    "hazard_black",
+    "paint_red",
+    "plastic_dark",
+    "light_amber"
+   ],
+   "nodes": [
+    "beacon"
+   ],
+   "animations": [
+    "flash"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "observation_booth": {
+   "name": "observation_booth",
+   "folder": "observation_rooms",
+   "file": "observation_rooms/observation_booth.glb",
+   "title": "Observation booth",
+   "desc": "Raised 4 x 3 m observation booth: concrete shell with a slanted 3-pane window, door, steel stairs up, interior test console, chair, filing cabinet and a ceiling lamp.",
+   "use": "Overlooking test chambers and halls (stand it on the floor; its floor is at y = 2).",
+   "size": [
+    4.2,
+    4.975,
+    5.5
+   ],
+   "tris": 1404,
+   "materials": [
+    "concrete",
+    "glass_dirty",
+    "metal_dark",
+    "paint_grey",
+    "metal_steel",
+    "metal_galv",
+    "paint_yellow",
+    "plastic_white",
+    "screen",
+    "leather",
+    "light_white"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "6 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "debris_pile": {
+   "name": "debris_pile",
+   "folder": "environmental_props",
+   "file": "environmental_props/debris_pile.glb",
+   "title": "Debris pile",
+   "desc": "Collapse rubble: broken concrete slabs with bent rebar, crumbled chunks, a snapped ceiling tile, a twisted pipe and dust.",
+   "use": "Under broken ceilings, blocking doors, corners of ruined rooms.",
+   "size": [
+    2.398,
+    1.216,
+    2.611
+   ],
+   "tris": 1428,
+   "materials": [
+    "concrete_dark",
+    "concrete",
+    "metal_rust",
+    "paint_offwhite",
+    "paint_green"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "vines_hanging": {
+   "name": "vines_hanging",
+   "folder": "environmental_props",
+   "file": "environmental_props/vines_hanging.glb",
+   "title": "Hanging overgrowth",
+   "desc": "Curtain of hanging vines and roots, 3 m wide and up to 2.5 m long, with leaf clusters; hangs from y = 0 downward.",
+   "use": "Ruined areas where the surface breaks through: ceilings, broken ducts, wall tops.",
+   "size": [
+    3.224,
+    2.341,
+    0.3
+   ],
+   "tris": 3148,
+   "materials": [
+    "wood_dark",
+    "fabric",
+    "dirt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "environmental_props/vines_hanging_lod1.glb",
+    "tris": 2140
+   },
+   "interactive": ""
+  },
+  "puddle_leak": {
+   "name": "puddle_leak",
+   "folder": "environmental_props",
+   "file": "environmental_props/puddle_leak.glb",
+   "title": "Leak and puddle",
+   "desc": "A drip from a cracked ceiling pipe stain into a shallow floor puddle with a rust ring and a fallen bucket.",
+   "use": "Corridors and offices; under pipes.",
+   "size": [
+    2.15,
+    1.631,
+    1.21
+   ],
+   "tris": 284,
+   "materials": [
+    "water",
+    "metal_rust",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "weighted_cube": {
+   "name": "weighted_cube",
+   "folder": "storage_cubes",
+   "file": "storage_cubes/weighted_cube.glb",
+   "title": "Weighted storage cube",
+   "desc": "0.64 m test cube: off-white rounded core, eight dark corner bumpers, edge rails, and on every face a recessed square panel with a blue status ring and four screw heads.",
+   "use": "The standard cube: buttons, stacking, throwing, flinging.",
+   "size": [
+    0.666,
+    0.666,
+    0.666
+   ],
+   "tris": 4548,
+   "materials": [
+    "plastic_white",
+    "metal_dark",
+    "paint_grey",
+    "light_blue",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "storage_cubes/weighted_cube_lod1.glb",
+    "tris": 3684
+   },
+   "interactive": "Replaces the procedural mesh of the game's Cube (type standard); physics collider is the game's 0.32 half-extent cuboid."
+  },
+  "companion_cube": {
+   "name": "companion_cube",
+   "folder": "storage_cubes",
+   "file": "storage_cubes/companion_cube.glb",
+   "title": "Companion cube",
+   "desc": "0.64 m cube with the same body as the weighted cube but warm rose trim, and on each face an original emblem: three nested rose rings around a solid dot, like a target drawn by hand.",
+   "use": "The cube the player is asked to look after.",
+   "size": [
+    0.67,
+    0.67,
+    0.67
+   ],
+   "tris": 5172,
+   "materials": [
+    "plastic_white",
+    "salt_pink",
+    "paint_offwhite",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Replaces the game's Cube mesh (any cube flagged as the companion variant)."
+  },
+  "laser_redirection_cube": {
+   "name": "laser_redirection_cube",
+   "folder": "storage_cubes",
+   "file": "storage_cubes/laser_redirection_cube.glb",
+   "title": "Laser redirection cube",
+   "desc": "0.64 m cube with a glass prism core: lens rings on two opposite faces (entry and exit), a visible crystal through a glass window on top, and amber trim.",
+   "use": "Redirecting lasers into receivers.",
+   "size": [
+    0.66,
+    0.66,
+    0.668
+   ],
+   "tris": 3504,
+   "materials": [
+    "plastic_white",
+    "paint_yellow",
+    "metal_steel",
+    "glass",
+    "hardlight",
+    "paint_grey"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Replaces the game's Cube mesh for type \"redirect\" (the game already bends the beam)."
+  },
+  "floor_button": {
+   "name": "floor_button",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/floor_button.glb",
+   "title": "Floor button",
+   "desc": "Heavy floor button 1.56 m across: stepped steel base ring, eight indicator lamps in the rim, and a domed pad that sinks 6 cm when pressed (animated).",
+   "use": "Holding doors and devices open with a cube or the player.",
+   "size": [
+    1.6,
+    0.235,
+    1.6
+   ],
+   "tris": 1160,
+   "materials": [
+    "metal_dark",
+    "paint_grey",
+    "light_blue",
+    "metal_steel",
+    "plastic_white"
+   ],
+   "nodes": [
+    "pad"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's FloorButton (the press is detected by the game); play \"press\" or drive node pad."
+  },
+  "pedestal_button": {
+   "name": "pedestal_button",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/pedestal_button.glb",
+   "title": "Pedestal button",
+   "desc": "1.0 m pedestal switch: weighted base with cable conduit, fluted column, a cap with a large red push button that dips when pressed (animated) and a ring of countdown pips.",
+   "use": "Timed doors, droppers, one-shot devices.",
+   "size": [
+    1.04,
+    1.055,
+    0.68
+   ],
+   "tris": 994,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "plastic_white",
+    "paint_grey",
+    "light_amber",
+    "paint_red"
+   ],
+   "nodes": [
+    "cap"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's Pedestal / PedestalSwitch (the game handles the press and timer)."
+  },
+  "wall_button": {
+   "name": "wall_button",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/wall_button.glb",
+   "title": "Wall button",
+   "desc": "Wall-mounted push switch: bolted backplate with hazard frame, a big square button that pushes in (animated), a status lamp and a stencilled arrow.",
+   "use": "Doors and devices operated from a wall; good portal-through targets.",
+   "size": [
+    0.5,
+    0.6,
+    0.132
+   ],
+   "tris": 556,
+   "materials": [
+    "paint_grey",
+    "hazard_black",
+    "hazard",
+    "metal_steel",
+    "metal_dark",
+    "light_green",
+    "paint_blue"
+   ],
+   "nodes": [
+    "button"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Natural press point for the game's switch op."
+  },
+  "pressure_plate": {
+   "name": "pressure_plate",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/pressure_plate.glb",
+   "title": "Pressure plate",
+   "desc": "Flush 1.2 m square pressure plate: hazard-striped frame, ribbed steel tread plate that sinks 4 cm (animated), and corner indicator lamps.",
+   "use": "Floor triggers for traps, gates and timed events.",
+   "size": [
+    1.4,
+    0.071,
+    1.405
+   ],
+   "tris": 484,
+   "materials": [
+    "hazard",
+    "hazard_black",
+    "light_red",
+    "metal_steel",
+    "metal_galv"
+   ],
+   "nodes": [
+    "plate"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Pair with the game's trigger or FloorButton op."
+  },
+  "lever_switch": {
+   "name": "lever_switch",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/lever_switch.glb",
+   "title": "Lever switch",
+   "desc": "Old knife-style lever on a floor post: cast housing, a long lever arm with a rubber grip that throws through 90° (animated), and two lamps for on and off.",
+   "use": "Manual switches in the old facility.",
+   "size": [
+    0.3,
+    1.61,
+    0.33
+   ],
+   "tris": 516,
+   "materials": [
+    "metal_dark",
+    "paint_green",
+    "light_red",
+    "light_dead",
+    "metal_steel",
+    "rubber"
+   ],
+   "nodes": [
+    "lever"
+   ],
+   "animations": [
+    "throw"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Natural press point for the game's switch op."
+  },
+  "laser_emitter": {
+   "name": "laser_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/laser_emitter.glb",
+   "title": "Laser emitter",
+   "desc": "0.7 m wall-mounted laser housing: finned body, angled front with a lens barrel and red-hot focusing ring, status lights and a power conduit. Faces +Z.",
+   "use": "Laser puzzles.",
+   "size": [
+    0.72,
+    1.15,
+    0.715
+   ],
+   "tris": 1020,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "plastic_white",
+    "laser",
+    "light_red",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's LaserEmitter (the game casts the beam from the lens along +Z)."
+  },
+  "laser_receiver": {
+   "name": "laser_receiver",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/laser_receiver.glb",
+   "title": "Laser receiver",
+   "desc": "0.9 m wall receiver: square plate with a hemispherical collector dome in a cage, eight segment lights that light up around it, and cooling slots. Faces +Z.",
+   "use": "Laser puzzles; opens doors when hit.",
+   "size": [
+    0.9,
+    0.9,
+    0.41
+   ],
+   "tris": 1158,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "glass_dirty",
+    "laser",
+    "metal_steel",
+    "light_dead"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's LaserReceiver; the segment lights can be swapped to a lit material when powered."
+  },
+  "hardlight_bridge_emitter": {
+   "name": "hardlight_bridge_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/hardlight_bridge_emitter.glb",
+   "title": "Hard-light bridge emitter",
+   "desc": "2.2 m wide floor-edge emitter: angled housing with a glowing emission slot, side end caps with conduits, and a translucent 4 m bridge segment (show or hide the \"bridge\" node).",
+   "use": "Light bridges across pits; walls of light that block or carry.",
+   "size": [
+    2.39,
+    0.45,
+    5
+   ],
+   "tris": 1164,
+   "materials": [
+    "plastic_white",
+    "hardlight",
+    "metal_dark",
+    "rubber",
+    "light_blue"
+   ],
+   "nodes": [
+    "bridge"
+   ],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "Visual for the game's BridgeEmitter; node \"bridge\" is the light surface (the game builds the real collider and length)."
+  },
+  "excursion_funnel_emitter": {
+   "name": "excursion_funnel_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/excursion_funnel_emitter.glb",
+   "title": "Gravity conduit emitter",
+   "desc": "Wall ring emitter 2.4 m across: a thick housing ring with coolant ribs, three counter-rotating inner rings (animated), and a translucent beam sleeve showing the tractor field. Faces +Z.",
+   "use": "Carrying the player and objects through the air (the game's gravity conduit).",
+   "size": [
+    2.6,
+    2.6,
+    3.32
+   ],
+   "tris": 2016,
+   "materials": [
+    "plastic_white",
+    "paint_grey",
+    "metal_dark",
+    "hardlight",
+    "metal_steel",
+    "light_blue"
+   ],
+   "nodes": [
+    "ring_a",
+    "ring_b",
+    "ring_c"
+   ],
+   "animations": [
+    "flow"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "lasers_and_puzzle_devices/excursion_funnel_emitter_lod1.glb",
+    "tris": 1632
+   },
+   "interactive": "Visual for the game's GravityConduit; the game moves bodies along its axis and can reverse it."
+  },
+  "energy_pellet_emitter": {
+   "name": "energy_pellet_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/energy_pellet_emitter.glb",
+   "title": "Energy orb launcher",
+   "desc": "Wall launcher for bouncing energy orbs: square housing with a flared barrel, a caged glowing orb ready in the chamber (pulsing, animated), and warning stripes. Fires along +Z.",
+   "use": "Orb puzzles: bounce orbs off portals into catchers.",
+   "size": [
+    0.8,
+    0.8,
+    0.705
+   ],
+   "tris": 1180,
+   "materials": [
+    "paint_grey",
+    "hazard",
+    "hazard_black",
+    "metal_dark",
+    "metal_steel",
+    "light_amber",
+    "glass"
+   ],
+   "nodes": [
+    "orb"
+   ],
+   "animations": [
+    "pulse"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's OrbLauncher."
+  },
+  "energy_pellet_catcher": {
+   "name": "energy_pellet_catcher",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/energy_pellet_catcher.glb",
+   "title": "Energy orb catcher",
+   "desc": "Wall socket that catches orbs: deep funnel mouth with a three-jaw clamp that closes when an orb arrives (animated), receiver coil and status ring.",
+   "use": "Orb puzzles; powers devices when it catches an orb.",
+   "size": [
+    0.9,
+    0.9,
+    0.54
+   ],
+   "tris": 1280,
+   "materials": [
+    "paint_grey",
+    "plastic_white",
+    "copper",
+    "light_amber",
+    "metal_dark"
+   ],
+   "nodes": [
+    "jaw0",
+    "jaw1",
+    "jaw2"
+   ],
+   "animations": [
+    "clamp"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's OrbCatcher."
+  },
+  "catapult": {
+   "name": "catapult",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/catapult.glb",
+   "title": "Launch plate (catapult)",
+   "desc": "Floor catapult 1.6 m: armoured base with hydraulic rams, a hinged launch plate that snaps up 60° (animated) and springs back, arrow lights showing the launch direction.",
+   "use": "Throwing the player or cubes along an arc to a target.",
+   "size": [
+    1.7,
+    0.51,
+    1.6
+   ],
+   "tris": 836,
+   "materials": [
+    "metal_dark",
+    "paint_yellow",
+    "light_orange",
+    "paint_red",
+    "plastic_white",
+    "hazard",
+    "metal_steel"
+   ],
+   "nodes": [
+    "plate"
+   ],
+   "animations": [
+    "launch"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's LaunchPad; the game applies the launch velocity."
+  },
+  "pneumatic_device": {
+   "name": "pneumatic_device",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/pneumatic_device.glb",
+   "title": "Pneumatic cube dropper",
+   "desc": "Ceiling dropper: 1.2 m glass tube with brass bands holding a cube, a ribbed collar and a five-leaf iris hatch at the bottom that opens (animated).",
+   "use": "Delivering cubes and objects from the ceiling.",
+   "size": [
+    1.66,
+    1.576,
+    1.66
+   ],
+   "tris": 1072,
+   "materials": [
+    "glass",
+    "brass",
+    "paint_grey",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "leaf0",
+    "leaf1",
+    "leaf2",
+    "leaf3",
+    "leaf4"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's Dropper (the game spawns and drops the object)."
+  },
+  "emancipation_field_emitter": {
+   "name": "emancipation_field_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/emancipation_field_emitter.glb",
+   "title": "Purge field emitter",
+   "desc": "Doorway field frame 3 x 3.2 m: two emitter posts with blue emitter strips and vent caps, a lintel conduit, and a shimmering translucent field plane that wavers (animated). Destroys carried objects that pass.",
+   "use": "Chamber exits: the player passes, cubes and portals do not.",
+   "size": [
+    3.56,
+    3.4,
+    0.37
+   ],
+   "tris": 960,
+   "materials": [
+    "plastic_white",
+    "light_blue",
+    "metal_dark",
+    "hardlight"
+   ],
+   "nodes": [
+    "field"
+   ],
+   "animations": [
+    "shimmer"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "Visual for the game's PurgeField (the game handles fizzling)."
+  },
+  "puzzle_door": {
+   "name": "puzzle_door",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/puzzle_door.glb",
+   "title": "Mechanical chamber door",
+   "desc": "2.6 x 3 m chamber door: thick frame with status lights, three interlocking panels that retract (top up, two sides out, animated), hazard edging and a central locking hub that turns.",
+   "use": "Chamber entrances and exits, gates between puzzle stages.",
+   "size": [
+    3.31,
+    3.4,
+    0.61
+   ],
+   "tris": 1196,
+   "materials": [
+    "plastic_white",
+    "light_dead",
+    "paint_grey",
+    "hazard",
+    "hazard_black",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "top",
+    "left",
+    "right",
+    "hub"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": "Visual for the game's Door; play \"open\" when the game opens it."
+  },
+  "turret": {
+   "name": "turret",
+   "folder": "turrets_and_cameras",
+   "file": "turrets_and_cameras/turret.glb",
+   "title": "Sentry turret",
+   "desc": "Original sentry design 0.9 m tall: a slim upright capsule body in off-white with a dark visor band, a single amber sensor eye that scans (animated), two slatted gun pods that slide out from the sides (animated), and three thin splayed legs with pad feet.",
+   "use": "Guarding rooms; can be knocked over or carried.",
+   "size": [
+    0.419,
+    0.9,
+    0.355
+   ],
+   "tris": 1816,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "plastic_white",
+    "plastic_dark",
+    "light_red",
+    "light_amber"
+   ],
+   "nodes": [
+    "eye",
+    "pod_l",
+    "pod_r"
+   ],
+   "animations": [
+    "scan",
+    "deploy"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "turrets_and_cameras/turret_lod1.glb",
+    "tris": 1672
+   },
+   "interactive": "Visual for the game's Sentry (collider 0.40 x 0.90 x 0.34 m, centre at 0.45 m)."
+  },
+  "security_camera": {
+   "name": "security_camera",
+   "folder": "turrets_and_cameras",
+   "file": "turrets_and_cameras/security_camera.glb",
+   "title": "Security camera",
+   "desc": "Wall-mounted surveillance camera: bracket and swivel arm, a boxy weatherproof housing with sun hood, a lens with a red tally light, panning back and forth (animated).",
+   "use": "Watching the player from walls and ceilings (the overseer's eyes).",
+   "size": [
+    0.17,
+    0.307,
+    0.608
+   ],
+   "tris": 548,
+   "materials": [
+    "metal_dark",
+    "plastic_white",
+    "plastic_dark",
+    "glass",
+    "light_red"
+   ],
+   "nodes": [
+    "head"
+   ],
+   "animations": [
+    "pan"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Node \"head\" can be aimed at the player by game code."
+  },
+  "fluorescent_ceiling_light": {
+   "name": "fluorescent_ceiling_light",
+   "folder": "lighting",
+   "file": "lighting/fluorescent_ceiling_light.glb",
+   "title": "Fluorescent ceiling light",
+   "desc": "1.25 m recessed twin-tube fluorescent troffer: steel tray, two glowing tubes with end caps, and a louvred diffuser grid. Hangs from y = 0 downward.",
+   "use": "Offices, corridors, labs (add a RectAreaLight or point light in game).",
+   "size": [
+    1.25,
+    0.13,
+    0.32
+   ],
+   "tris": 280,
+   "materials": [
+    "paint_offwhite",
+    "light_white",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "industrial_hanging_light": {
+   "name": "industrial_hanging_light",
+   "folder": "lighting",
+   "file": "lighting/industrial_hanging_light.glb",
+   "title": "Industrial pendant lamp",
+   "desc": "Enamelled dome pendant on a 1.5 m chain: green outside, white inside, a cage guard over the bulb, swaying gently (animated). Hangs from y = 0.",
+   "use": "Workshops, mines, pump halls.",
+   "size": [
+    0.614,
+    1.76,
+    0.62
+   ],
+   "tris": 1392,
+   "materials": [
+    "metal_dark",
+    "paint_green",
+    "paint_offwhite",
+    "light_warm"
+   ],
+   "nodes": [
+    "lamp"
+   ],
+   "animations": [
+    "sway"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "emergency_light": {
+   "name": "emergency_light",
+   "folder": "lighting",
+   "file": "lighting/emergency_light.glb",
+   "title": "Emergency beacon",
+   "desc": "Rotating emergency beacon: wall bracket, base with a spinning reflector (animated) behind an amber dome, and a twin-head floodlight unit with battery box below.",
+   "use": "Corridors, alarm sequences, power-failure areas.",
+   "size": [
+    0.4,
+    0.54,
+    0.222
+   ],
+   "tris": 846,
+   "materials": [
+    "paint_red",
+    "plastic_dark",
+    "light_white",
+    "metal_dark",
+    "glass",
+    "light_amber",
+    "metal_steel"
+   ],
+   "nodes": [
+    "reflector"
+   ],
+   "animations": [
+    "spin"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "red_warning_light": {
+   "name": "red_warning_light",
+   "folder": "lighting",
+   "file": "lighting/red_warning_light.glb",
+   "title": "Red warning light",
+   "desc": "Caged red warning lamp: round wall base, a ribbed red glass lens behind a wire guard, and a small label plate.",
+   "use": "Beside doors, hazards, test-element alarms.",
+   "size": [
+    0.22,
+    0.263,
+    0.23
+   ],
+   "tris": 412,
+   "materials": [
+    "metal_dark",
+    "light_red",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "blue_indicator_light": {
+   "name": "blue_indicator_light",
+   "folder": "lighting",
+   "file": "lighting/blue_indicator_light.glb",
+   "title": "Blue indicator light strip",
+   "desc": "Wall indicator: a 0.6 m housing with five square blue lamps in a row and a dotted connector rail (the classic \"wire\" that tells the player what a button powers).",
+   "use": "Between buttons and the devices they power; along walls.",
+   "size": [
+    1.96,
+    0.12,
+    0.055
+   ],
+   "tris": 480,
+   "materials": [
+    "paint_grey",
+    "light_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ceiling_spotlight": {
+   "name": "ceiling_spotlight",
+   "folder": "lighting",
+   "file": "lighting/ceiling_spotlight.glb",
+   "title": "Ceiling spotlight",
+   "desc": "Adjustable stage-style spotlight on a ceiling yoke: cylindrical can with cooling fins, barn doors and a bright lens; tilts on the yoke (animated). Hangs from y = 0.",
+   "use": "Pooling light on puzzle elements, test chambers, observation decks.",
+   "size": [
+    0.37,
+    0.52,
+    0.343
+   ],
+   "tris": 812,
+   "materials": [
+    "metal_dark",
+    "plastic_dark",
+    "light_white"
+   ],
+   "nodes": [
+    "can"
+   ],
+   "animations": [
+    "tilt"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "broken_light_fixture": {
+   "name": "broken_light_fixture",
+   "folder": "lighting",
+   "file": "lighting/broken_light_fixture.glb",
+   "title": "Broken light fixture",
+   "desc": "A fluorescent fixture torn from the ceiling: one end still bolted, the other hanging by its cables at an angle, one tube shattered, sparking contact (dangles, animated). Hangs from y = 0.",
+   "use": "Ruined offices and corridors.",
+   "size": [
+    1.505,
+    0.968,
+    0.32
+   ],
+   "tris": 412,
+   "materials": [
+    "paint_offwhite",
+    "rubber",
+    "light_dead",
+    "light_white"
+   ],
+   "nodes": [
+    "fixture"
+   ],
+   "animations": [
+    "dangle"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "wall_mounted_lamp": {
+   "name": "wall_mounted_lamp",
+   "folder": "lighting",
+   "file": "lighting/wall_mounted_lamp.glb",
+   "title": "Wall bulkhead lamp",
+   "desc": "Cast-iron bulkhead lamp: oval body with a glass lens behind an eyelid grille, wall plate and conduit entry.",
+   "use": "Tunnels, stairwells, mine galleries, outside doors.",
+   "size": [
+    0.312,
+    0.504,
+    0.15
+   ],
+   "tris": 492,
+   "materials": [
+    "metal_dark",
+    "light_warm",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "industrial_lighting_housing": {
+   "name": "industrial_lighting_housing",
+   "folder": "lighting",
+   "file": "lighting/industrial_lighting_housing.glb",
+   "title": "High-bay light housing",
+   "desc": "Large high-bay industrial luminaire: finned aluminium heat-sink driver, a deep 0.6 m reflector bowl, glass cover and a safety chain. Hangs from y = 0.",
+   "use": "Tall halls, pump stations, freight bays.",
+   "size": [
+    0.594,
+    0.881,
+    0.6
+   ],
+   "tris": 604,
+   "materials": [
+    "metal_galv",
+    "metal_steel",
+    "light_white",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "companion_core": {
+   "name": "companion_core",
+   "folder": "companion_core",
+   "file": "companion_core/companion_core.glb",
+   "title": "Companion personality core",
+   "desc": "Original 0.62 m spherical personality core: an off-white shell split into upper and lower plates over a dark mechanical band, a recessed eye socket with a green illuminated eye, a pixelated iris built from a grid of square cells, a rectangular dark pupil, top and bottom carry handles (mechanical supports), and side attachment ports. The eye looks around and the shell plates open slightly when it talks (animated). Named nodes for game code: eye, pupil, lid_top, lid_bottom, handle_top, handle_bottom, attach_left, attach_right, attach_back.",
+   "use": "The player's companion (WREN / the green-eyed adventurer core), plug-in sockets, rail transport.",
+   "size": [
+    0.651,
+    0.913,
+    0.699
+   ],
+   "tris": 5306,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "metal_steel",
+    "plastic_white",
+    "eye_dark",
+    "eye_green",
+    "light_green",
+    "glass",
+    "brass"
+   ],
+   "nodes": [
+    "lid_top",
+    "lid_bottom",
+    "eye",
+    "pupil",
+    "handle_top",
+    "handle_bottom",
+    "attach_left",
+    "attach_right",
+    "attach_back"
+   ],
+   "animations": [
+    "look_around",
+    "nod",
+    "talk",
+    "idle_bob"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "companion_core/companion_core_lod1.glb",
+    "tris": 4446
+   },
+   "interactive": "Rig for the game's companion: drive \"eye\" (yaw/pitch) to look at things, \"pupil\" scale to dilate, lid_top/lid_bottom to emote; plug it into sockets via attach_back."
+  }
+ },
+ "generated": "tools/models/export.mjs",
+ "count": 151
+}
