@@ -35,13 +35,12 @@ Each level was measured with the player standing in its first room, looking down
 | **12-3 Crystal Gallery** (salt mine) | 151 | 45.3k | 23 |
 | **12-8 Salt Cathedral** (salt mine) | 150 | 45.3k | 27 |
 | 13-8 Headframe | 165 | 49.9k | 18 |
-| 14-17 Grand Terminus (longest level, 621 m) | 125 | 68.9k | 78 |
-| 15-1 Wreckage | 106 | 44.9k | 11 |
-| 17-8 The Mirror Gallery | 91 | 93.5k | 13 |
-| 19-1 Lockdown | 149 | 108.7k | 13 |
-| 19-8 The Core Chamber (final boss) | 110 | 51.3k | 7 |
+| 14-1 Wreckage | 106 | 44.9k | 11 |
+| 16-8 The Mirror Gallery | 91 | 93.5k | 13 |
+| 18-1 Lockdown | 149 | 108.7k | 13 |
+| 18-8 The Core Chamber (final boss) | 110 | 51.3k | 7 |
 
-**Load check.** `tests/campaign_smoke.cjs` loads all 161 levels, runs 120 ticks in each and renders. It found no errors. That run counts only the last render pass, so it is a load check, not a cost figure.
+**Load check.** `tests/campaign_smoke.cjs` loads all 144 levels, runs 120 ticks in each and renders. It found no errors. That run counts only the last render pass, so it is a load check, not a cost figure.
 
 ## What keeps it cheap
 
@@ -64,5 +63,5 @@ Each level was measured with the player standing in its first room, looking down
 ## Known costs and risks
 
 - **3-6 (EVELYN)** is still the most expensive level at about 340 draw calls. The ten mounted cores are separate small models with eyes and clamps. If 3-6 stutters on your Chromebook, Low quality with portal recursion 1 is the setting to keep.
-- **19-1 and 17-8** run around 100k triangles. The library machines and the mirror-lab geometry account for most of that.
+- **18-1 and 16-8** run around 100k triangles. The library machines and the mirror-lab geometry account for most of that.
 - **Single-file build.** `release/aperture-revolution.html` is about 7 MB because every asset is embedded. It loads once and then runs offline.

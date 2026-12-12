@@ -47,7 +47,6 @@ export const THEMES = {
   sunken: { label: 'The Sunken Arena', fog: [0x0e1a26, 9, 44], sky: 0xa8c8e8, ground: 0x223040, hemi: 1.55, key: 0xb8d4f4, keyI: 0.8, lamp: 0xb0d8ff, particles: 'dust', flicker: 0.45, music: 'uneasy' },
   shaft: { label: 'The Great Shaft', fog: [0x1e2022, 12, 52], sky: 0xdcdcd4, ground: 0x404240, hemi: 1.7, key: 0xf0ece0, keyI: 0.95, lamp: 0xf0e8d8, particles: 'dust', flicker: 0.3, music: 'uneasy' },
   salt: { label: 'The Salt Mine', fog: [0x2a2422, 10, 50], sky: 0xf6ebe4, ground: 0x6e625a, hemi: 1.8, key: 0xfff0e2, keyI: 0.95, lamp: 0xffdcb8, particles: 'dust', flicker: 0.35, music: 'uneasy' },
-  network: { label: 'The Tube Network', fog: [0x1a1c16, 11, 52], sky: 0xe8dcb8, ground: 0x3c3a2c, hemi: 1.7, key: 0xffe8b8, keyI: 0.95, lamp: 0xfff0c8, particles: 'dust', flicker: 0.3, music: 'industrial' },
   finale: {
     label: 'Directorate Core', fog: [0x120a0a, 12, 48], sky: 0xffd0c8, ground: 0x3a1a1a, hemi: 1.5,
     key: 0xff7a6a, keyI: 0.9, lamp: 0xff9080, particles: 'embers', flicker: 0.25, music: 'finale',

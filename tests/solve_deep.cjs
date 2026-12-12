@@ -100,7 +100,7 @@ const only = process.argv[2];
     // (only the stretch spent inside the jet's box counts: walking from rest, ~0.45 s to top speed)
     T.steamCross = (jet, x, y, zTo) => {
       const pz = g.player.pos.z, near = pz > zTo ? jet.max[2] : jet.min[2], far = pz > zTo ? jet.min[2] : jet.max[2];
-      const at = (d) => (d <= 1.2 ? Math.sqrt(2 * d / 11) : 0.47 + (d - 1.2) / 5.2);
+      const at = (d) => (d = Math.max(0, d), d <= 1.2 ? Math.sqrt(2 * d / 11) : 0.47 + (d - 1.2) / 5.2);
       const t0 = Math.max(0, at(Math.abs(pz - near) - 0.4) - 0.05), t1 = at(Math.abs(pz - far) + 0.4) + 0.1;
       const w = T.until(() => { for (let s = t0; s <= t1; s += 1 / 60) if (jet.active(s)) return false; return true; }, 900);
       T.walkTo([x, y, zTo], 300, 0.3); return w;

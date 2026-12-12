@@ -539,7 +539,7 @@ const only = process.argv[2];
     const t0 = g.world.time ?? 0;
     T.runAt([-14, 0, -3], () => g.player.pos.z < -40, 200); o.through = T.p();
     T.walkTo([-8, 0, -47], 300, 0.4); T.walkTo([-8, 0, -50], 200, 0.4);
-    o.past = T.p(); o.gateNow = T.sig('gate76');
+    o.past = T.p(); o.gateNow = T.sig('gate76'); o.hp = Math.round(g.player.health); o.state = g.state;
     o.exit = T.exit(-8, 0, 48);
     return { ...o, passed: o.gate && o.through[2] < -40 && o.exit };
   });

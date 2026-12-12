@@ -18,9 +18,9 @@ Each level picks a theme (`src/themes.js`). A theme sets:
 | deep | The Underworks | 4 |
 | flooded, cold, foundry, overgrown, vaults, generator, sunken | Abandoned area | 5–11 |
 | **salt** | **The Salt Mine**: banded pink-white rock-salt walls, crusted floors, rusted fittings, warm lamps | 12 |
-| shaft, network | The Great Shaft, The Tube Network | 13–14 |
-| ruins | Founders' wing (shudders and sheds ceiling chunks: `Crumble`) | 15–18 |
-| finale, arena | Lockdown and the white core chamber | 19 |
+| shaft | The Great Shaft | 13 |
+| ruins | Founders' wing (shudders and sheds ceiling chunks: `Crumble`) | 14–17 |
+| finale, arena | Lockdown and the white core chamber | 18 |
 
 ## Dressing
 
@@ -49,8 +49,8 @@ Each level picks a theme (`src/themes.js`). A theme sets:
 | Ceiling collapse | Founders' wing (`Crumble`) and the boss arena collapse | Chunks avoid mechanisms |
 
 Counted over a 30 s scripted run per level (`DamageFX.counts`):
-- 15-1 ruins (14-1 before the salt mine renumbering): 14 drops, 6 sparks, 1 creak.
-- 19-1 finale: 2 alarms.
+- 14-1 ruins: 14 drops, 6 sparks, 1 creak.
+- 18-1 finale: 2 alarms.
 - 10-2 generator: 5 sparks.
 
 ## Sound

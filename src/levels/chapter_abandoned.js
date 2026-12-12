@@ -27,7 +27,6 @@ const PALETTE = {
   sunken: ['puddle', 'debris', 'brokenPanel', 'barrel', 'hangingWires'],
   shaft: ['ladder', 'liftTube', 'controlPanel', 'crate', 'beacon'],
   salt: ['debris', 'barrel', 'crate', 'beacon', 'hangingWires'],
-  network: ['liftTube', 'controlPanel', 'callPanel', 'crate', 'wallFan', 'generator'],
 };
 // Underground model library (src/library.js, 'lib:' decor): per area, the machines and furniture that
 // stand against the walls, what is fixed to the walls, and what hangs from the ceiling.
@@ -42,7 +41,6 @@ const LIBPAL = {
   sunken: { floor: [['ore_cart', 2.0, 1.5, 1.4], ['debris_pile', 2.6, 2.4, 1.2], ['salt_formations', 2.7, 2.0, 1.8], ['boulder_set', 2.8, 3.7, 1.3]], wall: ['wall_mounted_lamp', 'red_warning_light'], ceil: ['industrial_hanging_light', 'stalactite_cluster'] },
   shaft: { floor: [['storage_container', 1.25, 0.9, 0.95], ['control_panel_industrial', 1.8, 0.8, 1.6], ['freight_cart', 3.5, 1.5, 1.6], ['transport_capsule', 1.7, 0.8, 0.8]], wall: ['junction_box', 'security_camera', 'red_warning_light'], ceil: ['industrial_lighting_housing', 'industrial_hanging_light'] },
   salt: { floor: [['salt_formations', 2.7, 2.0, 1.8], ['ore_cart', 2.0, 1.5, 1.4], ['boulder_set', 2.8, 3.7, 1.3], ['debris_pile', 2.6, 2.4, 1.2], ['storage_container', 1.25, 0.9, 0.95]], wall: ['wall_mounted_lamp', 'junction_box', 'red_warning_light'], ceil: ['stalactite_cluster', 'industrial_hanging_light', 'stalactite_cluster'] },
-  network: { floor: [['cargo_delivery', 2.2, 5.9, 4.5], ['test_console', 2.6, 0.8, 1.4], ['measurement_station', 0.9, 0.7, 1.1], ['transport_capsule', 1.7, 0.8, 0.8], ['storage_container', 1.25, 0.9, 0.95]], wall: ['speaker', 'security_camera', 'wall_clock'], ceil: ['fluorescent_ceiling_light', 'industrial_hanging_light'] },
 };
 // every [x, y, z] point and box an op places (for keeping library props clear of the puzzle)
 function opShapes(ops) {
@@ -213,103 +211,6 @@ const CELLS = {
     if (c.power) ops.push(['switch', [3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }]);
     return { L, req: [], mx, p1, ops };
   },
-  // a long tube over a long pit. `shape` sets the ride:
-  //   zigzag  swings wall to wall, rising and dipping        dive    plunges into the pit, then climbs out
-  //   helix   corkscrews down the middle of the hall          ridge   runs high, just under the roof beams
-  //   slalom  low and fast, weaving every few metres
-  express(c, w, z0, sig, h) {
-    const L = c.L || 34, p0 = 4, p1 = L - 6, mx = c.mx ?? -3, top = Math.min(h - 1.5, 7), end = c.end ?? 3, shape = c.shape || 'zigzag';
-    const pts = [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3]];
-    const run = p1 - 2;   // the middle of the ride, d 3 .. p1 + 1
-    if (shape === 'zigzag') {
-      pts.push([mx, top, z0 - 3]);
-      const n = Math.max(2, Math.floor((p1 - 4) / 5));
-      for (let i = 1; i <= n; i++) pts.push([(i % 2 ? 1 : -1) * (w - 2), top - (i % 3 === 1 ? 2 : 0.5), z0 - (3 + run * i / (n + 1))]);
-    } else if (shape === 'dive') {
-      // down into the coolant pit (well above the coolant), along the bottom, and back up at the far end
-      const low = -3.4, n = Math.max(2, Math.floor(run / 9));
-      pts.push([mx, 0.95, z0 - 4.6], [mx * 0.5, low, z0 - 8.5]);
-      for (let i = 1; i <= n; i++) pts.push([(i % 2 ? -1 : 1) * (w - 2.5), low + (i % 2) * 0.8, z0 - (8 + (run - 12) * i / (n + 1))]);
-      pts.push([0, low, z0 - (p1 - 4)], [end, top, z0 - (p1 - 1)]);
-    } else if (shape === 'helix') {
-      const R = Math.min(w - 2, 3.4), yc = Math.max(3.2, top - 2.2), turns = Math.max(2, Math.round(run / 12)), steps = turns * 8;
-      pts.push([mx, yc, z0 - 3]);
-      for (let k = 1; k < steps; k++) {
-        const a = (mx < 0 ? PI : 0) + k * PI / 4;
-        pts.push([R * Math.cos(a), yc + R * 0.55 * Math.sin(a), z0 - (4 + (run - 4) * k / steps)]);
-      }
-    } else if (shape === 'ridge') {
-      const hi = h - 2;   // tube crown just under the ceiling beams
-      pts.push([mx, hi, z0 - 3]);
-      const n = Math.max(2, Math.floor(run / 8));
-      for (let i = 1; i <= n; i++) pts.push([mx * (1 - i / (n + 1)) + end * i / (n + 1), hi - (i % 2) * 0.6, z0 - (3 + run * i / (n + 1))]);
-    } else {   // slalom
-      pts.push([mx, 2.2, z0 - 3.5]);
-      const n = Math.max(4, Math.floor(run / 3.2));
-      for (let i = 1; i <= n; i++) pts.push([(i % 2 ? 1 : -1) * (w - 2), 1.8 + (i % 3) * 0.5, z0 - (3.5 + (run - 1) * i / (n + 1))]);
-    }
-    pts.push([end, top, z0 - (p1 + 1)], [end, 2, z0 - (p1 + 1)], [end, 2, z0 - (p1 + 2.5)]);
-    const ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L), ['tube', pts, { speed: c.speed || 10, ring: c.ring, ...(c.power ? { requires: sig } : {}) }]];
-    if (c.power) ops.push(['switch', [3, 0, z0 - 2.5], sig, { toggle: true, yaw: 0 }]);
-    if (shape === 'dive') ops.push(['light', [0, -2.5, z0 - L / 2], 0x5ad8ff, 14, L * 0.7]);
-    ops.push(['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['EXPRESS LINE', { dive: 'SUBSURFACE RUN', helix: 'SPIRAL SECTION', ridge: 'HIGH LEVEL', slalom: 'LOW LEVEL', zigzag: 'KEEP ARMS IN' }[shape], '', '']]);
-    return { L, req: [], mx, p1, shape, ops };
-  },
-  // a blower on a timer: the switch powers the line for a few seconds, and the mouth is down the platform
-  rush(c, w, z0, sig, h) {
-    const D = c.D || 16, L = c.L || D + 22, p1 = L - 6, m0 = D - 2, mx = c.mx ?? 3, top = Math.min(h - 1.5, 6.5);
-    const walk = Math.hypot(mx + 3, m0 - 1.1 - 2) + 1;
-    const dur = ((walk / 7.6 + 1.6) / 0.75 + 1).toFixed(1);   // a sprint on Very Hard, with time to step in
-    const pts = [[mx, 0.95, z0 - m0], [mx, 0.95, z0 - m0 - 1.5], [mx, top, z0 - m0 - 1.5]];
-    for (let d = m0 + 6, i = 0; d < p1 - 2; d += 6, i++) pts.push([(i % 2 ? 1 : -1) * (w - 2.5), top - 1 + (i % 2), z0 - d]);
-    pts.push([0, top, z0 - (p1 + 1)], [0, 2, z0 - (p1 + 1)], [0, 2, z0 - (p1 + 2.5)]);
-    return { L, req: [], D, m0, mx, p1, ops: [floorBox(w, z0, 0, D), pitAt(w, z0, D, p1), floorBox(w, z0, p1, L),
-      ['tube', pts, { speed: 11, requires: sig, ring: c.ring }],
-      ['switch', [-3, 0, z0 - 2], sig, { duration: +dur, yaw: 0 }],
-      ['decor', 'warnLight', [mx - 1.6, 2.6, z0 - m0 + 0.6], 0],
-      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['BLOWER TIMER', 'PRESS AND RUN', 'TO THE MOUTH', '']]] };
-  },
-  // a sunken gallery: dive tube down over the pit to a floor 4 m below, cross it (a vent on a cycle),
-  // then a riser tube back up to the platform level
-  drop(c, w, z0, sig, h) {
-    const L = c.L || 32, lo = -4, mx = c.mx ?? -3, mB = c.mxB ?? 3, dA = 10.5, dB = L - 10;
-    const ops = [floorBox(w, z0, 0, 4), pitAt(w, z0, 4, 8), ['box', [-w - T, -9, z0 - (L - 4)], [w + T, lo, z0 - 8], 'floor'], floorBox(w, z0, L - 4, L),
-      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, -2, z0 - 6], [mx, lo + 2, z0 - (dA - 1.5)], [mx, lo + 2, z0 - dA]], { speed: 8, ring: c.ring }],
-      ['tube', [[mB, lo + 0.95, z0 - dB], [mB, lo + 0.95, z0 - (dB + 1.5)], [mB, 3, z0 - (dB + 1.5)], [mB, 3, z0 - (L - 3)], [mB, 2, z0 - (L - 3)], [mB, 2, z0 - (L - 1.5)]], { speed: 8, ring: c.ring }],
-      ['light', [0, lo + 3, z0 - (dA + dB) / 2], 0xff9a5a, 16, 18],
-      ['decor', 'warnLight', [-w + 0.4, lo + 2.6, z0 - (dB - 1)], PI / 2],
-      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['LOWER GALLERY', 'RISER AT', 'FAR END', '']],
-      ['notice', [w - 0.01, lo + 1.8, z0 - (dB - 1)], -PI / 2, ['RISER', 'UP LINE', '', '']]];
-    const jet = c.jet ? (dA + dB) / 2 + 0.5 : null;
-    if (jet) ops.push(['steam', [-w, lo, z0 - jet - 1], [w, lo + 5, z0 - jet + 1], { period: 2.6, phase: 0, on: 0.5 }],
-      ['decor', 'steamVent', [-w + 0.6, lo, z0 - jet], PI / 2], ['decor', 'steamVent', [w - 0.6, lo, z0 - jet], -PI / 2]);
-    return { L, req: [], mx, mxB: mB, dA, dB, lo, jet, ops };
-  },
-  // a switchyard: two mouths side by side and one lever. Line A (lit until you pull the lever) is the
-  // return loop that drops you back on this platform; line B, the through line, needs the lever
-  switchyard(c, w, z0, sig, h) {
-    const L = c.L || 32, p0 = 7, p1 = L - 6, top = Math.min(h - 1.5, 6.5), xa = -4, xr = -1.5, xb = 3;
-    // the loop goes out along the west wall, turns over the pit and comes back to drop you east across the platform
-    const loop = [[xa, 0.95, z0 - 1.5], [xa, 0.95, z0 - 3], [xa, top, z0 - 3], [-(w - 1.8), top, z0 - (p1 - 4)], [-(w - 1.8) + 1.2, top, z0 - (p1 - 1.5)],
-      [xr, top - 0.6, z0 - (p1 - 3)], [xr, top - 1, z0 - 7.5], [xr, 2.2, z0 - 6.2], [xr + 1.5, 2.2, z0 - 6.2]];
-    const thru = [[xb, 0.95, z0 - 1.5], [xb, 0.95, z0 - 3], [xb, top, z0 - 3], [w - 2, top - 1.5, z0 - (p1 * 0.5)], [1, top, z0 - (p1 - 1)],
-      [1, top, z0 - (p1 + 1)], [1, 2, z0 - (p1 + 1)], [1, 2, z0 - (p1 + 2.5)]];
-    return { L, req: [], p1, xb, ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
-      ['logic', { op: 'not', inputs: [sig], output: sig + 'n' }],
-      ['tube', loop, { speed: 9, requires: sig + 'n', ring: 0x9a9a9a }],
-      ['tube', thru, { speed: 10, requires: sig, ring: c.ring }],
-      ['switch', [0.4, 0, z0 - 3.6], sig, { toggle: true, yaw: 0 }],
-      ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['SWITCHYARD', 'LEFT: LOOP LINE', 'RIGHT: THROUGH', 'LEVER SETS ROUTE']]] };
-  },
-  // two tubes with a concrete island between two pits: ride one, cross the island, ride the next
-  relay(c, w, z0, sig, h) {
-    const a = c.a || 8, p0 = 4, i0 = p0 + a, i1 = i0 + 9, p1 = i1 + a, L = p1 + 6, top = Math.min(h - 1.5, 6.5);
-    const A = c.mxA ?? -3, B = c.mxB ?? 3;
-    const ride = (x, d0, d1) => [[x, 0.95, z0 - d0], [x, 0.95, z0 - d0 - 1.5], [x, top, z0 - d0 - 1.5], [x, top, z0 - (d1 + 1)], [x, 2, z0 - (d1 + 1)], [x, 2, z0 - (d1 + 2.5)]];
-    return { L, req: [], i0, i1, p1, mxA: A, mxB: B, ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, i0), floorBox(w, z0, i0, i1), pitAt(w, z0, i1, p1), floorBox(w, z0, p1, L),
-      ['tube', ride(A, 1.5, i0), { ring: c.ring }], ['tube', ride(B, i0 + 7, p1), { ring: c.ring }],
-      ['decor', 'callPanel', [B + 1.6, 0, z0 - (i0 + 7)], 0], ['decor', 'beacon', [-w + 1, 0, z0 - (i0 + 4.5)], 0]] };
-  },
   lift(c, w, z0, sig) {
     const L = c.L || 20, p0 = 4, p1 = L - 4;
     return { L, req: [], ops: [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
@@ -373,35 +274,58 @@ const CELLS = {
   },
   timed(c, w, z0, sig) {
     const L = c.L || 20;
-    const dur = ((L + 1) / 7.6 + 1.6) / 0.75;   // a sprint on Very Hard (timers x0.75), with a second to spare
+    const dur = ((L + 1) / 7.6 + 0.9) / 0.7;   // a flat-out sprint on Very Hard (timers x0.7), with under a second to spare
     return { L, req: [sig], ops: [floorBox(w, z0, 0, L), ['switch', [-3, 0, z0 - 2], sig, { duration: +dur.toFixed(1), yaw: 0 }],
       ['notice', [-w + 0.01, 1.8, z0 - 2], PI / 2, ['DOOR TIMER', 'RUN', '', '']]] };
   },
 };
 
 // ---------------------------------------------------------------- level assembly
-// tube network stations: each tube room belongs to a coloured line, with bands along both walls, a
-// tinted lamp, a platform board and (some rooms) a background line with canisters running along it
-const LINE_HEX = { red: 0xff5a46, blue: 0x4aa8ff, green: 0x4ee07a, amber: 0xffb23a, violet: 0xc07cff };
-const LINE_NO = { red: 1, blue: 2, green: 3, amber: 4, violet: 5 };
-const STOPS = ['NORTH YARD', 'PUMP CROSS', 'FILING', 'BLOWER ROW', 'KILN GATE', 'CANAL STREET', 'EAST LOOP', 'SOUTH SIDING', 'DEPOT', 'QUARRY',
-  'BELLOWS', 'LAMPWORKS', 'COPPER LANE', 'SLUICE', 'OLD MARKET', 'VALVE HOUSE', 'RECORDS', 'FURNACE END', 'GLASSWORKS', 'HALE STREET'];
-function station(z0, L, w, h, line, n, traffic) {
-  const col = LINE_HEX[line], mat = 'line_' + line;
-  const ops = [
-    ['box', [-w, 2.45, z0 - L + 0.4], [-w + 0.04, 2.62, z0 - 0.4], mat, { noCollide: true }],
-    ['box', [w - 0.04, 2.45, z0 - L + 0.4], [w, 2.62, z0 - 0.4], mat, { noCollide: true }],
-    ['box', [-w, 0.02, z0 - 3.9], [w, 0.04, z0 - 3.7], mat, { noCollide: true }],
-    ['light', [0, Math.min(h - 2, 6), z0 - Math.min(6, L * 0.3)], col, 9, 16],
-    ['notice', [w - 0.01, 2.0, z0 - 1.6], -PI / 2, [`LINE ${LINE_NO[line]} \u00b7 ${line.toUpperCase()}`, STOPS[n % STOPS.length], `PLATFORM ${(n % 4) + 1}`, 'NORTHBOUND']],
-  ];
-  if (traffic) ops.push(['tube', [[w - 1.3, h - 1.3, z0 - 0.3], [w - 1.3, h - 1.3, z0 - L + 0.3]], { decor: true, traffic: Math.max(2, Math.round(L / 18)), ring: col, radius: 0.42, trafficSpeed: 14 }]);
-  return ops;
+// ---------------------------------------------------------------- challenge
+// Every level is hardened on top of its hand-written room list:
+//  - tighter timing in every room: steam lines and presses cycle faster and vent longer, shuttles,
+//    carts and hoists wait less, timed doors leave almost nothing to spare
+//  - extra rooms before the last room (two in chapters 5-7, three in 8-10, four in 11-13), drawn from
+//    staggered press lines, three-jet steam runs, long collapsing walkways, long timed sprints, a cube carried
+//    down off a portal-climb wall, two-cube plate pairs, laser routing and long shuttle crossings
+// Every level is still played start to finish by tests/solve_abandoned.cjs on Very Hard.
+const HARD_ROOMS = [
+  ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.33], [11, 2.4, 0.66]], L: 14 }],
+  ['steam', { jets: [[3, 2.0, 0, 0.55], [7, 2.0, 0.33, 0.55], [11, 2.0, 0.66, 0.55]], L: 14 }],
+  ['ledges', { n: 7, delay: 0.65 }],
+  ['timed', { L: 24 }],
+  ['crumble', { n: 6, delay: 0.65 }],
+  ['steam', { jets: [[3, 2.2, 0, 0.55], [6.5, 2.2, 0.5, 0.55]], valve: 11.5, L: 15 }],
+  ['crush', { cr: [[3, 2.6, 0], [7, 2.6, 0.5], [11, 2.6, 0], [15, 2.6, 0.5]], L: 18 }],
+  ['climb', { carry: true }],
+  ['pair', { L: 16 }],
+  ['laser', { L: 18 }],
+  ['lift', { L: 26, speed: 3, wait: 1.0 }],
+];
+function harden([type, c = {}]) {
+  c = { ...c };
+  if (type === 'steam') c.jets = c.jets.map(([d, period, phase, on]) => [d, +(period * 0.85).toFixed(2), phase, Math.min(0.6, on + 0.05)]);
+  if (type === 'crush') c.cr = c.cr.map(([d, period, phase]) => [d, +(period * 0.85).toFixed(2), phase]);
+  if (type === 'lift' || type === 'cart' || type === 'hoist') { c.wait = Math.max(1.0, (c.wait || (type === 'cart' || type === 'hoist' ? 1.6 : 1.4)) * 0.75); c.speed = (c.speed || (type === 'hoist' ? 1.6 : type === 'cart' ? 3 : 2.6)) * 1.15; }
+  if (type === 'crumble') c.delay = Math.max(0.6, (c.delay || 0.8) * 0.85);
+  return [type, c];
+}
+function challenge(cells, seed) {
+  const tier = Math.floor((seed - 1) / 8), extra = tier < 3 ? 2 : tier < 6 ? 3 : 4;
+  const out = cells.map(harden), add = [];
+  for (let j = 0, k = seed * 5; add.length < extra; j++, k += 3) {
+    const r = HARD_ROOMS[k % HARD_ROOMS.length];
+    if (add.some(a => a === r) || (j < 20 && out[out.length - 2]?.[0] === r[0] && !add.length)) continue;
+    add.push(r);
+  }
+  out.splice(out.length - 1, 0, ...add.map(([t, c]) => [t, { ...c }]));
+  return out;
 }
 
 let LEVEL_SEED = 1;
-function level(name, { w: W0 = 7, h: H0 = 9, cells, pal, say, down = true }) {
+function level(name, { w: W0 = 7, h: H0 = 9, cells: given, pal, say, down = true }) {
   const seed = LEVEL_SEED++;
+  const cells = challenge(given, seed);
   const ops = [['arrival', 0, 0, 4, 7], ['sign', [-1.9, 1.7, 3.99], 0]];
   const meta = [];
   let z0 = 4, pw = W0, ph = H0;
@@ -416,7 +340,6 @@ function level(name, { w: W0 = 7, h: H0 = 9, cells, pal, say, down = true }) {
     ops.push(...cell.ops);
     if (cell.req.length) ops.push(['door', [0, 0, zN - 0.25], { axis: 'x', requires: cell.req }]);
     ops.push(...dress(z0, cell.L, w, h, seed * 7 + i, pal, cell.req.length > 0, cell.ops));
-    if (c.line) ops.push(...station(z0, cell.L, w, h, c.line, seed * 3 + i, c.traffic));
     if (i > 0) ops.push(['checkpoint', [-1.2, 0, z0 - 1.6], [1.2, 3, z0 + 0.2], { pos: [0, 0, z0 - 1], yaw: 0 }]);
     meta.push({ type, z0, sig, w, h, ...c, ...cell, ops: undefined });
     z0 = zN - T; pw = w; ph = h;
@@ -613,87 +536,7 @@ const shaft = ch('shaft', [
   level('Winding House', { pal: PALETTE.shaft, cells: [['lift', { speed: 3.2, wait: 1.0 }], ['steam', { jets: [[4, 2.0, 0, 0.5]], valve: 9, L: 12 }], ['timed', { L: 18 }]], down: false,
     say: [W('The winding house. The shuttle, the valve, the timer. Nearly there.')] }),
   level('Headframe', { pal: PALETTE.shaft, h: 10, cells: [['climb', { carry: true }], ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.5]], L: 10 }], ['laser', {}]], down: false,
-    say: [D('The headframe. The tube network runs from the top of the shaft.'), W('The terminus is under the founders\' wing. We ride the rest of the way.')] }),
-]);
-
-// CHAPTER 14 · THE TUBE NETWORK (bonus, 17 levels): the old facility's pneumatic transit system,
-// every level a long run of tube lines, relays and posts across pits and bulkheads
-const P = PALETTE.network;
-// Every tube level is extended: its express lines run 25% longer (up to 60 m), and six more tube rooms go in
-// before its last room. To keep the long runs from blurring together:
-//  - express rides take turns between five shapes (zigzag, dive, helix, ridge, slalom), never the same twice running
-//  - every level gets two of the three set-piece rooms (a timed blower, a sunken gallery, a switchyard)
-//  - every tube room is a station on a coloured line, with its own width, height, lamp colour and board,
-//    and every other one has a background line with canisters running past
-const SHAPES = ['zigzag', 'dive', 'helix', 'ridge', 'slalom'];
-const LINE_ORDER = ['red', 'blue', 'green', 'amber', 'violet'];
-const TUBEY = new Set(['tube', 'express', 'relay', 'rush', 'drop', 'switchyard']);
-let NET_N = 0;
-const net = (name, cells, say, o = {}) => {
-  const k = NET_N++;
-  let si = k * 2;
-  const shape = () => SHAPES[si++ % SHAPES.length];
-  const longer = cells.map(([t, c]) => (t === 'express' ? [t, { ...c, L: Math.min(60, Math.round((c.L || 34) * 1.25)), shape: shape() }] : [t, { ...c }]));
-  const set = [['rush', {}], ['drop', { jet: true }], ['switchyard', {}]];
-  const extra = [
-    ['express', { L: 52, shape: shape() }],
-    set[k % 3],
-    ['relay', { a: 12, ...(k % 2 ? { mxA: 3, mxB: -3 } : {}) }],
-    ['express', { L: 56, mx: 3, end: -3, shape: shape(), power: k % 3 === 1 }],
-    set[(k + 1) % 3],
-    k % 2 ? ['tube', { wall: true, power: true }] : ['express', { L: 44, shape: shape() }],
-  ].map(([t, c]) => [t, { ...c }]);
-  const all = [...longer.slice(0, -1), ...extra, longer[longer.length - 1]];
-  // stations: line colour, room size and background traffic for every tube room
-  let n = 0;
-  for (const [t, c] of all) {
-    if (!TUBEY.has(t)) continue;
-    const r = (j) => (Math.sin((k + 1) * 12.9898 + n * 78.233 + j * 37.719) * 43758.5453 % 1 + 1) % 1;
-    c.line = LINE_ORDER[(k + n) % LINE_ORDER.length];
-    c.ring = LINE_HEX[c.line];
-    c.rw = [6.5, 7, 8, 9][Math.floor(r(1) * 4)];
-    if (t === 'switchyard' || t === 'relay') c.rw = Math.max(7, c.rw);
-    c.rh = c.shape === 'ridge' ? 13 : [9, 10, 12, 14][Math.floor(r(2) * 4)];
-    c.traffic = n % 2 === 0;
-    n++;
-  }
-  return level(name, { pal: P, w: 7, h: 10, cells: all, say, down: false, ...o });
-};
-const network = ch('network', [
-  net('Central Exchange', [['tube', {}], ['plate', {}], ['express', { L: 30 }], ['steam', { jets: [[4, 2.6, 0, 0.5]], L: 8 }], ['relay', {}], ['cargo', {}], ['express', { L: 34, end: -3 }], ['timed', { L: 16 }]],
-    [W('The tube network. Every department down here was joined up by pneumatic line, and most of the lines still blow.'), H('Central exchange. Keep your arms in and your mouth shut, the lines are older than you.')]),
-  net('Line One Northbound', [['express', { L: 36 }], ['tube', { wall: true }], ['crush', { cr: [[4, 3.0, 0]], L: 8 }], ['relay', { a: 10 }], ['plate', { cube: [3, 3], btn: [-3, 10] }], ['express', { L: 40, mx: 3, end: -3 }], ['crumble', { n: 4 }], ['tube', { power: true }]],
-    [W('Line one runs north for most of a kilometre. We take all of it.')]),
-  net('Mail Room', [['cargo', {}], ['tube', {}], ['cargo', {}], ['express', { L: 32 }], ['pair', {}], ['relay', {}], ['cargo', {}], ['tube', { wall: true, power: true }], ['plate', {}]],
-    [H('The mail room. Cubes go by cargo post, people go by tube, and nobody goes by foot.')]),
-  net('Line Two Express', [['express', { L: 44 }], ['express', { L: 40, mx: 3, end: -3 }], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }], ['express', { L: 44, power: true }], ['timed', { L: 18 }], ['express', { L: 38 }]],
-    [D('Line two was the express. Four long runs, end to end. Try not to count the bends.')]),
-  net('Pressure Station', [['tube', { power: true }], ['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }], ['relay', { a: 9 }], ['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['express', { L: 34, power: true }], ['laser', {}], ['tube', { wall: true }], ['plate', { cube: [-3, 3], btn: [3, 11] }]],
-    [H('Pressure station. Switch the blowers on before you climb in. Close the steam line, it is not a feature.')]),
-  net('Sorting Junction', [['relay', {}], ['cargo', {}], ['relay', { a: 10, mxA: 3, mxB: -3 }], ['cargo', {}], ['express', { L: 36 }], ['bridge', {}], ['relay', {}], ['timed', { L: 16 }]],
-    [W('The sorting junction. Relay, post, relay, post. Then the long line.')]),
-  net('Line Three Loop', [['tube', { wall: true }], ['express', { L: 38 }], ['tube', { wall: true, power: true }], ['crumble', { n: 4 }], ['express', { L: 42, mx: 3, end: -3 }], ['tube', { wall: true }], ['lift', {}], ['express', { L: 36 }], ['plate', {}]],
-    [D('Line three loops through three bulkheads. You go through, the walls stay.')]),
-  net('Canister Works', [['plate', {}], ['cargo', {}], ['pair', {}], ['express', { L: 32 }], ['cargo', {}], ['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.33, 0.5], [12, 2.4, 0.66, 0.5]], L: 15 }], ['relay', {}], ['laser', {}], ['tube', {}]],
-    [H('Canister works. We made the canisters here and tested them on the line outside. Some of them came back.')]),
-  net('The Long Haul', [['express', { L: 46 }], ['relay', { a: 11 }], ['express', { L: 46, mx: 3, end: -3 }], ['relay', { a: 11, mxA: 3, mxB: -3 }], ['express', { L: 46 }], ['timed', { L: 20 }]],
-    [W('The long haul. Three express lines and two relays. Hold on.')]),
-  net('Blower House', [['tube', { power: true }], ['express', { L: 34, power: true }], ['crush', { cr: [[4, 2.6, 0], [8, 2.6, 0.5]], L: 12 }], ['tube', { power: true, wall: true }], ['steam', { jets: [[4, 2.2, 0, 0.5]], valve: 9, L: 12 }], ['relay', {}], ['express', { L: 36, power: true }], ['plate', { cube: [3, 3] }]],
-    [D('The blower house. Every line here needs its blower switched on first.')]),
-  net('Dead Letter Office', [['cargo', {}], ['climb', { carry: true }], ['cargo', {}], ['relay', {}], ['laser', {}], ['express', { L: 34 }], ['cargo', {}], ['crumble', { n: 4 }], ['tube', { wall: true }]],
-    [H('Dead letter office. Everything that went nowhere ended up here. Including, nearly, me.')]),
-  net('Line Four Southbound', [['express', { L: 40, mx: 3, end: -3 }], ['bridge', {}], ['express', { L: 40 }], ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.5]], L: 10 }], ['express', { L: 40, power: true }], ['lift', { speed: 3 }], ['express', { L: 40, mx: 3, end: -3 }], ['plate', {}]],
-    [W('Line four. Long runs, short breaks.')]),
-  net('Signal Box', [['laser', {}], ['tube', { power: true }], ['laser', {}], ['relay', {}], ['timed', { L: 18 }], ['express', { L: 36 }], ['laser', {}], ['tube', { wall: true }]],
-    [D('The signal box. Three beams to route, three lines to ride.')]),
-  net('Flooded Line', [['tube', {}], ['relay', { a: 10 }], ['steam', { jets: [[4, 2.2, 0, 0.5], [8, 2.2, 0.5, 0.5]], L: 12 }], ['express', { L: 42 }], ['crumble', { n: 5 }], ['relay', { a: 10, mxA: 3, mxB: -3 }], ['bridge', {}], ['express', { L: 38 }]],
-    [H('This line flooded in the big leak. The tubes are sealed, the pits are not.')]),
-  net('Interchange', [['relay', {}], ['express', { L: 34 }], ['cargo', {}], ['tube', { wall: true, power: true }], ['pair', {}], ['express', { L: 36, mx: 3, end: -3 }], ['crush', { cr: [[4, 2.6, 0], [8, 2.6, 0.5]], L: 12 }], ['relay', { a: 9 }], ['timed', { L: 18 }], ['plate', {}]],
-    [W('The interchange. Every line meets here. So do we.')]),
-  net('Terminus Approach', [['express', { L: 44, power: true }], ['climb', {}], ['express', { L: 44 }], ['steam', { jets: [[4, 2.0, 0, 0.5]], valve: 9, L: 12 }], ['relay', { a: 11 }], ['laser', {}], ['express', { L: 44, mx: 3, end: -3 }], ['crumble', { n: 5, delay: 0.7 }], ['tube', { wall: true }]],
-    [D('The approach to the terminus. The longest lines are the last ones.')]),
-  net('Grand Terminus', [['tube', { power: true }], ['express', { L: 46 }], ['relay', { a: 11 }], ['cargo', {}], ['express', { L: 46, mx: 3, end: -3 }], ['crush', { cr: [[3, 2.4, 0], [7, 2.4, 0.5]], L: 10 }], ['relay', { a: 11, mxA: 3, mxB: -3 }], ['laser', {}], ['express', { L: 46, power: true }], ['timed', { L: 20 }]],
-    [W('The grand terminus. Every line ends here, and the founders\' wing starts right above it.'), H('Last stop. Mind the gap. There was always a gap.')]),
+    say: [D('The headframe. The founders\' wing is right above it.'), W('Last climb. Then the old labs, and then home.')] }),
 ]);
 
 export const CHAPTERS_ABANDONED = [
@@ -706,12 +549,11 @@ export const CHAPTERS_ABANDONED = [
   { id: 11, title: 'The Sunken Arena', theme: 'sunken', intro: 'ch_ab11_intro', desc: 'The demonstration arena, flooded on purpose.', chambers: sunken },
   { id: 12, title: 'The Salt Mine', theme: 'salt', intro: 'ch_salt_intro', desc: 'Storage caverns cut into the rock salt: ore carts, hoist cages and crumbling ledges.', chambers: salt },
   { id: 13, title: 'The Great Shaft', theme: 'shaft', intro: 'ch_ab12_intro', desc: 'The climb back up to the founders\' wing.', chambers: shaft },
-  { id: 14, title: 'The Tube Network', theme: 'network', intro: 'ch_ab13_intro', bonus: true, desc: 'Bonus chapter: seventeen very long levels across the old pneumatic transit network.', chambers: network },
 ];
 
 // chapter intros (spoken over the chapter card)
 Object.assign(LINES_OUT, {
-  ch_ab5_intro: [W('Chapter five. Below the underworks: the flooded galleries.'), D('[dry] Ten more chapters of abandoned facility. Someone built a great deal of it.')],
+  ch_ab5_intro: [W('Chapter five. Below the underworks: the flooded galleries.'), D('[dry] Nine more chapters of abandoned facility. Someone built a great deal of it.')],
   ch_ab6_intro: [W('Chapter six. Cold storage.'), H('Freezers one through forty. Thirty-nine are broken. Guess which one works.')],
   ch_ab7_intro: [W('Chapter seven. The foundry.'), D('Mind the presses. They have had sixty years of practice.')],
   ch_ab8_intro: [W('Chapter eight. The overgrowth.'), H('Hydroponics. We grew lunch. Lunch grew back.')],
@@ -720,5 +562,4 @@ Object.assign(LINES_OUT, {
   ch_ab11_intro: [W('Chapter eleven. The sunken arena.'), D('Their showroom. The investors did not stay for the flood.')],
   ch_salt_intro: [W('Chapter twelve. The salt mine.'), H('We cut these caverns to store things nobody wanted upstairs. Mind the carts, they have right of way.')],
   ch_ab12_intro: [W('Chapter thirteen. The great shaft. Up, finally.'), D('The founders\' wing is at the top. So is KESTREL\'s blind spot.')],
-  ch_ab13_intro: [W('Chapter fourteen. The tube network. Seventeen lines, and every one of them is long.'), D('[dry] The founders liked to travel. They did not like to walk.')],
 });

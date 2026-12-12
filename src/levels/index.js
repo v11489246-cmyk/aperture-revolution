@@ -58,30 +58,30 @@ export const CHAPTERS = [
     desc: 'WREN\'s service route runs down before it runs up: through the abandoned underworks below the Annex. Dead lifts, forgotten offices, steam lines, the old pneumatic exchange and the test track, then the deep lift further down.',
     chambers: U.CH,
   },
-  // chapters 5-14: the abandoned area, the salt mine and the tube network below the underworks (chapter_abandoned.js)
+  // chapters 5-13: the abandoned area and the salt mine below the underworks (chapter_abandoned.js)
   ...CHAPTERS_ABANDONED,
   {
-    id: 15, title: "Founders' Wing", theme: 'ruins', intro: 'ch_r4_intro',
+    id: 14, title: "Founders' Wing", theme: 'ruins', intro: 'ch_r4_intro',
     desc: 'At the bottom of the deep lift: the first test labs, built long before the Annex and falling apart around you. Old blue jump gel still runs in the pipes.',
     chambers: R.CH4,
   },
   {
-    id: 16, title: 'The Speedworks', theme: 'ruins', intro: 'ch_r5_intro',
+    id: 15, title: 'The Speedworks', theme: 'ruins', intro: 'ch_r5_intro',
     desc: 'The founders tested speed down here. Orange run gel turns a walk into a sprint you cannot stop, across trenches, through apertures and past closing doors.',
     chambers: R.CH5,
   },
   {
-    id: 17, title: 'The Mirror Labs', theme: 'ruins', intro: 'ch_r6_intro',
+    id: 16, title: 'The Mirror Labs', theme: 'ruins', intro: 'ch_r6_intro',
     desc: 'Bare metal labs where nothing takes an aperture, until it is painted. Pale silver portal gel makes any solid surface an aperture surface.',
     chambers: R.CH6,
   },
   {
-    id: 18, title: 'The Long Climb', theme: 'ruins', intro: 'ch_r7_intro',
+    id: 17, title: 'The Long Climb', theme: 'ruins', intro: 'ch_r7_intro',
     desc: 'The way back up to the Annex runs through the founders\' last labs. Blue, orange and silver together: bounce, run and paint your way to the top.',
     chambers: R.CH7,
   },
   {
-    id: 19, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
+    id: 18, title: 'Lockdown', theme: 'finale', intro: 'ch4_intro',
     desc: 'KESTREL has sealed the Annex and rides its rails after you. WREN, the archive core you freed, knows the way to the core chamber. The hardest chambers in the Annex, then KESTREL itself.',
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],
   },

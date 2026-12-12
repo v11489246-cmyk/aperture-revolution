@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { sfxAt } from './audio.js';
 
-const DAMP = new Set(['old', 'ruins', 'deep', 'flooded', 'sunken', 'overgrown', 'shaft', 'cold', 'salt', 'pump', 'vaults', 'generator', 'network']);
+const DAMP = new Set(['old', 'ruins', 'deep', 'flooded', 'sunken', 'overgrown', 'shaft', 'cold', 'salt', 'pump', 'vaults', 'generator']);
 const CREAKY = new Set(['ruins', 'deep', 'shaft', 'sunken', 'flooded', 'salt', 'pump', 'foundry', 'generator', 'old']);
 const ALARM = new Set(['finale']);
 const G = 9.8;

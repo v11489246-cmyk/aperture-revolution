@@ -15,7 +15,7 @@ const { open } = require('./helpers.cjs');
     T.run(240);
     const c0 = cr.chunks[0]; o.settledY = c0 && +c0.body.translation().y.toFixed(2);
     o.settled = c0 && Math.abs(c0.body.linvel().y) < 0.2 && c0.body.translation().y < 9;   // at rest (on the floor or a ledge)
-    // one landing on the player: hurts once (35, x1.5 on Hard = 52.5), not every frame
+    // one landing on the player: hurts once (35, x1.5 on Hard = 52.5, x2.5 on Very Hard = 87.5), not every frame
     T.set([4, 0, -8], 0); T.run(5);
     const p = g.player.pos; cr.area = [[p.x - 0.05, 0, p.z - 0.05], [p.x + 0.05, 9, p.z + 0.05]];
     const n = cr.chunks.length; const h0 = g.player.health; let minH = h0;
@@ -24,7 +24,7 @@ const { open } = require('./helpers.cjs');
     // natural rhythm: about one quake every few seconds
     cr.area = null; const before = cr.chunks.length; T.run(60 * 20);
     o.moreChunks = cr.chunks.length - before;
-    o.passed = o.hasCrumble && o.shake > 0 && o.chunks >= 1 && o.settled && o.dropped && o.hurt >= 48 && o.hurt <= 74 && o.alive && o.moreChunks >= 1;
+    o.passed = o.hasCrumble && o.shake > 0 && o.chunks >= 1 && o.settled && o.dropped && o.hurt >= 48 && o.hurt <= 90 && o.alive && o.moreChunks >= 1;
     g.skipCrumble = true;
     return o;
   });
@@ -33,7 +33,7 @@ const { open } = require('./helpers.cjs');
   const gt = await ev(async () => {
     const g = window.__game, o = { counts: [] };
     const gaunt = () => g.world.entities.filter(e => e.bottomAt && e.gauntlet).length;
-    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '4-3', '9-1', '19-1', '19-8', '12-1']) { await T.load(ref); o.counts.push(gaunt()); }
+    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '4-3', '9-1', '18-1', '18-8', '12-1']) { await T.load(ref); o.counts.push(gaunt()); }
     o.passed = o.counts.every(n => n === 0);
     return o;
   });

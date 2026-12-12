@@ -1,5 +1,5 @@
 // Scripted start-to-finish solutions for the abandoned area (chapters 5-13, src/levels/chapter_abandoned.js,
-// the salt mine included) and the tube network bonus chapter (14). Every level is a run of puzzle rooms ("cells"); the definition
+// the salt mine included). Every level is a run of puzzle rooms ("cells"); the definition
 // keeps the cell list, and each cell type has a solver here that uses only player actions: walking,
 // sprinting, firing apertures, carrying, dropping and using switches.
 // Run with the preview server up: node tests/solve_abandoned.cjs [chapter number | level id[,id...]]
@@ -9,7 +9,7 @@ const arg = process.argv[2];
   const { browser, ev, errs } = await open();
   let failed = 0, ran = 0;
   const list = [];
-  for (let c = 5; c <= 14; c++) for (let i = 1; i <= (c === 14 ? 17 : 8); i++) list.push(`${c}-${i}`);
+  for (let c = 5; c <= 13; c++) for (let i = 1; i <= 8; i++) list.push(`${c}-${i}`);
   const want = list.filter(id => !arg || (/^\d+$/.test(arg) ? id.startsWith(arg + '-') : arg.split(',').includes(id)));
   await ev(() => {
     const g = window.__game;
@@ -40,7 +40,7 @@ const arg = process.argv[2];
     const byZ = (list, z) => list.sort((a, b) => Math.abs((a.min[2] + a.max[2]) / 2 - z) - Math.abs((b.min[2] + b.max[2]) / 2 - z))[0];
     const steamCross = (jet, zTo) => {
       const pz = g.player.pos.z, near = jet.max[2], far = jet.min[2];
-      const at = (d) => (d <= 1.2 ? Math.sqrt(2 * d / 11) : 0.47 + (d - 1.2) / 5.2);
+      const at = (d) => (d = Math.max(0, d), d <= 1.2 ? Math.sqrt(2 * d / 11) : 0.47 + (d - 1.2) / 5.2);
       const t0 = Math.max(0, at(Math.abs(pz - near) - 0.4) - 0.05), t1 = at(Math.abs(pz - far) + 0.4) + 0.1;
       const w = T.until(() => { for (let s = t0; s <= t1; s += 1 / 60) if (jet.active(s)) return false; return true; }, 1200);
       T.walkTo([0, 0, zTo], 300, 0.3); return w;
@@ -121,6 +121,7 @@ const arg = process.argv[2];
         return 'aim';
       },
       bridge(m) {
+        T.walkTo([0, 0, Z(m, 1.0)], 300, 0.2);   // clear of the door frame before turning to the cube
         const c = T.near(3, Z(m, 1.6)); if (!T.grab(c)) return 'grab';
         T.dropOn([-3, 0.25, Z(m, 2)]); if (!T.sig(m.sig)) return 'socket';
         T.walkTo([0, 0, Z(m, 2.5)], 300, 0.2); g.player.yaw = 0; T.run(10);
@@ -130,39 +131,6 @@ const arg = process.argv[2];
       tube(m) {
         if (m.power) { T.press(3, Z(m, 2.5)); if (!T.sig(m.sig)) return 'power'; }
         const r = rideTube(m.mx, Z(m, 0.6), Z(m, m.p1 + 2));
-        return r >= 0 || 'ride' + T.p();
-      },
-      express(m) {
-        if (m.power) { T.press(3, Z(m, 2.5)); if (!T.sig(m.sig)) return 'power'; }
-        const r = rideTube(m.mx, Z(m, 0.6), Z(m, m.p1 + 2));
-        return r >= 0 || 'ride' + T.p();
-      },
-      relay(m) {
-        if (rideTube(m.mxA, Z(m, 0.6), Z(m, m.i0 + 2)) < 0) return 'rideA' + T.p();
-        T.run(10);
-        if (rideTube(m.mxB, Z(m, m.i0 + 5.7), Z(m, m.p1 + 2)) < 0) return 'rideB' + T.p();
-        return true;
-      },
-      rush(m) {
-        T.press(-3, Z(m, 2)); if (!T.sig(m.sig)) return 'switch';
-        const r = rideTube(m.mx, Z(m, m.m0 - 0.9), Z(m, m.p1 + 2));
-        return r >= 0 || 'ride' + T.p();
-      },
-      drop(m) {
-        if (rideTube(m.mx, Z(m, 0.6), Z(m, m.dA + 0.5), m.lo) < 0) return 'down' + T.p();
-        T.run(10);
-        if (m.jet) {
-          const jet = byZ(T.ents(e => e.active && e.dps !== undefined), Z(m, m.jet));
-          T.walkTo([0, 0, Z(m, m.jet) + 2.2], 300, 0.25); T.run(10);
-          steamCross(jet, Z(m, m.jet) - 2);
-          if (g.player.health <= 0 || g.state !== 'playing') return 'steam';
-        }
-        if (rideTube(m.mxB, Z(m, m.dB - 0.9), Z(m, m.L - 4)) < 0) return 'up' + T.p();
-        return true;
-      },
-      switchyard(m) {
-        T.press(0.4, Z(m, 3.6)); if (!T.sig(m.sig)) return 'lever';
-        const r = rideTube(m.xb, Z(m, 0.6), Z(m, m.p1 + 2));
         return r >= 0 || 'ride' + T.p();
       },
       lift(m) {
@@ -223,7 +191,7 @@ const arg = process.argv[2];
       },
       timed(m) {
         T.press(-3, Z(m, 2)); if (!T.sig(m.sig)) return 'switch';
-        T.walkTo([0, 0, Z(m, m.L + 2.6)], 600, 0.3, ['ShiftLeft']);
+        T.walkTo([0, 0, Z(m, m.L + 1.0)], 600, 0.3, ['ShiftLeft']);   // just through the door: the next room may open on a press line
         return g.player.pos.z < Z(m, m.L) || 'shut';
       },
     };

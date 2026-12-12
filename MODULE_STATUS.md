@@ -99,8 +99,7 @@ Status legend:
 | Pneumatic transport tubes (`src/tubes.js`): passenger and cargo tubes, power signal, delivery signal | Done | 4-7 solve: passenger tube up, cargo tubes to both plates, crossing tube |
 | Steam jets with shut-off valves (`src/traps.js` SteamJet) | Done | 4-4 and 4-8 solves time the jets; 4-4 closes a valve |
 | Exit lifts that ride down (`down: true`), wall notices, positional ambient sound sources | Done | Every underworks level |
-| The abandoned area (chapters 5-13, 72 levels, the salt mine included) and The Tube Network (bonus chapter 14, 17 levels of 432-621 m): levels built from 17 puzzle-room types (the salt mine adds the ore cart, the hoist cage and crumbling salt ledges) laid end to end, room checkpoints, ten new themes with tinted surfaces and prop palettes, chapter intros and a line per level (`src/levels/chapter_abandoned.js`) | Done | tests/solve_abandoned.cjs: all 89 levels played lift to exit, room by room; docs/ABANDONED_AREA.md |
-| Express tubes (long winding lines), tube relays with island stops, tubes through bulkheads | Done | tube network solves |
+| The abandoned area (chapters 5-13, 72 levels of 55-166 m, the salt mine included): levels built from 15 puzzle-room types (the salt mine adds the ore cart, the hoist cage and crumbling salt ledges), each level hardened with tighter timing and 2-4 extra hard rooms laid end to end, room checkpoints, ten new themes with tinted surfaces and prop palettes, chapter intros and a line per level (`src/levels/chapter_abandoned.js`) | Done | tests/solve_abandoned.cjs: all 72 levels played lift to exit, room by room; docs/ABANDONED_AREA.md |
 | Object throwing (G) | Done | solve_deep.cjs "Throw" |
 | Static prop batching and 24 m slice merging with distance culling past the fog (camera and both apertures) | Done | full suite; draw-call tables in docs |
 | Finale environment | Done | 5-3 Directorate Core (`finale` theme) |

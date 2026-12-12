@@ -274,7 +274,6 @@ Object.assign(THEME_TEX, {
     for (let y = 0, i = 0; y < s; i++) { const hgt = 6 + ((i * 37) % 23); g.fillStyle = i % 2 ? 'rgba(255,240,235,.22)' : 'rgba(170,120,110,.18)'; g.fillRect(0, y, s, hgt); y += hgt; }
     speckle(g, s, 2500, 0.18); cracks(g, s, 5, 73);
   }),
-  network: tinted(THEME_TEX.deep, 'rgba(190,150,80,.5)', (g, s, k) => { if (k === 'metal') { g.fillStyle = 'rgba(200,150,60,.35)'; for (let x = s / 8; x < s; x += s / 4) g.fillRect(x, 0, 3, s); } }),
 });
 
 export function themeTextures(theme, base) {

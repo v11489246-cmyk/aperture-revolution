@@ -1,7 +1,8 @@
 # The abandoned area (chapters 5–13)
 
-Below the underworks (chapter 4) the deep lift drops into eight more chapters of abandoned facility, and a
-bonus chapter, The Tube Network, leads back up to the founders' wing (chapter 14). All content is original.
+Below the underworks (chapter 4) the deep lift drops into nine more chapters of abandoned facility (the salt mine
+included); the great shaft climbs back up to the founders' wing (chapter 14). All content is original. The old
+17-level Tube Network bonus chapter has been removed.
 
 Source: `src/levels/chapter_abandoned.js`. Test: `tests/solve_abandoned.cjs`. Level-by-level tables (rooms in
 order, length): CAMPAIGN_STRUCTURE.md.
@@ -27,30 +28,35 @@ entrance. Each room is real geometry with working mechanics: nothing is scripted
 | crumble | run a catwalk that falls away under you |
 | cargo | post the cube into a cargo tube; it comes out onto the plate behind the sorting door |
 | timed | hit the timed switch and sprint for the door |
-| express | (tube network) a long tube over a long pit, in one of five shapes: zigzag (wall to wall), dive (down into the pit and back up), helix (corkscrew down the hall), ridge (high under the roof beams), slalom (low, weaving every few metres) |
-| rush | (tube network) a timed blower: the switch powers the line for a few seconds and the mouth is down the platform, so press and sprint |
-| drop | (tube network) a sunken gallery: a tube dives over the pit to a floor 4 m down, you cross it past a steam vent, and a riser tube takes you back up |
-| switchyard | (tube network) two mouths and a lever: the lit line is a loop that drops you back on the platform; pull the lever to power the through line |
-| relay | (tube network) ride a tube to a concrete island, cross it, ride the next tube over the second pit |
+| cart | (salt mine) ride an ore cart along a rail over a brine pit; a variant needs the cube carried onto the bay plate first |
+| ledges | (salt mine) cross a run of salt ledges that crumble under you, one after another |
+| hoist | (salt mine) call the hoist cage and ride it down and across; the carry variant needs a cube on the cage plate |
 
 ## Chapters
 
 | Ch | Title | Theme | Levels | Length per level | Character |
 |---|---|---|---|---|---|
-| 5 | The Flooded Galleries | flooded (blue-green) | 8 | 32–56 m | steam and tubes over sumps |
-| 6 | Cold Storage | cold (pale blue) | 8 | 37–58 m | presses, timed doors, frost-white light |
-| 7 | The Foundry | foundry (orange, embers) | 8 | 32–54 m | press lines and steam |
-| 8 | The Overgrowth | overgrown (green) | 8 | 36–59 m | bridges, tubes, collapsing catwalks |
-| 9 | The Records Vaults | vaults (amber) | 8 | 36–59 m | lasers, cargo posts, timed gates |
-| 10 | The Generator Halls | generator (teal) | 8 | 36–56 m | power switches, shuttles, tubes |
-| 11 | The Sunken Arena | sunken (deep blue) | 8 | 36–58 m | mixed, the hardest of the eight |
-| 12 | The Great Shaft | shaft (grey) | 8 | 37–58 m | the climb back up (exit lifts go up) |
-| 13 | The Tube Network (bonus) | network (brass) | 17 | 424–603 m | 12–16 rooms each, mostly tube lines |
+| 5 | The Flooded Galleries | flooded (blue-green) | 8 | 57–94 m | steam and tubes over sumps |
+| 6 | Cold Storage | cold (pale blue) | 8 | 66–94 m | presses, timed doors, frost-white light |
+| 7 | The Foundry | foundry (orange, embers) | 8 | 56–96 m | press lines and steam |
+| 8 | The Overgrowth | overgrown (green) | 8 | 82–104 m | bridges, tubes, collapsing catwalks |
+| 9 | The Records Vaults | vaults (amber) | 8 | 79–107 m | lasers, cargo posts, timed gates |
+| 10 | The Generator Halls | generator (teal) | 8 | 82–117 m | power switches, shuttles, tubes |
+| 11 | The Sunken Arena | sunken (deep blue) | 8 | 101–127 m | mixed, four extra rooms per level |
+| 12 | The Salt Mine | salt (white, brine) | 8 | 121–166 m | ore carts, salt ledges, hoist cages |
+| 13 | The Great Shaft | shaft (grey) | 8 | 101–127 m | the climb back up (exit lifts go up) |
 
 Each chapter has its own theme (fog, light colour, tinted underworks surfaces) and its own prop palette (pumps
 and barrels in the galleries, shelving in cold storage, pistons and gears in the foundry, server racks in the
 vaults, generators and relay pylons in the generator halls...). Every room also gets the shared dressing: columns,
 ceiling beams, strip lights, pipe runs, cables, vines, vents, a broken ceiling panel, and a warning light by its door.
+
+**Hardening.** On top of its hand-written rooms, every level gets extra rooms inserted before its last room: two
+in chapters 5–7, three in 8–10, four in 11–13. They are drawn from staggered press lines (presses 4 m apart),
+three-jet steam runs, long collapsing walkways, long timed sprints, a cube carried down off a climb wall, two-cube
+plate pairs, laser routing and long shuttle crossings. Every room is also tightened: steam and presses cycle 15%
+faster and steam vents longer, shuttles, carts and hoists wait a quarter less, catwalks fall sooner, and timed
+doors give a flat-out sprint under a second to spare.
 
 Story: a chapter intro over the chapter card (WREN, EVELYN, foreman Hale's tapes) and a line at the start of every level.
 
@@ -75,13 +81,9 @@ Draw calls / triangles at 1280x720 on Low (SwiftShader, `renderer.info`), at the
 | Level | Before slicing and culling | After |
 |---|---|---|
 | 5-8 Floodgate Control | 101 / 50k, 75 / 61k | 108 / 48k, 91 / 58k |
-| 13-1 Central Exchange (472 m) | 244 / 102k, 155 / 93k (at 182 m) | 124 / 50k, 111 / 68k |
-| 13-9 The Long Haul (559 m) | 188 / 122k, 148 / 110k (at 250 m) | 55 / 45k, 89 / 61k |
-| 13-17 Grand Terminus (621 m) | 269 / 147k, 202 / 126k (at 312 m) | 76 / 49k, 80 / 75k |
 
-After the variety pass (stations with coloured bands, lamps and background canister lines; new room types),
-same method: 13-1 (460 m) 155 / 67k at the start, 109 / 60k halfway; 13-9 (547 m) 86 / 59k, 114 / 81k;
-13-17 (603 m) 130 / 78k, 98 / 91k. Load 1.5–1.8 s.
+(The other rows measured Tube Network levels, which have been removed. The hardened levels are 55–166 m, well under
+those 600 m levels.)
 
 Screenshots: `docs/abandoned/` (`node tests/shots_abandoned.cjs`).
 
@@ -90,10 +92,4 @@ Screenshots: `docs/abandoned/` (`node tests/shots_abandoned.cjs`).
 - The levels are composed from the room types above, so rooms of the same type play alike from level to level;
   variety comes from the combinations, sizes, timings and order, not from bespoke set pieces like the underworks.
 - No human play-testing; the scripted solves prove each level can be finished, not that it is well paced.
-- Keeping the tube network from repeating: express rides take turns between the five shapes, never the same
-  twice in a row; every level has two of the three set-piece rooms (rush, drop, switchyard); and every tube room
-  is a station on a coloured line (red, blue, green, amber, violet) with its own width (6.5–9 m), height
-  (9–14 m), coloured wall bands, lamp tint, line-coloured tube collars and a platform board. Every other station
-  has a background line along the roof with canisters running past.
-- The tube network levels are long by design; a level is built all at once when it loads (no streaming), which
-  takes longer to load than a normal level. Not measured on a real Chromebook.
+- A level is built all at once when it loads (no streaming). Load times have not been measured on a real Chromebook.
