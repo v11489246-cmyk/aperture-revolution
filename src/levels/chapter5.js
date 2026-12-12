@@ -77,8 +77,12 @@ export default {
         ['secret', 'sec_5_2', [-6, 6, 4.4], [-3, 8.6, 7]],
       ],
     },
-    // 5-3 Directorate Core (finale): power three relay pylons - laser, orb and power cell - to
-    // drop the shield around the Directorate and reach the relay console at its heart.
+    // 5-3 Directorate Core (finale): EVELYN, the Directorate, hangs over the room in her chassis and
+    // tries to kill you. Her head follows you; she fires bolts from her eye. Catch a bolt in an aperture
+    // and send it back at her to blow one of her ten backup cores loose, then burn it in the incinerator
+    // on the west wall. Three relay pylons (laser, orb, power cell) drop the shield round the transfer
+    // cradle. With all ten burned the cradle opens: seat KESTREL in it, then press the override in the
+    // trapped maintenance room through the east door, and the swap puts KESTREL in her body.
     {
       id: '5-3', name: 'Directorate Core', theme: 'finale',
       ops: [
@@ -93,10 +97,19 @@ export default {
         ['box', [3.5, 0, -19.5], [3.8, 5, -12.5], 'glass'],
         ['box', [-3.8, 5, -19.5], [3.8, 5.3, -12.5], 'glass'],                // glass roof: the Directorate's arm hangs above
         ['door', [0, 0, -12.65], { axis: 'x', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
-        // EVELYN: a jointed arm from the ceiling with a blue-eyed core where its head would be,
-        // right above the transfer cradle in the floor of the shield
-        ['directorateArm', [-4.343, 14, -16.143]],
-        ['cradle', [0, 0, -16], { signal: 'override', then: { say: 'betrayal', event: 'swapped' } }],
+        // EVELYN: the hanging chassis right above the transfer cradle, hostile, ten backup cores on her body
+        ['directorateArm', [-4.343, 14, -16.143], { hostile: true, cores: 10, arena: { x: [-14, 14], z: [-30, 4] },
+          keepOut: { x: [-4.3, 4.3], z: [-20, -12] }, avoid: [{ x: [-14, -8.5], z: [-24.5, -15.5] }] }],
+        ['cradle', [0, 0, -16], { signal: 'cores10', trigger: 'override', then: { say: 'betrayal', event: 'swapped' } }],
+        // white floor panels for catching her bolts in one aperture and sending them back at her from another
+        ['box', [-12, 0, -3.5], [-8.5, 0.02, 1], 'white'],
+        ['box', [3, 0, -3], [7, 0.02, 1], 'white'],
+        ['box', [-2.5, 0, -11.2], [2.5, 0.02, -8.8], 'white'],
+        ['box', [6, 0, -18], [10, 0.02, -13.5], 'white'],
+        ['box', [-8.5, 0, -14], [-5, 0.02, -10], 'white'],
+        // the incinerator for her backup cores, in the west wall
+        ['incinerator', [-14, 0, -12], { normal: [1, 0, 0], need: 10, signal: 'cores10' }],
+        ['when', 'cores10', { toast: 'ALL TEN BACKUP CORES INCINERATED · THE CRADLE IS OPENING', say: 'c53_burned' }],
         // pylon 1: laser
         ['laser', [13.65, 0.4, -4], [-1, 0, 0]],
         ['receiver', [-8, 0.5, -29.8], [0, 0, 1], 'pyl1'],
@@ -122,10 +135,11 @@ export default {
         ['box', [8, 0, 3.9], [12, 4, 4], 'white'],
         // the relay console inside the shield
         ['decor', 'controlPanel', [2.6, 0, -14], PI],
-        // ---- the maintenance room through the east door, rigged with traps: three crushers over the only
-        // walkway (acid either side), then a sentry guarding the override button. A wall hides a passage
-        // along the north side so you can come at the sentry from behind.
-        ['door', [14.25, 0, -20], { axis: 'z', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
+        // ---- the maintenance room through the east door (it opens once KESTREL is in the cradle), rigged
+        // with traps: three crushers over the only walkway (acid either side), then a sentry guarding the
+        // override button that runs the swap. A wall hides a passage along the north side so you can come
+        // at the sentry from behind.
+        ['door', [14.25, 0, -20], { axis: 'z', width: 2.4, height: 3, requires: ['kestrelSeated'] }],
         ['hall', { x: [14.5, 36], y: [0, 7], z: [-26, -14], floor: null, w: null }],
         ['box', [14, -0.5, -22], [24, 0, -18], 'floor'],                      // walkway
         ['box', [24, -0.5, -26.5], [36.5, 0, -13.5], 'floor'],                 // far floor
@@ -143,7 +157,7 @@ export default {
         ['decor', 'hangingWires', [28, 7, -16], 0],
         ['decor', 'debris', [34, 0, -15], 0, { args: [5] }],
         ['say', [14.5, 0, -22], [17, 4, -18], 'c53_traps'],
-        ['when', 'override', { toast: 'TRANSFER CRADLE UNLOCKED', say: 'c53_override' }],
+        ['when', 'override', { toast: 'OVERRIDE PRESSED · TRANSFER STARTED' }],
         ['when', 'cradleReady', { say: 'c53_cradle' }],
         // ---- after the swap the north lift opens. Step in: KESTREL has other plans for it.
         ['door', [0, 0, -30.25], { axis: 'x', requires: ['swapDone'] }],

@@ -15,7 +15,7 @@ import { runAction } from './actions.js';
 import { Elevator, ArrivalLift, makeCar } from '../elevator.js';
 import { Crusher, Crumble, FallingFloor, SteamJet } from '../traps.js';
 import { gelSystem, GelDispenser } from '../gels.js';
-import { DirectorateArm, CoreCradle } from '../directorate.js';
+import { DirectorateArm, CoreCradle, Incinerator } from '../directorate.js';
 import { PneumaticTube } from '../tubes.js';
 import { loopAt } from '../audio.js';
 
@@ -162,6 +162,7 @@ export class Builder {
   crumble(opts) { return this.world.addEntity(new Crumble(this.game, this.world, opts)); }
   // EVELYN's ceiling arm (mount = ceiling point) and the transfer cradle under it
   directorateArm(mount, opts) { return (this.dirArm = this.world.addEntity(new DirectorateArm(this.game, this.world, mount, opts))); }
+  incinerator(pos, opts = {}) { return this.world.addEntity(new Incinerator(this.game, this.world, pos, opts)); }
   cradle(pos, opts = {}) { return this.world.addEntity(new CoreCradle(this.game, this.world, pos, { arm: this.dirArm, ...opts })); }
 
   // gels: pre-painted patch on an axis-aligned face ('jump' | 'speed' | 'portal'), normal n

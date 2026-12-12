@@ -28,17 +28,24 @@ export function makeChassis({ accent = 0x4aaaff, scale = 1 } = {}) {
   const body = new THREE.Group(); root.add(body);
   const bodyMesh = new THREE.Mesh(meshGeometry('chassis'), [white, grey, dark]);
   bodyMesh.userData.sharedGeo = true; body.add(bodyMesh);
+  // the oval head turns about its own centre (`headPivot`), so it can follow you with its eye
+  const headPivot = new THREE.Group(); headPivot.position.copy(HEAD_CENTRE); body.add(headPivot);
   const head = new THREE.Mesh(meshGeometry('chassis_head'), [white, grey, dark, eyeMat]);
-  head.userData.sharedGeo = true; body.add(head);
+  head.position.copy(HEAD_CENTRE).negate();
+  head.userData.sharedGeo = true; headPivot.add(head);
   // the eye's glow: a soft halo just in front of the eye ball
   const halo = new THREE.Mesh(new THREE.CircleGeometry(0.3, 20), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
   halo.position.set(-0.023, -5.375, 4.52); halo.userData.ownMaterial = true; head.add(halo);
   const socket = new THREE.Object3D(); socket.name = 'socket'; socket.position.copy(HEAD_CENTRE); body.add(socket);
+  // the eye's front, for aiming and firing from (moves with the head)
+  const eyePoint = new THREE.Object3D(); eyePoint.position.set(-0.023, -5.375, 4.6); head.add(eyePoint);
   for (const m of [bodyMesh, head]) m.castShadow = false;
   return {
-    root, body, head, socket, eyeMat, halo,
+    root, body, head, headPivot, socket, eyeMat, halo, eyePoint,
     // the eye colour (EVELYN blue / KESTREL green)
     glow: { color: { set: (c) => { eyeMat.color.set(c); halo.material.color.set(c); } } },
+    // turn the oval head: pitch > 0 tips the eye down, yaw turns it sideways (radians, small)
+    look(pitch, yaw = 0) { headPivot.rotation.set(pitch, yaw, 0); },
     // show the oval head (EVELYN) or take it off (a core goes in the socket instead)
     setHead(on) { head.visible = on; },
     // sway: idle; thrash: violent shaking; droop: 0..1 slumps the head; reach: lean forward

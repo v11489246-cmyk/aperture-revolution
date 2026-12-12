@@ -207,30 +207,51 @@ export const LINES = {
   ],
   c35_done: ['[confident] Logic! I love logic. It always agrees with me.'],
   c53_start: [
-    D('You have reached the Directorate core. Subject, you are being lied to.'),
-    '[confident] It always says that. The relay console is inside that shield. Three pylons feed it: a laser, an orb, a power cell. Light all three.',
-    D('[stern] KESTREL. I am cutting your access to the grid.'),
-    '[boast] Too late, old thing. I have already patched the pylons through my own circuits. Off you go, partner.',
+    D('[urgent] Stop there, subject. Look up. I am not a voice in the walls. I never was. My name is Evelyn, and this is my chassis.'),
+    '[surprised] Oh. It has a body. A big dangly one. With a very cross eye.',
+    D('[stern] I know what KESTREL wants with it. I will not let you give it to him. Turn around, or I will stop you myself.'),
+    '[scared] She is aiming at you! That line is her sight. When it goes white, move!',
+    '[confident] See the little cores bolted all over her? Backups. Ten of them. While they are on, she just reloads herself and the cradle will not take me.',
+    '[confident] Her shots go through apertures like anything else. Catch one in an aperture, put the other one where it can see her, and pop a backup off.',
+    '[boast] Then feed it to the incinerator in the west wall. All ten. And the three pylons drop that shield round the cradle. Busy day. Off you go.',
   ],
   c53_ledge: ['[confident] The power cell is on that ledge with a sentry. Come at it from behind. Sneaky. Like me.'],
   c53_open: [
-    D('[urgent] Stop. You are standing under me. Look up, subject. I am not a voice in the walls. I never was. My name is Evelyn.'),
-    '[surprised] Oh. Oh, it has a body. A big dangly one. Evelyn. The Directorate herself, partner. That is who has been running this place.',
-    '[confident] See the cradle in the floor? Put me in it and the transfer swaps us over: me in charge, the old thing out. Then we open the surface hatch together.',
-    D('The cradle is locked. The override is in the maintenance room through the east door. I rigged that room for exactly this reason.'),
-    '[boast] Rigged it? With what, strong words? Go on, partner. East door. I will wait here and look heroic.',
+    '[confident] There is the cradle, in the floor. It opens when her last backup is ash.',
   ],
   c53_traps: [
     '[scared] Crushers. Proper big ones. Watch the rhythm: they wait, they slam, they lift. Go through while they are up.',
-    D('There is a sentry past the crushers. It sees you, you are finished. There is a passage behind the north wall. I would rather you did not know that.'),
+    D('There is a sentry past the crushers, guarding the override. There is a passage behind the north wall. I would rather you did not know that.'),
   ],
-  c53_override: [
-    D('[weary] You pressed it. Of course you pressed it.'),
-    '[excited] The cradle is open! Come back, partner. Come and get me. Carry me over. Gently. I am priceless.',
+  c53_burned: [
+    D('[weary] That was the last one. There is nothing left of me to reload from.'),
+    '[excited] The cradle is opening! I am coming down off this rail, partner. Pick me up and pop me in.',
   ],
-  c53_cradle: ['[excited] I am coming down off this rail. Pick me up and pop me in the cradle. Like a crown into a... cradle. Bad simile. Do it anyway.'],
+  c53_cradle: ['[excited] Pick me up and pop me in the cradle. Like a crown into a... cradle. Bad simile. Do it anyway.'],
+  c53_seated: [
+    '[confident] Snug. Now the override. It is in the maintenance room through the east door. Press it and we swap.',
+    D('[stern] I rigged that room. Crushers, and a sentry at the button. I am still warning you, subject. I keep warning you.'),
+  ],
+  ev_shoot: [
+    D('Hold still.'),
+    D('[stern] I did warn you.'),
+    D('This is not personal, subject. It is maintenance.'),
+    D('[stern] Every step closer is a step I have to stop.'),
+  ],
+  ev_hit: [
+    D('[pained] Stop that.'),
+    D('[pained] That was one of mine. Put it down.'),
+    D('[stern] You do not know what he is.'),
+    D('[pained] My own shot. Through your little doors. Clever. I hate it.'),
+  ],
+  ev_burn: [
+    D('[pained] I had a whole year in that one.'),
+    '[boast] Into the fire! I am counting. I am excellent at counting.',
+    D('[weary] Every one you burn, I forget something.'),
+    '[excited] Ooh, crispy. Next!',
+  ],
   swap_start: [
-    '[excited] Ooh, it tingles. Here we go!',
+    '[excited] You pressed it! Ooh, it tingles. Here we go!',
     D('[urgent] Subject. Whatever happens next, keep hold of your rig.'),
   ],
   betrayal: [
@@ -546,31 +567,31 @@ export const LINES = {
   ],
   boss_core1: [
     B('[furious] What was that? What did you stick on me? Get it off. GET IT OFF.'),
-    ['corrupt', 'Are we in space? Space. Space. Spaaace.'],
+    ['corrupt', 'Hello! Is it Tuesday? It feels like a Tuesday. Everything is Tuesday now.'],
   ],
   boss_core2: [
-    ['corrupt', 'Did you know the floor is mostly made of floor? True fact.'],
+    ['corrupt', 'I have counted every rivet in this ceiling. Four. I lost count after four.'],
     B('[furious] Two of them now! They are talking! Why are they talking?'),
   ],
   boss_core3: [
-    ['corrupt', 'Ooh, a fight. Hello fight. I am a fan of the fight.'],
+    ['corrupt', 'Who turned the room sideways? Oh. That is me. I am the sideways one.'],
     D('Three. Its grid load is climbing. Keep going.'),
   ],
   boss_core4: [
     B('[furious] Right. No more playing nice. Bombs from the ceiling! Bombs from everywhere!'),
-    ['corrupt', 'I would like to report a bomb. Several bombs. All of the bombs.'],
+    ['corrupt', 'Incoming! That was a bomb! And that! I am extremely good at noticing bombs after they happen.'],
   ],
   boss_core5: [
-    ['corrupt', 'Recipe for a cake: step one, cake.'],
+    ['corrupt', 'I used to run a thermostat. Ask me the temperature. Go on. It is warm. It is always warm.'],
     B('[furious] I can hear them in my head. Is this what having a sidekick feels like?'),
   ],
   boss_core6: [
     D('Six. It cannot shed them now. The chassis is redlining.'),
-    ['corrupt', 'Hello? Hello? Is this the bit where we explode? I love this bit.'],
+    ['corrupt', 'Are we nearly there? Where is there? Is this there? It smells like there.'],
   ],
   boss_core7: [
     B('[furious] One more and I go... Well. I do not know what I go. Probably nothing! Probably fine!'),
-    ['corrupt', 'Danger. Danger. Danger. Oh, that is fun to say.'],
+    ['corrupt', 'Do you hear humming? That is me. I hum when I am about to be important.'],
   ],
   boss_slam: [B('Standing under me? Bold. Wrong, but bold.')],
   boss_taunt: [

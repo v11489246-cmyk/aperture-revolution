@@ -13,7 +13,7 @@ const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matr
 const UP = new THREE.Vector3(0, 1, 0);
 const CUBE_HALF = 0.32;
 // collision half-extents per carryable type
-const HALF = { standard: [0.32, 0.32, 0.32], redirect: [0.32, 0.32, 0.32], cell: [0.2, 0.34, 0.2], sentry: [0.2, 0.45, 0.17], corrupt: [0.3, 0.3, 0.3] };
+const HALF = { standard: [0.32, 0.32, 0.32], redirect: [0.32, 0.32, 0.32], cell: [0.2, 0.34, 0.2], sentry: [0.2, 0.45, 0.17], corrupt: [0.3, 0.3, 0.3], backup: [0.3, 0.3, 0.3] };
 // corrupted cores (final boss): each one's eye a different sickly colour
 const CORRUPT_EYES = [[255, 90, 220], [255, 140, 40], [120, 255, 240], [255, 60, 60], [200, 120, 255], [255, 230, 80], [150, 255, 90], [255, 255, 255]];
 let corruptN = 0;
@@ -83,12 +83,17 @@ export class Cube {
   }
   makeMesh(tex) {
     const g = new THREE.Group();
-    if (this.type === 'corrupt') {
-      // a corrupted personality core: the supplied core shell, scaled to carry, with a glitching eye
-      const on = CORRUPT_EYES[(this.eyeN ??= corruptN++) % CORRUPT_EYES.length];
-      const pal = { on, hot: on.map(v => Math.min(255, v + 60)), dim: on.map(v => Math.round(v * 0.12)), glow: on.map(v => v / 255), hex: (on[0] << 16) | (on[1] << 8) | on[2] };
-      const P = makeCompanionModel({ eye: 'green', tint: 0xcfc8c0 });
-      P.eye.pal = pal; P.glow.color.setHex(pal.hex); P.jet.visible = false;
+    if (this.type === 'corrupt' || this.type === 'backup') {
+      // a corrupted personality core (final boss) or one of EVELYN's blue-eyed backup cores (3-6):
+      // the supplied core shell, scaled to carry, with a glitching eye
+      const backup = this.type === 'backup';
+      const P = makeCompanionModel({ eye: backup ? 'blue' : 'green', tint: backup ? 0xd5dce6 : 0xcfc8c0 });
+      if (!backup) {
+        const on = CORRUPT_EYES[(this.eyeN ??= corruptN++) % CORRUPT_EYES.length];
+        const pal = { on, hot: on.map(v => Math.min(255, v + 60)), dim: on.map(v => Math.round(v * 0.12)), glow: on.map(v => v / 255), hex: (on[0] << 16) | (on[1] << 8) | on[2] };
+        P.eye.pal = pal; P.glow.color.setHex(pal.hex);
+      }
+      P.jet.visible = false;
       P.root.scale.setScalar(0.72); g.add(P.root);
       (this.eyes ||= []).push(P);
       g.userData.mat = null;
