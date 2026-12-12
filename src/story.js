@@ -232,6 +232,14 @@ export const LINES = {
     '[confident] Snug. Now the override. It is in the maintenance room through the east door. Press it and we swap.',
     D('[stern] I rigged that room. Crushers, and a sentry at the button. I am still warning you, subject. I keep warning you.'),
   ],
+  ev_phase2: [
+    D('[stern] Four. You have taken four of me. Very well. No more single shots.'),
+    '[scared] She is spraying them now! Wide ones! Get low! Wait, that does not help. Move sideways!',
+  ],
+  ev_phase3: [
+    D('[urgent] I can feel the gaps where they were. I am not losing this room to a tour guide in a ball.'),
+    '[excited] She is panicking, partner! Three more! Keep sending them back!',
+  ],
   ev_shoot: [
     D('Hold still.'),
     D('[stern] I did warn you.'),

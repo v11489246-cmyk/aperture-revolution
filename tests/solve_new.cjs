@@ -262,6 +262,7 @@ const only = process.argv[2];
     const arm = g.world.entities.find(e => e.cores && e.bolts), burner = g.world.entities.find(e => e.burn);
     const shots = []; const realDamage = g.damagePlayer.bind(g); g.damagePlayer = (a, why) => { if (g.state === 'playing') shots.push(why); };
     const evCycles = [];
+    const bossInfo = {}; const fan0 = arm.fireFan.bind(arm); let fans = 0; arm.fireFan = (...x) => { fans++; return fan0(...x); };
     for (let n = 0; n < 16 && burner.count < 10; n++) {
       const c = { k0: arm.knocked };
       T.set([0, 0, -11.9], 0); T.run(5);
@@ -287,10 +288,18 @@ const only = process.argv[2];
         g.input.down = new Set(); c.burned = burner.count > b0;
       }
       evCycles.push(c);
+      if (n === 0) bossInfo.bar = !!document.querySelector('#bossbar.evelyn.on') && document.querySelectorAll('#bossbar.evelyn i').length === 10;
+      if (n === 4) {
+        // die mid-fight: back at the fight's checkpoint, her bolts gone, cores knocked off and burned stay that way
+        const k = arm.knocked, b = burner.count; g.state = 'playing'; await g.killPlayer('test');
+        bossInfo.death = { knocked: arm.knocked === k, burned: burner.count === b, at: T.p(), bolts: arm.bolts.length };
+        g.state = 'scripted';
+      }
     }
     g.damagePlayer = realDamage; g.player.health = 100;
     T.run(120);
-    const evelyn = { cycles: evCycles.length, knocked: arm.knocked, burned: burner.count, left: arm.cores.length, cores10: T.sig('cores10'), shots: shots.length, ready: T.sig('cradleReady') };
+    Object.assign(bossInfo, { state: arm.state, phase: arm.lastPhase, fans, shotsFired: arm.fired });
+    const evelyn = { cycles: evCycles.length, knocked: arm.knocked, burned: burner.count, left: arm.cores.length, cores10: T.sig('cores10'), shots: shots.length, ready: T.sig('cradleReady'), boss: bossInfo };
     T.walkTo([-4, 0, -9.2], 500, 0.4); T.walkTo([0, 0, -10], 400, 0.4);
     const back = T.p();
     // cores move in the per-frame update (render); step it with the physics like a running game would
@@ -335,6 +344,7 @@ const only = process.argv[2];
     T.walkTo([15, 0, -20], 400, 0.3); T.walkTo([11, 0, -20], 300, 0.3); T.walkTo([8, 0, -10], 400, 0.3);
     // the swap: the Directorate's core ends up on the rig, KESTREL in the arm
     TT(500);
+    const evelynBeaten = arm.state === 'beaten' && !arm.hostile;
     const swap = { done: T.sig('swapDone'), rig: g.rigCoreOn, dir: !!g.directorate, kMount: !!kc.mount, kScale: +kc.root.scale.x.toFixed(1), mood: kc.baseMood };
     // ---- the north lift: KESTREL drives it down the shaft and it breaks
     g.skipLiftRide = false;
@@ -344,8 +354,9 @@ const only = process.argv[2];
     const phases = []; let fell = null;
     for (let j = 0; j < 3000 && !window.__ended; j++) { TT(1); if (j % 60 === 0) phases.push(ex.phase); if (ex.broken && fell === null) fell = +g.player.camLift.toFixed(1); }
     g.skipLiftRide = true;
-    return { p3, pyl1, pyl2, pyl3, evelyn, health: g.player.health, crossLog, crossed, hp2, pick2, sentry2Off, override, ready, aliveAfterTraps, back, grabbed2, kInfo, seated, swap, phases: [...new Set(phases)], fell, ended: window.__ended,
-      passed: pyl1 && pyl2 && pyl3 && evelyn.burned === 10 && evelyn.cores10 && evelyn.left === 0 && crossed && aliveAfterTraps && sentry2Off && override && seated && swap.done && swap.rig && swap.kMount && ex.broken && window.__ended };
+    return { p3, pyl1, pyl2, pyl3, evelyn, health: g.player.health, crossLog, crossed, hp2, pick2, sentry2Off, override, ready, aliveAfterTraps, back, grabbed2, kInfo, seated, evelynBeaten, swap, phases: [...new Set(phases)], fell, ended: window.__ended,
+      passed: pyl1 && pyl2 && pyl3 && evelyn.burned === 10 && evelyn.cores10 && evelyn.left === 0 && evelyn.boss.bar && evelyn.boss.phase === 3 && evelyn.boss.fans > 0
+        && evelyn.boss.death.knocked && evelyn.boss.death.burned && evelyn.boss.death.at[2] > 1.5 && evelyn.boss.death.bolts === 0 && evelynBeaten && crossed && aliveAfterTraps && sentry2Off && override && seated && swap.done && swap.rig && swap.kMount && ex.broken && window.__ended };
   });
 
   console.log('errors:', errs.join('\n'));

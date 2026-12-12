@@ -47,3 +47,18 @@ The chassis model is "glados" by Ami_SweetFang (Thingiverse thing 804856, CC BY-
 - **The redirect is assisted.** Bombs are pulled toward portals and home on the core so the move is forgiving with a mouse/touchpad; there is no "exact physics" mode.
 - **Weak cutscenes.** The ending is in-engine: dialogue, shake and a fade. There are no authored camera moves.
 - **Placeholder voice.** Speech uses the browser's speech synthesis with a robotic filter, so it depends on the voices installed on the device.
+
+---
+
+# Boss Status: EVELYN (level 3-6 / test id 5-3, "Directorate Core")
+
+**Status: playable start to finish as a boss fight.** `tests/solve_new.cjs` (case `5-3`) checks it with player actions only: the boss bar appears, all ten backup cores are knocked off by her own bolts and burned, the fight reaches phase 3 and fires spread shots, a death mid-fight respawns you at the fight checkpoint with your progress kept, then KESTREL is seated, the trapped override is pressed, and the swap and the lift ride play.
+
+Code: `src/directorate.js` (`DirectorateArm`, `Incinerator`, `CoreCradle`), `src/levels/chapter5.js` (5-3), `src/story.js` (`c53_*`, `ev_*`).
+
+- **Start.** Walk into the room: she wakes (shake, eye flash), the **EVELYN** bar shows ten blue pips (one per backup core), a checkpoint is set at the entrance and health regenerates slowly until the fight ends.
+- **Attacks.** Her chassis turns and her head follows you. A sight line from her eye tracks you, turns white and locks for 0.3 s, then she fires. Phase 1 (10–7 cores on her): single shots. Phase 2 (6–4): pairs, and every third attack a fan of five. Phase 3 (3–0): bursts of three, and every third attack a fan of seven. Each phase change flashes her eye, shakes the room and plays new lines.
+- **Hurting her.** Her bolts go through apertures. One that comes back out facing her homes onto a backup core and knocks it off (she reels and pauses). The pip turns orange while the core is loose; carry it to the incinerator in the west wall and the pip goes out.
+- **Finishing.** Ten burned opens the cradle; seat KESTREL, then cross the trapped maintenance room (crushers over acid, a sentry) and press the override. The bar reads TRANSFER IN PROGRESS and fades; KESTREL takes her body and she ends up on your rig.
+- **Dying** keeps every core knocked off and burned; her bolts vanish and she waits a moment before shooting again.
+- **Not done:** no human play-test; difficulty is tuned only against scripted runs.

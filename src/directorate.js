@@ -53,7 +53,47 @@ export class DirectorateArm {
     this.mode = 'cool'; this.modeT = 3.0; this.aimAt = new THREE.Vector3(); this.salvo = 0;
     this.cores = [];
     if (this.hostile) { this.mountCores(opts.cores ?? 10); this.makeSight(); }
+    this.total = this.cores.length;
+    // as a boss fight: a health bar of her backup cores, a checkpoint, three phases
+    this.boss = opts.boss || null;
+    this.state = this.boss ? 'dormant' : 'fight';
+    this.attackN = 0; this.flash = 0; this.lastPhase = 1; this.barT = 0;
   }
+  // phase 1 with 7+ cores on her, phase 2 from 4 knocked off, phase 3 from 7
+  phase() { return this.knocked >= 7 ? 3 : this.knocked >= 4 ? 2 : 1; }
+  begin() {
+    const g = this.game;
+    this.state = 'fight'; this.mode = 'cool'; this.modeT = 3.2;
+    this.bar = makeBossBar('EVELYN', this.total, 'evelyn');
+    this.bar.classList.add('on'); this.updateBar();
+    g.regenScale = 0.35;
+    if (this.boss.checkpoint) g.setCheckpoint(this.boss.checkpoint);
+    g.toast('EVELYN · THE DIRECTORATE');
+    g.shake = Math.max(g.shake || 0, 0.6); this.thrash = 1.5; this.flash = 0.6;
+    sfx.bossCharge?.();
+    g.dialogue.clear(); g.dialogue.play('c53_start');
+  }
+  updateBar() {
+    if (!this.bar) return;
+    const g = this.game, inc = this.incinerator ||= this.world.entities.find(e => e instanceof Incinerator);
+    const burned = inc ? inc.count : 0, loose = g.cubes.filter(c => c.type === 'backup').length;
+    this.bar.querySelectorAll('i').forEach((p, i) => {
+      p.classList.toggle('on', i >= burned + loose); p.classList.toggle('loose', i >= burned && i < burned + loose);
+    });
+    const txt = this.bar.querySelector('.phase'), w = this.world;
+    if (this.state === 'beaten') txt.textContent = 'TRANSFER IN PROGRESS · THE DIRECTORATE IS OVERRIDDEN';
+    else if (w.signal('kestrelSeated')) txt.textContent = 'KESTREL IS SEATED · PRESS THE OVERRIDE IN THE MAINTENANCE ROOM (EAST DOOR)';
+    else if (burned >= this.total && this.total) txt.textContent = 'ALL BACKUPS BURNED · SEAT KESTREL IN THE CRADLE';
+    else if (loose) txt.textContent = `BACKUP CORE LOOSE · CARRY IT TO THE INCINERATOR · ${burned}/${this.total}`;
+    else txt.textContent = `PHASE ${this.phase()} · CATCH HER BOLT IN AN APERTURE · SEND IT BACK AT HER · ${burned}/${this.total}`;
+  }
+  onRespawn() {
+    // you died: her bolts vanish and she gives you a moment; burned and loose cores stay as they are
+    for (const b of this.bolts) this.world.scene.remove(b.mesh);
+    this.bolts = []; this.mode = 'cool'; this.modeT = 2.8; this.salvo = 0;
+    if (this.sight) this.sight.visible = false;
+  }
+  dispose() { this.bar?.remove(); if (this.boss) this.game.regenScale = 1; }
   headPos(v = new THREE.Vector3()) { return this.socket.getWorldPosition(v); }
   eyePos(v = new THREE.Vector3()) { return this.chassis.eyePoint.getWorldPosition(v); }
 
@@ -103,6 +143,10 @@ export class DirectorateArm {
   }
   // stop shooting for good (the swap has started)
   standDown() {
+    if (this.bar) {
+      this.state = 'beaten'; this.updateBar(); this.game.regenScale = 1;
+      const bar = this.bar; setTimeout(() => bar.classList.remove('on'), 4000);
+    }
     this.hostile = false; this.mode = 'cool';
     if (this.sight) this.sight.visible = false;
     for (const b of this.bolts) this.world.scene.remove(b.mesh);
@@ -135,7 +179,23 @@ export class DirectorateArm {
       const e = c.m.eye.state; e.bright = this.mode === 'aim' ? 1.3 : 1; e.lx = Math.sin(this.t * 2 + c.phase) * 0.5; e.ly = Math.cos(this.t * 1.7 + c.phase) * 0.3;
       c.m.eye.update(dt);
     }
+    if (this.hostile) {
+      this.flash = Math.max(0, this.flash - dt);
+      this.chassis.glow.color.set(this.flash > 0 && Math.sin(this.t * 40) > 0 ? 0xffffff : this.phase() === 3 ? 0x8ab8ff : ACCENT.evelyn);
+    }
     if (!this.hostile) return;
+    if (this.state === 'dormant') {
+      if (g.state === 'playing' && this.inArena(p) && p.z < (this.boss.startZ ?? 2)) this.begin();
+      else return;
+    }
+    if ((this.barT -= dt) <= 0) { this.barT = 0.25; this.updateBar(); }
+    const ph = this.phase();
+    if (ph !== this.lastPhase) {
+      this.lastPhase = ph; this.thrash = 2; this.flash = 1; g.shake = Math.max(g.shake || 0, 0.5);
+      g.toast(ph === 2 ? 'EVELYN · PHASE 2 · SPREAD SHOTS' : 'EVELYN · PHASE 3 · SHE IS DESPERATE');
+      if (this.light) this.light.color.setHex(ph === 3 ? 0xff5a4a : 0x8ab8ff);
+      g.dialogue.clear(); g.dialogue.play('ev_phase' + ph);
+    }
     // a backup core that came to rest on the shield's glass roof rolls off to the south
     const k = this.keepOut;
     if (k) for (const c of g.cubes) if (c.type === 'backup' && g.held !== c) {
@@ -158,11 +218,13 @@ export class DirectorateArm {
       this.sight.material.color.setHex(this.modeT > 0.3 ? 0x8fd0ff : 0xffffff);
       this.sight.material.opacity = this.modeT > 0.3 ? 0.35 + Math.sin(this.t * 30) * 0.15 : 0.9;
       if (this.modeT <= 0) {
-        this.fire(e, this.aimAt);
+        // phase 1: single shots. Phase 2: pairs, and every third attack a fan of five.
+        // Phase 3: bursts of three, and every third attack a fan of seven.
+        const ph = this.phase(), fan = ph >= 2 && this.salvo === 0 && ++this.attackN % 3 === 0;
+        if (fan) this.fireFan(e, this.aimAt, ph >= 3 ? 7 : 5); else this.fire(e, this.aimAt);
         this.sight.visible = false;
-        // two-shot salvos once she has lost half her backups
-        if (this.salvo === 0 && this.knocked >= 5) { this.salvo = 1; this.mode = 'cool'; this.modeT = 0.25; }
-        else { this.salvo = 0; this.mode = 'cool'; this.modeT = Math.max(1.5, 2.5 - this.knocked * 0.09); }
+        if (!fan && this.salvo + 1 < ph) { this.salvo++; this.mode = 'cool'; this.modeT = 0.25; }
+        else { this.salvo = 0; this.mode = 'cool'; this.modeT = [2.5, 2.1, 1.6][ph - 1]; }
         if (Math.random() < 0.25) g.dialogue.bark('ev_shoot', 10);
       }
     }
@@ -175,6 +237,14 @@ export class DirectorateArm {
     this.bolts.push({ pos: from.clone(), vel: dir.multiplyScalar(BOLT.speed), age: 0, redirected: false, mesh });
     this.fired++; sfx.bossFire?.();
     this.game.effects?.burst(from, dir, 0x8fd0ff, 8);
+  }
+  // a fan of bolts across the room, the middle one at you
+  fireFan(from, at, n) {
+    const d = at.clone().sub(from);
+    for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2) * 0.22, t = d.clone().applyAxisAngle(_up, a).add(from);
+      this.fire(from, t);
+    }
   }
   pop(b, at = b.pos) {
     this.world.scene.remove(b.mesh);
@@ -245,7 +315,7 @@ export class DirectorateArm {
     this.cores.splice(this.cores.indexOf(core), 1);
     const at = core.holder.getWorldPosition(new THREE.Vector3());
     core.holder.parent.remove(core.holder);
-    this.knocked++; this.thrash = 1.2; this.mode = 'cool'; this.modeT = 2.2;
+    this.knocked++; this.thrash = 1.6; this.flash = 0.7; this.mode = 'cool'; this.modeT = 2.4; this.salvo = 0;
     if (this.sight) this.sight.visible = false;
     sfx.bossHit?.(); g.effects?.burst(at, null, 0x8fd0ff, 30); g.shake = Math.max(g.shake || 0, 0.25);
     const land = this.landingSpot(new THREE.Vector3());
@@ -257,6 +327,7 @@ export class DirectorateArm {
     g.cubes.push(c);
     g.toast(`BACKUP CORE KNOCKED LOOSE · ${this.cores.length} LEFT ON HER · INCINERATE IT`);
     g.dialogue.bark('ev_hit', 0);
+    this.updateBar();
   }
   // somewhere on the floor between you and her, outside the shield's glass
   landingSpot(out) {
@@ -447,3 +518,12 @@ const _c = new THREE.Vector3(), _h2 = new THREE.Vector3(), _e = new THREE.Vector
 const _w2 = new THREE.Vector3(), _a2 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _e2 = new THREE.Vector3();
 // EVELYN's bolts: radius, speed (m/s), damage (scaled by difficulty), life (s), aperture pull (m), homing cone (cos 75°)
 const BOLT = { r: 0.2, speed: 17, damage: 16, life: 4, pull: 2.8, cone: Math.cos(75 * Math.PI / 180) };
+
+// the boss health bar (shared look with KESTREL's in 18-8)
+function makeBossBar(name, n, cls) {
+  document.querySelector('#bossbar')?.remove();
+  const el = document.createElement('div'); el.id = 'bossbar'; if (cls) el.classList.add(cls);
+  el.innerHTML = `<div class="name">${name}</div><div class="pips">` + '<i></i>'.repeat(n) + '</div><div class="phase"></div>';
+  (document.querySelector('#hud') || document.body).appendChild(el);
+  return el;
+}

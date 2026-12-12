@@ -121,6 +121,10 @@ input[type=range] { accent-color: #ff4a42; }
 #bossbar .pips i { width: 70px; height: 9px; border: 1px solid #6dff6a; background: transparent; transition: background .3s; }
 #bossbar .pips i.on { background: #7dff5a; box-shadow: 0 0 10px #5dff4a; }
 #bossbar .phase { margin-top: 6px; font-size: 10px; color: #ff9a8a; }
+#bossbar.evelyn { color: #b6dcff; }
+#bossbar.evelyn .pips i { width: 54px; border-color: #4aaaff; }
+#bossbar.evelyn .pips i.on { background: #5ab4ff; box-shadow: 0 0 10px #3a9aff; }
+#bossbar.evelyn .pips i.loose { background: #ff9a3a; border-color: #ff9a3a; animation: rebootPip .5s steps(2) infinite; }
 
 /* post-credits: a dark room and one dim eye */
 #postcredits { position: fixed; inset: 0; z-index: 30; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }

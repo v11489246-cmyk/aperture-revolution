@@ -99,7 +99,8 @@ export default {
         ['door', [0, 0, -12.65], { axis: 'x', width: 2.4, height: 3, requires: ['pyl1', 'pyl2', 'pyl3'] }],
         // EVELYN: the hanging chassis right above the transfer cradle, hostile, ten backup cores on her body
         ['directorateArm', [-4.343, 14, -16.143], { hostile: true, cores: 10, arena: { x: [-14, 14], z: [-30, 4] },
-          keepOut: { x: [-4.3, 4.3], z: [-20, -12] }, avoid: [{ x: [-14, -8.5], z: [-24.5, -15.5] }] }],
+          keepOut: { x: [-4.3, 4.3], z: [-20, -12] }, avoid: [{ x: [-14, -8.5], z: [-24.5, -15.5] }],
+          boss: { checkpoint: { pos: [0, 0, 2.5], yaw: 0 }, startZ: 2 } }],
         ['cradle', [0, 0, -16], { signal: 'cores10', trigger: 'override', then: { say: 'betrayal', event: 'swapped' } }],
         // white floor panels for catching her bolts in one aperture and sending them back at her from another
         ['box', [-12, 0, -3.5], [-8.5, 0.02, 1], 'white'],
@@ -176,7 +177,6 @@ export default {
         ['light', [0, 8, -22], 0xff5a4a, 30, 24],
         ['light', [-11, 9, -20], 0xdfe8ff, 18, 14],
         ['sign', [-1.9, 1.7, 3.99], 0],
-        ['say', [-14, 0, -6], [14, 8, 4], 'c53_start'],
         ['on', [-14, 5, -24], [-9, 9, -16], { say: 'c53_ledge' }],
         ['on', [-3.4, 0, -12.5], [3.4, 4, -11], { say: 'c53_open' }],
       ],
