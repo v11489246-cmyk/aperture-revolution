@@ -168,7 +168,9 @@ function bakeColors(geo, amount, seed, baseY) {
     const v = Math.max(0.35, 1 - amount * (0.38 * patch * patch + 0.14 * fine + 0.3 * low));
     col[i * 3] = v; col[i * 3 + 1] = v * (1 - amount * 0.02); col[i * 3 + 2] = v * (1 - amount * 0.05);
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // 8-bit normalised colour: a quarter of the size of floats, exact enough for grime
+  const c8 = new Uint8Array(n * 3); for (let i = 0; i < n * 3; i++) c8[i] = Math.round(col[i] * 255);
+  geo.setAttribute('color', new THREE.BufferAttribute(c8, 3, true));
 }
 
 // ---------------------------------------------------------------- assembly
@@ -183,6 +185,7 @@ export function assemble(k, { grime = 0.5, lod = 0, seed = 1 } = {}) {
       const list = lod ? pr.main : [...pr.main, ...pr.detail];
       if (!list.length) continue;
       const merged = mergeGeometries(list.map(g => g.clone()), false);
+      if (merged) merged.deleteAttribute('uv');   // untextured (materials + baked vertex colour): no UVs to ship
       if (!merged) throw new Error(`${k.name}: merge failed for ${mname}`);
       const mt = mat(mname);
       bakeColors(merged, mt.transparent || mname.startsWith('light_') || mname.startsWith('gel_') ? 0 : grime, seed, minY);
