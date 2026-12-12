@@ -1,0 +1,20 @@
+{
+ "model": "lift_platform",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1.25,
+    1.14,
+    -1
+   ],
+   "max": [
+    1.25,
+    1.26,
+    1
+   ],
+   "node": "deck"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "model": "gel_dispenser",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.4,
+    0.5,
+    -0.4
+   ],
+   "max": [
+    0.4,
+    3.2,
+    0.4
+   ]
+  }
+ ]
+}

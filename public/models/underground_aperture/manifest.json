@@ -1420,8 +1420,769 @@
     "tris": 1552
    },
    "interactive": ""
+  },
+  "gel_tank_blue": {
+   "name": "gel_tank_blue",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_tank_blue.glb",
+   "title": "Jump gel tank (blue)",
+   "desc": "Storage tank for blue jump gel: steel legs, glass sight band showing the gel, dished lid with hatch, outlet valve, ladder rungs and level gauge. 2.2 m dia x 3.5 m.",
+   "use": "Gel plants, beside dispensers on the same line.",
+   "size": [
+    2.2,
+    3.444,
+    2.613
+   ],
+   "tris": 2316,
+   "materials": [
+    "metal_dark",
+    "paint_offwhite",
+    "gel_blue",
+    "glass",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_tank_blue_lod1.glb",
+    "tris": 2196
+   },
+   "interactive": ""
+  },
+  "gel_tank_orange": {
+   "name": "gel_tank_orange",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_tank_orange.glb",
+   "title": "Run gel tank (orange)",
+   "desc": "Storage tank for orange run gel (same body as the blue tank, orange contents and valve).",
+   "use": "Gel plants.",
+   "size": [
+    2.2,
+    3.444,
+    2.613
+   ],
+   "tris": 2316,
+   "materials": [
+    "metal_dark",
+    "paint_offwhite",
+    "gel_orange",
+    "glass",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_tank_orange_lod1.glb",
+    "tris": 2196
+   },
+   "interactive": ""
+  },
+  "gel_tank_white": {
+   "name": "gel_tank_white",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_tank_white.glb",
+   "title": "Portal gel tank (white)",
+   "desc": "Storage tank for white portal gel.",
+   "use": "Gel plants.",
+   "size": [
+    2.2,
+    3.444,
+    2.613
+   ],
+   "tris": 2316,
+   "materials": [
+    "metal_dark",
+    "paint_offwhite",
+    "gel_white",
+    "glass",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "gel_equipment/gel_tank_white_lod1.glb",
+    "tris": 2196
+   },
+   "interactive": ""
+  },
+  "gel_pipe": {
+   "name": "gel_pipe",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_pipe.glb",
+   "title": "Gel pipe with sight window",
+   "desc": "3 m gel line: thick-walled pipe with flanges, a glass window section showing the gel inside, and two wall clamps. Built with blue gel; re-tint the gel material for other colours.",
+   "use": "Ceilings and walls of gel plants, feeding dispensers.",
+   "size": [
+    3.027,
+    0.915,
+    0.48
+   ],
+   "tris": 772,
+   "materials": [
+    "paint_offwhite",
+    "metal_dark",
+    "gel_blue",
+    "glass",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_dispenser": {
+   "name": "gel_dispenser",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_dispenser.glb",
+   "title": "Gel dispenser",
+   "desc": "Ceiling-mounted gel dispenser: feed pipe, motorised valve housing with status lamp, conical hopper and a fan-shaped nozzle with three outlets.",
+   "use": "Above gel puzzle areas; drop the game's gel op under it.",
+   "size": [
+    0.84,
+    2.744,
+    0.935
+   ],
+   "tris": 1420,
+   "materials": [
+    "paint_offwhite",
+    "metal_dark",
+    "light_green",
+    "plastic_dark",
+    "metal_steel",
+    "gel_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's gel dispenser (src/gels.js): place it where a gel source op pours, mouth at y = 0."
+  },
+  "gel_nozzle": {
+   "name": "gel_nozzle",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_nozzle.glb",
+   "title": "Gel nozzle",
+   "desc": "Wall-mounted spray nozzle: mounting plate, swivel joint and a flared nozzle that sweeps side to side (animated).",
+   "use": "Spraying gel onto walls and floors.",
+   "size": [
+    0.4,
+    0.4,
+    0.543
+   ],
+   "tris": 492,
+   "materials": [
+    "metal_dark",
+    "metal_steel",
+    "paint_offwhite",
+    "gel_blue"
+   ],
+   "nodes": [
+    "head"
+   ],
+   "animations": [
+    "sweep"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_valve": {
+   "name": "gel_valve",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_valve.glb",
+   "title": "Gel valve",
+   "desc": "Inline gel valve with a coloured lever handle that swings between open and closed (animated), position flag and flanged ends.",
+   "use": "On gel lines; works as a lever switch that stops a gel pour.",
+   "size": [
+    1.073,
+    0.59,
+    0.44
+   ],
+   "tris": 536,
+   "materials": [
+    "paint_offwhite",
+    "metal_dark",
+    "metal_steel",
+    "light_green",
+    "gel_blue",
+    "rubber"
+   ],
+   "nodes": [
+    "lever"
+   ],
+   "animations": [
+    "toggle"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Natural press point for the game's switch op wired to a gel dispenser."
+  },
+  "gel_junction": {
+   "name": "gel_junction",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_junction.glb",
+   "title": "Gel flow junction",
+   "desc": "Three-way gel mixing junction: central glass bowl showing three gel colours meeting, three flanged inlets each with a coloured band, and a bottom outlet.",
+   "use": "Gel plant hubs, where lines split or merge.",
+   "size": [
+    1.984,
+    1.65,
+    2.289
+   ],
+   "tris": 2172,
+   "materials": [
+    "glass",
+    "gel_white",
+    "metal_dark",
+    "paint_offwhite",
+    "gel_blue",
+    "gel_orange"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_reservoir": {
+   "name": "gel_reservoir",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_reservoir.glb",
+   "title": "Gel reservoir",
+   "desc": "5 m open concrete vat of blue gel with a steel rim, inspection walkway on one side with railing, agitator paddle on a gantry (animated) and an overflow pipe.",
+   "use": "Large gel halls; the open surface reads well from catwalks above.",
+   "size": [
+    5.974,
+    3.7,
+    4.765
+   ],
+   "tris": 1028,
+   "materials": [
+    "concrete_stained",
+    "concrete_dark",
+    "gel_blue",
+    "metal_steel",
+    "metal_galv",
+    "paint_yellow",
+    "paint_grey",
+    "paint_blue",
+    "paint_offwhite",
+    "metal_dark"
+   ],
+   "nodes": [
+    "paddle"
+   ],
+   "animations": [
+    "stir"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_surface": {
+   "name": "gel_surface",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_surface.glb",
+   "title": "Gel-covered surface patches",
+   "desc": "Set of three gel splat decals (blue, orange, white), each a lumpy puddle with droplets, 0.01 m proud of the surface so they sit on any floor or wall.",
+   "use": "Dressing floors and walls where gel has been spilled. The game paints real gel itself; these are static decoration.",
+   "size": [
+    4.066,
+    0.024,
+    1.363
+   ],
+   "tris": 1092,
+   "materials": [
+    "gel_blue",
+    "gel_orange",
+    "gel_white"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gel_collector": {
+   "name": "gel_collector",
+   "folder": "gel_equipment",
+   "file": "gel_equipment/gel_collector.glb",
+   "title": "Gel collection drain",
+   "desc": "Floor collector for spent gel: 1.2 m square grated sump with a funnel below, a return pipe and a small sump pump with a running impeller cover (animated).",
+   "use": "Under dispensers to \"catch\" gel; floors of gel plants.",
+   "size": [
+    1.9,
+    1.38,
+    1.8
+   ],
+   "tris": 360,
+   "materials": [
+    "metal_dark",
+    "metal_galv",
+    "metal_steel",
+    "gel_blue",
+    "paint_offwhite",
+    "paint_blue"
+   ],
+   "nodes": [
+    "impeller"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pneumatic_tube_straight": {
+   "name": "pneumatic_tube_straight",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/pneumatic_tube_straight.glb",
+   "title": "Pneumatic transport tube, straight 6 m",
+   "desc": "Glass passenger tube 1.8 m bore with brass rings every 1.5 m, two hanger saddles and a stencilled line band. Same bore as the game's working tubes.",
+   "use": "Tile to build tube runs; the game's Tube system supplies the airflow.",
+   "size": [
+    6.114,
+    3.21,
+    2.14
+   ],
+   "tris": 1800,
+   "materials": [
+    "glass",
+    "brass",
+    "metal_dark",
+    "paint_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "pneumatic_systems/pneumatic_tube_straight_lod1.glb",
+    "tris": 1656
+   },
+   "interactive": "Ride-able when used through the game's tube op (src/tubes.js); the GLB is the shell."
+  },
+  "pneumatic_tube_bend": {
+   "name": "pneumatic_tube_bend",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/pneumatic_tube_bend.glb",
+   "title": "Pneumatic tube bend 90°",
+   "desc": "Curved glass tube section, 3 m bend radius, with brass rings.",
+   "use": "Turning tube runs.",
+   "size": [
+    4.067,
+    4.067,
+    2.02
+   ],
+   "tris": 1992,
+   "materials": [
+    "glass",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "tube_junction": {
+   "name": "tube_junction",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/tube_junction.glb",
+   "title": "Tube junction",
+   "desc": "Pneumatic tube switching hub: a brass-banded drum with three tube sockets, a rotating diverter vane visible through the glass top (animated), and an air manifold with gauges.",
+   "use": "Where tube lines meet; the game's switchyard rooms.",
+   "size": [
+    3.985,
+    3.45,
+    4.569
+   ],
+   "tris": 2072,
+   "materials": [
+    "paint_cream",
+    "brass",
+    "glass",
+    "metal_dark",
+    "metal_steel",
+    "paint_offwhite"
+   ],
+   "nodes": [
+    "vane"
+   ],
+   "animations": [
+    "switch"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pneumatic_systems/tube_junction_lod1.glb",
+    "tris": 1960
+   },
+   "interactive": ""
+  },
+  "transport_capsule": {
+   "name": "transport_capsule",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/transport_capsule.glb",
+   "title": "Transport capsule",
+   "desc": "1.4 m cargo capsule for the tube system: brass-banded canister with felt bumper rings, latched door, handle and an amber status lamp.",
+   "use": "Riding the tubes (the game's tube traffic), stacked at delivery stations, as throwable props.",
+   "size": [
+    1.64,
+    0.74,
+    0.74
+   ],
+   "tris": 1512,
+   "materials": [
+    "paint_cream",
+    "brass",
+    "fabric",
+    "metal_dark",
+    "light_amber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pneumatic_systems/transport_capsule_lod1.glb",
+    "tris": 1156
+   },
+   "interactive": ""
+  },
+  "cargo_delivery": {
+   "name": "cargo_delivery",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/cargo_delivery.glb",
+   "title": "Cargo delivery station",
+   "desc": "Pneumatic receiving station: tube drops vertically into a brass catch bell, capsule rack with three capsules, a counter with a ledger, ticket printer and a call bell, signal lamps.",
+   "use": "Station platforms, sorting offices, end of tube lines.",
+   "size": [
+    5.9,
+    4.5,
+    2.2
+   ],
+   "tris": 2744,
+   "materials": [
+    "glass",
+    "brass",
+    "metal_dark",
+    "wood_dark",
+    "wood",
+    "paper",
+    "paint_grey",
+    "paint_cream",
+    "light_green",
+    "light_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": {
+    "file": "pneumatic_systems/cargo_delivery_lod1.glb",
+    "tris": 2732
+   },
+   "interactive": ""
+  },
+  "pneumatic_intake": {
+   "name": "pneumatic_intake",
+   "folder": "pneumatic_systems",
+   "file": "pneumatic_systems/pneumatic_intake.glb",
+   "title": "Pneumatic intake",
+   "desc": "Floor-standing tube mouth: flared brass intake on a riveted collar, ring of warning lamps, a loading grille and a mesh guard, with the tube rising out of the top.",
+   "use": "Start of a ride-able tube (matches the intake the game draws).",
+   "size": [
+    3.2,
+    4.1,
+    3.2
+   ],
+   "tris": 1880,
+   "materials": [
+    "brass",
+    "metal_dark",
+    "metal_steel",
+    "light_amber",
+    "glass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pneumatic_systems/pneumatic_intake_lod1.glb",
+    "tris": 864
+   },
+   "interactive": "Visual for a tube intake; the game's tube op supplies the suction."
+  },
+  "elevator_car": {
+   "name": "elevator_car",
+   "folder": "doors_and_elevators",
+   "file": "doors_and_elevators/elevator_car.glb",
+   "title": "Elevator car",
+   "desc": "2.4 x 2.4 x 3 m glass-walled elevator: steel floor and roof, four corner posts, glass panels, handrail, ceiling light, control panel, and two sliding doors that open and close (animated).",
+   "use": "Level transitions, service shafts. The game's own elevator (src/elevator.js) is a separate working system; this is the library version.",
+   "size": [
+    2.4,
+    3.125,
+    2.455
+   ],
+   "tris": 648,
+   "materials": [
+    "metal_dark",
+    "metal_galv",
+    "paint_offwhite",
+    "light_white",
+    "metal_steel",
+    "glass",
+    "light_green",
+    "light_amber",
+    "hazard"
+   ],
+   "nodes": [
+    "door_l",
+    "door_r"
+   ],
+   "animations": [
+    "doors"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "Doors are nodes door_l / door_r; play \"doors\" or drive their x position."
+  },
+  "elevator_doors": {
+   "name": "elevator_doors",
+   "folder": "doors_and_elevators",
+   "file": "doors_and_elevators/elevator_doors.glb",
+   "title": "Elevator landing doors",
+   "desc": "Landing door set in a 3.6 m wide concrete surround: two-leaf steel doors that slide apart (animated), floor sill, indicator lamps and call button.",
+   "use": "Shaft landings in every underground level.",
+   "size": [
+    3.6,
+    3.8,
+    0.5
+   ],
+   "tris": 328,
+   "materials": [
+    "concrete",
+    "metal_galv",
+    "metal_dark",
+    "light_amber",
+    "light_dead",
+    "metal_steel",
+    "light_green",
+    "paint_grey",
+    "rubber"
+   ],
+   "nodes": [
+    "door_l",
+    "door_r"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "door_l / door_r nodes; pair with the game's door or trigger op."
+  },
+  "lift_cables": {
+   "name": "lift_cables",
+   "folder": "doors_and_elevators",
+   "file": "doors_and_elevators/lift_cables.glb",
+   "title": "Lift cable head",
+   "desc": "Shaft-top winding head: steel beams, a 1.4 m grooved sheave (animated), counterweight guide rails, four hoist cables dropping 6 m, and a brake drum.",
+   "use": "Top of elevator shafts and mine lifts.",
+   "size": [
+    3.075,
+    7.7,
+    1.4
+   ],
+   "tris": 1480,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "hazard",
+    "metal_galv",
+    "paint_red"
+   ],
+   "nodes": [
+    "sheave"
+   ],
+   "animations": [
+    "wind"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "lift_platform": {
+   "name": "lift_platform",
+   "folder": "transportation",
+   "file": "transportation/lift_platform.glb",
+   "title": "Scissor lift platform",
+   "desc": "2.5 x 2 m scissor lift: base frame, two scissor stages, hydraulic ram, grated deck with hazard edges and railings, rising and falling (animated).",
+   "use": "Moving platforms between levels; pair with the game's moving-platform op.",
+   "size": [
+    2.5,
+    2.225,
+    2.1
+   ],
+   "tris": 436,
+   "materials": [
+    "paint_yellow",
+    "hazard_black",
+    "metal_dark",
+    "paint_red",
+    "metal_galv"
+   ],
+   "nodes": [
+    "deck"
+   ],
+   "animations": [
+    "lift"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "The deck node is the moving surface; the game's platform op moves the collider."
+  },
+  "freight_cart": {
+   "name": "freight_cart",
+   "folder": "transportation",
+   "file": "transportation/freight_cart.glb",
+   "title": "Underground freight cart",
+   "desc": "Rail freight wagon 3 m long: steel tub with ribs, four flanged wheels on axles turning (animated), buffers, couplings and a load of crates.",
+   "use": "Freight lines, salt mine tracks (pairs with the mine track model).",
+   "size": [
+    3.45,
+    1.62,
+    1.48
+   ],
+   "tris": 2096,
+   "materials": [
+    "metal_dark",
+    "paint_green",
+    "metal_steel",
+    "wood"
+   ],
+   "nodes": [
+    "axle0",
+    "axle1"
+   ],
+   "animations": [
+    "roll"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "transportation/freight_cart_lod1.glb",
+    "tris": 1784
+   },
+   "interactive": ""
+  },
+  "conveyor_platform": {
+   "name": "conveyor_platform",
+   "folder": "transportation",
+   "file": "transportation/conveyor_platform.glb",
+   "title": "Conveyor platform",
+   "desc": "Overhead-rail moving platform: 2 x 2 m pallet hanging from a trolley with four wheels, swinging on its hangers as it shuttles along a 6 m rail (animated).",
+   "use": "Moving platforms across pits; freight halls.",
+   "size": [
+    6.5,
+    3.63,
+    2.06
+   ],
+   "tris": 392,
+   "materials": [
+    "paint_grey",
+    "paint_yellow",
+    "metal_dark",
+    "metal_steel",
+    "wood_dark",
+    "wood",
+    "hazard"
+   ],
+   "nodes": [
+    "carrier"
+   ],
+   "animations": [
+    "shuttle"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Trolley node \"carrier\" moves; drive the game's platform op along the same path."
+  },
+  "mechanical_lift": {
+   "name": "mechanical_lift",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/mechanical_lift.glb",
+   "title": "Mechanical rack lift",
+   "desc": "Goods lift: two lattice masts with toothed racks, a cage car with gate and motor pod, counterweight and a cable chain. The car travels 3 m (animated).",
+   "use": "Moving cargo between gallery levels; works as an elevator with the game's platform op.",
+   "size": [
+    2.6,
+    5.075,
+    2.405
+   ],
+   "tris": 1532,
+   "materials": [
+    "paint_yellow",
+    "metal_dark",
+    "hazard_black",
+    "metal_steel",
+    "metal_galv",
+    "paint_blue"
+   ],
+   "nodes": [
+    "car"
+   ],
+   "animations": [
+    "travel"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/mechanical_lift_lod1.glb",
+    "tris": 164
+   },
+   "interactive": "The car node carries a deck collider for the game's platform op."
+  },
+  "rotating_machinery": {
+   "name": "rotating_machinery",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/rotating_machinery.glb",
+   "title": "Rotating crusher drum",
+   "desc": "Heavy rotating drum on trunnion rollers: 2 m riveted drum with lifting flights inside, girth gear, pinion and drive motor, feed chute. Drum turns (animated).",
+   "use": "Salt processing, the mine works, any hall that needs big turning machinery.",
+   "size": [
+    5.247,
+    2.95,
+    3.1
+   ],
+   "tris": 3316,
+   "materials": [
+    "concrete_dark",
+    "metal_dark",
+    "metal_steel",
+    "paint_green",
+    "metal_galv",
+    "metal_rust"
+   ],
+   "nodes": [
+    "drum"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/rotating_machinery_lod1.glb",
+    "tris": 1588
+   },
+   "interactive": ""
   }
  },
  "generated": "tools/models/export.mjs",
- "count": 51
+ "count": 76
 }
