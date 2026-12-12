@@ -7,8 +7,9 @@
 //  - Incinerator: a wall chute. Ten backup cores burned sets `signal` (cores10).
 //  - CoreCradle: a transfer cradle in the floor. Its hatch opens when `signal` turns on. Bring KESTREL
 //    to it (carry it, or let it hover over); with `trigger` the swap then waits for that signal (the
-//    trapped override button). The swap: the Directorate's core is ejected onto your Displacement Rig,
-//    KESTREL rides a beam up into the chassis and takes over the facility.
+//    override button). The swap: KESTREL is pulled down into the pit, a ripper machine shoots up out of
+//    it, tears EVELYN's head off and drags it underground, spits her core back up onto your
+//    Displacement Rig, then comes back up with KESTREL and rams him into the empty socket.
 import * as THREE from 'three';
 import { makeChassis, HEAD_RADIUS } from './chassis.js';
 import { Companion } from './companion.js';
@@ -22,7 +23,7 @@ import { diff } from './difficulty.js';
 // placed so its core sits at the same x/z (its own drop sets the height).
 const HEAD = new THREE.Vector3(4.343, -5.392, 0.143);
 const HEAD_SCALE = HEAD_RADIUS / 0.42;                    // a core (radius 0.42 at scale 1) as big as the oval head
-export const ACCENT = { evelyn: 0x4aaaff, kestrel: 0x4dff6a };
+export const ACCENT = { evelyn: 0xffc83a, kestrel: 0x4dff6a };
 
 export class DirectorateArm {
   constructor(game, world, mount, opts = {}) {
@@ -38,12 +39,12 @@ export class DirectorateArm {
     const at = this.socket.getWorldPosition(new THREE.Vector3());
     this.head = game.directorate = new Companion(game, world, at.toArray(), {
       name: 'directorate', hang: false, follow: false, scale: HEAD_SCALE, mood: 'suspicious',
-      style: { eye: 'blue', tint: 0xd5dce6 },
+      style: { eye: 'yellow', tint: 0xd5dce6 },
     });
     this.head.mount = this.socket;
     this.head.root.visible = false;                      // inside the oval head until the swap
     this.t = 0; this.thrash = 0;
-    this.light = world.pointLight(0x6ab8ff, 10, 14, at.clone().add(new THREE.Vector3(0, -1.5, 0)));
+    this.light = world.pointLight(0xffc060, 10, 14, at.clone().add(new THREE.Vector3(0, -1.5, 0)));
     // the chassis turns about its ceiling point so the head swings round to face you
     this.baseYaw = this.group.rotation.y; this.yaw = this.baseYaw; this.track = opts.track ?? !!opts.hostile;
     this.hostile = !!opts.hostile;
@@ -86,7 +87,7 @@ export class DirectorateArm {
     else if (w.signal('kestrelSeated')) txt.textContent = 'KESTREL IS SEATED · PRESS THE OVERRIDE IN THE MAINTENANCE ROOM (EAST DOOR)';
     else if (burned >= this.total && this.total) txt.textContent = 'ALL BACKUPS BURNED · SEAT KESTREL IN THE CRADLE';
     else if (loose) txt.textContent = `BACKUP CORE LOOSE · CARRY IT TO THE INCINERATOR · ${burned}/${this.total}`;
-    else txt.textContent = `PHASE ${this.phase()} · CATCH HER BOLT IN AN APERTURE · SEND IT BACK AT HER · ${burned}/${this.total}`;
+    else txt.textContent = `PHASE ${this.phase()} · CATCH HER BOLT IN A PORTAL · SEND IT BACK AT HER · ${burned}/${this.total}`;
   }
   onRespawn() {
     // you died: her bolts vanish and she gives you a moment; burned and loose cores stay as they are
@@ -121,7 +122,7 @@ export class DirectorateArm {
     for (const w of want) {
       const holder = new THREE.Group(); holder.position.copy(w.p);
       holder.lookAt(holder.position.clone().add(w.o)); holder.rotateY(Math.PI);
-      const m = makeCompanionModel({ eye: 'blue', tint: 0xd5dce6, lite: true });
+      const m = makeCompanionModel({ eye: 'yellow', tint: 0xd5dce6, lite: true });
       m.jet.visible = false; m.root.scale.setScalar(0.62); holder.add(m.root);
       // a clamp ring behind each one
       const clamp = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 6, 16), new THREE.MeshLambertMaterial({ color: 0x3a4248 }));
@@ -433,8 +434,44 @@ export class CoreCradle {
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1, 12, 1, true),
       new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     this.beam.visible = false; world.scene.add(this.beam);
+    // the ripper: a telescoping piston that lives in the pit under the cradle, with a three-jaw claw.
+    // On the override it drags KESTREL underground, shoots up, tears EVELYN's head off and pulls it into
+    // the pit, then comes back up with KESTREL and pushes him into the empty socket.
+    const rip = this.rip = new THREE.Group(); rip.position.copy(this.pos); rip.visible = false; world.scene.add(rip);
+    const steel = new THREE.MeshLambertMaterial({ color: 0x5b636a }), hazard = new THREE.MeshBasicMaterial({ color: 0xffb020 });
+    this.ripSegs = [0.34, 0.27, 0.2].map((r, i) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), i === 1 ? dark : steel); rip.add(m); return m;
+    });
+    const claw = this.claw = new THREE.Group(); rip.add(claw);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.3, 0.35, 10), dark); claw.add(hub);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 10), hazard); band.position.y = -0.1; claw.add(band);
+    this.jaws = [0, 1, 2].map(i => {
+      const piv = new THREE.Group(), a = i * Math.PI * 2 / 3; piv.rotation.y = a; claw.add(piv);
+      const hinge = new THREE.Group(); hinge.position.set(0, 0.15, 0.4); piv.add(hinge);
+      const lower = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.14), steel); lower.position.y = 0.45; hinge.add(lower);
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.5), dark); tip.position.set(0, 0.9, -0.22); hinge.add(tip);
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.06, 0.12), hazard); tooth.position.set(0, 0.82, -0.42); hinge.add(tooth);
+      return hinge;
+    });
+    // torn cables that hang from her neck after the rip
+    this.cables = [];
+    this.ripLen = 0; this.jawOpen = 1;
     this.open = 0; this.phase = 'locked'; this.t = 0;
   }
+  // the ripper reaching `len` metres up out of the pit; the claw opens by `open` (0 shut, 1 wide)
+  setRip(len, open = this.jawOpen) {
+    this.ripLen = len; this.jawOpen = open;
+    const L = Math.max(0.05, len), n = this.ripSegs.length;
+    this.ripSegs.forEach((m, i) => {
+      // each stage covers a third, overlapping a little, the thin ones on top
+      const a = L * i / n - 0.15, b = L * (i + 1) / n;
+      m.scale.y = Math.max(0.05, b - a); m.position.y = (a + b) / 2;
+    });
+    this.claw.position.y = L;
+    for (const j of this.jaws) j.rotation.x = -0.15 - open * 0.65;
+    this.rip.visible = len > -0.5;
+  }
+  clawTip(v = new THREE.Vector3()) { return v.set(0, this.ripLen + 1.0, 0).applyQuaternion(this.rip.quaternion).add(this.pos); }
   // world position KESTREL sits at in the cup
   seat(v = new THREE.Vector3()) { return v.copy(this.pos).add(new THREE.Vector3(0, 1.75, 0)); }
   tick(dt) {
@@ -467,59 +504,153 @@ export class CoreCradle {
     } else if (this.phase === 'swap') this.swap(dt);
   }
   startSwap() {
-    this.phase = 'swap'; this.t = 0;
+    this.phase = 'swap'; this.t = 0; this.sparkT = 0;
     this.arm?.standDown?.();
+    if (this.arm) { this.arm.track = false; this.yaw0 = this.arm.yaw; }   // she swings back over the pit
+    this.glowMat.color.set(0xff3a2a);
+    sfx.alarm?.(this.pos.clone().setY(1)); sfx.liftDoor?.();
     this.game.dialogue.clear(); this.game.dialogue.play('swap_start');
   }
-  // the transfer, about 9 seconds
+  // the transfer, about 10 seconds:
+  //  0.0-1.3  the cradle sinks: KESTREL is pulled underground with the machine
+  //  1.4-2.2  the ripper shoots up out of the pit to EVELYN's head, jaws open
+  //  2.2-3.5  it clamps on and wrenches; sparks, the chassis thrashes, she screams
+  //  3.5-4.5  her head tears off and is dragged down into the pit
+  //  4.6-6.2  her core is spat back up out of the pit and lands on your rig
+  //  5.8-8.6  the ripper comes back up with KESTREL and rams him into the empty socket
+  //  8.6-10   the ripper drops back into the pit and the hatch closes
   swap(dt) {
     const g = this.game, w = this.world, k = g.companion, arm = this.arm, head = g.directorate;
     const t0 = this.t; this.t += dt; const t = this.t;
     const crossed = (s) => t0 < s && t >= s;
-    const top = arm.headPos(_h);
-    // beam from the cup up to the arm's core
-    if (t > 0.8 && t < 7.0) {
-      const a = this.seat(_s), len = top.y - a.y;
-      this.beam.visible = true; this.beam.scale.set(1, len, 1); this.beam.position.set((a.x + top.x) / 2, (a.y + top.y) / 2, (a.z + top.z) / 2);
-      this.beam.lookAt(top); this.beam.rotateX(Math.PI / 2);
-      this.beam.material.opacity = 0.25 + Math.sin(t * 20) * 0.08;
+    const ease = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+    // the chassis swings back so her head hangs over the pit, then the ripper aims at it
+    if (t < 1.4 && this.yaw0 !== undefined) {
+      let d = arm.baseYaw - this.yaw0; d = Math.atan2(Math.sin(d), Math.cos(d));
+      arm.yaw = this.yaw0 + d * ease(t / 1.3); arm.group.rotation.y = arm.yaw;
+      arm.lookPitch = (arm.lookPitch || 0) * (1 - Math.min(1, dt * 3)); arm.chassis.look(arm.lookPitch, 0);
+      arm.group.updateMatrixWorld(true);
     }
-    if (crossed(1.0)) { head?.setMood('scared'); arm.thrash = 1; g.sfx?.activate?.(); }
-    if (head && t > 1 && t < 3) { head.parts.eye.state.glitch = 0.5; arm.chassis.halo.visible = Math.random() > 0.35; }
-    if (crossed(3.0)) arm.chassis.halo.visible = true;
-    // 3.0 s: the Directorate's core is pulled out and flies to the rig
-    if (crossed(3.0) && head) {
-      head.mount = null; this.ejectFrom = head.pos.clone(); g.sfx?.pickup?.();
-      head.root.visible = true; arm.chassis.setHead(false);   // the oval head comes off; EVELYN's core flies out
-      g.effects?.burst(this.ejectFrom, new THREE.Vector3(0, -1, 0), 0x6ab8ff, 24);
+    const top = arm.headPos(_h), aim = _e3.copy(top).sub(this.pos), full = Math.max(1, aim.length() - 1.25);
+    if (t < 8.6) this.rip.quaternion.setFromUnitVectors(_up, aim.normalize());
+    this.glowMat.color.set(Math.sin(t * 18) > 0 ? 0xff3a2a : 0x401010);
+    const sparks = (p, n = 10, c = 0xffd080) => g.effects?.burst(p, _v3.set(Math.random() - 0.5, -0.4, Math.random() - 0.5).normalize(), c, n);
+    // 1: the cradle sinks with KESTREL in it
+    if (t < 1.4) {
+      const d = ease(t / 1.3) * 2.8;
+      this.cup.position.y = -d;
+      if (k && this.seatObj) { this.seatObj.position.copy(this.seat(_s)); this.seatObj.position.y -= d; }
+      if (crossed(0.2) && k) { k.setMood('scared'); g.shake = Math.max(g.shake || 0, 0.35); }
     }
-    if (head && this.ejectFrom && t < 4.6) {
-      const u = Math.min(1, (t - 3.0) / 1.5), cam = g.camera.position, f = g.player.forward();
-      const dst = _d.copy(cam).addScaledVector(f, 0.8); dst.y -= 0.35;
-      head.pos.lerpVectors(this.ejectFrom, dst, u * u); head.pos.y += Math.sin(u * Math.PI) * 2.5; head.anchor.copy(head.pos); head.vel.set(0, 0, 0);
-      head.root.scale.setScalar(HEAD_SCALE * (1 - u) + 0.12 * u);
+    if (crossed(1.3)) { if (k) k.root.visible = false; this.cup.visible = false; sfx.lock?.(); }
+    // 2: the ripper shoots up
+    if (t >= 1.4 && t < 2.2) this.setRip(-0.6 + (full + 0.6) * (1 - Math.pow(1 - (t - 1.4) / 0.8, 3)), 1);
+    if (crossed(1.4)) { sfx.bossCharge?.(); head?.setMood('scared'); }
+    // 3: clamp and wrench
+    if (crossed(2.2)) {
+      this.setRip(full, 0); sfx.bossHit?.(); g.shake = Math.max(g.shake || 0, 0.8);
+      arm.thrash = 3; sparks(top, 24); g.dialogue.clear(); g.dialogue.play('swap_rip');
     }
+    if (t >= 2.2 && t < 3.5) {
+      const tug = Math.abs(Math.sin((t - 2.2) * 11)) * 0.35 * (t - 2.2);
+      this.setRip(full - tug, 0); arm.thrash = Math.max(arm.thrash, 2.5);
+      if (head) head.parts.eye.state.glitch = 0.8;
+      arm.chassis.halo.visible = Math.random() > 0.4;
+      if ((this.sparkT -= dt) <= 0) { this.sparkT = 0.12; sparks(_d.copy(top).add(_v3.set(0, 0.6, 0)), 8); sfx.spark?.(top); g.shake = Math.max(g.shake || 0, 0.3); }
+    }
+    // 4: the head tears off and goes down into the pit
+    if (crossed(3.5)) {
+      const src = arm.chassis.head; src.updateMatrixWorld(true);
+      const torn = this.torn = src.clone(); torn.matrixAutoUpdate = true;
+      src.matrixWorld.decompose(torn.position, torn.quaternion, torn.scale);
+      w.scene.add(torn); arm.chassis.setHead(false); arm.chassis.halo.visible = false;
+      this.tornOff = torn.position.clone().sub(this.clawTip(_d));
+      if (arm.light) arm.light.intensity = 2;
+      sfx.orbExplode?.(); sfx.bossHit?.(); g.shake = Math.max(g.shake || 0, 1.3); arm.thrash = 4;
+      sparks(top, 40, 0xffc060); sparks(top, 30, 0xffffff);
+      this.neck = top.clone();
+      // torn cables left dangling from the neck
+      const cm = new THREE.MeshLambertMaterial({ color: 0x1c1f22 });
+      for (let i = 0; i < 5; i++) {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 5), cm);
+        c.userData.len = 1.0 + Math.random() * 1.6; c.userData.a = Math.random() * 6.28; c.userData.r = 0.15 + Math.random() * 0.35;
+        w.scene.add(c); this.cables.push(c);
+      }
+    }
+    if (t >= 3.5 && t < 4.5) {
+      const u = (t - 3.5) / 1.0, len = full * (1 - u * u * u);   // slow at first, then it yanks it down
+      this.setRip(len, 0);
+      if (this.torn) {
+        this.torn.position.copy(this.clawTip(_d)).add(this.tornOff);
+        this.torn.rotation.z += dt * 3 * Math.sin(t * 7); this.torn.rotation.x += dt * 2;
+        if ((this.sparkT -= dt) <= 0) { this.sparkT = 0.08; sparks(this.torn.position, 6, 0xffc060); }
+      }
+    }
+    if (crossed(4.5)) {
+      this.setRip(-1, 1);
+      if (this.torn) { w.scene.remove(this.torn); this.torn = null; }
+      sfx.lock?.(); g.shake = Math.max(g.shake || 0, 0.9);
+      sparks(_d.copy(this.pos).setY(this.pos.y + 0.3), 30, 0xffc060);
+    }
+    // the cables swing from the neck from the rip until the new head is in
+    if (this.cables.length) {
+      const n = arm.headPos(_e3);
+      this.cables.forEach((c, i) => {
+        const L = c.userData.len, sw = Math.sin(t * 2.3 + c.userData.a) * 0.25;
+        c.scale.y = L; c.position.set(n.x + Math.cos(c.userData.a) * c.userData.r + sw * 0.3, n.y + 0.6 - L / 2, n.z + Math.sin(c.userData.a) * c.userData.r);
+        c.rotation.set(sw, 0, sw * 0.6);
+        if (Math.random() < dt * 2) sparks(_d.set(c.position.x, n.y + 0.6 - L, c.position.z), 3);
+      });
+    }
+    // 5: EVELYN's core is spat back up out of the pit onto your rig
     if (crossed(4.6) && head) {
+      head.mount = null; head.root.visible = true; this.ejectFrom = this.pos.clone().setY(this.pos.y + 0.6);
+      head.parts.eye.state.glitch = 0.6; sfx.pickup?.();
+      g.effects?.burst(this.ejectFrom, new THREE.Vector3(0, 1, 0), 0xffc060, 24);
+    }
+    if (head && this.ejectFrom && t >= 4.6 && t < 6.2) {
+      const u = Math.min(1, (t - 4.6) / 1.5), cam = g.camera.position, f = g.player.forward();
+      const dst = _d.copy(cam).addScaledVector(f, 0.8); dst.y -= 0.35;
+      head.pos.lerpVectors(this.ejectFrom, dst, u * u); head.pos.y += Math.sin(u * Math.PI) * 3; head.anchor.copy(head.pos); head.vel.set(0, 0, 0);
+      head.root.scale.setScalar(0.7 * (1 - u) + 0.12 * u);
+    }
+    if (crossed(6.2) && head) {
       w.scene.remove(head.root); if (head.light) head.light.visible = false; g.directorate = null;
       g.setRigCore(true); g.toast('EVELYN IS NOW CLIPPED TO YOUR RIG');
     }
-    // 4.8 - 7.0 s: KESTREL rides the beam up into the arm and grows into the socket
-    if (k && t > 4.8 && t < 7.0) {
-      const u = Math.min(1, (t - 4.8) / 2.2), e = u * u * (3 - 2 * u);
-      k.mount = null; k.pos.lerpVectors(this.seat(_s), top, e); k.anchor.copy(k.pos); k.vel.set(0, 0, 0);
-      k.root.scale.setScalar(1 + (HEAD_SCALE - 1) * e); k.setMood('excited');
+    // 6: up comes the ripper again, with KESTREL in its jaws, into the empty socket
+    if (t >= 5.8 && t < 8.6) {
+      const u = ease((t - 5.8) / 2.6), len = -0.6 + (full + 0.6) * u;
+      this.setRip(len, 0.25);
+      if (k) {
+        k.mount = null; k.root.visible = true;
+        const p = this.clawTip(_d).addScaledVector(_v3.set(0, 1, 0).applyQuaternion(this.rip.quaternion), 0.2 + (HEAD_SCALE - 1) * 0.42 * u);
+        k.pos.copy(p); k.anchor.copy(p); k.vel.set(0, 0, 0);
+        k.root.scale.setScalar(1 + (HEAD_SCALE - 1) * u); k.setMood('excited');
+      }
     }
-    if (crossed(7.0) && k) {
+    if (crossed(5.8)) sfx.bossCharge?.();
+    if (crossed(8.6) && k) {
       k.mount = arm.socket; k.root.scale.setScalar(HEAD_SCALE); k.setBase('hostile'); arm.thrash = 1.5;
-      arm.chassis.glow.color.set(ACCENT.kestrel); if (arm.light) arm.light.color.set(0x6dff7a);   // the chassis is KESTREL's now
-      this.beam.visible = false; g.sfx?.hit?.();
+      arm.chassis.glow.color.set(ACCENT.kestrel); arm.chassis.halo.visible = true;
+      if (arm.light) { arm.light.color.set(0x6dff7a); arm.light.intensity = 10; }   // the chassis is KESTREL's now
+      g.effects?.burst(top, new THREE.Vector3(0, -1, 0), 0x6dff7a, 30); sfx.bossHit?.(); g.shake = Math.max(g.shake || 0, 0.7);
+      for (const c of this.cables) w.scene.remove(c);
+      this.cables = [];
       if (k.light) k.light.distance = 14;
       w.signals.set(this.done, true);
       runAction(g, this.onDone);
     }
+    // 7: the ripper lets go and drops back into the pit, the hatch shuts
+    if (t >= 8.6 && t < 10) {
+      const u = (t - 8.6) / 1.4; this.setRip(full * (1 - u * u) - 0.6 * u, Math.min(1, u * 3));
+      const c = Math.max(0, 1 - Math.max(0, t - 9.2) / 0.8);
+      this.hatch.forEach((h, i) => { h.position.x = (i ? 1 : -1) * (0.5 + c * 0.95); });
+    }
+    if (crossed(10)) { this.setRip(-1, 1); this.glowMat.color.set(0x4dff6a); this.phase = 'done'; }
   }
 }
-const _s = new THREE.Vector3(), _h = new THREE.Vector3(), _d = new THREE.Vector3();
+const _s = new THREE.Vector3(), _h = new THREE.Vector3(), _d = new THREE.Vector3(), _v3 = new THREE.Vector3(), _e3 = new THREE.Vector3();
 const _c = new THREE.Vector3(), _h2 = new THREE.Vector3(), _e = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3();
 const _w2 = new THREE.Vector3(), _a2 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _e2 = new THREE.Vector3();
 // EVELYN's bolts: radius, speed (m/s), damage (scaled by difficulty), life (s), aperture pull (m), homing cone (cos 75°)

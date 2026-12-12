@@ -18,7 +18,7 @@ Code:
 
 ## The character
 
-KESTREL is the companion core that guides you through the campaign. In 3-6 it takes over EVELYN's body: EVELYN's chassis has a **blue** eye; when her core is pulled out and KESTREL's goes in, the eye/light turns **green**.
+KESTREL is the companion core that guides you through the campaign. In 3-6 it takes over EVELYN's body: EVELYN's chassis has a **yellow** eye; when her core is pulled out and KESTREL's goes in, the eye/light turns **green**.
 
 In the boss fight KESTREL hangs from the ceiling in the same chassis body at 3.4× size: about 22 m from the ceiling disc to the head, with a core 5 m across. The chassis' oval head is replaced by KESTREL's core, which sits in the head socket. The chassis turns to face you a little side-on so its profile is visible. It sways when hovering, thrashes when hit and droops when stunned.
 
@@ -59,21 +59,22 @@ The chassis model is "glados" by Ami_SweetFang (Thingiverse thing 804856, CC BY-
 
 ---
 
-# Boss Status: EVELYN (level 3-6 / test id 5-3, "Directorate Core")
+# Level 3-6 (test id 5-3, "Directorate Core"): EVELYN and the swap
 
-**Status: playable start to finish as a boss fight.** `tests/solve_new.cjs` (case `5-3`) checks it with player actions only: the boss bar appears, all ten backup cores are knocked off by her own bolts and burned, the fight reaches phase 3 and fires spread shots, a death mid-fight respawns you at the fight checkpoint with your progress kept, then KESTREL is seated, the trapped override is pressed, and the swap and the lift ride play.
+**Status: no longer a boss fight (changed on request).** EVELYN does not shoot. Her bolts, the ten backup cores, the incinerator, the cubes and all the puzzles are gone from this level. `tests/solve_new.cjs` (case `5-3`) plays it start to finish with player actions.
 
-Code: `src/directorate.js` (`DirectorateArm`, `Incinerator`, `CoreCradle`), `src/levels/chapter5.js` (5-3), `src/story.js` (`c53_*`, `ev_*`).
+Code: `src/directorate.js` (`DirectorateArm`, `CoreCradle` with the ripper machine), `src/traps.js` (`SpringRing`), `src/levels/builder.js` (`arenaRing`, `springRing`), `src/levels/chapter5.js` (5-3), `src/story.js` (`c53_*`, `swap_start`, `swap_rip`, `betrayal`).
 
-- **Start.** Walk into the room: she wakes (shake, eye flash), the **EVELYN** bar shows ten blue pips (one per backup core), a checkpoint is set at the entrance and health regenerates slowly until the fight ends.
-- **Attacks.** Her chassis turns and her head follows you. A sight line from her eye tracks you, turns white and locks for 0.3 s, then she fires. Each phase change flashes her eye, shakes the room and plays new lines.
-  - **Very Hard (the default):**
-    - She aims in 0.85 s (0.42 s between the shots of a burst) and rests only 1.7 s, 1.35 s or 1.0 s between attacks.
-    - Phase 1 (10–7 cores on her): pairs. Phase 2 (6–4): bursts of three, and every second attack a fan of seven. Phase 3 (3–0): bursts of four, and every second attack a fan of nine.
-    - **Enraged spray:** from phase 2 on, knocking a core off makes her fire a nine-bolt spray 0.9 s later.
-    - A bolt does 50 damage, and health regenerates at 0.15× during the fight.
-  - **Hard and Normal (the old tuning):** aim 1.15 s, rest 2.5/2.1/1.6 s. Phase 1 single shots; phase 2 pairs, with a fan of five every third attack; phase 3 bursts of three, with a fan of seven every third attack.
-- **Hurting her.** Her bolts go through apertures. One that comes back out facing her homes onto a backup core and knocks it off (she reels and pauses). The pip turns orange while the core is loose; carry it to the incinerator in the west wall and the pip goes out.
-- **Finishing.** Ten burned opens the cradle; seat KESTREL, then cross the trapped maintenance room (crushers over acid, a sentry) and press the override. The bar reads TRANSFER IN PROGRESS and fades; KESTREL takes her body and she ends up on your rig.
-- **Dying** keeps every core knocked off and burned; her bolts vanish and she waits a moment before shooting again.
-- **Not done:** no human play-test; difficulty is tuned only against scripted runs.
+- **The room.** A big circular arena 48 m across, 14 m high: a ring wall of white portal panels and metal, three tiers, with a band of light panels. You come in from the south; the lift is in the north wall.
+- **EVELYN.** Her chassis hangs over the middle. Her eye is yellow, and the chassis turns and her head tips to watch you. She talks; she does not attack.
+- **The cradle.** It is open under her from the start. KESTREL leaves his rail and hovers by you; carry him (or let him hover) into the cup.
+- **The override.** It is a switch on a small dais at the north end, inside a ring of ten spring plates. Step on a plate: it flashes, kicks up and throws you back out of the ring (10 damage, x2.5 on Very Hard). A plate that has just kicked lies flat for about 2 s. Two ways in: bait a plate and sprint over it while it re-cocks, or put a portal in the white floor panel east of the cradle and one in the white ceiling panel over the dais and drop onto the dais.
+- **The swap (about 10 s).** Pressing the override:
+  1. The cradle sinks into the pit and drags KESTREL underground with it.
+  2. A telescoping ripper with a three-jaw claw shoots up out of the pit to EVELYN's head and clamps on.
+  3. It wrenches (sparks, shakes, she screams), tears her head off and drags it down into the pit; torn cables swing from her neck.
+  4. Her small core is spat back up out of the pit and lands on your rig (she rides along from here, as before).
+  5. The ripper comes back up with KESTREL in its jaws and rams him into the empty socket; the chassis turns green.
+  6. The ripper drops back down and the hatch shuts. The north lift opens; KESTREL drops it down the shaft.
+- **Tested:** no cubes, cores or boss bar; KESTREL seated; a plate throws the player back and hurts; the portal drop lands on the dais; the press runs the whole swap (KESTREL hidden underground, ripper reaches the head, head torn and dragged down, core on the rig, KESTREL in the socket); the lift plunge ends the level.
+- **Not done:** no human play-test. The bait-and-sprint route is not scripted in the test (the portal route is).

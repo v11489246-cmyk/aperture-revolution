@@ -84,6 +84,16 @@ const PROSODY = {
 const MALE_VOICE = /\b(male|man|guy|ryan|thomas|daniel|george|arthur|oliver|david|mark|james|fred|alex|tom|aaron|christopher|eric|roger|andrew|brian|liam|william|reed|rocco|ralph|albert|bruce|eddy|grandpa|junior|steffan|guy|davis|tony|jason)\b/i;
 // Lines may start with a mood tag, e.g. '[boast] Watch and learn.' The tag sets KESTREL's mood.
 const MOOD_TAG = /^\[([a-z]+)\]\s*/;
+// Characters call the device's openings "portals" (the owner's wording): every spoken line, subtitle and log
+// passes through this, keeping the case ("Aperture" -> "Portal", "APERTURES" -> "PORTALS") and fixing
+// "an aperture" -> "a portal". The game's title is not a line and is left alone.
+export function portalWord(text) {
+  if (typeof text !== 'string') return text;
+  const keep = (src, word) => (src === src.toUpperCase() ? word.toUpperCase() : src[0] === src[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word);
+  return text
+    .replace(/\b(an)(\s+)(aperture)/gi, (m, a, sp, w) => keep(a, 'a') + sp + keep(w, 'portal'))
+    .replace(/\baperture(s?)\b/gi, (m, pl) => keep(m, 'portal' + pl));
+}
 const _hv1 = new THREE.Vector3(), _hv2 = new THREE.Vector3();
 class Dialogue {
   constructor(game) { this.game = game; this.queue = []; this.timer = 0; this.current = null; this.el = $('#subtitle'); }
@@ -94,6 +104,7 @@ class Dialogue {
       let [who, text] = Array.isArray(l) ? l : ['kestrel', l];
       const m = MOOD_TAG.exec(text); let mood = null;
       if (m) { mood = m[1]; text = text.slice(m[0].length); }
+      text = portalWord(text);
       this.queue.push({ text, who, key, mood, done: i === lines.length - 1 ? onDone : null });
     });
     if (!this.current) this.next();
@@ -568,7 +579,7 @@ class Game {
     const s = loadSave();
     const found = new Set(s?.logs || []);
     $('#logs-list').innerHTML = LOG_IDS.map((id, i) => found.has(id)
-      ? `<article><h3>${LOG_TEXT[id]?.title || id}</h3>${(LINES[id] || []).map(t => `<p>${Array.isArray(t) ? t[1] : t}</p>`).join('')}</article>`
+      ? `<article><h3>${portalWord(LOG_TEXT[id]?.title || id)}</h3>${(LINES[id] || []).map(t => `<p>${portalWord((Array.isArray(t) ? t[1] : t).replace(MOOD_TAG, ''))}</p>`).join('')}</article>`
       : `<article class="locked"><h3>LOG ${i + 1} — NOT RECOVERED</h3></article>`).join('');
     this.show('#logs');
   }
@@ -855,7 +866,7 @@ class Game {
     this.weapon.startDeploy?.();
     sfx.activate();
     this.dialogue.play('c2_upgrade');
-    this.toast('RED APERTURE UNLOCKED');
+    this.toast('RED PORTAL UNLOCKED');
   }
   giveGun() {
     this.player.hasGun = true;
@@ -900,7 +911,7 @@ class Game {
   // ------------------------------------------------------------ actions
   fire(index) {
     if (this.fireCooldown > 0 || this.state !== 'playing') return;
-    if (index === 1 && this.gunMode === 'blue') { this.flashReticle(); sfx.fizzle?.(); this.fireCooldown = 0.28; this.toast?.('THIS DEVICE ONLY OPENS BLUE APERTURES'); return; }
+    if (index === 1 && this.gunMode === 'blue') { this.flashReticle(); sfx.fizzle?.(); this.fireCooldown = 0.28; this.toast?.('THIS DEVICE ONLY OPENS BLUE PORTALS'); return; }
     if (this.held) { this.dropHeld(); return; }
     this.fireCooldown = 0.28;
     this.lastFired = index;
@@ -1354,10 +1365,10 @@ function makeFieldMaterial() {
 // The Directorate's clip-on screen: a small housing with a 16x16 blue LED eye and a clamp.
 function makeRigCore() {
   const g = new THREE.Group();
-  const eye = new EyeDisplay(EYE_PALETTES.blue);
+  const eye = new EyeDisplay(EYE_PALETTES.yellow);   // EVELYN rides your rig: her yellow eye
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.03, 18), new THREE.MeshStandardMaterial({ color: 0xd8dde4, roughness: 0.5 }));
   body.rotation.x = Math.PI / 2;
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.005, 6, 20), new THREE.MeshBasicMaterial({ color: 0x5aaaff }));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.005, 6, 20), new THREE.MeshBasicMaterial({ color: 0xffc83a }));
   rim.position.z = 0.016;
   const screen = new THREE.Mesh(new THREE.CircleGeometry(0.032, 20), new THREE.MeshBasicMaterial({ map: eye.tex }));
   screen.position.z = 0.0155;

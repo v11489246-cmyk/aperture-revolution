@@ -32,7 +32,13 @@ Each level picks a theme (`src/themes.js`). A theme sets:
     - every 5–7 m, a fixture: junction box with a conduit drop, vent grille, red fire point, yellow caution plate, or cable drop
   - **Ceilings** get cross beams every ~4 m, light fittings in every other bay (some dead in run-down areas, tinted to the area's lamp colour) and a ventilation duct on hangers in rooms tall and wide enough.
   - **Floors** with a roof over them get panel seams on a 2 m grid and, in larger rooms, now and then a drain grate.
-  - **Left plain on purpose:** surfaces that take apertures. A portal draws its view slightly behind the wall surface, so anything in front of it, even a flush strip, would cut into the portal. Glass and hazard surfaces are also left plain, as is anything near a level's own props, machines, signs, lamps and switches.
+  - **White test-chamber walls** (the ones that take portals) get:
+    - panel columns every ~4 m: a dark gap between two pale lips
+    - a ledge band every 4 m up tall walls
+    - a recessed light strip in a grey housing under the ceiling, and a pale skirting
+  - **Portal cut-out.** The detail shader cuts an oval, slightly larger than the portal, out of every detail piece wherever a portal is open. A portal therefore always shows clean on a detailed wall. Collision and portal placement are unchanged.
+  - **Left plain:** glass, hazard surfaces and the area near a level's own props, machines, signs, lamps and switches.
+  - **Textures:** the white wall and floor textures are now 512 px. Every tile has a bevelled edge (lit top-left, shaded bottom-right), a fine inset groove, four corner fasteners and the odd scuff.
   - **Cost:** two draw calls per 24 m slice (one vertex-coloured mesh, one for lamp faces); slices beyond the fog are hidden.
 - **Abandoned-area rooms** (`dress()` / `libDress()` in `src/levels/chapter_abandoned.js`) get the following dressing, kept clear of every puzzle element:
   - columns and ceiling beams

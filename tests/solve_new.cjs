@@ -193,170 +193,68 @@ const only = process.argv[2];
 
   await run('5-3', async () => {
     const g = window.__game; await T.load('L5-3');
-    // reaching the console now triggers the betrayal (the level is no longer the campaign's last)
+    // 3-6: the circular arena. No backup cores, no bolts, no cubes, no puzzles: put KESTREL in the cradle,
+    // get past the spring plates to the override, press it and watch the ripper do the swap.
     window.__ended = false; window.__betrayal = false;
     const ev0 = g.storyEvent?.bind(g); g.storyEvent = (id) => { if (id === 'betrayal') window.__betrayal = true; ev0?.(id); };
     g.completeChamber = async () => { window.__ended = true; };
-    const sentry = g.cubes.find(c => c.knock), cell = g.cubes.find(c => c.type === 'cell'), cube = g.cubes.find(c => c.type === 'redirect');
-    // pylon 3: aperture from the low west panel up to the white wall behind the ledge
-    T.set([-8, 0, -5], 0); T.run(5);
-    const p3 = [T.fire(0, [-8, 1.5, -5], [-14, 1.5, -5]), T.fire(1, [-12, 7, -20], [-14, 7, -20])];
-    const through = (yaw, done) => { for (let k = 0; k < 400 && !done(); k++) { g.player.yaw = yaw; g.player.pitch = 0; g.input.down = new Set(['KeyW']); g.tick(1 / 60); } g.input.down = new Set(); T.run(20); };
-    T.walkTo([-12, 0, -5], 300, 0.2);
-    through(Math.PI / 2, () => g.player.pos.y > 4);
-    const onLedge = T.p();
-    T.walkTo([-11, 5, -18.6], 400, 0.3);
-    const grabbed = T.pickup(sentry); T.run(20); g.dropHeld(); T.run(120);
-    const sentryOff = [sentry.disabled, T.cpos(sentry)];
-    let heldCell = false, before = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      if (g.player.pos.y < 3) { T.walkTo([-12, 0, -5], 300, 0.2); through(Math.PI / 2, () => g.player.pos.y > 4); }   // back up for it
-      T.walkTo(attempt ? [T.cpos(cell)[0] + 0.6, 5, T.cpos(cell)[2] - 0.4] : [-11.5, 5, -20.8], 300, 0.2);
-      heldCell = T.pickup(cell);
-      T.walkTo([-12.2, 5, -20], 300, 0.05);
-      // square up to the aperture and let the cell settle in front of you before walking in
-      for (let k = 0; k < 90; k++) { const dz = -20 - g.player.pos.z; g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.input.down = new Set(Math.abs(dz) > 0.06 ? [dz < 0 ? 'KeyD' : 'KeyA'] : []); g.tick(1 / 60); }
-      g.input.down = new Set();
-      before = [T.p(), T.cpos(cell), g.held === cell];
-      through(Math.PI / 2, () => g.player.pos.y < 3);                     // back down through the apertures
-      // a cell that lagged behind is still held through the apertures: face them to pull it across
-      for (let k = 0; k < 120 && g.held === cell && T.cpos(cell)[1] > 3 && g.player.pos.y < 3; k++) { g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.tick(1 / 60); }
-      if (T.cpos(cell)[1] < 3) break;
-      if (g.held === cell) g.dropHeld();
-      T.run(30);
-    }
-    const down = [before, T.p(), T.cpos(cell)], stillHeld = g.held === cell;
-    for (let tries = 0; tries < 3 && !T.sig('pyl3'); tries++) {
-      if (tries) { T.pickup(cell); T.run(10); }
-      T.dropOn([-6, 0, -6]); T.run(60);
-    }
-    const pyl3 = T.sig("pyl3");
-    // pylon 2: orb via the narrow east panel and the north panel into the catcher
-    const p2 = [T.fire(0, [8, 2.5, -9], [14, 2.5, -9]), T.fire(1, [8, 1.5, -24], [8, 1.5, -30])];
-    T.walkTo([0, 0, -6], 400, 0.3);
-    let k = 0; for (; k < 1800 && !T.sig('pyl2'); k++) T.run(1);
-    const pyl2 = T.sig('pyl2');
-    // pylon 1: carry the redirect cube into the laser and turn it towards the receiver
-    T.walkTo([6, 0, 0.3], 400, 0.2);
-    const heldCube = T.pickup(cube);
-    T.walkTo([-8, 0, -1.5], 600, 0.3);
-    T.lookAt([-8, 0.75, -4]);
-    for (let j = 0; j < 8 && Math.abs(Math.sin(g.heldRot)) + Math.abs(1 - Math.cos(g.heldRot)) > 0.01; j++) g.rotateHeld(1);
-    let tz = -4.0;
-    for (let tries = 0; tries < 6; tries++) {
-      T.dropOn([-8, 0, tz], [0, 1]); T.run(60);
-      (window.__tries ||= []).push([tz, T.cpos(cube), +(2 * Math.atan2(cube.body.rotation().y, cube.body.rotation().w)).toFixed(2), g.player.health]);
-      if (T.sig('pyl1')) break;
-      tz -= 0.5 * (T.cpos(cube)[2] - (-4.0));                                  // like a player: pick it up and nudge it
-      T.pickup(cube); T.run(10);
-      for (let j = 0; j < 8 && Math.abs(Math.sin(g.heldRot)) + Math.abs(1 - Math.cos(g.heldRot)) > 0.01; j++) g.rotateHeld(1);
-    }
-    const pyl1 = T.sig('pyl1'), cubeAt = T.cpos(cube), cr = cube.body.rotation(), cubeYaw = +(2 * Math.atan2(cr.y, cr.w)).toFixed(2), heldRotAtDrop = g.heldRot;
-    T.run(120);
-    T.walkTo([-3, 0, -1.5], 400, 0.3); T.walkTo([0, 0, -2.5], 400, 0.3);
-    T.walkTo([0, 0, -10], 600, 0.3); T.run(10);
-    const shield = T.door ? null : g.world.entities.find(e => e.requires && e.requires.includes?.('pyl1') && e.pos?.z < -12)?.open;
-    // ---- EVELYN shoots at you. Stand between the shield and an aperture on the floor, step aside when her
-    // sight locks, and the bolt goes in; it comes out of the east floor panel and knocks a backup core off her.
-    // Carry each one to the incinerator in the west wall. Ten of them.
-    const arm = g.world.entities.find(e => e.cores && e.bolts), burner = g.world.entities.find(e => e.burn);
-    const shots = []; const realDamage = g.damagePlayer.bind(g); g.damagePlayer = (a, why) => { if (g.state === 'playing') shots.push(why); };
-    const evCycles = [];
-    const bossInfo = {}; const fan0 = arm.fireFan.bind(arm); let fans = 0; arm.fireFan = (...x) => { fans++; return fan0(...x); };
-    for (let n = 0; n < 16 && burner.count < 10; n++) {
-      const c = { k0: arm.knocked };
-      T.set([0, 0, -11.9], 0); T.run(5);
-      c.p = T.fire(0, [0, 1.6, -11.9], [0, 0, -10]) && T.fire(1, [8, 1.6, -11], [8, 0, -15.5]);
-      T.set([0, 0, -11.9], 0); T.run(2);
-      let dodge = 0, lastMode = arm.mode; g.state = 'playing';
-      for (let i = 0; i < 900 && arm.knocked === c.k0; i++) {
-        if (arm.mode === 'aim' && lastMode !== 'aim') { T.set([0, 0, -11.9], 0); g.state = 'playing'; }
-        lastMode = arm.mode;
-        if (arm.mode === 'aim' && arm.modeT < 0.3 && !dodge) dodge = 24;
-        g.player.yaw = 0; g.player.pitch = 0; g.input.down = new Set(dodge > 0 ? ['KeyD'] : []); if (dodge > 0) dodge--;
-        g.tick(1 / 60);
-      }
-      g.state = 'scripted'; g.input.down = new Set();
-      c.knocked = arm.knocked > c.k0;
-      g.portals.closeAll(true); T.run(100);
-      const core = g.cubes.find(x => x.type === 'backup');
-      if (core) {
-        T.walkTo([core.pos.x, 0, core.pos.z + 1.2], 500, 0.3); c.held = T.pickup(core);
-        T.walkTo([-4, 0, -9.2], 500, 0.4); T.walkTo([-11.6, 0, -12], 600, 0.3);
-        const b0 = burner.count;
-        for (let i = 0; i < 150 && burner.count === b0; i++) { g.player.yaw = Math.PI / 2; g.player.pitch = 0; g.input.down = new Set(['KeyW']); g.tick(1 / 60); }
-        g.input.down = new Set(); c.burned = burner.count > b0;
-      }
-      evCycles.push(c);
-      if (n === 0) bossInfo.bar = !!document.querySelector('#bossbar.evelyn.on') && document.querySelectorAll('#bossbar.evelyn i').length === 10;
-      if (n === 4) {
-        // die mid-fight: back at the fight's checkpoint, her bolts gone, cores knocked off and burned stay that way
-        const k = arm.knocked, b = burner.count; g.state = 'playing'; await g.killPlayer('test');
-        bossInfo.death = { knocked: arm.knocked === k, burned: burner.count === b, at: T.p(), bolts: arm.bolts.length };
-        g.state = 'scripted';
-      }
-    }
-    g.damagePlayer = realDamage; g.player.health = 100;
-    T.run(120);
-    Object.assign(bossInfo, { state: arm.state, phase: arm.lastPhase, fans, shotsFired: arm.fired });
-    const evelyn = { cycles: evCycles.length, knocked: arm.knocked, burned: burner.count, left: arm.cores.length, cores10: T.sig('cores10'), shots: shots.length, ready: T.sig('cradleReady'), boss: bossInfo };
-    T.walkTo([-4, 0, -9.2], 500, 0.4); T.walkTo([0, 0, -10], 400, 0.4);
-    const back = T.p();
-    // cores move in the per-frame update (render); step it with the physics like a running game would
     const TT = (n) => { for (let i = 0; i < n; i++) { T.run(1); for (const c of [g.companion, g.wren, g.directorate]) c?.update(1 / 60, g.camera.position); } };
-    TT(180);
-    const kc = g.companion; let grabbed2 = false;
+    const arm = g.world.entities.find(e => e.chassis), cradle = g.world.entities.find(e => e.rip), ring = g.world.entities.find(e => e.plates);
+    const clean = { cubes: g.cubes.length, cores: arm.cores.length, hostile: arm.hostile, bar: !!document.querySelector('#bossbar.on') };
+    // into the arena; the cradle under EVELYN opens and KESTREL comes off his rail
+    T.walkTo([0, 0, -2], 400, 0.4); TT(240);
+    const ready = T.sig('cradleReady');
+    const kc = g.companion;
     for (let tries = 0; tries < 6 && !kc.held; tries++) {
       for (let j = 0; j < 30; j++) { const q = kc.pos; T.lookAt([q.x, q.y, q.z]); TT(1); }
-      const d = g.player.eye().distanceTo(kc.pos);
-      if (d > 3) T.walkTo([kc.pos.x, 0, kc.pos.z], 120, 2.0);
-      const q = kc.pos; T.lookAt([q.x, q.y, q.z]); g.state = "playing"; g.use(); g.state = "scripted"; grabbed2 = kc.held;
+      if (g.player.eye().distanceTo(kc.pos) > 3) T.walkTo([kc.pos.x, 0, kc.pos.z], 120, 2.0);
+      const q = kc.pos; T.lookAt([q.x, q.y, q.z]); g.state = 'playing'; g.use(); g.state = 'scripted';
     }
-    const kInfo = { pos: kc.pos.toArray().map(v => +v.toFixed(1)), pl: T.p(), follow: kc.follow, rails: kc.rails.length, held: kc.held };
-    T.walkTo([0, 0, -10], 400, 0.3); T.walkTo([0, 0, -13.9], 400, 0.15); g.player.yaw = 0; g.player.pitch = -0.2; TT(60);
-    const seated = T.sig('kestrelSeated');
-    T.walkTo([0, 0, -10], 400, 0.3);
-    // ---- the trap room: east door, three crushers over the walkway, a sentry guarding the override
-    T.walkTo([8, 0, -10], 600, 0.3); T.walkTo([10, 0, -20], 600, 0.3); T.walkTo([15.0, 0, -20], 300, 0.2);
-    g.state = 'playing';   // deaths count from here: crushers and the sentry are real
-    const crushers = g.world.entities.filter(e => e.bottomAt), safe = [18.4, 21.6, 24.3];
-    const crossLog = [];
-    for (let i = 0; i < 3; i++) {
-      const c = crushers[i];
-      // wait for the block to be rising past head height, then walk under it to the next gap
-      for (let k = 0; k < 400; k++) { const u = (c.t / c.period) % 1; if (u > 0.9 && u < 0.95) break; T.run(1); }
-      T.walkTo([safe[i], 0, -20], 200, 0.2, ['ShiftLeft']);
-      crossLog.push([T.p(), g.state]);
-    }
-    const crossed = g.player.pos.x > 24 && g.state !== 'dead';
-    // round the cover wall to the hidden north passage, along it, and up behind the sentry
-    T.walkTo([24.3, 0, -24.4], 200, 0.2); T.walkTo([32.2, 0, -24.6], 400, 0.2); T.walkTo([34.2, 0, -23], 200, 0.2); T.walkTo([34.2, 0, -20.6], 200, 0.2);
-    const hp2 = g.player.health;
-    const sentry2 = g.cubes.filter(c => c.knock).find(c => c.pos.x > 30);
-    const pick2 = T.pickup(sentry2); T.run(10); g.dropHeld(); T.run(90);
-    const sentry2Off = sentry2.disabled;
-    T.walkTo([34.0, 0, -19.6], 200, 0.15); T.lookAt([35, 1.1, -19.6]); g.use(); T.run(5);
-    const override = T.sig('override');
+    const grabbed = kc.held;
+    T.walkTo([0, 0, -14], 400, 0.3); T.walkTo([0, 0, -17.9], 400, 0.15); g.player.yaw = 0; g.player.pitch = -0.2; TT(60);
+    const seated = T.sig('kestrelSeated'), watching = arm.track && !arm.hostile && arm.bolts.length === 0;
+    // the plates: walk straight at the button and a plate throws you back out
+    T.walkTo([-5, 0, -22], 400, 0.3); T.walkTo([0, 0, -26.5], 400, 0.3); g.player.yaw = 0; g.player.pitch = 0;
+    g.state = 'playing'; const hp0 = g.player.health; let minZ = 0;
+    T.run(90, ['KeyW'], () => { minZ = Math.min(minZ, g.player.pos.z); });
     T.run(120);
-    const ready = T.sig('cradleReady'), aliveAfterTraps = g.state === 'playing'; g.state = 'scripted';
-    // ---- back from the trap room
-    T.walkTo([34.2, 0, -23], 200, 0.3); T.walkTo([32.2, 0, -24.6], 300, 0.3); T.walkTo([24.3, 0, -24.4], 400, 0.3); T.walkTo([24.3, 0, -20], 200, 0.2);
-    T.walkTo([15, 0, -20], 400, 0.3); T.walkTo([11, 0, -20], 300, 0.3); T.walkTo([8, 0, -10], 400, 0.3);
-    // the swap: the Directorate's core ends up on the rig, KESTREL in the arm
-    TT(500);
-    const evelynBeaten = arm.state === 'beaten' && !arm.hostile;
-    const swap = { done: T.sig('swapDone'), rig: g.rigCoreOn, dir: !!g.directorate, kMount: !!kc.mount, kScale: +kc.root.scale.x.toFixed(1), mood: kc.baseMood };
+    const thrown = { throws: ring.throws, hurt: +(hp0 - g.player.health).toFixed(1), deepest: +minZ.toFixed(2), landed: T.p(), alive: g.state === 'playing', pressed: T.sig('override') };
+    g.state = 'scripted'; g.player.health = 100;
+    // the way in: a portal in the floor panel, the other in the ceiling panel over the dais; drop through
+    const a = T.fire(0, [9.5, 1.6, -6], [9.5, 0, -10.5]);
+    const b = T.fire(1, [0, 1.6, -27], [0, 14, -32.5]);
+    T.walkTo([9.5, 0, -7], 400, 0.3); g.player.yaw = 0; g.player.pitch = 0;
+    g.state = 'playing'; let low = 0;
+    T.run(240, ['KeyW'], (k) => { low = Math.min(low, g.player.pos.y); if (g.player.pos.y > 5) return 'stop'; });
+    T.run(200, [], () => (g.player.onGround && g.player.pos.y < 0.5) ? 'stop' : 0);
+    const onDais = Math.hypot(g.player.pos.x - ring.c.x, g.player.pos.z - ring.c.z) < ring.r0 + 0.1;
+    const landed = T.p(), alive = g.state === 'playing', throws2 = ring.throws;
+    T.lookAt([0, 1.1, -34.2]); g.use(); T.run(5);
+    const override = T.sig('override'); g.state = 'scripted';
+    // the swap: the ripper pulls KESTREL under, tears EVELYN's head off into the pit, KESTREL goes in
+    const log = []; let kHidden = false, ripUp = 0, headTorn = false, tornDown = false;
+    for (let j = 0; j < 720; j++) {
+      TT(1);
+      if (cradle.phase === 'swap') {
+        if (!kc.root.visible) kHidden = true;
+        ripUp = Math.max(ripUp, cradle.ripLen);
+        if (cradle.torn) { const y = cradle.torn.position.y; if (!headTorn) window.__tornY = y; headTorn = true; if (window.__tornY - y > 6) tornDown = true; }
+      }
+      if (j % 60 === 0) log.push([+cradle.t.toFixed(1), +cradle.ripLen.toFixed(1), arm.chassis.head.visible, !!g.directorate, !!kc.mount]);
+    }
+    const swap = { done: T.sig('swapDone'), phase: cradle.phase, kHidden, ripUp: +ripUp.toFixed(1), headTorn, tornDown, headGone: !arm.chassis.head.visible, rig: g.rigCoreOn, dir: !!g.directorate, kMount: kc.mount === arm.socket, kScale: +kc.root.scale.x.toFixed(1), mood: kc.baseMood, log };
     // ---- the north lift: KESTREL drives it down the shaft and it breaks
     g.skipLiftRide = false;
-    T.walkTo([0, 0, -11], 300, 0.3); T.walkTo([5.5, 0, -11], 300, 0.3); T.walkTo([5.5, 0, -25], 400, 0.3); T.walkTo([0, 0, -25], 300, 0.3);
-    T.walkTo([0, 0, -31.5], 400, 0.3); T.walkTo([0, 0, -35.9], 300, 0.5); T.run(5);
+    T.walkTo([0, 0, -38], 500, 0.3); T.walkTo([0, 0, -42], 300, 0.3); T.walkTo([0, 0, -46.5], 300, 0.3); T.walkTo([0, 0, -49.9], 300, 0.5); T.run(5);
     const ex = g.world.entities.find(e => e.plunge);
     const phases = []; let fell = null;
     for (let j = 0; j < 3000 && !window.__ended; j++) { TT(1); if (j % 60 === 0) phases.push(ex.phase); if (ex.broken && fell === null) fell = +g.player.camLift.toFixed(1); }
     g.skipLiftRide = true;
-    return { p3, pyl1, pyl2, pyl3, evelyn, health: g.player.health, crossLog, crossed, hp2, pick2, sentry2Off, override, ready, aliveAfterTraps, back, grabbed2, kInfo, seated, evelynBeaten, swap, phases: [...new Set(phases)], fell, ended: window.__ended,
-      passed: pyl1 && pyl2 && pyl3 && evelyn.burned === 10 && evelyn.cores10 && evelyn.left === 0 && evelyn.boss.bar && evelyn.boss.phase === 3 && evelyn.boss.fans > 0
-        && evelyn.boss.death.knocked && evelyn.boss.death.burned && evelyn.boss.death.at[2] > 1.5 && evelyn.boss.death.bolts === 0 && evelynBeaten && crossed && aliveAfterTraps && sentry2Off && override && seated && swap.done && swap.rig && swap.kMount && ex.broken && window.__ended };
+    return { clean, ready, grabbed, seated, watching, thrown, portals: [a, b], low: +low.toFixed(1), landed, onDais, alive, throws2, override, swap, at: T.p(), phases: [...new Set(phases)], fell, ended: window.__ended,
+      passed: clean.cubes === 0 && clean.cores === 0 && !clean.hostile && !clean.bar && ready && seated && watching
+        && thrown.throws > 0 && thrown.deepest > -29.6 && thrown.landed[2] > -29 && thrown.hurt > 0 && !thrown.pressed
+        && onDais && alive && override && swap.done && swap.kHidden && swap.headTorn && swap.tornDown && swap.headGone && swap.rig && !swap.dir && swap.kMount
+        && ex.broken && window.__ended };
   });
 
   console.log('errors:', errs.join('\n'));

@@ -48,7 +48,7 @@
 | 3-3 | The Relay | experimental | Playable | logic |
 | 3-4 | Skyworks | experimental | Playable | solve_levels |
 | 3-5 | Logic Hall | experimental | Playable | solve_levels |
-| 3-6 | Directorate Core | finale | Playable | solve_new (`5-3`) |
+| 3-6 | Directorate Core (circular arena, spring plates, head-ripping swap) | finale | Playable | solve_new (`5-3`) |
 | 3-7 | The Breach | ruins | Playable | solve_levels |
 | 3-8 | Archive Vault | ruins | Playable | solve_levels |
 

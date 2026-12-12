@@ -262,3 +262,78 @@ export class SteamJet {
     loopAt(this.id, 'steam', c, lv > 0 ? Math.max(0, 1 - cam.distanceTo(c) / 12) * (lv >= 1 ? 0.7 : 0.25) : 0);
   }
 }
+
+// SpringRing: the button in 3-6 stands on a small safe dais inside a ring of spring plates. A plate you
+// step on (or come within a step of) flashes, then leaps up on its hinge and throws you back out of the
+// ring, and hurts. A plate that has just fired lies flat and dead while it re-cocks: that gap is the way
+// in (bait a plate, then sprint back across it before it is armed again), or drop onto the dais from above.
+export class SpringRing {
+  // o: { n plates, r0 inner (dais) radius, r1 outer radius, delay, recharge, push, lift, damage }
+  constructor(game, world, center, o = {}) {
+    this.game = game; this.world = world; this.c = new THREE.Vector3(...center);
+    const hard = !!diff().boss;
+    this.n = o.n ?? 10; this.r0 = o.r0 ?? 1.5; this.r1 = o.r1 ?? 3.8;
+    this.delay = o.delay ?? (hard ? 0.16 : 0.32); this.recharge = o.recharge ?? (hard ? 1.7 : 2.4);
+    this.push = o.push ?? 10; this.lift = o.lift ?? 6.5; this.damage = o.damage ?? 10;
+    this.pos = this.c;   // keeps the detail pass clear of the ring
+    const dark = new THREE.MeshLambertMaterial({ color: 0x2a3034 });
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(this.r0 - 0.05, this.r0, 0.06, 32), new THREE.MeshLambertMaterial({ color: 0xe8ecee }));
+    dais.position.copy(this.c).setY(this.c.y + 0.03); world.scene.add(dais);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(this.r1 + 0.05, 0.06, 4, 48), dark); rim.rotation.x = -Math.PI / 2; rim.position.copy(this.c).setY(this.c.y + 0.03); world.scene.add(rim);
+    this.plates = [];
+    const span = (Math.PI * 2) / this.n, mid = (this.r0 + this.r1) / 2, depth = this.r1 - this.r0 - 0.08, width = span * mid * 0.92;
+    for (let i = 0; i < this.n; i++) {
+      const a = i * span;
+      const hinge = new THREE.Group();                 // pivots on the plate's inner edge
+      hinge.position.set(this.c.x + Math.sin(a) * (this.r0 + 0.04), this.c.y + 0.02, this.c.z + Math.cos(a) * (this.r0 + 0.04));
+      hinge.rotation.y = a;
+      const mat = new THREE.MeshLambertMaterial({ color: 0xd9dee1 });
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, depth), mat); plate.position.set(0, 0.04, depth / 2); hinge.add(plate);
+      const glow = new THREE.MeshBasicMaterial({ color: 0x3a4248 });
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(width * 0.7, 0.02, 0.12), glow); stripe.position.set(0, 0.09, depth - 0.25); hinge.add(stripe);
+      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 8), dark); piston.position.set(0, 0, depth * 0.6); piston.visible = false; hinge.add(piston);
+      world.scene.add(hinge);
+      this.plates.push({ a, hinge, glow, piston, state: 'armed', t: 0, flip: 0 });
+    }
+    this.throws = 0;
+  }
+  // which plate's sector the point is in, if it is on (or a step outside) the ring
+  sector(p) {
+    const dx = p.x - this.c.x, dz = p.z - this.c.z, d = Math.hypot(dx, dz);
+    if (d < this.r0 - 0.15 || d > this.r1 + 0.45 || p.y > this.c.y + 2.5) return -1;
+    let a = Math.atan2(dx, dz); if (a < 0) a += Math.PI * 2;
+    return Math.round(a / ((Math.PI * 2) / this.n)) % this.n;
+  }
+  tick(dt) {
+    const g = this.game, p = g.player.pos, live = g.state === 'playing';
+    const k = live ? this.sector(p) : -1;
+    for (let i = 0; i < this.n; i++) {
+      const P = this.plates[i];
+      if (P.state === 'armed') {
+        P.glow.color.setHex(0x3a4248);
+        if (i === k) { P.state = 'charge'; P.t = this.delay; g.sfx?.click?.(); }
+      } else if (P.state === 'charge') {
+        P.glow.color.setHex(Math.sin(P.t * 60) > 0 ? 0xff8a20 : 0xffe040);
+        if ((P.t -= dt) <= 0) {
+          P.state = 'fire'; P.t = 0.35;
+          // whoever is on it now is thrown out of the ring
+          if (this.sector(p) === i && live) {
+            const out = new THREE.Vector3(p.x - this.c.x, 0, p.z - this.c.z); if (out.lengthSq() < 1e-4) out.set(Math.sin(P.a), 0, Math.cos(P.a)); out.normalize();
+            const pl = g.player; pl.vel.x = out.x * this.push; pl.vel.z = out.z * this.push; pl.vel.y = Math.max(pl.vel.y, this.lift);
+            g.damagePlayer(this.damage, 'spring'); g.shake = Math.max(g.shake || 0, 0.35); this.throws++;
+          }
+          g.sfx?.door?.();
+        }
+      } else if (P.state === 'fire') {
+        P.flip = Math.min(1, P.flip + dt * 14); P.glow.color.setHex(0xff4020);
+        if ((P.t -= dt) <= 0) { P.state = 'reset'; P.t = this.recharge; }
+      } else if (P.state === 'reset') {
+        P.flip = Math.max(0, P.flip - dt * 2.2); P.glow.color.setHex(0x101416);
+        if ((P.t -= dt) <= 0) P.state = 'armed';
+      }
+      P.hinge.rotation.x = -P.flip * 1.15; P.piston.visible = P.flip > 0.05;
+      P.piston.scale.y = 0.2 + P.flip * 1.3; P.piston.position.y = -0.1 + P.flip * 0.5;
+    }
+  }
+  onRespawn() { for (const P of this.plates) { P.state = 'armed'; P.flip = 0; } }
+}

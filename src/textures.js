@@ -85,6 +85,21 @@ function drawTiles(g, s, { base = [214, 218, 219], seam = '#4f575c', vary = 10, 
     g.fillStyle = grd; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
   speckle(g, s, 700, 0.05);
+  // bevelled tile edges: a lit top-left lip and a shaded bottom-right lip, so each panel reads as a separate plate
+  for (let y = 0; y < TILE_N; y++) for (let x = 0; x < TILE_N; x++) {
+    const x0 = x * step, y0 = y * step, b = Math.max(2, step * 0.045);
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x0 + 1.5, y0 + 1.5, step - 3, b); g.fillRect(x0 + 1.5, y0 + 1.5, b, step - 3);
+    g.fillStyle = 'rgba(30,36,40,.16)'; g.fillRect(x0 + 1.5, y0 + step - 1.5 - b, step - 3, b); g.fillRect(x0 + step - 1.5 - b, y0 + 1.5, b, step - 3);
+    // a fine inset groove and four small fasteners in the corners
+    g.strokeStyle = 'rgba(40,46,50,.12)'; g.lineWidth = 1; g.strokeRect(x0 + step * 0.12, y0 + step * 0.12, step * 0.76, step * 0.76);
+    for (const [fx, fy] of [[0.07, 0.07], [0.93, 0.07], [0.07, 0.93], [0.93, 0.93]]) {
+      const cx = x0 + step * fx, cy = y0 + step * fy, r = Math.max(1.2, step * 0.022);
+      g.fillStyle = 'rgba(50,56,60,.45)'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(cx - r * 0.35, cy - r * 0.35, r * 0.45, 0, Math.PI * 2); g.fill();
+    }
+    // now and then a faint scuff low on a panel
+    if (r() < 0.25) { const sx = x0 + r() * step * 0.6, sy = y0 + step * (0.55 + r() * 0.3); g.fillStyle = `rgba(70,70,60,${0.04 + r() * 0.05})`; g.fillRect(sx, sy, step * (0.15 + r() * 0.25), 1.5 + r() * 2); }
+  }
   for (let i = 0; i <= TILE_N; i++) {
     g.fillStyle = seam; g.fillRect(i * step - 1.5, 0, 3, s); g.fillRect(0, i * step - 1.5, s, 3);
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(i * step + 1.5, 0, 1, s); g.fillRect(0, i * step + 1.5, s, 1);
@@ -99,7 +114,7 @@ export function wallNormals() {
 // One texture tile == 2m x 2m of surface (UVs are world-space / 2).
 export function makeTextures() {
   // Portal-able panels: pale square tiles with thin grooves. Non-portal: dark padded cushions.
-  const white = canvasTex(256, (g, s) => drawTiles(g, s));
+  const white = canvasTex(512, (g, s) => drawTiles(g, s));   // 512 px: room for the bevels and fasteners
   const metal = canvasTex(256, (g, s) => drawPadded(g, s));
   const floor = canvasTex(256, (g, s) => {
     g.fillStyle = '#3d4448'; g.fillRect(0, 0, s, s);
@@ -281,7 +296,7 @@ export function themeTextures(theme, base) {
   if (themeCache.has(theme)) return themeCache.get(theme);
   const d = THEME_TEX[theme];
   const t = { ...base };
-  t.white = canvasTex(256, d.white); t.whiteFloor = canvasTex(256, d.wfloor); t.metal = canvasTex(256, d.metal); t.floor = canvasTex(256, d.floor);
+  t.white = canvasTex(512, d.white); t.whiteFloor = canvasTex(512, d.wfloor); t.metal = canvasTex(256, d.metal); t.floor = canvasTex(256, d.floor);
   themeCache.set(theme, t);
   return t;
 }

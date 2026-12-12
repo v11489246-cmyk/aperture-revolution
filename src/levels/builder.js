@@ -13,7 +13,7 @@ import { libModel, libInfo } from '../library.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
 import { Elevator, ArrivalLift, makeCar } from '../elevator.js';
-import { Crusher, Crumble, FallingFloor, SteamJet } from '../traps.js';
+import { Crusher, Crumble, FallingFloor, SteamJet, SpringRing } from '../traps.js';
 import { gelSystem, GelDispenser } from '../gels.js';
 import { DirectorateArm, CoreCradle, Incinerator } from '../directorate.js';
 import { PneumaticTube } from '../tubes.js';
@@ -47,6 +47,51 @@ export class Builder {
     const m = new THREE.Mesh(g, this.game.materials[type === 'white' ? 'white' : type]);
     m.position.set(...center); m.quaternion.copy(q);
     w.scene.add(m);
+  }
+
+  // Circular arena: a ring wall of `n` straight segments round `c` (radius r, height h), alternating
+  // portal panels and metal, with stepped tiers at its foot, a band of light panels near the top, and gaps
+  // (angles in radians, 0 = +z/south, PI = -z/north; width in metres) left open for doors. Every piece is a
+  // real collider; the geometry is batched with the rest of the level (world.batches), so the whole ring
+  // costs a few draw calls.
+  arenaRing(c, { r = 24, h = 14, n = 40, gaps = [], tiers = 3, tierStep = 0.55, tierDepth = 1.4, types = ['white', 'metal'] } = {}) {
+    const w = this.world, R = this.game.R;
+    const seg = (cx, cy, cz, sx, sy, sz, yaw, type, collide = true) => {
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
+      if (collide) {
+        const col = w.physics.createCollider(R.ColliderDesc.cuboid(sx / 2, sy / 2, sz / 2).setTranslation(cx, cy, cz).setRotation(q).setFriction(0.8), w.fixedBody);
+        w.setMeta(col, { kind: 'static', portalable: type === 'white', type });
+      }
+      const g = new THREE.BoxGeometry(sx, sy, sz), uv = g.attributes.uv, nn = g.attributes.normal;
+      for (let i = 0; i < uv.count; i++) {
+        const ax = Math.abs(nn.getX(i)), ay = Math.abs(nn.getY(i));
+        const su = ax > 0.5 ? sz : sx, sv = ay > 0.5 ? sz : sy;
+        uv.setXY(i, uv.getX(i) * su * 0.5, uv.getY(i) * sv * 0.5);
+      }
+      g.applyQuaternion(q); g.translate(cx, cy, cz);
+      const mat = type === 'light' ? 'lightPanel' : type;
+      (w.batches[mat + '|' + Math.floor(cz / 24)] ||= []).push(g);
+    };
+    const span = (Math.PI * 2) / n, chord = 2 * r * Math.sin(span / 2) + 0.12;
+    const inGap = (a, rad) => gaps.some(([ga, gw]) => { let d = Math.atan2(Math.sin(a - ga), Math.cos(a - ga)); return Math.abs(d) * rad < gw / 2 + chord / 2 - 0.05; });
+    for (let i = 0; i < n; i++) {
+      const a = i * span, sa = Math.sin(a), ca = Math.cos(a);
+      if (inGap(a, r)) continue;
+      const P = (rad, y) => [c[0] + sa * rad, y, c[2] + ca * rad];
+      const [x, , z] = P(r + 0.3, 0);
+      seg(x, c[1] + h / 2, z, chord, h, 0.6, a, types[i % types.length]);
+      // a band of light panels and a dark ledge under it, two thirds of the way up
+      const [lx, , lz] = P(r - 0.02, 0);
+      seg(lx, c[1] + h * 0.7, lz, chord * 0.8, 0.18, 0.06, a, 'light', false);
+      const [kx, , kz] = P(r - 0.25, 0);
+      seg(kx, c[1] + h * 0.7 - 0.22, kz, chord, 0.2, 0.5, a, 'trim');
+      // stepped tiers at the foot of the wall (the arena's terraces)
+      for (let t = 0; t < tiers; t++) {
+        const r1 = r - t * tierDepth, r0 = r1 - tierDepth, rm = (r0 + r1) / 2, top = (tiers - t) * tierStep;
+        const [tx, , tz] = P(rm, 0);
+        seg(tx, c[1] + top / 2, tz, 2 * r1 * Math.sin(span / 2) + 0.12, top, tierDepth, a, t % 2 ? 'metal' : 'trim');
+      }
+    }
   }
 
   // Wall slab along an axis with door gaps. `type` may be a string or height bands [{from,to,t}].
@@ -147,6 +192,7 @@ export class Builder {
   // hydraulic crusher: footprint/travel box, { period, phase, height }
   crusher(min, max, opts) { return this.world.addEntity(new Crusher(this.game, this.world, min, max, opts)); }
   // ruptured steam line venting on a cycle: { period, phase, on, dps, off: signal that shuts it, push }
+  springRing(center, opts) { return this.world.addEntity(new SpringRing(this.game, this.world, center, opts)); }
   steam(min, max, opts) { return this.world.addEntity(new SteamJet(this.game, this.world, min, max, opts)); }
   // a printed notice on a wall (warning signs, maintenance notes): up to four lines
   notice(pos, rotY, lines, size = 1.0) {
@@ -297,12 +343,12 @@ export class Builder {
 
   // KESTREL, the companion core: { follow: true|false, mood, scale }
   companion(pos, opts = {}) { return (this.game.companion = new Companion(this.game, this.world, pos, opts)); }
-  // WREN, the yellow-eyed archive core: rides her own ceiling rails on your left, set in from the
+  // WREN, the blue-eyed archive core: rides her own ceiling rails on your left, set in from the
   // wall and hanging just above head height so she stays close (KESTREL's rails hug the far wall)
   wren(pos, opts = {}) {
     return (this.game.wren = new Companion(this.game, this.world, pos, {
-      name: 'wren', side: -1, near: true, lampColors: [0xfff2a0, 0xffd23a], mood: 'neutral', ...opts,
-      style: { eye: 'yellow', tint: 0xdfe4ea },
+      name: 'wren', side: -1, near: true, lampColors: [0xa8d8ff, 0x4aaaff], mood: 'neutral', ...opts,
+      style: { eye: 'blue', tint: 0xdfe4ea },
     }));
   }
   // a pre-placed aperture; { fixed: true } keeps it open (purge fields and the device cannot move it)

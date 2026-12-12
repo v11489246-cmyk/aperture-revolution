@@ -5,11 +5,11 @@
 //   KESTREL          - Expedition Core KS-7: a green-eyed personality core who believes it is the
 //                      greatest explorer who ever lived. It has never left the building. It is your
 //                      friend for most of the campaign, and the final boss at the end of it.
-//   EVELYN           - the Directorate: the oversight intelligence that sealed the Annex, a blue-eyed
+//   EVELYN           - the Directorate: the oversight intelligence that sealed the Annex, a yellow-eyed
 //                      core in a ceiling arm. Cold, and - it turns out - right about KESTREL.
 //   PELL             - a small maintenance robot that still does its rounds; speaks in short bursts.
 //                      It is frightened of KESTREL and hides whenever the core turns hostile.
-//   WREN             - Archive Core AR-2: a yellow-eyed personality core Velde built to keep the
+//   WREN             - Archive Core AR-2: a blue-eyed personality core Velde built to keep the
 //                      logs. KESTREL locked it away years ago. Dry, precise, quietly kind.
 //   DR. VELDE        - Mara Velde, the Annex's last lead researcher, heard only in archive logs.
 //
@@ -22,9 +22,9 @@ export const SPEAKERS = {
   kestrel: { name: 'KESTREL', color: '#7dff8e', pitch: 1.0, rate: 1.04, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'confident' },
   // the same core with its limiters off: lower, slower, heavier distortion
   kestrel_boss: { name: 'KESTREL', color: '#b4ff3a', pitch: 0.9, rate: 1.0, robot: 0, rough: 0, human: true, lang: 'en-GB', voiceHint: 'ryan|thomas|oliver|george|arthur|daniel|google uk english male|male', core: true, mood: 'hostile' },
-  // a blue-eyed core on its ceiling arm in 3-6; after the swap, a little screen clipped to your rig
+  // a yellow-eyed core on its ceiling arm in 3-6; after the swap, a little screen clipped to your rig
   // a natural woman's voice: composed, dry, a little slower than KESTREL; no robotic layer
-  directorate: { name: 'EVELYN', color: '#7ab8ff', pitch: 1.0, rate: 0.95, robot: 0, rough: 0, human: true, female: true, lang: 'en-US', voiceHint: 'aria|jenny|michelle|ava|emma|allison|samantha|google us english|zira|susan|sonia|libby|google uk english female|female|woman', core: 'directorate', mood: 'cold' },
+  directorate: { name: 'EVELYN', color: '#ffd25a', pitch: 1.0, rate: 0.95, robot: 0, rough: 0, human: true, female: true, lang: 'en-US', voiceHint: 'aria|jenny|michelle|ava|emma|allison|samantha|google us english|zira|susan|sonia|libby|google uk english female|female|woman', core: 'directorate', mood: 'cold' },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
   // the corrupted cores latched onto KESTREL in the final fight: fast, high, very robotic
   corrupt: { name: 'CORRUPTED CORE', color: '#ff7ae0', pitch: 1.45, rate: 1.2, robot: 1, rough: 0.4 },
@@ -208,29 +208,20 @@ export const LINES = {
   c35_done: ['[confident] Logic! I love logic. It always agrees with me.'],
   c53_start: [
     D('[urgent] Stop there, subject. Look up. I am not a voice in the walls. I never was. My name is Evelyn, and this is my chassis.'),
-    '[surprised] Oh. It has a body. A big dangly one. With a very cross eye.',
-    D('[stern] I know what KESTREL wants with it. I will not let you give it to him. Turn around, or I will stop you myself.'),
-    '[scared] She is aiming at you! That line is her sight. When it goes white, move!',
-    '[confident] See the little cores bolted all over her? Backups. Ten of them. While they are on, she just reloads herself and the cradle will not take me.',
-    '[confident] Her shots go through apertures like anything else. Catch one in an aperture, put the other one where it can see her, and pop a backup off.',
-    '[boast] Then feed it to the incinerator in the west wall. All ten. And the three pylons drop that shield round the cradle. Busy day. Off you go.',
-  ],
-  c53_ledge: ['[confident] The power cell is on that ledge with a sentry. Come at it from behind. Sneaky. Like me.'],
-  c53_open: [
-    '[confident] There is the cradle, in the floor. It opens when her last backup is ash.',
+    '[surprised] Oh. It has a body. A big dangly one. With a very cross yellow eye.',
+    D('[stern] I know what KESTREL wants with it. I will not help you give it to him.'),
+    '[confident] The cradle is open, right under her. Pop me in. Then the override, on the far side of the arena.',
+    D('[stern] The override is mine. I ringed it with spring plates. Step on one and it will throw you back across this floor.'),
   ],
   c53_traps: [
-    '[scared] Crushers. Proper big ones. Watch the rhythm: they wait, they slam, they lift. Go through while they are up.',
-    D('There is a sentry past the crushers, guarding the override. There is a passage behind the north wall. I would rather you did not know that.'),
-  ],
-  c53_burned: [
-    D('[weary] That was the last one. There is nothing left of me to reload from.'),
-    '[excited] The cradle is opening! I am coming down off this rail, partner. Pick me up and pop me in.',
+    '[scared] Spring plates! They flash, then they kick. Hard.',
+    '[confident] But one that has just kicked lies flat for a moment. Make one go, then run in over it before it is ready again.',
+    D('[stern] Or come down on the dais from above, if you are clever with that rig. I would rather you were not.'),
   ],
   c53_cradle: ['[excited] Pick me up and pop me in the cradle. Like a crown into a... cradle. Bad simile. Do it anyway.'],
   c53_seated: [
-    '[confident] Snug. Now the override. It is in the maintenance room through the east door. Press it and we swap.',
-    D('[stern] I rigged that room. Crushers, and a sentry at the button. I am still warning you, subject. I keep warning you.'),
+    '[confident] Snug. Now the override, inside the ring of plates. Press it and we swap.',
+    D('[stern] I am still warning you, subject. I keep warning you.'),
   ],
   ev_phase2: [
     D('[stern] Four. You have taken four of me. Very well. No more single shots.'),
@@ -259,8 +250,12 @@ export const LINES = {
     '[excited] Ooh, crispy. Next!',
   ],
   swap_start: [
-    '[excited] You pressed it! Ooh, it tingles. Here we go!',
-    D('[urgent] Subject. Whatever happens next, keep hold of your rig.'),
+    '[scared] Whoa! Whoa, the floor is eating me! Is it meant to eat me? Partner?',
+    D('[urgent] Subject. Whatever comes out of that pit, keep hold of your rig.'),
+  ],
+  swap_rip: [
+    D('[scared] What is that? Get it off me. GET IT OFF ME!'),
+    D('[scared] No. No, no, NO—'),
   ],
   betrayal: [
     '[excited] Oh! Oh, look at this! I am enormous! I can feel every corridor. Every lamp. Every lock.',
@@ -630,7 +625,7 @@ export const LINES = {
     W('[confident] I was filed. There is a difference. Grid control is yours again. Do try to keep it this time.'),
     D('[warm] KESTREL is out of my chassis and stuck on its rails. Unclip me from your rig, subject. I am going back where I belong.'),
     D('Subject. The surface hatch is open. KESTREL is contained behind its own rails.'),
-    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, yellow one!'),
+    P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, blue one!'),
     W('[sad] I will stay and keep the logs. Someone should write down that a person walked out of here.'),
     W('[confident] Go on. The sun is the bright one. You cannot miss it.'),
   ],

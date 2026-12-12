@@ -325,7 +325,7 @@ export class BossCore {
     this.world.signals.set('breach', true);
     g.effects?.burst(new THREE.Vector3(B.x, 1.4, B.z), new THREE.Vector3(-1, 0, 0), 0xffb070, 40);
     sfx.orbExplode();
-    this.wren = new Companion(g, this.world, [B.x + 2, 1.6, B.z], { name: 'wren', hang: false, follow: false, side: -1, mood: 'surprised', style: { eye: 'yellow', tint: 0xdfe4ea } });
+    this.wren = new Companion(g, this.world, [B.x + 2, 1.6, B.z], { name: 'wren', hang: false, follow: false, side: -1, mood: 'surprised', style: { eye: 'blue', tint: 0xdfe4ea } });
     this.wren.anchor.set(B.x - 1.5, 1.8, B.z);
     g.wren = this.wren;
     g.setCheckpoint(this.o.checkpoints.collapse);

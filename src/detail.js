@@ -14,11 +14,36 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SURF } from './world.js';
 
 const SLICE = 24;
+// Portal cut-out: detail may now stand on surfaces that take portals. Wherever a portal is open, the detail
+// inside its oval (plus a small margin) is not drawn, so the portal always reads clean on its wall.
+const CLIP = { inv: { value: [new THREE.Matrix4(), new THREE.Matrix4()] }, on: { value: [0, 0] } };
+function clipped(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.pInv = CLIP.inv; sh.uniforms.pOn = CLIP.on;
+    sh.vertexShader = 'varying vec3 vDetW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDetW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vDetW;\nuniform mat4 pInv[2];\nuniform float pOn[2];\n' + sh.fragmentShader.replace('void main() {', `void main() {
+      for (int i = 0; i < 2; i++) {
+        if (pOn[i] < 0.5) continue;
+        vec3 l = (pInv[i] * vec4(vDetW, 1.0)).xyz;
+        vec2 e = l.xy / vec2(${(0.62 + 0.1).toFixed(2)}, ${(1.12 + 0.1).toFixed(2)});
+        if (dot(e, e) < 1.0 && l.z > -0.1 && l.z < 0.45) discard;
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'detail-clip';
+  return mat;
+}
+// copy where the two portals are, just before a detail mesh is drawn (every pass, portal views included)
+function syncClip(game) {
+  const ps = game.portals?.portals || [];
+  for (let i = 0; i < 2; i++) { const p = ps[i]; CLIP.on.value[i] = p?.placed ? 1 : 0; if (p?.placed) CLIP.inv.value[i].copy(p.inv); }
+}
 let shared = null;
 function sharedMats() {
   if (shared) return shared;
   const L = (c) => new THREE.MeshLambertMaterial({ color: c });
-  shared = { steel: L(0x737d84), red: L(0x9c2c24), yellow: L(0xc9a227), cable: L(0x16191b), grate: L(0x30373b), lamps: new Map() };
+  shared = { steel: L(0x737d84), red: L(0x9c2c24), yellow: L(0xc9a227), cable: L(0x16191b), grate: L(0x30373b), lamps: new Map(),
+    // test-chamber trim: pale grey lips, dark panel gaps, white light strips
+    lip: L(0xc4c9cc), gap: L(0x3b4246), housing: L(0x8d959a), strip: new THREE.MeshBasicMaterial({ color: 0xf2f8ff }) };
   return shared;
 }
 function lampMat(color) {
@@ -41,8 +66,8 @@ export function addDetail(game, world, def, extraClear = []) {
   const why = {};
   const note = (k) => (why[k] = (why[k] || 0) + 1);
   // one vertex-coloured mesh per slice for the solid pieces and one for the lamp faces: two draw calls a slice
-  const solidMat = S.solid ||= new THREE.MeshLambertMaterial({ vertexColors: true });
-  const glowMat = S.glow ||= new THREE.MeshBasicMaterial({ vertexColors: true });
+  const solidMat = S.solid ||= clipped(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const glowMat = S.glow ||= clipped(new THREE.MeshBasicMaterial({ vertexColors: true }));
   const put = (mat, g, z) => {
     const c = mat.color || new THREE.Color(0x888888), n = g.attributes.position.count, col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
@@ -82,7 +107,30 @@ export function addDetail(game, world, def, extraClear = []) {
   for (const e of world.entities) { const p = e.pos || e.position; if (p && typeof p.x === 'number') clear.push([p.x, p.y, p.z]); }
   const near = (x, y, z, r) => { for (const c of clear) if (Math.abs(c[0] - x) < r && Math.abs(c[2] - z) < r && Math.abs(c[1] - y) < r + 1.5) return true; return false; };
 
-  const plain = (t) => SURF[t]?.portalable || t === 'glass' || t === 'light' || t === 'hazard' || (t || '').startsWith('line_');
+  const plain = (t) => (SURF[t]?.portalable && t !== 'white' && t !== 'wfloor') || t === 'glass' || t === 'light' || t === 'hazard' || (t || '').startsWith('line_');
+
+  // Test-chamber walls (they take portals): panel columns between pale lips and dark gaps every ~4 m, a ledge
+  // band every 4 m up tall walls, and a recessed light strip in a grey housing under the ceiling. All of it is
+  // cut away round an open portal (see CLIP).
+  function whiteWall(P, S3, L0, L1, y0, top, ceilY, face, open) {
+    const len = L1 - L0, ctr = (L0 + L1) / 2, h = top - y0;
+    const n = Math.max(0, Math.round(len / 4) - 1);
+    for (let i = 1; i <= n; i++) {
+      const u = L0 + (len * i) / (n + 1);
+      if (!open(u)) continue;
+      box(S.gap, P(u, y0 + h / 2, 0.012), S3(0.07, h, 0.024));
+      box(S.lip, P(u - 0.075, y0 + h / 2, 0.022), S3(0.05, h, 0.044));
+      box(S.lip, P(u + 0.075, y0 + h / 2, 0.022), S3(0.05, h, 0.044));
+    }
+    for (let y = y0 + 4; y < top - 1.2; y += 4) {
+      box(S.lip, P(ctr, y, 0.03), S3(len, 0.08, 0.06)); box(S.gap, P(ctr, y - 0.06, 0.012), S3(len, 0.04, 0.024));
+    }
+    if (ceilY !== null && ceilY - top < 0.05 && h > 3) {
+      box(S.housing, P(ctr, top - 0.2, 0.06), S3(len - 0.1, 0.22, 0.12));
+      box(S.strip, P(ctr, top - 0.24, 0.125), S3(len - 0.3, 0.07, 0.01));
+    }
+    box(S.lip, P(ctr, y0 + 0.06, 0.02), S3(len, 0.12, 0.04));
+  }
 
   for (const s of solids) {
     if (plain(s.type)) { note('plain:' + s.type); continue; }
@@ -117,9 +165,10 @@ export function addDetail(game, world, def, extraClear = []) {
         const ribTop = Math.min(s.max[1], (floorY ?? s.min[1]) + 9);
         // kick plate
         const floorAt = (u) => { const d = ray(P(u, y1, 0.35), [0, -1, 0], y1 - s.min[1] + 0.3); return y1 - d; };
-        if (floorY !== null && Math.abs(floorAt(L0 + 0.5) - floorY) < 0.05 && Math.abs(floorAt(L1 - 0.5) - floorY) < 0.05) box(M.trim, P(ctr, floorY + 0.12, 0.025), S3(len, 0.24, 0.05));
+        if (s.type !== 'white' && floorY !== null && Math.abs(floorAt(L0 + 0.5) - floorY) < 0.05 && Math.abs(floorAt(L1 - 0.5) - floorY) < 0.05) box(M.trim, P(ctr, floorY + 0.12, 0.025), S3(len, 0.24, 0.05));
         const y0 = floorY ?? s.min[1];
         if (ribTop - y0 < 2.2) continue;
+        if (s.type === 'white' || s.type === 'wfloor') { whiteWall(P, S3, L0, L1, y0, s.max[1], ceilY, face, open); continue; }
         // crown trim where the wall meets the ceiling
         if (ceilY !== null && ceilY - s.max[1] < 0.05) box(M.trim, P(ctr, s.max[1] - 0.09, 0.035), S3(len, 0.18, 0.07));
         // ribs every 3-4 m (never on the ends, never over a prop or sign)
@@ -206,7 +255,7 @@ export function addDetail(game, world, def, extraClear = []) {
     // top: a floor if it is open above (panel seams, now and then a drain)
     // (with a roof somewhere over it: the top of a roof is not a floor)
     const above = ray([cx, s.max[1] + 0.02, cz], [0, 1, 0], 40);
-    if (above >= 2.2 && above < 40 && s.type !== 'dark') {
+    if (above >= 2.2 && above < 40 && s.type !== 'dark' && s.type !== 'wfloor' && s.type !== 'white') {
       const y = s.max[1] + 0.004;
       for (let x = Math.ceil(s.min[0] / 2) * 2; x < s.max[0] - 0.3; x += 2) if (x > s.min[0] + 0.3) box(M.dark, [x, y, cz], [0.03, 0.008, sz]);
       for (let z = Math.ceil(s.min[2] / 2) * 2; z < s.max[2] - 0.3; z += 2) if (z > s.min[2] + 0.3) box(M.dark, [cx, y, z], [sx, 0.008, 0.03]);
@@ -228,6 +277,7 @@ export function addDetail(game, world, def, extraClear = []) {
     const mesh = new THREE.Mesh(merged, mat);
     mesh.matrixAutoUpdate = false; mesh.receiveShadow = true; mesh.castShadow = false;
     mesh.userData.detail = true;
+    mesh.onBeforeRender = () => syncClip(game);
     world.scene.add(mesh); mesh.updateMatrixWorld(true); world.addChunk(mesh);
   }
   world.solids = null; world.keepClear = null;
