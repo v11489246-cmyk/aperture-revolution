@@ -11,7 +11,7 @@ const TABLE = {
   // two and a half times the damage, slow healing that waits 4 s, sentries that lock on in 0.3 s and shoot
   // harder (the same sight lines as Hard, so the sneak routes past them still work), timed switches of 5 s or
   // more cut by 30%, floors that barely wait, and the founders' wing coming down round you more than twice as often
-  veryhard: { damage: 2.5, regen: 6, regenDelay: 4, sentryLock: 0.3, sentryRange: 20, sentryCone: 62, sentryDps: 125, timer: 0.7, floorDelay: 0.55, crumble: 0.45, chunk: 35 },
+  veryhard: { damage: 2.5, regen: 6, regenDelay: 4, sentryLock: 0.3, sentryRange: 20, sentryCone: 62, sentryDps: 125, timer: 0.7, floorDelay: 0.55, crumble: 0.45, chunk: 35, boss: true },
 };
 export const DIFFICULTIES = Object.keys(TABLE);
 export function diff() { return TABLE[settings.difficulty] || TABLE.veryhard; }

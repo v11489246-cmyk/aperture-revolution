@@ -251,15 +251,18 @@
 
 | Suite | Covers | Result |
 |---|---|---|
-| solve_levels | Chapters 1–3 carried-over levels, 18-1 – 18-7, final boss (18-8) to the credits | LEVELS PASS |
-| solve_new | New levels in chapters 1–3, including the 3-6 EVELYN boss fight | pass |
+| solve_levels | Chapters 1–3 carried-over levels, 18-1 – 18-7, final boss (18-8) to the credits on the new Very Hard boss tuning | LEVELS PASS (KESTREL: 8 stuns in 11 tries, 3 missed) |
+| solve_new | New levels in chapters 1–3, including the 3-6 EVELYN boss fight on the new Very Hard tuning | pass |
 | solve_deep | Chapter 4 (8 levels) + throw check | ALL PASSED |
 | solve_abandoned | Chapters 5–13 (72 levels, hardened, salt mine included) | ALL PASSED (72) |
 | solve_ruins | Chapters 14–17 | pass |
 | campaign_smoke | Loads all 144 levels | no errors |
-| ruins, edge, logic, weapon, elevator, smoke, ui | Collapse, portal edge cases, logic gates and saves, device, lifts, title/continue | pass |
+| ruins, edge, logic, weapon, elevator, smoke, ui, trav | Collapse, portal edge cases, logic gates and saves, device, lifts, title/continue, traversal | pass |
+
+All of the above were run with the architecture detail pass (`src/detail.js`) on every level.
 
 **Fixes in this pass.**
+- **Boss test (18-8).** On Very Hard a stun can be missed; the solver now retries (up to 20 tries) and checks that 8 stuns landed, as a player would.
 - **Steam timing (test helper).** The steam-crossing helper took the square root of a negative distance when the player stood within 0.4 m of the steam. The resulting NaN made every window look clear. Fixed in solve_abandoned and solve_deep.
 - **Timed sprints (test helper).** The solver now stops 1 m past a timed door rather than 2.6 m. A hardened level can put a press line straight after the door, and the old stopping point was under the first press.
 - **Press-line spacing (level change).** Presses in the extra rooms are 4 m apart. At 3.5 m, finishing one crossing left the player under the next press as it came down.

@@ -8,6 +8,7 @@
 // Each op is [builderMethod, ...args]; see builder.js for the vocabulary. Adding a chamber is
 // adding data to a chapter file - no engine changes. Unknown ops raise a descriptive error.
 import { Builder } from './builder.js';
+import { addDetail } from '../detail.js';
 
 export function buildChamber(game, world, def) {
   const b = new Builder(game, world, def);
@@ -32,6 +33,8 @@ export function buildChamber(game, world, def) {
     const [x, y, z] = spawn.pos;
     b.wren([x - 1, y + 1.4, z - 1.5], { follow: true, mood: def.wrenMood || 'neutral' });
   }
+  // trim, ribs, conduits, beams, fittings and floor seams on the level's own architecture (src/detail.js)
+  world.detailInfo = addDetail(game, world, def, (b.staticProps || []).map(m => m.position.toArray()));
   b.flushProps();
   return { spawn, gun: def.gun !== false };
 }

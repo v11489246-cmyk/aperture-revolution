@@ -20,6 +20,7 @@ import { makeChassis, HEAD_RADIUS } from './chassis.js';
 import { Cube } from './props.js';
 import { sfx, sfxAt } from './audio.js';
 import { Companion } from './companion.js';
+import { diff } from './difficulty.js';
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _u = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 export const CORES_NEEDED = 8;
@@ -33,7 +34,7 @@ const RAIL_X = 13.5, RAIL_Y = CEIL - 0.5, SHAFT_TOP = RAIL_Y - 3.2, MOUNT = { x:
 const HOVER_Y = 10.0, STUN_Y = CORE_R + 1.9;   // the droop pulls the core about 1 m lower
 // per stage (cores attached + 1): seconds between volleys, bombs per volley, flight time, crane speed,
 // seconds between ceiling barrages (0 = none) and bombs per barrage, stun length
-const stageDef = (s) => ({
+const stageDef = (s) => diff().boss ? VERY_HARD(s) : ({
   every: 3.2 - 0.19 * (s - 1),
   volley: s < 3 ? 1 : s < 6 ? 2 : 3,
   flight: 1.75 - 0.06 * (s - 1),
@@ -41,10 +42,23 @@ const stageDef = (s) => ({
   barrage: s < 4 ? 0 : 15 - s,
   barrageN: s < 4 ? 0 : 2 + Math.floor((s - 3) / 2),
   stun: 10.5 - 0.4 * (s - 1),
+  hunt: false, slamUnder: 0.7, slamCool: 6, slamDamage: 45, blast: 2.7,
+});
+// Very Hard (the default): volleys come faster and bigger from the start, ceiling barrages from the second
+// core, shorter stuns, a quicker crane, a slam that triggers sooner and hits harder, a wider blast. From the
+// fifth core on it hunts you: the crane drives straight over your head between volleys, so you have to keep moving.
+const VERY_HARD = (s) => ({
+  every: Math.max(1.3, 2.5 - 0.17 * (s - 1)),
+  volley: s < 3 ? 2 : s < 6 ? 3 : 4,
+  flight: 1.5 - 0.05 * (s - 1),
+  speed: 6 + 0.5 * s,
+  barrage: s < 2 ? 0 : 12 - s,
+  barrageN: s < 2 ? 0 : 2 + Math.floor((s - 1) / 2),
+  stun: 9 - 0.35 * (s - 1),
+  hunt: s >= 5, slamUnder: 0.45, slamCool: 4, slamDamage: 70, blast: 3.2,
 });
 const BOMB = { r: 0.3, blast: 2.7, damage: 40, life: 7, pull: 3.4, cone: Math.cos(THREE.MathUtils.degToRad(80)), exitSpeed: 14 };
-const SLAM_DAMAGE = 45;
-const ESCAPE_TIME = 45;
+const ESCAPE_TIME = () => (diff().boss ? 36 : 45);
 
 let bombGeo = null, bombMat = null, bandMat = null;
 
@@ -82,7 +96,7 @@ export class BossCore {
     bombMat ||= new THREE.MeshLambertMaterial({ color: 0x2b2f33 });
     bandMat ||= new THREE.MeshBasicMaterial({ color: 0xff3a2a });
     this.bar = makeBossBar();
-    this.dim = 1; this.collapseT = 0; this.escapeLeft = ESCAPE_TIME;
+    this.dim = 1; this.collapseT = 0; this.escapeLeft = ESCAPE_TIME();
     this.debris = [];
     game.boss = this;
   }
@@ -149,7 +163,7 @@ export class BossCore {
   begin() {
     if (this.state !== 'dormant') return;
     this.state = 'fight'; this.stage = 1; this.attackT = 4;
-    this.game.regenScale = 0.25;
+    this.game.regenScale = diff().boss ? 0.1 : 0.25;
     this.bar.classList.add('on'); this.updateBar();
     this.game.setCheckpoint(this.o.checkpoints.fight);
     this.game.dialogue.play('boss_intro', () => this.game.dialogue.play('boss_howto'));
@@ -185,7 +199,7 @@ export class BossCore {
     sfx.orbExplode();
     this.game.shake = Math.max(this.game.shake || 0, 0.35);
     const p = this.game.player.pos;
-    if (at.distanceTo(_w.copy(p).setY(p.y - 0.3)) < BOMB.blast && this.state !== 'escaped') this.game.damagePlayer(BOMB.damage, 'bomb');
+    if (at.distanceTo(_w.copy(p).setY(p.y - 0.3)) < this.def.blast && this.state !== 'escaped') this.game.damagePlayer(BOMB.damage, 'bomb');
   }
   updateBombs(dt) {
     const R = this.game.R, world = this.world, sys = this.game.portals, pl = this.game.player;
@@ -300,7 +314,7 @@ export class BossCore {
   // eight cores: KESTREL overloads and takes the facility with it. WREN opens the east wall.
   collapse() {
     const g = this.game;
-    this.state = 'collapse'; this.stun = 0; this.collapseT = 0; this.escapeLeft = ESCAPE_TIME;
+    this.state = 'collapse'; this.stun = 0; this.collapseT = 0; this.escapeLeft = ESCAPE_TIME();
     this.clearBombs(); this.slam.active = false; this.ring.visible = false; this.chargeOrb.visible = false;
     this.setMood('furious'); this.parts.eye.state.glitch = 1; this.thrash = 2;
     g.regenScale = 1;
@@ -327,7 +341,7 @@ export class BossCore {
       this.escapeLeft -= dt;
       if (this.escapeLeft <= 0) {
         // too slow: the facility goes up with you in it
-        this.escapeLeft = ESCAPE_TIME;
+        this.escapeLeft = ESCAPE_TIME();
         for (let i = 0; i < 6; i++) this.blast();
         g.killPlayer('explosion');
         return;
@@ -414,6 +428,8 @@ export class BossCore {
     } else if (this.state === 'fight') {
       // keep between you and the middle of the arena, so its bombs come in on an arc
       target.set(p.x * 0.5, HOVER_Y + Math.sin(this.t * 0.7) * 1.2, -24 + (p.z + 24) * 0.5);
+      // Very Hard, fifth core on: it hunts you, straight over your head (so the slam keeps coming)
+      if (this.def.hunt && !this.passive) target.set(p.x, HOVER_Y - 1 + Math.sin(this.t * 0.7), p.z);
     }
     // turn the chassis to face you (the core itself always looks at you)
     // (turned about 35 degrees off you, so you see the chassis's profile behind the core)
@@ -476,7 +492,7 @@ export class BossCore {
     if (!S.active) {
       const under = Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 4.2;
       S.under = under ? S.under + dt : Math.max(0, S.under - dt * 2);
-      if (S.under > 0.7 && S.cool <= 0 && this.charge <= 0) {
+      if (S.under > this.def.slamUnder && S.cool <= 0 && this.charge <= 0) {
         S.active = true; S.t = 0; S.x = p.x; S.z = p.z; S.hit = false; this.ring.visible = true;
         this.ring.position.set(p.x, this.floorAt(p.x, p.z, 0) + 0.05, p.z); sfx.bossCharge(); this.setMood('furious');
         this.game.dialogue.bark('boss_slam', 12);
@@ -489,12 +505,12 @@ export class BossCore {
       S.hit = true; S.count++;
       sfx.bossHit(); this.game.effects?.burst(this.ring.position, UP, 0xff5a3a, 30);
       if (Math.hypot(p.x - S.x, p.z - S.z) < 4.5 && p.y < this.ring.position.y + 2.2) {
-        this.game.damagePlayer(SLAM_DAMAGE, 'slam');
+        this.game.damagePlayer(this.def.slamDamage, 'slam');
         const pl = this.game.player, k = _v.set(p.x - S.x, 0, p.z - S.z).normalize();
         pl.vel.x += k.x * 9; pl.vel.z += k.z * 9; pl.vel.y = Math.max(pl.vel.y, 6);
       }
     }
-    if (S.t > 1.7) { S.active = false; S.cool = 6; S.under = 0; this.ring.visible = false; this.setMood('hostile'); }
+    if (S.t > 1.7) { S.active = false; S.cool = this.def.slamCool; S.under = 0; this.ring.visible = false; this.setMood('hostile'); }
   }
   // floor height under a point (ledges count)
   floorAt(x, z, fallback) {

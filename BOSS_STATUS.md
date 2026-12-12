@@ -4,7 +4,7 @@
 
 - portals can be placed on the white floor, ceiling and all four walls
 - 8 cycles of: KESTREL's own bomb is sent back through a portal and stuns it, a corrupted core drops, the player carries it to KESTREL's head and it attaches
-- the 8th core sets off the facility collapse (wall blasts, falling debris, a 45 s timer)
+- the 8th core sets off the facility collapse (wall blasts, falling debris, a 36 s timer on Very Hard)
 - WREN blows open the east wall, the player escapes down the tunnel, the ending, credits and post-credits scene play, and the save records `finished: true`
 
 No human has play-tested it for difficulty or pacing yet.
@@ -30,12 +30,21 @@ The chassis model is "glados" by Ami_SweetFang (Thingiverse thing 804856, CC BY-
 
 ## How the fight works
 
-1. **Bombs.** KESTREL throws ballistic bombs at you (1–3 per volley, faster each stage). The trolley lamp flashes red before each volley. A bomb that reaches you or the floor near you explodes (2.7 m blast, 40 damage). It also does a crane slam (45 damage) if you stay under it.
+1. **Bombs.** KESTREL throws ballistic bombs at you. The trolley lamp flashes red before each volley. A bomb that reaches you or the floor near you explodes. It also slams the crane down if you stay under it.
+   - **Very Hard (the default):**
+     - Volleys of 2–4 bombs every 2.5 s, dropping to 1.3 s by the last core.
+     - A 3.2 m blast: a bomb hit is fatal at full health.
+     - Ceiling barrages from the second core on, with more bombs each time.
+     - A faster crane. Stuns last 9 s, dropping by 0.35 s per core.
+     - The slam triggers after 0.45 s under it, recharges in 4 s and does 70 damage.
+     - From the fifth core on, the crane **hunts you**: it drives straight over your head between volleys, so the slam keeps coming unless you move.
+     - The collapse gives you 36 s. Health regenerates at 0.1× during the fight.
+   - **Hard and Normal (the old tuning):** 1–3 bombs per volley, a 2.7 m blast, ceiling barrages from the fourth core, 10.5 s stuns, a 45-damage slam after 0.7 s, and 45 s to escape.
 2. **Send them back.** A bomb that passes near a placed portal (within 3.4 m, in front of it and moving toward it) is pulled in, comes out of the other portal, and homes on KESTREL's core if the core is within an 80° cone of its exit direction. Typical setup: one portal on the floor where the bomb lands, the other on the floor/wall under or facing KESTREL.
-3. **Stun.** A redirected bomb that hits the core stuns KESTREL: the crane lowers the head until the core is about 1 m off the floor (core centre ≈ 3.5 m) for 10.5 s (shorter each stage). Direct hits from unredirected bombs do nothing to it.
+3. **Stun.** A redirected bomb that hits the core stuns KESTREL: the crane lowers the head until the core is about 1 m off the floor (core centre ≈ 3.5 m) for 9 s on Very Hard (10.5 s otherwise), shorter each stage. Direct hits from unredirected bombs do nothing to it.
 4. **Corrupted core.** Each stun drops a **corrupted core** (a glitching companion core with a jagged eye, a different colour each time) about 7 m from KESTREL on your side. Pick it up, close your apertures or walk around them, and carry it to KESTREL's head (look up at the core) before the stun ends; it attaches to the chassis.
 5. **Eight cores.** Each core raises the stage (faster bombs; from 4 cores, bomb barrages drop from the ceiling above you). Dying keeps the cores already attached.
-6. **Collapse.** On the 8th core the facility starts to break apart: explosions on the walls and ceiling, falling debris (25 damage), camera shake, and a 45 s timer. If it runs out, you die and restart at the collapse checkpoint.
+6. **Collapse.** On the 8th core the facility starts to break apart: explosions on the walls and ceiling, falling debris (25 damage), camera shake, and a 36 s timer on Very Hard (45 s otherwise). If it runs out, you die and restart at the collapse checkpoint.
 
 ## The escape
 
@@ -57,7 +66,13 @@ The chassis model is "glados" by Ami_SweetFang (Thingiverse thing 804856, CC BY-
 Code: `src/directorate.js` (`DirectorateArm`, `Incinerator`, `CoreCradle`), `src/levels/chapter5.js` (5-3), `src/story.js` (`c53_*`, `ev_*`).
 
 - **Start.** Walk into the room: she wakes (shake, eye flash), the **EVELYN** bar shows ten blue pips (one per backup core), a checkpoint is set at the entrance and health regenerates slowly until the fight ends.
-- **Attacks.** Her chassis turns and her head follows you. A sight line from her eye tracks you, turns white and locks for 0.3 s, then she fires. Phase 1 (10–7 cores on her): single shots. Phase 2 (6–4): pairs, and every third attack a fan of five. Phase 3 (3–0): bursts of three, and every third attack a fan of seven. Each phase change flashes her eye, shakes the room and plays new lines.
+- **Attacks.** Her chassis turns and her head follows you. A sight line from her eye tracks you, turns white and locks for 0.3 s, then she fires. Each phase change flashes her eye, shakes the room and plays new lines.
+  - **Very Hard (the default):**
+    - She aims in 0.85 s (0.42 s between the shots of a burst) and rests only 1.7 s, 1.35 s or 1.0 s between attacks.
+    - Phase 1 (10–7 cores on her): pairs. Phase 2 (6–4): bursts of three, and every second attack a fan of seven. Phase 3 (3–0): bursts of four, and every second attack a fan of nine.
+    - **Enraged spray:** from phase 2 on, knocking a core off makes her fire a nine-bolt spray 0.9 s later.
+    - A bolt does 50 damage, and health regenerates at 0.15× during the fight.
+  - **Hard and Normal (the old tuning):** aim 1.15 s, rest 2.5/2.1/1.6 s. Phase 1 single shots; phase 2 pairs, with a fan of five every third attack; phase 3 bursts of three, with a fan of seven every third attack.
 - **Hurting her.** Her bolts go through apertures. One that comes back out facing her homes onto a backup core and knocks it off (she reels and pauses). The pip turns orange while the core is loose; carry it to the incinerator in the west wall and the pip goes out.
 - **Finishing.** Ten burned opens the cradle; seat KESTREL, then cross the trapped maintenance room (crushers over acid, a sentry) and press the override. The bar reads TRANSFER IN PROGRESS and fades; KESTREL takes her body and she ends up on your rig.
 - **Dying** keeps every core knocked off and burned; her bolts vanish and she waits a moment before shooting again.

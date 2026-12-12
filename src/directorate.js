@@ -16,6 +16,7 @@ import { runAction } from './levels/actions.js';
 import { Cube } from './props.js';
 import { makeCompanionModel } from './companion.js';
 import { sfx } from './audio.js';
+import { diff } from './difficulty.js';
 
 // the level gives the ceiling point of the old arm model; the core hung at mount + HEAD. The chassis is
 // placed so its core sits at the same x/z (its own drop sets the height).
@@ -66,7 +67,7 @@ export class DirectorateArm {
     this.state = 'fight'; this.mode = 'cool'; this.modeT = 3.2;
     this.bar = makeBossBar('EVELYN', this.total, 'evelyn');
     this.bar.classList.add('on'); this.updateBar();
-    g.regenScale = 0.35;
+    g.regenScale = diff().boss ? 0.15 : 0.35;
     if (this.boss.checkpoint) g.setCheckpoint(this.boss.checkpoint);
     g.toast('EVELYN · THE DIRECTORATE');
     g.shake = Math.max(g.shake || 0, 0.6); this.thrash = 1.5; this.flash = 0.6;
@@ -90,7 +91,7 @@ export class DirectorateArm {
   onRespawn() {
     // you died: her bolts vanish and she gives you a moment; burned and loose cores stay as they are
     for (const b of this.bolts) this.world.scene.remove(b.mesh);
-    this.bolts = []; this.mode = 'cool'; this.modeT = 2.8; this.salvo = 0;
+    this.bolts = []; this.mode = 'cool'; this.modeT = 2.8; this.salvo = 0; this.rage = 0;
     if (this.sight) this.sight.visible = false;
   }
   dispose() { this.bar?.remove(); if (this.boss) this.game.regenScale = 1; }
@@ -203,11 +204,13 @@ export class DirectorateArm {
       if (q.y > 2.5 && q.x > k.x[0] && q.x < k.x[1] && q.z > k.z[0] && q.z < k.z[1]) { c.body.setTranslation({ x: q.x, y: 1, z: k.z[1] + 1.5 }, true); c.body.setLinvel({ x: 0, y: 0, z: 1 }, true); }
     }
     this.updateBolts(dt);
-    const live = g.state === 'playing' && this.inArena(p);
+    const live = g.state === 'playing' && this.inArena(p), H = !!diff().boss;
+    // Very Hard, phase 2 on: losing a core enrages her, and a wide spray follows a moment later
+    if (this.rage > 0 && live && (this.rage -= dt) <= 0) { this.fireFan(this.eyePos(_e), chest, 9); g.dialogue.bark('ev_shoot', 6); }
     if (!live) { if (this.mode === 'aim') { this.mode = 'cool'; this.modeT = 1.2; } if (this.sight) this.sight.visible = false; return; }
     this.modeT -= dt;
     if (this.mode === 'cool') {
-      if (this.modeT <= 0) { this.mode = 'aim'; this.modeT = this.salvo > 0 ? 0.55 : 1.15; sfx.bossCharge?.(); }
+      if (this.modeT <= 0) { this.mode = 'aim'; this.modeT = this.salvo > 0 ? (H ? 0.42 : 0.55) : (H ? 0.85 : 1.15); sfx.bossCharge?.(); }
     } else if (this.mode === 'aim') {
       // the sight follows you, then locks for the last 0.3 s: that is your moment to step aside
       if (this.modeT > 0.3) this.aimAt.copy(chest);
@@ -220,11 +223,13 @@ export class DirectorateArm {
       if (this.modeT <= 0) {
         // phase 1: single shots. Phase 2: pairs, and every third attack a fan of five.
         // Phase 3: bursts of three, and every third attack a fan of seven.
-        const ph = this.phase(), fan = ph >= 2 && this.salvo === 0 && ++this.attackN % 3 === 0;
-        if (fan) this.fireFan(e, this.aimAt, ph >= 3 ? 7 : 5); else this.fire(e, this.aimAt);
+        // Very Hard: one more shot in every burst, a fan every second attack (seven, then nine bolts), and
+        // much less rest between attacks
+        const ph = this.phase(), fan = ph >= 2 && this.salvo === 0 && ++this.attackN % (H ? 2 : 3) === 0;
+        if (fan) this.fireFan(e, this.aimAt, ph >= 3 ? (H ? 9 : 7) : (H ? 7 : 5)); else this.fire(e, this.aimAt);
         this.sight.visible = false;
-        if (!fan && this.salvo + 1 < ph) { this.salvo++; this.mode = 'cool'; this.modeT = 0.25; }
-        else { this.salvo = 0; this.mode = 'cool'; this.modeT = [2.5, 2.1, 1.6][ph - 1]; }
+        if (!fan && this.salvo + 1 < ph + (H ? 1 : 0)) { this.salvo++; this.mode = 'cool'; this.modeT = H ? 0.2 : 0.25; }
+        else { this.salvo = 0; this.mode = 'cool'; this.modeT = (H ? [1.7, 1.35, 1.0] : [2.5, 2.1, 1.6])[ph - 1]; }
         if (Math.random() < 0.25) g.dialogue.bark('ev_shoot', 10);
       }
     }
@@ -285,7 +290,7 @@ export class DirectorateArm {
         if (d < 0.9 || this.bodyDistance(b.pos) < 1.1 || b.pos.distanceTo(this.headPos(_h2)) < 1.3) { this.pop(b); this.knockOff(core); return false; }
       }
       // it hit you
-      if (b.pos.distanceTo(_w.copy(pl.pos).setY(pl.pos.y + 0.1)) < 0.7) { this.pop(b); g.damagePlayer(BOLT.damage, 'evelyn'); this.hits++; return false; }
+      if (b.pos.distanceTo(_w.copy(pl.pos).setY(pl.pos.y + 0.1)) < 0.7) { this.pop(b); g.damagePlayer(BOLT.damage * (diff().boss ? 1.25 : 1), 'evelyn'); this.hits++; return false; }
       // move; through apertures; stopped by anything but glass (she shoots through her own shield)
       let remaining = b.vel.length() * dt;
       for (let k = 0; k < 3 && remaining > 1e-4; k++) {
@@ -315,7 +320,8 @@ export class DirectorateArm {
     this.cores.splice(this.cores.indexOf(core), 1);
     const at = core.holder.getWorldPosition(new THREE.Vector3());
     core.holder.parent.remove(core.holder);
-    this.knocked++; this.thrash = 1.6; this.flash = 0.7; this.mode = 'cool'; this.modeT = 2.4; this.salvo = 0;
+    this.knocked++; this.thrash = 1.6; this.flash = 0.7; this.mode = 'cool'; this.modeT = diff().boss ? 1.6 : 2.4; this.salvo = 0;
+    if (diff().boss && this.phase() >= 2 && this.cores.length) this.rage = 0.9;
     if (this.sight) this.sight.visible = false;
     sfx.bossHit?.(); g.effects?.burst(at, null, 0x8fd0ff, 30); g.shake = Math.max(g.shake || 0, 0.25);
     const land = this.landingSpot(new THREE.Vector3());

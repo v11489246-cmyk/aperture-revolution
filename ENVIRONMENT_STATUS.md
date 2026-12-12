@@ -24,6 +24,16 @@ Each level picks a theme (`src/themes.js`). A theme sets:
 
 ## Dressing
 
+- **Architecture detail pass (every level, `src/detail.js`).** After a level is built, its own walls, ceilings and floors are dressed automatically. It adds no collision, so it never changes how a level plays.
+  - **Walls** (only the faces that look into the level) get:
+    - a kick plate along the floor and a crown trim under the ceiling
+    - structural ribs every 3–4 m with base plates
+    - a conduit (sometimes with a cable alongside) on brackets near the top
+    - every 5–7 m, a fixture: junction box with a conduit drop, vent grille, red fire point, yellow caution plate, or cable drop
+  - **Ceilings** get cross beams every ~4 m, light fittings in every other bay (some dead in run-down areas, tinted to the area's lamp colour) and a ventilation duct on hangers in rooms tall and wide enough.
+  - **Floors** with a roof over them get panel seams on a 2 m grid and, in larger rooms, now and then a drain grate.
+  - **Left plain on purpose:** surfaces that take apertures. A portal draws its view slightly behind the wall surface, so anything in front of it, even a flush strip, would cut into the portal. Glass and hazard surfaces are also left plain, as is anything near a level's own props, machines, signs, lamps and switches.
+  - **Cost:** two draw calls per 24 m slice (one vertex-coloured mesh, one for lamp faces); slices beyond the fog are hidden.
 - **Abandoned-area rooms** (`dress()` / `libDress()` in `src/levels/chapter_abandoned.js`) get the following dressing, kept clear of every puzzle element:
   - columns and ceiling beams
   - pipes and cable runs

@@ -46,6 +46,9 @@ export class GameWorld {
     const sx = max[0] - min[0], sy = max[1] - min[1], sz = max[2] - min[2];
     const cx = (min[0] + max[0]) / 2, cy = (min[1] + max[1]) / 2, cz = (min[2] + max[2]) / 2;
     const surf = SURF[type];
+    // remembered for the detail pass (src/detail.js): solid boxes get trim, ribs, pipes and fixtures
+    if (!opts.noCollide && !opts.invisible && !opts.noDetail) (this.solids ||= []).push({ min: [...min], max: [...max], type });
+    else if (!opts.invisible) (this.keepClear ||= []).push([cx, cy, cz]);
     if (!opts.noCollide) {
       const col = this.physics.createCollider(
         this.R.ColliderDesc.cuboid(sx / 2, sy / 2, sz / 2).setTranslation(cx, cy, cz).setFriction(0.8), this.fixedBody);

@@ -411,7 +411,7 @@ const only = process.argv[2];
     g.damagePlayer = (amount, why) => { if (g.state === 'playing') hits.push(why); };
     const THREE_clamp = (v, m) => Math.max(-m, Math.min(m, v));
     const live = (n, each) => { g.state = 'playing'; g.input.down = new Set(); for (let i = 0; i < n; i++) { g.tick(1 / 60); if (each && each() === 'stop') break; } g.state = 'scripted'; };
-    for (let k = 0; k < 8 && b.state === 'fight'; k++) {
+    for (let k = 0; k < 20 && b.state === 'fight'; k++) {   // a missed stun is retried, as a player would
       const c = {};
       // one aperture on the floor beside you (it catches the bombs), the other on the floor under KESTREL
       T.set([0, 0, -12], 0); T.run(5);
@@ -441,6 +441,8 @@ const only = process.argv[2];
       out.cycles.push(c);
     }
     out.cores = b.cores; out.state = b.state;
+    // Very Hard: a stun can be missed (the volley lands before a bomb comes back out); the next try goes on from there
+    out.hitCycles = out.cycles.filter(c => c.stunned); out.missed = out.cycles.length - out.hitCycles.length;
     out.bombHits = hits.filter(h => h === 'bomb').length;
     out.attached = b.attached.length;
     out.wren = !!g.wren && g.wren.name === 'wren'; out.breachOpen = T.sig('breach');
@@ -463,7 +465,7 @@ const only = process.argv[2];
     await new Promise(r => setTimeout(r, 3000));
     out.pcLine = document.querySelector('#postcredits .line').textContent.slice(0, 30);
     g.uiAction('postcredits-done');
-    out.passed = out.started && out.arenaWhite && out.cycles.length === 8 && out.cycles.every(c => c.p && c.stunned && c.redirected && c.core && c.held && c.low < 5)
+    out.passed = out.started && out.arenaWhite && out.hitCycles.length === 8 && out.hitCycles.every(c => c.p && c.redirected && c.core && c.held && c.low < 5)
       && out.cores === 8 && out.attached === 8 && out.state === 'collapse' && out.wren && out.breachOpen && out.pellHides > 0 && out.blasts > 0 && out.debris > 0 && out.timer < 45
       && out.escaped && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
     return out;
