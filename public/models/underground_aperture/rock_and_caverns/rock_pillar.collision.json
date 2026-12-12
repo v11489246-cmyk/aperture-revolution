@@ -1,0 +1,16 @@
+{
+ "model": "rock_pillar",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "cyl",
+   "r": 1.2,
+   "h": 7,
+   "pos": [
+    0,
+    3.5,
+    0
+   ]
+  }
+ ]
+}

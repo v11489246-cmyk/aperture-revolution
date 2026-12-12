@@ -2181,8 +2181,398 @@
     "tris": 1588
    },
    "interactive": ""
+  },
+  "rock_wall": {
+   "name": "rock_wall",
+   "folder": "salt_mine",
+   "file": "salt_mine/rock_wall.glb",
+   "title": "Rock wall section",
+   "desc": "6 x 5 m rough rock face with veins of salt, pinned flat at its edges so sections tile into long cavern walls. Up to 0.9 m relief.",
+   "use": "Cavern and mine walls (tile side by side, rotate 180° for variety).",
+   "size": [
+    6,
+    5,
+    1.288
+   ],
+   "tris": 972,
+   "materials": [
+    "rock",
+    "salt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "salt_formations": {
+   "name": "salt_formations",
+   "folder": "salt_mine",
+   "file": "salt_mine/salt_formations.glb",
+   "title": "Salt crystal formations",
+   "desc": "Cluster of white and pink salt crystals (hexagonal spikes up to 1.4 m) growing from a crusted rock base, with smaller crystals around.",
+   "use": "Cavern floors, ledges and corners; light them from below.",
+   "size": [
+    2.658,
+    1.735,
+    1.966
+   ],
+   "tris": 792,
+   "materials": [
+    "rock_dark",
+    "salt",
+    "salt_pink"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mine_support": {
+   "name": "mine_support",
+   "folder": "salt_mine",
+   "file": "salt_mine/mine_support.glb",
+   "title": "Mine support set",
+   "desc": "Three-piece timber mine set: two splayed posts on sill blocks, a cap beam with steel strap plates and wedges, lagging boards above, and a hanging lamp hook.",
+   "use": "Every 2-3 m along mine tunnels; standalone in caverns.",
+   "size": [
+    4.3,
+    3.564,
+    1.4
+   ],
+   "tris": 304,
+   "materials": [
+    "wood_dark",
+    "wood",
+    "metal_rust",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mine_tunnel": {
+   "name": "mine_tunnel",
+   "folder": "salt_mine",
+   "file": "salt_mine/mine_tunnel.glb",
+   "title": "Mine tunnel segment",
+   "desc": "4 m long hand-cut tunnel, 4 m wide x 3.8 m high: rough rock walls and roof, gravel floor, two timber sets, a cable on hooks, a track bed and a wall lamp.",
+   "use": "Chain end to end (+Z to -Z) for mine galleries.",
+   "size": [
+    4.6,
+    3.927,
+    4.009
+   ],
+   "tris": 1724,
+   "materials": [
+    "rock",
+    "rock_dark",
+    "dirt",
+    "wood_dark",
+    "wood",
+    "rubber",
+    "metal_rust",
+    "metal_dark",
+    "light_warm"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "4 primitives",
+   "lod1": {
+    "file": "salt_mine/mine_tunnel_lod1.glb",
+    "tris": 1556
+   },
+   "interactive": ""
+  },
+  "ore_cart": {
+   "name": "ore_cart",
+   "folder": "salt_mine",
+   "file": "salt_mine/ore_cart.glb",
+   "title": "Ore cart",
+   "desc": "Tipping mine cart: tapered riveted steel tub full of salt rock, pivot frame, four flanged wheels turning (animated), coupling hooks and a brake lever.",
+   "use": "On mine tracks; can be a pushable prop.",
+   "size": [
+    2.024,
+    1.398,
+    1.82
+   ],
+   "tris": 1400,
+   "materials": [
+    "metal_dark",
+    "metal_rust",
+    "rock",
+    "salt",
+    "metal_steel"
+   ],
+   "nodes": [
+    "axle0",
+    "axle1"
+   ],
+   "animations": [
+    "roll"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mine_track": {
+   "name": "mine_track",
+   "folder": "salt_mine",
+   "file": "salt_mine/mine_track.glb",
+   "title": "Mine track, straight 4 m",
+   "desc": "0.7 m gauge mine railway: two steel rails with fishplates at the joints, timber sleepers with spikes, ballast bed.",
+   "use": "Tile along mine galleries; the ore cart sits on it at y 0.2.",
+   "size": [
+    1.4,
+    0.24,
+    4.2
+   ],
+   "tris": 968,
+   "materials": [
+    "dirt",
+    "wood_dark",
+    "metal_dark",
+    "metal_steel",
+    "metal_rust",
+    "rock"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "suspended_bridge": {
+   "name": "suspended_bridge",
+   "folder": "salt_mine",
+   "file": "salt_mine/suspended_bridge.glb",
+   "title": "Suspended bridge",
+   "desc": "10 m suspension footbridge across a chasm: two steel A-frame towers each end, main cables, hanger rods every metre, a plank deck on steel stringers that sags gently, rope handrails. Sways slightly (animated).",
+   "use": "Crossing chasms in caverns and salt mines.",
+   "size": [
+    10.5,
+    3.113,
+    2.2
+   ],
+   "tris": 2912,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "wood",
+    "metal_steel",
+    "fabric"
+   ],
+   "nodes": [
+    "deck"
+   ],
+   "animations": [
+    "sway"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "cavern_platform": {
+   "name": "cavern_platform",
+   "folder": "salt_mine",
+   "file": "salt_mine/cavern_platform.glb",
+   "title": "Cavern platform",
+   "desc": "Natural rock ledge 5 x 4 m with a flattened top and rough underside tapering into the dark, a bolted steel deck extension with railing on one edge, and a ladder down.",
+   "use": "Platforms in big caverns; portal targets on their flat faces.",
+   "size": [
+    6.937,
+    4.125,
+    4.297
+   ],
+   "tris": 848,
+   "materials": [
+    "rock",
+    "metal_galv",
+    "metal_dark",
+    "paint_yellow",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "large_rock_formation": {
+   "name": "large_rock_formation",
+   "folder": "salt_mine",
+   "file": "salt_mine/large_rock_formation.glb",
+   "title": "Large rock formation",
+   "desc": "An 8 m tall cluster of three leaning rock spires with salt crust bands and a boulder apron.",
+   "use": "Set dressing in caverns; landmarks across large spaces.",
+   "size": [
+    5.895,
+    9.594,
+    5.625
+   ],
+   "tris": 1440,
+   "materials": [
+    "rock",
+    "rock_dark",
+    "salt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "underground_water": {
+   "name": "underground_water",
+   "folder": "salt_mine",
+   "file": "salt_mine/underground_water.glb",
+   "title": "Underground water pool",
+   "desc": "8 x 6 m still pool: translucent dark water surface over a sloping rock basin, rocky rim, a few salt-crusted stones breaking the surface, and a drip column.",
+   "use": "Cavern floors; the water is visual (pair with a death plane or slow-zone in game).",
+   "size": [
+    9.577,
+    2.4,
+    7.641
+   ],
+   "tris": 1638,
+   "materials": [
+    "rock_dark",
+    "water",
+    "rock",
+    "salt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "distant_industrial_structure": {
+   "name": "distant_industrial_structure",
+   "folder": "salt_mine",
+   "file": "salt_mine/distant_industrial_structure.glb",
+   "title": "Distant industrial structure",
+   "desc": "Low-detail 30 m backdrop silhouette: a lattice headframe tower with a sheave wheel, a boxy processing plant with stacks and lit windows, and conveyor gantries between them. Meant to be seen across a cavern.",
+   "use": "Far backgrounds in salt mine caverns (no collision; keep 40 m+ from the player).",
+   "size": [
+    27.95,
+    29.959,
+    10.1
+   ],
+   "tris": 764,
+   "materials": [
+    "metal_dark",
+    "concrete_dark",
+    "light_warm",
+    "light_dead",
+    "metal_rust",
+    "light_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "rock_pillar": {
+   "name": "rock_pillar",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/rock_pillar.glb",
+   "title": "Rock pillar",
+   "desc": "Floor-to-ceiling natural pillar 7 m tall: a waisted rock column with flared base and capital, salt crust bands.",
+   "use": "Holding up cavern roofs; breaking up big open spaces.",
+   "size": [
+    4.289,
+    7.381,
+    4.385
+   ],
+   "tris": 1008,
+   "materials": [
+    "rock",
+    "salt",
+    "rock_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "cavern_floor": {
+   "name": "cavern_floor",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/cavern_floor.glb",
+   "title": "Cavern floor tile",
+   "desc": "8 x 8 m uneven rock floor with gentle relief (0.3 m), scattered stones and a salt-crusted patch; edges pinned level so tiles join.",
+   "use": "Tiling cavern floors.",
+   "size": [
+    8,
+    0.668,
+    8
+   ],
+   "tris": 1092,
+   "materials": [
+    "rock",
+    "salt",
+    "rock_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "stalactite_cluster": {
+   "name": "stalactite_cluster",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/stalactite_cluster.glb",
+   "title": "Stalactite cluster",
+   "desc": "Ceiling cluster of nine dripping salt-and-rock stalactites up to 2.5 m long on a rock boss.",
+   "use": "Cavern ceilings (hang from y = 0, points down).",
+   "size": [
+    2.883,
+    2.952,
+    2.241
+   ],
+   "tris": 558,
+   "materials": [
+    "rock_dark",
+    "salt",
+    "rock"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "boulder_set": {
+   "name": "boulder_set",
+   "folder": "rock_and_caverns",
+   "file": "rock_and_caverns/boulder_set.glb",
+   "title": "Boulder set",
+   "desc": "Five loose boulders, 0.4 to 1.4 m, as one model laid out in a rockfall spread.",
+   "use": "Blocking tunnels, rockfalls, cover.",
+   "size": [
+    3.685,
+    1.258,
+    2.788
+   ],
+   "tris": 900,
+   "materials": [
+    "rock",
+    "rock_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "5 primitives",
+   "lod1": null,
+   "interactive": ""
   }
  },
  "generated": "tools/models/export.mjs",
- "count": 76
+ "count": 91
 }

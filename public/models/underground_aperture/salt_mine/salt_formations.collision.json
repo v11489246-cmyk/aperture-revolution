@@ -1,0 +1,16 @@
+{
+ "model": "salt_formations",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "cyl",
+   "r": 0.9,
+   "h": 1.2,
+   "pos": [
+    0,
+    0.6,
+    0
+   ]
+  }
+ ]
+}
