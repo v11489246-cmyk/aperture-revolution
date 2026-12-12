@@ -250,6 +250,36 @@ export function setListener(pos, fwd, up) {
     L.upX.value = up.x; L.upY.value = up.y; L.upZ.value = up.z;
   } else { L.setPosition(pos.x, pos.y, pos.z); L.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z); }
 }
+// One-shot positional sounds for environmental details (drips, sparks, creaks, alarms): each runs
+// through its own short-lived PannerNode at a world position.
+function spatialBus(pos) {
+  if (!ctx) return null;
+  if (!ctx.createPanner || !pos) return sfxBus;
+  const pan = ctx.createPanner(); pan.panningModel = 'equalpower'; pan.distanceModel = 'inverse';
+  pan.refDistance = 2; pan.maxDistance = 40; pan.rolloffFactor = 1.1;
+  if (pan.positionX) { pan.positionX.value = pos[0]; pan.positionY.value = pos[1]; pan.positionZ.value = pos[2]; } else pan.setPosition(...pos);
+  pan.connect(sfxBus); setTimeout(() => { try { pan.disconnect(); } catch {} }, 3500);
+  return pan;
+}
+export const sfxAt = {
+  drip(pos) { const b = spatialBus(pos); if (!b) return; const f = 1300 + Math.random() * 1000; tone({ f0: f, f1: f * 0.42, dur: 0.08, vol: 0.05, bus: b }); },
+  spark(pos) {
+    const b = spatialBus(pos); if (!b) return;
+    noise({ dur: 0.1, vol: 0.09, f: 5200, f1: 2200, q: 1.4, bus: b });
+    noise({ dur: 0.05, vol: 0.07, f: 7000, q: 2, delay: 0.07, bus: b });
+    tone({ type: 'square', f0: 60, f1: 60, dur: 0.22, vol: 0.02, bus: b, filter: { type: 'lowpass', f: 400 } });
+  },
+  creak(pos) {
+    const b = spatialBus(pos); if (!b) return; const f = 70 + Math.random() * 50;
+    tone({ type: 'sawtooth', f0: f, f1: f * 0.8, dur: 1.4, vol: 0.035, attack: 0.3, bus: b, filter: { type: 'lowpass', f: 320, q: 6 } });
+    noise({ dur: 1.1, vol: 0.03, f: 180, f1: 120, q: 3, attack: 0.2, bus: b });
+  },
+  alarm(pos) {
+    const b = spatialBus(pos); if (!b) return;
+    for (let i = 0; i < 3; i++) { tone({ type: 'square', f0: 640, f1: 900, dur: 0.42, vol: 0.03, delay: i * 0.52, bus: b, filter: { type: 'lowpass', f: 1800 } }); }
+  },
+};
+
 // Recorded clips (e.g. the voice recording in the spawn room), played once through a panner at a
 // world position so they come from a speaker in the room and fade as you walk away.
 const CLIPS = { spawnVoice: spawnVoiceUrl };

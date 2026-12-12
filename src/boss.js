@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { makeCompanionModel, MOODS, setLids } from './companion.js';
 import { makeChassis, HEAD_RADIUS } from './chassis.js';
 import { Cube } from './props.js';
-import { sfx } from './audio.js';
+import { sfx, sfxAt } from './audio.js';
 import { Companion } from './companion.js';
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _u = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -321,6 +321,8 @@ export class BossCore {
   updateCollapse(dt) {
     const g = this.game;
     this.collapseT += dt;
+    // facility alarm while it comes apart
+    if (Math.floor(this.collapseT / 2.2) !== Math.floor((this.collapseT - dt) / 2.2)) { const c = g.camera.position; sfxAt.alarm([c.x, c.y + 6, c.z - 8]); }
     if (this.state === 'collapse' && g.state === 'playing') {
       this.escapeLeft -= dt;
       if (this.escapeLeft <= 0) {

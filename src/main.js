@@ -8,6 +8,7 @@ import { initAudio, sfx, stopLoops, setListener, setMusic, robotVoiceStart, robo
 import { makeTextures, themeTextures } from './textures.js';
 import { materials } from './assets/materials.js';
 import { theme as themeDef } from './themes.js';
+import { DamageFX } from './ambience.js';
 import { AmbientParticles } from './fx.js';
 import { animateModels } from './assets/models.js';
 import { loadLibrary, usesLibrary } from './library.js';
@@ -686,6 +687,7 @@ class Game {
     world.collectCullables();
     world.entities.sort((a, b) => (b instanceof LaserEmitter) - (a instanceof LaserEmitter));
     if (th.particles) { this.particles = new AmbientParticles(th.particles, quality()); scene.add(this.particles.points); }
+    world.addEntity(this.damageFx = new DamageFX(this, world, def.theme || th.name, quality()));
     this.chamber = index;
     this.spawn = res.spawn;
     this.checkpoint = checkpoint || res.spawn;

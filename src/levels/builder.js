@@ -213,6 +213,13 @@ export class Builder {
   // false; default the first clip, started at a random phase).
   decor(name, pos, yaw = 0, opts = {}) {
     const isLib = name.startsWith('lib:');
+    // damage effects (src/ambience.js): leaks drip onto puddles; damaged wiring and cabinets spark
+    // (deterministically about half of the cabinets, so not every box crackles)
+    const w = this.world, hash = Math.abs(Math.sin(pos[0] * 12.9 + pos[2] * 78.2)) % 1;
+    if (name === 'puddle' || name === 'lib:puddle_leak') (w.dripSources ||= []).push([pos[0], pos[1] + 0.3, pos[2]]);
+    if (name === 'hangingWires') (w.sparkSources ||= []).push([pos[0], pos[1] - 1.5, pos[2]]);
+    if ((name === 'lib:junction_box' || name === 'lib:breaker_panel' || name === 'lib:broken_light_fixture' || name === 'brokenPanel') && hash < 0.5)
+      (w.sparkSources ||= []).push([pos[0], pos[1] + (name === 'lib:broken_light_fixture' ? -0.3 : 1.2), pos[2]]);
     const m = isLib ? libModel(name.slice(4)) : model(name, ...(opts.args || []));
     m.position.set(...pos); m.rotation.y = yaw;
     if (opts.rot) m.rotation.set(opts.rot[0], yaw, opts.rot[2] || 0);
