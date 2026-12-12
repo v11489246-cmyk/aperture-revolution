@@ -1,0 +1,165 @@
+{
+ "errors": [],
+ "models": {
+  "support_beam": {
+   "tris": 396,
+   "meshes": 3,
+   "anims": 0,
+   "size": [
+    0.32,
+    0.48,
+    6.03
+   ]
+  },
+  "railing": {
+   "tris": 404,
+   "meshes": 3,
+   "anims": 0,
+   "size": [
+    2.02,
+    1.08,
+    0.12
+   ]
+  },
+  "ladder": {
+   "tris": 1192,
+   "meshes": 3,
+   "anims": 0,
+   "size": [
+    0.74,
+    4,
+    0.79
+   ]
+  },
+  "stairs": {
+   "tris": 1336,
+   "meshes": 3,
+   "anims": 0,
+   "size": [
+    1.18,
+    3.4,
+    3.23
+   ]
+  },
+  "catwalk": {
+   "tris": 1620,
+   "meshes": 4,
+   "anims": 0,
+   "size": [
+    1.26,
+    3.68,
+    4
+   ]
+  },
+  "bridge_industrial": {
+   "tris": 2388,
+   "meshes": 4,
+   "anims": 0,
+   "size": [
+    2.72,
+    1.74,
+    10.35
+   ]
+  },
+  "door_frame_chamber": {
+   "tris": 1368,
+   "meshes": 6,
+   "anims": 0,
+   "size": [
+    5.12,
+    5.2,
+    0.8
+   ]
+  },
+  "concrete_floor_panel": {
+   "tris": 444,
+   "meshes": 4,
+   "anims": 0,
+   "size": [
+    4,
+    0.22,
+    4
+   ]
+  },
+  "metal_floor_panel": {
+   "tris": 1884,
+   "meshes": 2,
+   "anims": 0,
+   "size": [
+    2,
+    0.04,
+    2
+   ]
+  },
+  "metal_grate": {
+   "tris": 636,
+   "meshes": 1,
+   "anims": 0,
+   "size": [
+    2,
+    0.04,
+    1
+   ]
+  },
+  "ceiling_panel": {
+   "tris": 1060,
+   "meshes": 4,
+   "anims": 0,
+   "size": [
+    2.03,
+    0.63,
+    2.03
+   ]
+  },
+  "ceiling_broken": {
+   "tris": 880,
+   "meshes": 6,
+   "anims": 0,
+   "size": [
+    3.01,
+    2.04,
+    3.06
+   ]
+  },
+  "pillar_concrete": {
+   "tris": 496,
+   "meshes": 6,
+   "anims": 0,
+   "size": [
+    1.5,
+    6,
+    1.5
+   ]
+  },
+  "arch_large": {
+   "tris": 1248,
+   "meshes": 2,
+   "anims": 0,
+   "size": [
+    10,
+    7.85,
+    1.6
+   ]
+  },
+  "tunnel_maintenance": {
+   "tris": 1148,
+   "meshes": 7,
+   "anims": 0,
+   "size": [
+    3.1,
+    2.68,
+    4
+   ]
+  },
+  "shaft_section": {
+   "tris": 3144,
+   "meshes": 6,
+   "anims": 0,
+   "size": [
+    6.69,
+    6.17,
+    6.69
+   ]
+  }
+ }
+}

@@ -9,7 +9,7 @@ const only = process.argv[2];
   await run('1-3', async () => {
     const g = window.__game; await T.load('L1-3');
     const a = T.fire(0, [5, 1.5, -12], [10, 1.3, -12]);      // blue by the exit (player walked round first)
-    const b = T.fire(1, [-7, 1.5, -8], [-10, 1.3, -8]);      // red beside the switch
+    const b = !!g.portals.portals[1].fixed;                  // orange: built in beside the switch
     T.set([-8.4, 0, -8], Math.PI / 2);
     T.ent(e => e.press)[0].press();
     let t = 0, through = -1;
@@ -21,14 +21,14 @@ const only = process.argv[2];
 
   await run('2-2', async () => {
     const g = window.__game; await T.load('L2-2');
-    // over the cage glass: red on the upper cage panel, blue on the west panel; walk in
-    const a = T.fire(1, [0, 1.6, -3.9], [8, 4.6, -3.9]);
+    // the orange aperture is built into the cage's inner panel: blue on the west panel, walk in
+    const a = !!g.portals.portals[1].fixed;
     const b = T.fire(0, [0, 1.6, -3.8], [-8, 1.2, -3.8]);
     T.set([-5.5, 0, -3.8], Math.PI / 2);
     T.run(200, ['KeyW']);
     const inCage = T.p();
-    // inside: re-fire red on the low cage panel, pick up the cube, walk back out
-    const c = T.fire(1, [6.5, 1.5, -3.9], [8, 1.2, -3.9]);
+    // inside: pick up the cube, walk back out through the built-in orange aperture
+    const c = true;
     const cube = T.cube(0);
     T.placeCube(cube, [6.6, 0.4, -3.9]);
     T.set([5.6, 0, -3.9], -Math.PI / 2, 0); T.run(20);
@@ -59,7 +59,7 @@ const only = process.argv[2];
     g.state = 'playing'; T.set([0, 0, -4], 0); const h0 = g.player.health; let low = 100; T.run(150, [], () => { low = Math.min(low, g.player.health); }); const exposed = +low.toFixed(1); g.state = 'scripted';
     T.set([0, 0, 2], 0); T.run(200);                                 // recover out of range
     const a = T.fire(0, [-3.8, 1.5, 1], [-3.8, 1.3, -26]);            // blue behind the sentries
-    const b = T.fire(1, [-4.5, 1.5, 1], [-7, 1.3, 1]);                // red by the entrance
+    const b = !!g.portals.portals[1].fixed;                           // orange: built in by the entrance
     T.set([-5.6, 0, 1], Math.PI / 2);
     T.run(120, ['KeyW'], () => (g.player.pos.z < -20 ? 'stop' : 0));
     const behind = T.p(), hp = +g.player.health.toFixed(1);

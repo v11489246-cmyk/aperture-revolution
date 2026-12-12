@@ -603,8 +603,8 @@ export class Trigger {
 
 // Device pedestal: walking up to it grants the portal device.
 export class Pedestal {
-  constructor(game, world, pos) {
-    this.game = game; this.pos = v3(pos); this.taken = false;
+  constructor(game, world, pos, o = {}) {
+    this.game = game; this.pos = v3(pos); this.taken = false; this.upgrade = !!o.upgrade;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 1.0, 16), game.materials.trim);
     base.position.copy(this.pos).y += 0.5;
     this.device = makeDeviceModel();
@@ -637,7 +637,7 @@ export class Pedestal {
     if (this.game.player.pos.distanceTo(_v.copy(this.pos).setY(this.game.player.pos.y)) < 1.2) {
       this.taken = true;
       this.device.visible = false;
-      this.game.giveGun();
+      if (this.upgrade) this.game.upgradeGun(); else this.game.giveGun();
     }
   }
 }

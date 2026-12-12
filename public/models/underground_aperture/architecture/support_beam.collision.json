@@ -1,0 +1,19 @@
+{
+ "model": "support_beam",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.13,
+    0,
+    -3
+   ],
+   "max": [
+    0.13,
+    0.42,
+    3
+   ]
+  }
+ ]
+}

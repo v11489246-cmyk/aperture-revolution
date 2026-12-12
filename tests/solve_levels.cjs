@@ -50,7 +50,7 @@ const only = process.argv[2];
     const out = {};
     T.set([8, 0, -8], 0);
     out.blue = T.fire(0, [8, 1.6, -8], [11.95, 1.5, -8]);              // east wall, floor level
-    out.red = T.fire(1, [8, 1.6, -14], [-11.95, 6.6, -17]);            // gallery wall, over the edge
+    out.red = !!g.portals.portals[1].fixed;                            // orange: built into the gallery wall
     T.walkTo([10.6, 0, -8], 300, 0.2); g.player.yaw = -Math.PI / 2;
     T.run(120, ['KeyW'], () => (g.player.pos.y > 4 ? 'stop' : 0));      // step into the east aperture
     T.run(20);
@@ -86,7 +86,7 @@ const only = process.argv[2];
     const g = window.__game; await T.load('1-8'); T.reset();
     const out = {};
     out.blue = T.fire(0, [0.3, 5, 2], [0.3, 0, 2]);
-    out.red = T.fire(1, [0, 8, 7.9], [0, 0.9, 5]);
+    out.red = !!g.portals.portals[1].fixed;                            // orange: built into the launch panel
     T.set([0.3, 9, 2], 0);
     T.run(240);
     out.landed = T.p();

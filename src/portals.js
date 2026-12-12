@@ -9,7 +9,7 @@ export const PW = 0.62;          // portal half-width (m)
 export const PH = 1.12;          // portal half-height (m)
 export const FRAME_DEPTH = 1.9;  // how far behind the surface an object may extend while passing through
 const TUBE_DEPTH = 0.32;         // recessed render volume, keeps the view intact when the near plane crosses the surface
-export const PORTAL_COLORS = [new THREE.Color(0x2f9bff), new THREE.Color(0xff2a2a)];
+export const PORTAL_COLORS = [new THREE.Color(0x2f9bff), new THREE.Color(0xff8a1e)];
 
 const ROT_Y_180 = new THREE.Matrix4().makeRotationY(Math.PI);
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
@@ -130,7 +130,7 @@ export class PortalSystem {
   attach(world) {
     this.world = world;
     for (const p of this.portals) {
-      p.placed = false; p.group.visible = false; p.frames = []; p.surfaceHandles.clear();
+      p.placed = false; p.fixed = false; p.group.visible = false; p.frames = []; p.surfaceHandles.clear();
       world.scene.add(p.group);
     }
   }
@@ -165,6 +165,8 @@ export class PortalSystem {
 
   // Fire portal `index` from origin along dir. Returns true when a portal was opened.
   fire(index, origin, dir, viewForward) {
+    // chapter 1's device only opens the blue aperture; the orange one is built into the chamber
+    if (index === 1 && this.game.gunMode === 'blue') return false;
     const R = this.game.R, physics = this.world.physics;
     physics.updateSceneQueries();
     let o = origin.clone(), d = dir.clone().normalize();
@@ -284,9 +286,10 @@ export class PortalSystem {
     }
   }
 
-  close(index, { silent = false } = {}) {
+  close(index, { silent = false, force = false } = {}) {
     const p = this.portals[index];
     if (!p.placed) return;
+    if (p.fixed && !force) return;   // a portal built into the chamber (chapter 1, blue-only device) stays open
     const oldMatrix = p.matrix.clone();
     const wasLinked = this.linked();
     p.placed = false;

@@ -37,7 +37,7 @@ const out = process.argv[2];
 
   // ---- 2. fling in chamber 3
   await ev(() => T.load('L2-1'));
-  const pl = await ev(() => [T.aimFire(0, [-2, 5, 0.3], [-2, 0, 0.3]), T.aimFire(1, [-7.9, 8, 0], [-5.0, 0.9, 0]), T.portals()]);
+  const pl = await ev(() => [T.aimFire(0, [-2, 5, 0.3], [-2, 0, 0.3]), T.portals()]   /* orange is built into the launch panel (chapter 1) */);
   console.log('C3 portals:', JSON.stringify(pl));
   await ev(() => T.set([-11, 10, 0], -Math.PI / 2, -0.9));
   await shot('c3_from_balcony');
@@ -46,7 +46,7 @@ const out = process.argv[2];
 
   // ---- 3. carry cube through portals in chamber 2
   await ev(() => T.load('L1-2'));
-  const p2 = await ev(() => [T.aimFire(0, [-5, 1.5, 0], [-9, 1.3, 0]), T.aimFire(1, [-4, 6, -2], [-4, 5.6, -14]), T.portals()]);
+  const p2 = await ev(() => [T.aimFire(0, [-5, 1.5, 0], [-9, 1.3, 0]), T.portals()]   /* orange is built into the north wall (chapter 1) */);
   console.log('C2 portals:', JSON.stringify(p2));
   const r2 = await ev(() => {
     const g = window.__game;

@@ -1,0 +1,562 @@
+{
+ "models": {
+  "support_beam": {
+   "name": "support_beam",
+   "folder": "architecture",
+   "file": "architecture/support_beam.glb",
+   "title": "Support beam (I-beam)",
+   "desc": "Steel I-beam 6 m long with web stiffeners and bolted end plates.",
+   "use": "Ceiling beams, bridge stringers, frame members.",
+   "size": [
+    0.32,
+    0.48,
+    6.03
+   ],
+   "tris": 396,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "railing": {
+   "name": "railing",
+   "folder": "architecture",
+   "file": "architecture/railing.glb",
+   "title": "Railing section",
+   "desc": "2 m safety railing: posts with base plates, top rail, mid rail and kick plate.",
+   "use": "Edges of catwalks, galleries and pits.",
+   "size": [
+    2.02,
+    1.084,
+    0.12
+   ],
+   "tris": 404,
+   "materials": [
+    "paint_yellow",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ladder": {
+   "name": "ladder",
+   "folder": "architecture",
+   "file": "architecture/ladder.glb",
+   "title": "Wall ladder",
+   "desc": "4 m steel ladder with stand-off brackets and a safety cage over the top half.",
+   "use": "Maintenance access, shaft walls.",
+   "size": [
+    0.744,
+    4,
+    0.792
+   ],
+   "tris": 1192,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "stairs": {
+   "name": "stairs",
+   "folder": "architecture",
+   "file": "architecture/stairs.glb",
+   "title": "Steel stairs",
+   "desc": "Open steel stair, 12 treads rising 2.4 m over 3 m, checker-plate treads, stringers and handrails.",
+   "use": "Between gallery levels.",
+   "size": [
+    1.184,
+    3.398,
+    3.226
+   ],
+   "tris": 1336,
+   "materials": [
+    "paint_grey",
+    "paint_yellow",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "12 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "catwalk": {
+   "name": "catwalk",
+   "folder": "architecture",
+   "file": "architecture/catwalk.glb",
+   "title": "Catwalk section",
+   "desc": "4 m grated catwalk 1.2 m wide on two channel stringers, with railings both sides and hanger rods.",
+   "use": "Over pits and machinery, between galleries.",
+   "size": [
+    1.26,
+    3.68,
+    4
+   ],
+   "tris": 1620,
+   "materials": [
+    "paint_grey",
+    "metal_galv",
+    "paint_yellow",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": {
+    "file": "architecture/catwalk_lod1.glb",
+    "tris": 1260
+   },
+   "interactive": ""
+  },
+  "bridge_industrial": {
+   "name": "bridge_industrial",
+   "folder": "architecture",
+   "file": "architecture/bridge_industrial.glb",
+   "title": "Industrial bridge",
+   "desc": "10 m truss bridge, 2.4 m deck of checker plate on cross-beams, Warren trusses both sides with gusset plates.",
+   "use": "Spanning shafts, flooded halls and mine galleries.",
+   "size": [
+    2.72,
+    1.74,
+    10.35
+   ],
+   "tris": 2388,
+   "materials": [
+    "metal_galv",
+    "paint_grey",
+    "metal_dark",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": {
+    "file": "architecture/bridge_industrial_lod1.glb",
+    "tris": 612
+   },
+   "interactive": ""
+  },
+  "door_frame_chamber": {
+   "name": "door_frame_chamber",
+   "folder": "architecture",
+   "file": "architecture/door_frame_chamber.glb",
+   "title": "Large chamber door frame",
+   "desc": "4 x 4.5 m reinforced portal frame for a chamber door: stepped steel jambs, lintel with a status lamp bar, hazard-striped sill and anchor bolts.",
+   "use": "Around chamber exits and big doors.",
+   "size": [
+    5.122,
+    5.2,
+    0.8
+   ],
+   "tris": 1368,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "light_green",
+    "hazard",
+    "hazard_black"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_wall_panel": {
+   "name": "concrete_wall_panel",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/concrete_wall_panel.glb",
+   "title": "Concrete wall panel",
+   "desc": "4 x 4 m cast concrete wall panel, 0.3 m thick: chamfered edges, form-tie holes, cold joint and floor kicker.",
+   "use": "Plain walls of old test areas, shafts and machinery rooms.",
+   "size": [
+    4,
+    4,
+    0.35
+   ],
+   "tris": 516,
+   "materials": [
+    "concrete",
+    "concrete_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_wall_cracked": {
+   "name": "concrete_wall_cracked",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/concrete_wall_cracked.glb",
+   "title": "Cracked concrete wall section",
+   "desc": "4 x 4 m concrete panel with three branching cracks, water staining and a spalled patch.",
+   "use": "Ageing walls; mix with plain panels to break repetition.",
+   "size": [
+    4.225,
+    4,
+    0.35
+   ],
+   "tris": 972,
+   "materials": [
+    "concrete_stained",
+    "concrete_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_wall_damaged": {
+   "name": "concrete_wall_damaged",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/concrete_wall_damaged.glb",
+   "title": "Damaged concrete wall",
+   "desc": "4 x 4 m concrete wall with a broken-out corner and hole: jagged edges, exposed bent rebar mesh and rubble at the foot.",
+   "use": "Collapsed areas, breach points, ruined offices.",
+   "size": [
+    4.01,
+    4.102,
+    1.226
+   ],
+   "tris": 1376,
+   "materials": [
+    "concrete_stained",
+    "concrete_dark",
+    "metal_rust",
+    "concrete"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "portal_wall_panel": {
+   "name": "portal_wall_panel",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/portal_wall_panel.glb",
+   "title": "Aperture-ready wall panel",
+   "desc": "2 x 2 m pale matte panel on a steel sub-frame, inset 4 cm, with gap lines and corner fixings: the surface apertures will take.",
+   "use": "Tile it to make portalable walls (pair with the game's \"white\" surface type).",
+   "size": [
+    2,
+    2,
+    0.15
+   ],
+   "tris": 440,
+   "materials": [
+    "metal_dark",
+    "portal_panel",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "metal_wall_panel": {
+   "name": "metal_wall_panel",
+   "folder": "walls_and_panels",
+   "file": "walls_and_panels/metal_wall_panel.glb",
+   "title": "Riveted metal wall panel",
+   "desc": "2 x 3 m painted steel wall panel with stiffener ribs, rivet rows and a louvred vent.",
+   "use": "Non-portalable walls in machinery rooms and stations.",
+   "size": [
+    2,
+    3,
+    0.127
+   ],
+   "tris": 1332,
+   "materials": [
+    "paint_green",
+    "metal_steel",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "concrete_floor_panel": {
+   "name": "concrete_floor_panel",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/concrete_floor_panel.glb",
+   "title": "Concrete floor panel",
+   "desc": "4 x 4 m floor slab with sawn control joints, a drain grate and worn walking lines.",
+   "use": "Floors of halls, offices and pump rooms.",
+   "size": [
+    4,
+    0.22,
+    4
+   ],
+   "tris": 444,
+   "materials": [
+    "concrete",
+    "concrete_dark",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "metal_floor_panel": {
+   "name": "metal_floor_panel",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/metal_floor_panel.glb",
+   "title": "Checker-plate floor panel",
+   "desc": "2 x 2 m steel checker plate with raised diamond pattern, countersunk screws and worn edges.",
+   "use": "Plant rooms, gantries, lift floors.",
+   "size": [
+    2,
+    0.036,
+    2
+   ],
+   "tris": 1884,
+   "materials": [
+    "metal_galv",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "floors_and_ceilings/metal_floor_panel_lod1.glb",
+    "tris": 156
+   },
+   "interactive": ""
+  },
+  "metal_grate": {
+   "name": "metal_grate",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/metal_grate.glb",
+   "title": "Floor grating",
+   "desc": "2 x 1 m open bar grating with bearing bars, cross rods and a binding frame. See-through.",
+   "use": "Walkways over pits and ducts; drain covers.",
+   "size": [
+    2,
+    0.04,
+    1
+   ],
+   "tris": 636,
+   "materials": [
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ceiling_panel": {
+   "name": "ceiling_panel",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/ceiling_panel.glb",
+   "title": "Suspended ceiling panel",
+   "desc": "2 x 2 m ceiling module: T-bar grid with four acoustic tiles, one tile missing to show the duct above.",
+   "use": "Office and corridor ceilings (hangs below y = 0).",
+   "size": [
+    2.025,
+    0.63,
+    2.025
+   ],
+   "tris": 1060,
+   "materials": [
+    "paint_offwhite",
+    "paint_cream",
+    "metal_galv",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ceiling_broken": {
+   "name": "ceiling_broken",
+   "folder": "floors_and_ceilings",
+   "file": "floors_and_ceilings/ceiling_broken.glb",
+   "title": "Broken ceiling section",
+   "desc": "3 x 3 m collapsed ceiling: snapped T-bar grid hanging down, dangling tiles, cut cables and a torn duct.",
+   "use": "Hangs below a ceiling in ruined rooms.",
+   "size": [
+    3.013,
+    2.036,
+    3.062
+   ],
+   "tris": 880,
+   "materials": [
+    "paint_offwhite",
+    "paint_cream",
+    "rubber",
+    "paint_red",
+    "metal_galv",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pillar_concrete": {
+   "name": "pillar_concrete",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/pillar_concrete.glb",
+   "title": "Structural pillar",
+   "desc": "0.8 m square concrete column, 6 m tall, with a flared capital, steel base collar, impact guard and painted height bands.",
+   "use": "Halls, pump stations, mine galleries.",
+   "size": [
+    1.5,
+    6,
+    1.5
+   ],
+   "tris": 496,
+   "materials": [
+    "concrete",
+    "paint_yellow",
+    "hazard",
+    "hazard_black",
+    "paint_red",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "arch_large": {
+   "name": "arch_large",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/arch_large.glb",
+   "title": "Large concrete arch",
+   "desc": "8 m wide, 7 m tall segmental arch with keystone, ribbed intrados and footing blocks.",
+   "use": "Gateways between big halls, mine galleries, the transit concourse.",
+   "size": [
+    10,
+    7.85,
+    1.6
+   ],
+   "tris": 1248,
+   "materials": [
+    "concrete",
+    "concrete_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "tunnel_maintenance": {
+   "name": "tunnel_maintenance",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/tunnel_maintenance.glb",
+   "title": "Maintenance tunnel section",
+   "desc": "4 m section of 2.6 m-wide arched service tunnel: concrete shell, walkway with drain channel, cable trays and a caged bulkhead lamp.",
+   "use": "Connecting routes; chain sections end to end.",
+   "size": [
+    3.1,
+    2.68,
+    4.001
+   ],
+   "tris": 1148,
+   "materials": [
+    "concrete",
+    "concrete_dark",
+    "metal_dark",
+    "metal_steel",
+    "metal_galv",
+    "rubber",
+    "light_warm"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "shaft_section": {
+   "name": "shaft_section",
+   "folder": "concrete_structures",
+   "file": "concrete_structures/shaft_section.glb",
+   "title": "Underground shaft section",
+   "desc": "6 m tall, 6 m diameter shaft ring: segmented concrete lining with ring beams, a spiral of service pipes and a ladder track.",
+   "use": "Stack sections for deep vertical shafts.",
+   "size": [
+    6.69,
+    6.174,
+    6.69
+   ],
+   "tris": 3144,
+   "materials": [
+    "concrete_stained",
+    "concrete",
+    "paint_grey",
+    "paint_green",
+    "copper",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "16 primitives",
+   "lod1": {
+    "file": "concrete_structures/shaft_section_lod1.glb",
+    "tris": 2664
+   },
+   "interactive": ""
+  },
+  "observation_window": {
+   "name": "observation_window",
+   "folder": "observation_rooms",
+   "file": "observation_rooms/observation_window.glb",
+   "title": "Observation window",
+   "desc": "3 x 1.6 m angled observation window: steel frame with mullion, dirty laminated glass, sloped sill and wiper-blind housing.",
+   "use": "Set into walls above chambers; pairs with an observation room behind.",
+   "size": [
+    3.28,
+    2.05,
+    0.514
+   ],
+   "tris": 288,
+   "materials": [
+    "metal_dark",
+    "glass_dirty",
+    "paint_grey",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  }
+ },
+ "generated": "tools/models/export.mjs",
+ "count": 22
+}

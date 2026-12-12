@@ -135,7 +135,8 @@ export class Builder {
   // final boss (src/boss.js): one per chamber, reachable as game.boss
   boss(opts) { return this.world.addEntity(new BossCore(this.game, this.world, opts)); }
   socket(pos, signal) { return this.world.addEntity(new Socket(this.game, this.world, pos, signal)); }
-  pedestal(pos) { return this.world.addEntity(new Pedestal(this.game, this.world, pos)); }
+  // device pedestal; { upgrade: true } is the orange-aperture upgrade at the start of chapter 2
+  pedestal(pos, opts) { return this.world.addEntity(new Pedestal(this.game, this.world, pos, opts)); }
   // exit elevator: doors open as you come, close, and it rides up (opts.yaw aims the doors; default +Z)
   exit(pos, opts) { return this.world.addEntity(new Elevator(this.game, this.world, pos, opts)); }
   // arrival elevator: the level opens with you riding up into it (doors face -Z unless opts.yaw)
@@ -263,8 +264,10 @@ export class Builder {
       style: { eye: 'yellow', tint: 0xdfe4ea },
     }));
   }
-  portal(index, pos, normal, up = [0, 1, 0]) {
+  // a pre-placed aperture; { fixed: true } keeps it open (purge fields and the device cannot move it)
+  portal(index, pos, normal, up = [0, 1, 0], opts = {}) {
     this.game.portals.place(index, new THREE.Vector3(...pos), new THREE.Vector3(...normal), new THREE.Vector3(...up), { silent: true });
+    if (opts.fixed) this.game.portals.portals[index].fixed = true;
   }
   // Entry vestibule: arrival lift + short corridor, opening towards -Z at z = zDoor. Returns the spawn.
   arrival(x, y, zDoor, length = 7) {

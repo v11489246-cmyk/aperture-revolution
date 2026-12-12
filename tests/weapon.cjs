@@ -1,11 +1,13 @@
-// Displacement-device firing, recoil and red-portal checks (spec section 16, tests 1-7).
+// Displacement-device firing, recoil and orange-portal checks (spec section 16, tests 1-7), plus the
+// chapter 1 blue-only device and the orange upgrade at the start of chapter 2.
 // Run with the preview server up: node tests/weapon.cjs
 const { open } = require('./helpers.cjs');
 (async () => {
   const { browser, ev, errs } = await open();
   const results = await ev(async () => {
     const g = window.__game, out = {};
-    await T.load('L2-1');                       // a chamber where the device is already held
+    await T.load('L2-1');                       // the launch chamber: pale walls all round
+    g.gunMode = 'dual';                          // as after the chapter 2 upgrade
     g.player.hasGun = true; g.state = 'playing';
     const step = (n, move = {}) => { let p; for (let i = 0; i < n; i++) p = g.weapon.update(1 / 60, { speed: 0, bob: 0, sway: { x: 0, y: 0 }, ...move }); return p; };
     const hex = (c) => '#' + c.getHexString();
@@ -25,7 +27,7 @@ const { open } = require('./helpers.cjs');
     const zs = []; for (let i = 0; i < 90; i++) zs.push(step(1).z);
     out.recoilPeakThenReturn = Math.max(...zs) > rest.z + 0.06 && Math.abs(zs[zs.length - 1] - rest.z) < 1e-4;
 
-    // 2. firing red
+    // 2. firing orange
     const yawR = tryAim(1); g.fireCooldown = 0; g.player.yaw = yawR + 0.1; g.player.pitch = 0; g.fire(1); if (!g.portals.portals[1].placed) { g.fireCooldown = 0; g.player.yaw = yawR; g.fire(1); } step(2);
     out.red = { placed: g.portals.portals[1].placed, weaponColor: hex(g.weapon.color) };
 
@@ -54,21 +56,31 @@ const { open } = require('./helpers.cjs');
     out.aim = { yaw: g.player.yaw === 0.7, pitch: g.player.pitch === 0.1, forwardSame: Math.abs(g.player.forward().y - Math.sin(0.1)) < 1e-6, camKick: g.weapon.camKick > 0 };
     step(240); out.aim.camKickReturns = g.weapon.camKick === 0;
 
-    // 7. no orange remains in portal colours, UI accents or reticle
-    const isOrange = (h) => { const c = new (g.weapon.color.constructor)(h); const hsl = {}; c.getHSL(hsl); return hsl.s > 0.4 && hsl.l > 0.25 && hsl.h > 0.045 && hsl.h < 0.13; };
-    const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch { return []; } }).join('\n');
-    const cssHex = (css.match(/#[0-9a-f]{6}\b/gi) || []);
-    out.orangeCss = cssHex.filter(isOrange);
-    out.weaponColorsOrange = [0, 1].map(i => { g.weapon.fire(i, i ? 0xff2a2a : 0x2f9bff); return isOrange('#' + g.weapon.color.getHexString()); });
+    // 7. the second aperture is orange: its colour, the device glow when it fires and the reticle's right half
+    const isOrange = (h) => { const c = new (g.weapon.color.constructor)(h); const hsl = {}; c.getHSL(hsl, 'srgb'); return hsl.s > 0.4 && hsl.l > 0.25 && hsl.h > 0.045 && hsl.h < 0.13; };
+    out.orangePortal = isOrange(out.red.weaponColor);
+    out.reticleOrange = isOrange('#' + getComputedStyle(document.querySelector('#reticle .right')).stroke.match(/\d+/g).slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join(''));
+    // 8. chapter 1: the device only opens blue; the built-in orange aperture stays where it is
+    await T.load('1-3'); g.state = 'playing';
+    const fixedAt = g.portals.portals[1].pos.clone();
+    g.fireCooldown = 0; g.player.yaw = Math.PI / 2; g.fire(1); g.tick(1 / 60);
+    out.blueOnly = { mode: g.gunMode, orangeShot: g.portals.fire(1, g.player.eye(), g.player.forward(), g.player.forward()), stays: g.portals.portals[1].placed && g.portals.portals[1].pos.distanceTo(fixedAt) < 1e-6,
+      reticle: document.querySelector('#reticle').classList.contains('blueonly') };
+    // 9. 2-1: walking into the pedestal in the entry corridor unlocks the orange aperture
+    await T.load('2-1'); g.state = 'playing';
+    const before = g.gunMode; T.walkTo([0, 0, 1.5], 400, 0.3); T.run(10);
+    out.upgrade = { before, after: g.gunMode, reticle: !document.querySelector('#reticle').classList.contains('blueonly') };
     return out;
   });
   console.log(JSON.stringify(results, null, 1));
   const pass = results.foundWall && results.blue.placed && results.blue.kick && results.blue.flash && results.recoilPeakThenReturn
-    && results.red.placed && results.red.weaponColor === '#ff2a2a'
+    && results.red.placed && results.red.weaponColor === '#ff8a1e'
     && results.rapid.bounded && results.rapid.settles && results.moving
     && results.invalid.feedback && results.invalid.shake && results.invalid.reticle
     && results.aim.yaw && results.aim.pitch && results.aim.forwardSame && results.aim.camKick && results.aim.camKickReturns
-    && results.orangeCss.length === 0 && !results.weaponColorsOrange.some(Boolean);
+    && results.orangePortal && results.reticleOrange
+    && results.blueOnly.mode === 'blue' && results.blueOnly.orangeShot === false && results.blueOnly.stays && results.blueOnly.reticle
+    && results.upgrade.before === 'blue' && results.upgrade.after === 'dual' && results.upgrade.reticle;
   console.log(errs.length ? 'ERRORS ' + errs.join('\n') : 'no page errors');
   console.log(pass && !errs.length ? 'WEAPON PASS' : 'WEAPON FAIL');
   await browser.close();

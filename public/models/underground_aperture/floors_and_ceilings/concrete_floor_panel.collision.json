@@ -1,0 +1,19 @@
+{
+ "model": "concrete_floor_panel",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -2,
+    -0.2,
+    -2
+   ],
+   "max": [
+    2,
+    0,
+    2
+   ]
+  }
+ ]
+}

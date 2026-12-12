@@ -19,17 +19,32 @@ export const LEVELS_PER_CHAPTER = 8;
 // take chamber i of an original chapter file, keeping that file's theme as the default
 const from = (file, i, extra = {}) => ({ ...file.chambers[i], theme: file.chambers[i].theme || file.theme, legacyId: file.chambers[i].id, ...extra });
 
+// fixed orange apertures for chapter 1 (levels 1-2 .. 1-8): position, normal, up
+const ORANGE = [
+  [[-4, 5.2, -14], [0, 0, 1]],                           // 1-2: north wall above the landing
+  [[-10, 1.2, -8], [1, 0, 0]],                           // 1-3: west wall beside the timed switch
+  [[-11.9, 6.187, -16.992], [1, 0, 0]],                  // 1-4: gallery wall
+  [[-5.037, 0.99, 0], [0.5, 0.866, 0], [0.866, -0.5, 0]], // 1-5: the angled launch panel
+  [[7.9, 1.17, -3.9], [-1, 0, 0]],                       // 1-6: inside the glass cage
+  [[-6.9, 1.208, 1], [1, 0, 0]],                         // 1-7: the panel by the entrance
+  [[0, 0.99, 5.037], [0, 0.866, -0.5], [0, -0.5, -0.866]], // 1-8: the angled launch panel
+];
+const blueOnly = (c, [pos, n, up = [0, 1, 0]]) => ({ ...c, gunMode: 'blue', ops: [...c.ops, ['portal', 1, pos, n, up, { fixed: true }]] });
+// 2-1: the orange-aperture upgrade waits on a pedestal in the entry corridor
+const upgrade = (c) => ({ ...c, gunMode: 'blue', ops: [...c.ops, ['pedestal', [0, 0, 2.2], { upgrade: true }]] });
+
 export const CHAPTERS = [
   {
     id: 1, title: 'Reactivation', theme: 'old', intro: 'ch1_intro',
     desc: 'Wake up in the abandoned testing wing. KESTREL, a very confident expedition core, has a plan. Learn the rig, cubes, plates, momentum and sentries.',
-    chambers: [from(ch1, 0), from(ch1, 1), from(ch1, 2), N.provingHall,
-      from(ch2, 0, { intro: 'area_damaged' }), from(ch2, 1), from(ch2, 2), N.shortcut],
+    // chapter 1 carries the blue-only device: each level after the pickup has an orange aperture built in
+    chambers: [from(ch1, 0), ...[from(ch1, 1), from(ch1, 2), { ...N.provingHall },
+      from(ch2, 0, { intro: 'area_damaged' }), from(ch2, 1), from(ch2, 2), { ...N.shortcut }].map((c, i) => blueOnly(c, ORANGE[i]))],
   },
   {
     id: 2, title: 'Currents', theme: 'clean', intro: 'ch2_intro',
     desc: 'Lasers, hard-light bridges, gravity conduits and energy orbs. KESTREL keeps drawing power from the walls, and Evelyn, the Directorate, keeps warning you about it.',
-    chambers: [from(ch3, 0), from(ch3, 1), from(ch3, 2), N.foundry,
+    chambers: [upgrade(from(ch3, 0)), from(ch3, 1), from(ch3, 2), N.foundry,
       from(ch4, 0, { intro: 'area_pell' }), from(ch4, 1), from(ch4, 2), N.crosscurrent],
   },
   {

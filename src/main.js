@@ -689,6 +689,9 @@ class Game {
     this.checkpoint = checkpoint || res.spawn;
     this.player.attach(world, this.checkpoint);
     this.player.hasGun = res.gun;
+    // chapter 1 levels carry the blue-only device; the orange aperture comes with the upgrade in 2-1
+    this.gunMode = def.gunMode || 'dual';
+    $('#reticle').classList.toggle('blueonly', this.gunMode === 'blue');
     this.setRigCore(def.rigCore);
     // muzzle flash light (medium/high only: an extra per-pixel light is too much for the low preset)
     this.muzzleLight = null;
@@ -842,6 +845,14 @@ class Game {
     r.classList.remove('invalid'); void r.offsetWidth; r.classList.add('invalid');
   }
 
+  upgradeGun() {
+    this.gunMode = 'dual';
+    $('#reticle').classList.remove('blueonly');
+    this.weapon.startDeploy?.();
+    sfx.activate();
+    this.dialogue.play('c2_upgrade');
+    this.toast('ORANGE APERTURE UNLOCKED');
+  }
   giveGun() {
     this.player.hasGun = true;
     this.weapon.startDeploy();
@@ -885,6 +896,7 @@ class Game {
   // ------------------------------------------------------------ actions
   fire(index) {
     if (this.fireCooldown > 0 || this.state !== 'playing') return;
+    if (index === 1 && this.gunMode === 'blue') { this.flashReticle(); sfx.fizzle?.(); this.fireCooldown = 0.28; this.toast?.('THIS DEVICE ONLY OPENS BLUE APERTURES'); return; }
     if (this.held) { this.dropHeld(); return; }
     this.fireCooldown = 0.28;
     this.lastFired = index;

@@ -22,7 +22,7 @@ npm run build:single   # one offline file: release/aperture-revolution.html
 | --- | --- |
 | Move / look | WASD (or arrows) / mouse |
 | Jump / crouch | Space / Ctrl or C |
-| Blue / red portal | Left / right click (or Q / F on a touchpad) |
+| Blue / orange portal | Left / right click (or Q / F on a touchpad) |
 | Rotate carried object | Z / X |
 | Sprint | Shift |
 | Pick up / drop | E |
@@ -80,7 +80,7 @@ node tests/elevator.cjs          # the real lift ride: doors, ride up the shaft,
 node tests/ruins.cjs             # quakes and falling ceiling chunks in the founders' wing
 node tests/solve_levels.cjs 4-8  # one level only: the whole boss fight and escape through credits and post-credits
 node tests/solve_new.cjs         # scripted playthroughs of the original chambers (by original id: 1-3 ... 5-3)
-node tests/weapon.cjs            # recoil, firing and red/blue portal tests
+node tests/weapon.cjs            # recoil, firing and orange/blue portal tests
 node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining chambers and portal edge cases
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
 ```
