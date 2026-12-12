@@ -995,6 +995,34 @@ class Game {
     if (sp > max) c.body.setLinvel({ x: lv.x / sp * max, y: lv.y / sp * max, z: lv.z / sp * max }, true);
     sfx.drop();
   }
+  // Placement preview: a thin outline (blue half, red half, like the reticle) where an aperture would
+  // open if you fired now. Recomputed every 4th frame; hidden on surfaces that won't take one.
+  updatePortalPreview() {
+    let m = this.previewMesh;
+    if (!m) {
+      const n = 48, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      const a0 = PORTAL_COLORS[0], a1 = PORTAL_COLORS[1];
+      for (let i = 0; i < n; i++) {
+        const t = i / n * Math.PI * 2, c = Math.cos(t) < 0 ? a0 : a1;
+        pos.set([Math.cos(t) * PW, Math.sin(t) * PH, 0], i * 3); col.set([c.r, c.g, c.b], i * 3);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      m = this.previewMesh = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false }));
+      m.renderOrder = 6; m.visible = false; m.userData.ownMaterial = true;
+    }
+    if (m.parent !== this.world.scene) this.world.scene.add(m);
+    const on = settings.portalPreview !== false && this.player.hasGun && this.state === 'playing' && !this.held;
+    if (!on) { m.visible = false; return; }
+    if ((this.previewN = (this.previewN || 0) + 1) % 4 !== 0) return;
+    const dir = this.player.forward(), r = this.portals.aim(0, this.player.eye(), dir, dir);
+    this.previewOk = r.ok;
+    if (!r.ok) { m.visible = false; return; }
+    m.visible = true;
+    const right = new THREE.Vector3().crossVectors(r.up, r.normal).normalize();
+    m.matrixAutoUpdate = false;
+    m.matrix.makeBasis(right, r.up, r.normal).setPosition(r.center.clone().addScaledVector(r.normal, 0.03));
+    m.material.opacity = 0.35 + 0.2 * Math.sin((this.time || 0) * 5);
+  }
   updateHeld() {
     const c = this.held;
     if (!c) return;
@@ -1145,6 +1173,7 @@ class Game {
     this.hurtLevel = Math.max(0, this.hurtLevel - dt * 1.5);
     $('#hurt').style.opacity = this.hurtLevel.toFixed(2);
     this.updatePrompt();
+    this.updatePortalPreview();
     // viewmodel
     this.device.visible = this.player.hasGun;
     this.updateRigCore(dt);

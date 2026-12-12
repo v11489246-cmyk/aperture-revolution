@@ -20,6 +20,7 @@ const DEFAULTS = {
   showFps: false,
   subtitles: true,
   viewBob: true,
+  portalPreview: true,  // outline where an aperture would open, before you fire
   subtitleSize: 'medium',
   voice: true,          // synthesized speech placeholder for dialogue (Web Speech API)
   voiceRate: 1.0,

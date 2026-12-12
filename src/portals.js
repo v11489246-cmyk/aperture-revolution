@@ -167,13 +167,21 @@ export class PortalSystem {
   fire(index, origin, dir, viewForward) {
     // chapter 1's device only opens the blue aperture; the red one is built into the chamber
     if (index === 1 && this.game.gunMode === 'blue') return false;
+    const r = this.aim(index, origin, dir, viewForward);
+    if (!r.ok) return this.failAt(r.point, index, r.normal);
+    this.place(index, r.center, r.normal, r.up);
+    return true;
+  }
+  // Where would portal `index` open if fired now? No side effects: used by fire() and by the
+  // placement preview. { ok, center, normal, up } or { ok: false, point, normal }.
+  aim(index, origin, dir, viewForward) {
     const R = this.game.R, physics = this.world.physics;
     physics.updateSceneQueries();
     let o = origin.clone(), d = dir.clone().normalize();
     const filter = this.shotFilter();
     for (let bounce = 0; bounce < 3; bounce++) {
       const hit = physics.castRayAndGetNormal(new R.Ray(o, d), 120, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, undefined, undefined, filter);
-      if (!hit) return this.failAt(null, index);
+      if (!hit) return { ok: false, point: null };
       const point = o.clone().addScaledVector(d, hit.timeOfImpact);
       const normal = new THREE.Vector3(hit.normal.x, hit.normal.y, hit.normal.z);
       // Shots may travel through an open linked portal and continue on the other side.
@@ -185,17 +193,17 @@ export class PortalSystem {
         viewForward = viewForward.clone().applyQuaternion(q);
         continue;
       }
-      if (!this.isPortalableHit(hit.collider, point, normal)) return this.failAt(point, index, normal);
+      if (!this.isPortalableHit(hit.collider, point, normal)) return { ok: false, point, normal };
       let up;
       if (Math.abs(normal.y) < 0.7) up = new THREE.Vector3(0, 1, 0);
       else up = viewForward.clone().addScaledVector(normal, -viewForward.dot(normal));
       if (up.lengthSq() < 1e-4) up = new THREE.Vector3(0, 0, -1);
-      const center = this.fit(index, point, normal, up.normalize());
-      if (!center) return this.failAt(point, index, normal);
-      this.place(index, center, normal, up);
-      return true;
+      up.normalize();
+      const center = this.fit(index, point, normal, up);
+      if (!center) return { ok: false, point, normal };
+      return { ok: true, center, normal, up };
     }
-    return this.failAt(null, index);
+    return { ok: false, point: null };
   }
 
   // Which linked portal (other than `ignore`) is open at this surface point? -1 if none.
