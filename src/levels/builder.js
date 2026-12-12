@@ -54,7 +54,7 @@ export class Builder {
   // (angles in radians, 0 = +z/south, PI = -z/north; width in metres) left open for doors. Every piece is a
   // real collider; the geometry is batched with the rest of the level (world.batches), so the whole ring
   // costs a few draw calls.
-  arenaRing(c, { r = 24, h = 14, n = 40, gaps = [], tiers = 3, tierStep = 0.55, tierDepth = 1.4, types = ['white', 'metal'] } = {}) {
+  arenaRing(c, { r = 24, h = 14, n = 40, gaps = [], tiers = 3, tierStep = 0.55, tierDepth = 1.4, types = ['white', 'metal'], detail = false, ceil = null } = {}) {
     const w = this.world, R = this.game.R;
     const seg = (cx, cy, cz, sx, sy, sz, yaw, type, collide = true) => {
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
@@ -90,7 +90,46 @@ export class Builder {
         const r1 = r - t * tierDepth, r0 = r1 - tierDepth, rm = (r0 + r1) / 2, top = (tiers - t) * tierStep;
         const [tx, , tz] = P(rm, 0);
         seg(tx, c[1] + top / 2, tz, 2 * r1 * Math.sin(span / 2) + 0.12, top, tierDepth, a, t % 2 ? 'metal' : 'trim');
+        if (detail) { const [ex, , ez] = P(r0 + 0.03, 0); seg(ex, c[1] + top - 0.03, ez, 2 * r0 * Math.sin(span / 2) + 0.12, 0.06, 0.08, a, 'lightWarm', false); }
       }
+      if (!detail) continue;
+      // pillars at the joints, a second light band low down, a cornice and a balcony rail
+      const aj = a + span / 2, sj = Math.sin(aj), cj = Math.cos(aj), J = (rad) => [c[0] + sj * rad, c[2] + cj * rad];
+      if (!inGap(aj, r)) {
+        const [px, pz] = J(r - 0.05); seg(px, c[1] + h / 2, pz, 0.36, h, 0.3, aj, 'trim', false);
+        const [bx, bz] = J(r - 0.46); seg(bx, c[1] + h * 0.7 + 0.55, bz, 0.08, 1.0, 0.08, aj, 'trim', false);
+      }
+      const [lx2, , lz2] = P(r - 0.02, 0); seg(lx2, c[1] + h * 0.32, lz2, chord * 0.6, 0.1, 0.05, a, 'lightWarm', false);
+      const [cx2, , cz2] = P(r - 0.35, 0); seg(cx2, c[1] + h - 0.3, cz2, chord, 0.6, 0.7, a, 'metal', false);
+      const [rx, , rz] = P(r - 0.46, 0); seg(rx, c[1] + h * 0.7 + 1.0, rz, chord, 0.06, 0.06, a, 'trim', false);
+      const [mx, , mz] = P(r - 0.46, 0); seg(mx, c[1] + h * 0.7 + 0.55, mz, chord, 0.04, 0.04, a, 'trim', false);
+    }
+    if (!detail) return;
+    const y = c[1], top = y + h - 0.02;
+    // ceiling: radial beams from a central ring out to the wall, and two rings of light strips
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2, len = r - 3.2, mid = 3.2 + len / 2;
+      seg(c[0] + Math.sin(a) * mid, top - 0.35, c[2] + Math.cos(a) * mid, 0.4, 0.7, len, a, 'metal', false);
+    }
+    for (const [rad, k, m] of [[3.2, 24, 'metal'], [9, 36, 'lightPanel'], [17, 56, 'lightPanel']]) {
+      const sp = Math.PI * 2 / k, ch = 2 * rad * Math.sin(sp / 2) + 0.05;
+      for (let i = 0; i < k; i++) {
+        const a = (i + 0.5) * sp;
+        if (m !== 'metal' && i % 4 === 3) continue;   // gaps where the beams cross
+        seg(c[0] + Math.sin(a) * rad, top - (m === 'metal' ? 0.5 : 0.04), c[2] + Math.cos(a) * rad, ch, m === 'metal' ? 1.0 : 0.06, m === 'metal' ? 0.5 : 0.5, a, m, false);
+      }
+    }
+    // floor: inlaid rings and radial lines
+    for (const [rad, m, wd] of [[6, 'trim', 0.18], [12, 'lightWarm', 0.08], [12.4, 'trim', 0.18], [19, 'trim', 0.18]]) {
+      const k = Math.round(rad * 5), sp = Math.PI * 2 / k, ch = 2 * rad * Math.sin(sp / 2) + 0.03;
+      for (let i = 0; i < k; i++) {
+        const a = (i + 0.5) * sp; if (inGap(a, rad) && rad > 15) continue;
+        seg(c[0] + Math.sin(a) * rad, y + 0.006, c[2] + Math.cos(a) * rad, ch, 0.012, wd, a, m, false);
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + Math.PI / 8, len = 6.2, mid = 6.2 + len / 2;
+      seg(c[0] + Math.sin(a) * mid, y + 0.006, c[2] + Math.cos(a) * mid, 0.14, 0.012, len, a, 'trim', false);
     }
   }
 

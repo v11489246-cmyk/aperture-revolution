@@ -264,6 +264,14 @@ const THEME_TEX = {
   },
 };
 
+// 3-6's arena: clean white tiles, warm grey padded metal with a thin yellow line, a light floor
+THEME_TEX.core = {
+  white: (g, s) => { drawTiles(g, s, { base: [236, 237, 234], seam: '#7f898e' }); },
+  wfloor: (g, s) => { tiles(g, s, 4, '#d8dbd8', '#8a9396'); },
+  metal: (g, s) => { drawPadded(g, s, { base: [104, 110, 116], seam: [44, 48, 52], gloss: 0.3 }); g.fillStyle = 'rgba(255,200,60,.55)'; for (let y = 0; y < s; y += 128) g.fillRect(0, y, s, 2); },
+  floor: (g, s) => { tiles(g, s, 4, '#8c9194', '#555b5f', { speckle: 1500, speckleA: 0.12 }); },
+};
+
 // the abandoned area's chapters reuse the underworks surfaces with their own tint and wear
 const tinted = (src, tint, extra) => {
   const out = {};

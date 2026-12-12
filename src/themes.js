@@ -52,6 +52,11 @@ export const THEMES = {
     key: 0xff7a6a, keyI: 0.9, lamp: 0xff9080, particles: 'embers', flicker: 0.25, music: 'finale',
   },
 };
+// 3-6's arena: EVELYN's chamber, bright and warm (chapter 18 keeps the dark red 'finale' look)
+THEMES.core = {
+  label: 'Directorate Core', fog: [0x3a3630, 34, 100], sky: 0xfff6ea, ground: 0x9a948a, hemi: 2.4,
+  key: 0xfff0d8, keyI: 1.35, lamp: 0xffe6b8, particles: 'motes', flicker: 0, music: 'finale',
+};
 // the final arena: every surface white and brightly lit, so any of it reads as an aperture surface
 THEMES.arena = {
   label: 'The Core Chamber', fog: [0x8a9098, 40, 120], sky: 0xffffff, ground: 0xd8dce0, hemi: 2.4,

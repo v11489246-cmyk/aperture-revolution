@@ -84,13 +84,13 @@ export default {
     // in across it while it re-cocks, or drop onto the dais through the portal panel over it). Press the
     // override and the swap puts KESTREL in her body. No cubes, no backup cores, no puzzles.
     {
-      id: '5-3', name: 'Directorate Core', theme: 'finale',
+      id: '5-3', name: 'Directorate Core', theme: 'core',
       ops: [
         ['arrival', 0, 0, 4, 7],
         // the arena: floor, ceiling and a ring wall of portal panels and metal, 24 m across the middle
         ['box', [-26, -0.5, -46], [26, 0, 6], 'floor'],
         ['box', [-26, 14, -46], [26, 14.5, 6], 'metal'],
-        ['arenaRing', [0, 0, -20], { r: 24, h: 14, n: 40, gaps: [[0, 3.2], [Math.PI, 2.4]] }],
+        ['arenaRing', [0, 0, -20], { r: 24, h: 14, n: 40, gaps: [[0, 3.2], [Math.PI, 2.4]], detail: true }],
         // close the ring round the two doors
         ['box', [-2.6, 0, 3.8], [-1.6, 14, 4.8], 'metal'], ['box', [1.6, 0, 3.8], [2.6, 14, 4.8], 'metal'], ['box', [-2.6, 3.4, 3.8], [2.6, 14, 4.8], 'metal'],
         ['box', [-2.6, 0, -44.8], [-1.2, 14, -43.8], 'metal'], ['box', [1.2, 0, -44.8], [2.6, 14, -43.8], 'metal'], ['box', [-2.6, 3, -44.8], [2.6, 14, -43.8], 'metal'],
