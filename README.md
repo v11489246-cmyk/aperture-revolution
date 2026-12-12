@@ -34,7 +34,7 @@ All keys can be rebound in Settings → Controls.
 
 ## The game
 
-A campaign of **18 chapters, 153 levels** (17 chapters × 8 levels, plus a 17-level bonus chapter of very long tube levels), linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
+A campaign of **19 chapters, 161 levels** (18 chapters × 8 levels, plus a 17-level bonus chapter of very long tube levels), linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (8 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
 
 | Chapter | Levels | New mechanics |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ A campaign of **18 chapters, 153 levels** (17 chapters × 8 levels, plus a 17-le
 | 7 The Long Climb | Mixed Coats · Coated Express · Bounce House · Crusher Sprint · Silver Pipeworks · Long Way Round · Up and Over · The Long Climb | all three gels together, crushers |
 | 8 Lockdown | Lockdown · Coolant · Orbital · Twin Plates · Firewall · Countdown · Gauntlet · **The Core Chamber (final boss)** | everything combined, then the boss |
 
-**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 you cross a trap room, hit the override and put KESTREL into a cradle in the floor: it replaces EVELYN, the Directorate (a blue-eyed core in a jointed ceiling arm), the Directorate is ejected into a small screen clipped to your portal gun, and KESTREL, now in charge, drops your lift down the shaft. The lift breaks apart as it falls and you land in the founders' wing, the original labs, which crumble around you. In 3-8 you free WREN, a yellow-eyed archive core KESTREL had locked away. Her service route goes down before it goes up: chapter 4 (The Underworks) crosses the abandoned service levels under the Annex, and its deep lift takes you further down, into the abandoned area: chapters 5–12 (flooded galleries, cold storage, the foundry, the overgrowth, the records vaults, the generator halls, the sunken arena, the great shaft) and the bonus tube network (chapter 13), which ends under the founders' wing. Chapters 14–17 climb back up through the founders' labs with three gels. Chapter 18 (Lockdown) has KESTREL hunting you along its ceiling rails. In 18-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles. Then it reboots, and WREN leads you out through a hole in the wall that KESTREL's rails cannot reach (BOSS_STATUS.md, COMPANION_STATUS.md). EVELYN goes back to its chassis; PELL (who hides from KESTREL) and DR. VELDE complete the cast.
+**Story.** The story is original. KESTREL is a boastful, adventurous expedition core with a green pixel eye. It wakes you and leads you towards the surface relay. In 3-6 you cross a trap room, hit the override and put KESTREL into a cradle in the floor: it replaces EVELYN, the Directorate (a blue-eyed core in a jointed ceiling arm), the Directorate is ejected into a small screen clipped to your portal gun, and KESTREL, now in charge, drops your lift down the shaft. The lift breaks apart as it falls and you land in the founders' wing, the original labs, which crumble around you. In 3-8 you free WREN, a yellow-eyed archive core KESTREL had locked away. Her service route goes down before it goes up: chapter 4 (The Underworks) crosses the abandoned service levels under the Annex, and its deep lift takes you further down, into the abandoned area: chapters 5–13 (flooded galleries, cold storage, the foundry, the overgrowth, the records vaults, the generator halls, the sunken arena, the salt mine, the great shaft) and the bonus tube network (chapter 14), which ends under the founders' wing. Chapters 14–17 climb back up through the founders' labs with three gels. Chapter 18 (Lockdown) has KESTREL hunting you along its ceiling rails. In 19-8 you fight it: it cannot be shot, so you overload its four relay struts with portal puzzles. Then it reboots, and WREN leads you out through a hole in the wall that KESTREL's rails cannot reach (BOSS_STATUS.md, COMPANION_STATUS.md). EVELYN goes back to its chassis; PELL (who hides from KESTREL) and DR. VELDE complete the cast.
 
 **Dialogue.** All dialogue is subtitled. The voices are synthesized (Web Speech API with a robotic filter, or tonal blips when speech is unavailable). KESTREL's pitch and roughness can be adjusted in Settings. No recordings or lines from any other game are used. Evelyn also speaks with a natural, human woman's voice (en-US, preferring Natural/neural voices and never a male one) whose pitch and pace change with each line's mood.
 
@@ -55,7 +55,7 @@ A campaign of **18 chapters, 153 levels** (17 chapters × 8 levels, plus a 17-le
 
 **The Underworks (chapter 4).** Eight original levels in the abandoned service levels under the Annex, each a different kind of space: a lift lobby with dead shafts, the first test chamber with a storeroom you crawl into, an office block a laser crosses through three rooms, steam-filled service ducts, a condemned chamber with no floor (a fling), labs fallen into the coolant (hard-light bridge, press line), the pneumatic exchange, and the test track with a twelve-metre shaft lift. New systems: pneumatic tubes (passenger tubes carry you, cargo tubes carry cubes), steam jets with shut-off valves, service lifts that ride down, printed wall notices, and positional machinery, wind and drip sounds. Five recorder tapes from the foreman, three hidden rooms. Screenshots and the full level list are in docs/UNDERWORKS.md.
 
-**The abandoned area (chapters 5–13).** Below the underworks: eight chapters of eight levels, each with its own look (theme, tint, props, light), plus **The Tube Network**, a bonus chapter of 17 extremely long levels (424–603 m, 12–16 rooms each) built around the pneumatic tubes: express lines in five shapes (zigzag, dive, helix, ridge, slalom), two-tube relays with island stops, timed blowers, sunken galleries with riser tubes, switchyards with a loop line, tubes through bulkheads and cargo posts. Every tube room is a station on one of five coloured lines, with its own size, lamp colour and background canister traffic. Every level is a run of puzzle rooms laid end to end (plates, portal climbs, steam lines and valves, presses, lasers, light bridges, tubes, shuttles, collapsing catwalks, cargo posts, timed doors), checkpointed room by room, with lines from WREN, EVELYN and foreman Hale. All 81 levels are played from lift to exit lift by `tests/solve_abandoned.cjs`. Details: docs/ABANDONED_AREA.md.
+**The abandoned area (chapters 5–14).** Below the underworks: nine chapters of eight levels, including **The Salt Mine** (chapter 12: ore carts on trestle track, hoist cages up salt faces, crumbling salt ledges), each with its own look (theme, tint, props, light), plus **The Tube Network**, a bonus chapter of 17 extremely long levels (424–603 m, 12–16 rooms each) built around the pneumatic tubes: express lines in five shapes (zigzag, dive, helix, ridge, slalom), two-tube relays with island stops, timed blowers, sunken galleries with riser tubes, switchyards with a loop line, tubes through bulkheads and cargo posts. Every tube room is a station on one of five coloured lines, with its own size, lamp colour and background canister traffic. Every level is a run of puzzle rooms laid end to end (plates, portal climbs, steam lines and valves, presses, lasers, light bridges, tubes, shuttles, collapsing catwalks, cargo posts, timed doors), checkpointed room by room, with lines from WREN, EVELYN and foreman Hale. All 81 levels are played from lift to exit lift by `tests/solve_abandoned.cjs`. Details: docs/ABANDONED_AREA.md.
 
 **Traps in the founders' wing.** The founders' wing (chapters 14–17) has collapsing floors, falling rubble, acid and sentries inside the labs. The arrival-corridor pistons that used to start levels have been removed from every chapter.
 
@@ -70,7 +70,7 @@ The tests drive the production build in headless Chromium through a small harnes
 ```bash
 npm run build
 npx vite preview --port 4173 &   # the tests expect this server
-node tests/campaign_smoke.cjs    # all 153 levels build without errors
+node tests/campaign_smoke.cjs    # all 161 levels build without errors
 node tests/solve_abandoned.cjs   # chapters 5-13 played lift to exit (optional arg: chapter number or level ids)
 node tests/solve_deep.cjs        # scripted solves of the 8 underworks levels (chapter 4)
 node tests/solve_levels.cjs      # scripted solves of 1-4, 1-8, 2-4, 2-8, 3-2, 3-4, 3-5, 3-7, 3-8, Lockdown 8-1 … 8-7 and the boss (test names 4-8, 4-8-attacks)
@@ -85,7 +85,7 @@ node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
 ```
 
-Each of the 153 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
+Each of the 161 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.
 
 ## Architecture (`src/`)
 
@@ -151,5 +151,17 @@ In a chamber, `builder.decor('lib:<name>', pos, yaw, opts)` places a library mod
 ## Status
 
 MODULE_STATUS.md lists every module, whether it is done, and how it was tested. ASSET_INVENTORY.md lists every asset.
+
+**Status documents:**
+- CAMPAIGN_STRUCTURE.md: every chapter and level.
+- LEVEL_STATUS.md: per-level status and the test that verifies it.
+- CHARACTER_STATUS.md: the cast.
+- PUZZLE_SYSTEMS.md: every mechanic.
+- BOSS_STATUS.md: KESTREL and EVELYN.
+- ENVIRONMENT_STATUS.md: themes, damage effects and sound.
+- PERFORMANCE_REPORT.md: presets and measured costs.
+- COMPANION_STATUS.md: KESTREL's model.
+
+**Portal placement preview.** A blue/red oval shows where the next aperture would open. It can be turned off in Settings with "Aperture placement preview".
 
 `aperture-revolution-starter.zip` is the original uploaded prototype, kept for reference. Its code has been extracted and developed in `src/`.

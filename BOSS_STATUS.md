@@ -1,4 +1,4 @@
-# Boss Status: KESTREL (level 18-8 / test id 4-8, "The Core Chamber")
+# Boss Status: KESTREL (level 19-8 / test id 4-8, "The Core Chamber")
 
 **Status: playable from the arena entrance to the post-credits scene.** A scripted run in `tests/solve_levels.cjs` (cases `4-8` and `4-8-attacks`) checks it end to end using only player actions:
 

@@ -214,7 +214,8 @@ const only = process.argv[2];
   // ------------------------------------------------------------------ 4-6
   await run('Damaged Labs', async () => {
     const g = window.__game; await T.start('Damaged Labs'); const o = {};
-    const [cell, cube] = g.cubes;
+    const cell = g.cubes.find(c => c.type === 'cell'), cube = g.cubes.find(c => c.type !== 'cell');
+    T.walkTo([0, 0, 2.5], 300, 0.3);   // out of the lift mouth first: a diagonal walk can catch on its corner
     o.grabCell = T.grab(cell);
     T.dropOn([-5, 0.25, -1.5]); o.cell = T.sig('cell46');
     o.blue = T.fire(0, [4, 1.5, 0], [7.6, 1.2, 0]);
@@ -262,8 +263,10 @@ const only = process.argv[2];
     for (let i = 0; i < 20; i++) { T.lookAt([-5, 1.2, -1]); g.input.down = new Set(); g.tick(1 / 60); }
     T.use(); T.run(5); o.track = T.sig('track48');
     o.grab = T.grab(g.cubes[0]);
-    o.home = T.ride(car, 0);
-    T.walkTo([0, 0, -5.4], 200, 0.2);
+    // catch a fresh arrival (not the end of a wait), so the whole 1.5 s is left for stepping on
+    T.walkTo([0, 0, -3.5], 300, 0.2);   // wait at the edge of the bay: from there the step on is short
+    T.until(() => car.pos.distanceTo(car.points[0]) > 0.3, 2400); o.home = T.ride(car, 0);
+    o.step = T.walkTo([0, 0, -5.4], 200, 0.2);
     o.far = T.ride(car, 1, 1200); o.onCar = T.p();
     T.walkTo([0, 0, -31.5], 300, 0.3);
     T.dropOn([5, 0, -33]); o.plate = T.sig('p48');

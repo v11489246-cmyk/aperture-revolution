@@ -33,7 +33,7 @@ const { open } = require('./helpers.cjs');
   const gt = await ev(async () => {
     const g = window.__game, o = { counts: [] };
     const gaunt = () => g.world.entities.filter(e => e.bottomAt && e.gauntlet).length;
-    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '4-3', '9-1', '18-1', '18-8']) { await T.load(ref); o.counts.push(gaunt()); }
+    for (const ref of ['@Wreckage', '@Outrun', '@First Coat', '@The Long Climb', '1-1', '1-4', '1-6', '2-1', '3-1', '4-3', '9-1', '19-1', '19-8', '12-1']) { await T.load(ref); o.counts.push(gaunt()); }
     o.passed = o.counts.every(n => n === 0);
     return o;
   });

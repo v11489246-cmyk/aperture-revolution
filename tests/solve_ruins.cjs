@@ -239,7 +239,8 @@ const only = process.argv[2];
     o.grab3 = T.grab(cube);
     if (s2) T.bounceUp(s2, 5.2, -30, -38.6);
     o.t3 = T.y();
-    T.dropOn([-6, 7.8, -38.5]); o.plate = T.sig('p48');
+    if (g.held !== cube) o.regrab = T.grab(cube);   // the last bounce can shake the cube loose: pick it up again
+    T.dropOn([-6, 7.8, -38.5]); o.plate = T.until(() => T.sig('p48'), 120) >= 0;
     o.exit = T.exit(0, 7.8, 40);
     return { ...o, passed: o.t1 > 3.4 && o.t2 > 6 && o.t3 > 8.6 && o.plate && o.exit };
   });

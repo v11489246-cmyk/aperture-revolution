@@ -310,7 +310,9 @@ export class ArrivalLift {
     if (this.phase === 'wait') {
       // only when the level starts at this lift (not on a checkpoint respawn far away)
       const p = g.player.pos, near = Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 1.2;
-      if (!near || g.skipLiftRide) { this.phase = 'open'; this.door = near ? 1 : 0; this.car.userData.setDoor(this.door); return; }
+      // never leave it shut: if the first tick ran before the player was placed (or on a checkpoint
+      // respawn) a closed door could trap someone inside, so an arrival lift we skip is always open
+      if (!near || g.skipLiftRide) { this.phase = 'open'; this.door = 1; this.car.userData.setDoor(this.door); return; }
       this.phase = 'rising'; g.lockInput = true;
     }
     if (this.phase === 'rising') {

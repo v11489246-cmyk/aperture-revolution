@@ -14,8 +14,13 @@ async function open(url = 'http://localhost:4173/') {
     g.skipCrumble = true;    // falling ceiling chunks are random; tests/ruins.cjs covers them
     g.skipLiftRide = true;
     g.holdGauntlets = true;  // arrival crushers stay raised; tests/ruins.cjs and solve_ruins.cjs run them for real   // tests teleport through lifts; tests/elevator.cjs drives the real ride
+    // seeded randomness: every level load restarts Math.random from a seed taken from the level id, so a
+    // run is reproducible (gel spray, sparks and barks all draw on it). Unseeded play is unchanged.
+    let rs = 1; const rnd = () => { rs = (rs + 0x6D2B79F5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    Math.random = rnd;
     window.T = {
-      async load(i, cp) { document.querySelector('#title').classList.add('hidden'); await g.loadChamber(i, cp); g.state = 'scripted'; document.querySelector('#card').classList.remove('on'); g.dialogue.clear(); },
+      seed(n) { rs = n | 0; },
+      async load(i, cp) { T.seed(typeof i === 'string' ? [...i].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) : i + 1); document.querySelector('#title').classList.add('hidden'); await g.loadChamber(i, cp); g.state = 'scripted'; document.querySelector('#card').classList.remove('on'); g.dialogue.clear(); },
       run(n, keys = [], each) { const log = []; for (let k = 0; k < n; k++) { g.input.down = new Set(keys); g.tick(1 / 60); g.dialogue.update(1 / 60); if (each) { const r = each(k); if (r === 'stop') break; log.push(r); } } g.input.down = new Set(); return log; },
       p() { const p = g.player.pos; return [p.x, p.y, p.z].map(v => +v.toFixed(2)); },
       set(pos, yaw = 0, pitch = 0) { g.player.respawn({ pos, yaw }); g.player.pitch = pitch; },

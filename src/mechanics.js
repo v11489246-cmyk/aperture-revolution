@@ -32,7 +32,7 @@ export class MovingPlatform {
     this.body = world.physics.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(this.pos.x, this.pos.y, this.pos.z));
     const col = world.physics.createCollider(R.ColliderDesc.cuboid(this.size[0] / 2, this.size[1] / 2, this.size[2] / 2).setFriction(1.0), this.body);
     world.setMeta(col, { kind: 'platform', owner: this });
-    this.mesh = makePlatformMesh(this.size);
+    this.mesh = o.look === 'cart' ? makeCartMesh(this.size) : o.look === 'cage' ? makeCageMesh(this.size, o.cable || 0) : makePlatformMesh(this.size);
     this.mesh.position.copy(this.pos);
     world.scene.add(this.mesh);
     this.id = 'plat' + (uid++);
@@ -96,6 +96,34 @@ function makePlatformMesh(size) {
   const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.2), M.glowOrange);
   lamp.position.set(size[0] / 2 - 0.2, size[1] / 2 + 0.02, size[2] / 2 - 0.2);
   for (const m of [top, trim, deck, under, lamp]) { m.castShadow = m.receiveShadow = true; g.add(m); }
+  return g;
+}
+
+// salt mine ore cart: a rusted steel bed on four wheels with low side plates (the deck stays the collider)
+function makeCartMesh(size) {
+  const M = materials();
+  const g = new THREE.Group(), [w, h, l] = size, add = (m) => { m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  add(new THREE.Mesh(new THREE.BoxGeometry(w, h, l), M.gunmetal));
+  add(new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, 0.02, l - 0.3), M.grate)).position.y = h / 2 + 0.005;
+  for (const sx of [-1, 1]) {
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, l), M.rust || M.gunmetal)).position.set(sx * (w / 2 - 0.04), h / 2 + 0.21, 0);
+    for (const sz of [-1, 1]) {
+      const wheel = add(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 12), M.dark));
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(sx * (w / 2 - 0.35), -h / 2 - 0.16, sz * (l / 2 - 0.5));
+    }
+  }
+  for (const sz of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(w, 0.42, 0.08), M.rust || M.gunmetal)).position.set(0, h / 2 + 0.21, sz * (l / 2 - 0.04));
+  const lamp = add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.06), M.glowOrange)); lamp.position.set(0, h / 2 + 0.3, -l / 2 - 0.02);
+  return g;
+}
+// mine hoist cage: a floor deck with corner posts, a top frame and the winding cable up to the headgear
+function makeCageMesh(size, cable) {
+  const g = makePlatformMesh(size), M = materials(), [w, h, l] = size, top = 2.6;
+  const add = (m) => { m.castShadow = true; g.add(m); return m; };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.1, top, 0.1), M.gunmetal)).position.set(sx * (w / 2 - 0.05), h / 2 + top / 2, sz * (l / 2 - 0.05));
+  for (const sz of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, 0.1), M.gunmetal)).position.set(0, h / 2 + top, sz * (l / 2 - 0.05));
+  for (const sx of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, l), M.gunmetal)).position.set(sx * (w / 2 - 0.05), h / 2 + top, 0);
+  if (cable > 0) add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, cable, 5), M.dark)).position.y = h / 2 + top + cable / 2;
   return g;
 }
 

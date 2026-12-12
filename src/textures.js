@@ -268,6 +268,12 @@ Object.assign(THEME_TEX, {
   generator: tinted(THEME_TEX.deep, 'rgba(70,190,190,.5)', (g, s, k) => { if (k === 'metal') { g.fillStyle = 'rgba(120,255,240,.35)'; for (let y = s / 8; y < s; y += s / 2) g.fillRect(0, y, s, 2); } }),
   sunken: tinted(THEME_TEX.deep, 'rgba(50,90,170,.55)', (g, s) => { stains(g, s, 12, 'rgba(20,40,70,.3)', 50, 61); cracks(g, s, 6, 63); }),
   shaft: tinted(THEME_TEX.deep, 'rgba(200,195,180,.45)', (g, s) => { cracks(g, s, 4, 67); }),
+  // the salt mine: pale pink-white rock salt in bands, crusted floors, rust on every metal fitting
+  salt: tinted(THEME_TEX.deep, 'rgba(255,225,215,.7)', (g, s, k) => {
+    if (k === 'metal') { drips(g, s, 14, 'rgba(150,70,30,.3)', 71); return; }
+    for (let y = 0, i = 0; y < s; i++) { const hgt = 6 + ((i * 37) % 23); g.fillStyle = i % 2 ? 'rgba(255,240,235,.22)' : 'rgba(170,120,110,.18)'; g.fillRect(0, y, s, hgt); y += hgt; }
+    speckle(g, s, 2500, 0.18); cracks(g, s, 5, 73);
+  }),
   network: tinted(THEME_TEX.deep, 'rgba(190,150,80,.5)', (g, s, k) => { if (k === 'metal') { g.fillStyle = 'rgba(200,150,60,.35)'; for (let x = s / 8; x < s; x += s / 4) g.fillRect(x, 0, 3, s); } }),
 });
 

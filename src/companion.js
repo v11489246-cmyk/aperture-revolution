@@ -130,7 +130,8 @@ export function makeCompanionModel(style = {}) {
   // the shell: the supplied core mesh (tools/convert-stl.mjs), off-white shell, grey bands, dark handles
   const coreShell = new THREE.MeshLambertMaterial({ color: style.tint ?? 0xe9e5da });
   const bands = new THREE.MeshLambertMaterial({ color: 0xa9aeb3 }), handles = new THREE.MeshLambertMaterial({ color: 0x34383d });
-  const shellMesh = new THREE.Mesh(meshGeometry('core'), [coreShell, bands, handles]);
+  // style.lite: the reduced shell for small cores seen from a distance (EVELYN's backup cores)
+  const shellMesh = new THREE.Mesh(meshGeometry('core', style.lite ? 14 : 0), [coreShell, bands, handles]);
   shellMesh.userData.sharedGeo = true; body.add(shellMesh);
   // the eye, in the middle of the front opening: a dark socket, the LED eye (round), a glowing rim
   const frame = new THREE.Group(); frame.position.z = 0.33; body.add(frame);

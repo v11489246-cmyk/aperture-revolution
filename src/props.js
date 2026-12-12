@@ -87,7 +87,7 @@ export class Cube {
       // a corrupted personality core (final boss) or one of EVELYN's blue-eyed backup cores (3-6):
       // the supplied core shell, scaled to carry, with a glitching eye
       const backup = this.type === 'backup';
-      const P = makeCompanionModel({ eye: backup ? 'blue' : 'green', tint: backup ? 0xd5dce6 : 0xcfc8c0 });
+      const P = makeCompanionModel({ eye: backup ? 'blue' : 'green', tint: backup ? 0xd5dce6 : 0xcfc8c0, lite: backup });
       if (!backup) {
         const on = CORRUPT_EYES[(this.eyeN ??= corruptN++) % CORRUPT_EYES.length];
         const pal = { on, hot: on.map(v => Math.min(255, v + 60)), dim: on.map(v => Math.round(v * 0.12)), glow: on.map(v => v / 255), hex: (on[0] << 16) | (on[1] << 8) | on[2] };

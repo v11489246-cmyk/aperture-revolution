@@ -120,7 +120,7 @@ export class DirectorateArm {
     for (const w of want) {
       const holder = new THREE.Group(); holder.position.copy(w.p);
       holder.lookAt(holder.position.clone().add(w.o)); holder.rotateY(Math.PI);
-      const m = makeCompanionModel({ eye: 'blue', tint: 0xd5dce6 });
+      const m = makeCompanionModel({ eye: 'blue', tint: 0xd5dce6, lite: true });
       m.jet.visible = false; m.root.scale.setScalar(0.62); holder.add(m.root);
       // a clamp ring behind each one
       const clamp = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 6, 16), new THREE.MeshLambertMaterial({ color: 0x3a4248 }));

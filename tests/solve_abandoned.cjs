@@ -1,5 +1,5 @@
-// Scripted start-to-finish solutions for the abandoned area (chapters 5-12, src/levels/chapter_abandoned.js)
-// and the tube network bonus chapter. Every level is a run of puzzle rooms ("cells"); the definition
+// Scripted start-to-finish solutions for the abandoned area (chapters 5-13, src/levels/chapter_abandoned.js,
+// the salt mine included) and the tube network bonus chapter (14). Every level is a run of puzzle rooms ("cells"); the definition
 // keeps the cell list, and each cell type has a solver here that uses only player actions: walking,
 // sprinting, firing apertures, carrying, dropping and using switches.
 // Run with the preview server up: node tests/solve_abandoned.cjs [chapter number | level id[,id...]]
@@ -9,7 +9,7 @@ const arg = process.argv[2];
   const { browser, ev, errs } = await open();
   let failed = 0, ran = 0;
   const list = [];
-  for (let c = 5; c <= 13; c++) for (let i = 1; i <= (c === 13 ? 17 : 8); i++) list.push(`${c}-${i}`);
+  for (let c = 5; c <= 14; c++) for (let i = 1; i <= (c === 14 ? 17 : 8); i++) list.push(`${c}-${i}`);
   const want = list.filter(id => !arg || (/^\d+$/.test(arg) ? id.startsWith(arg + '-') : arg.split(',').includes(id)));
   await ev(() => {
     const g = window.__game;
@@ -180,6 +180,39 @@ const arg = process.argv[2];
         T.walkTo([0, 0, Z(m, 2.5)], 300, 0.2);
         T.walkTo([0, 0, Z(m, m.p1 + 1.5)], 400, 0.3, ['ShiftLeft']);
         return g.player.pos.y > -0.5 || 'fell';
+      },
+      // ride a platform from its first point to its last: catch a fresh arrival, step on, wait for the far end
+      ride: (plat, from, on, off) => {
+        T.walkTo(from, 300, 0.2);
+        T.until(() => plat.pos.distanceTo(plat.points[0]) > 0.3, 2400); T.until(() => plat.pos.distanceTo(plat.points[0]) < 0.12, 2400);
+        T.walkTo(on, 200, 0.3); T.run(5);
+        if (T.until(() => plat.pos.distanceTo(plat.points[plat.points.length - 1]) < 0.12, 2400) < 0) return false;
+        T.walkTo(off, 300, 0.3); return true;
+      },
+      cart(m) {
+        const c = T.near(-3, Z(m, 2)); if (!T.grab(c)) return 'grab';
+        T.dropOn([3, 0, Z(m, 4.5)]); if (T.until(() => T.sig(m.sig), 120) < 0) return 'plate';
+        const plat = T.ents(e => e.points && e.size).sort((a, b) => Math.abs(a.points[0].z - Z(m, m.p0 + 1.7)) - Math.abs(b.points[0].z - Z(m, m.p0 + 1.7)))[0];
+        if (!SOLVE.ride(plat, [0, 0, Z(m, m.p0 - 0.8)], [0, 0, Z(m, m.p0 + 1.7)], [0, 0, Z(m, m.L - 2.5)])) return 'ride';
+        return g.player.pos.y > -0.5 || 'fell' + T.p();
+      },
+      ledges(m) {
+        T.walkTo([0, 0, Z(m, 2.5)], 300, 0.2);
+        // the staggered ledges overlap down the middle: one straight sprint, no stopping
+        T.walkTo([0, 0, Z(m, m.p1 + 1.5)], 400, 0.3, ['ShiftLeft']);
+        return g.player.pos.y > -0.5 || 'fell' + T.p();
+      },
+      hoist(m) {
+        T.press(-3.5, Z(m, 2)); if (!T.sig(m.sig)) return 'switch';
+        let c = null;
+        if (m.carry) { c = T.near(-2.4, Z(m, 1.5)); if (!T.grab(c)) return 'grab'; }
+        const plat = T.ents(e => e.points && e.size).sort((a, b) => Math.abs(a.points[0].z - Z(m, m.d)) - Math.abs(b.points[0].z - Z(m, m.d)))[0];
+        if (!SOLVE.ride(plat, [0, 0, Z(m, 1.6)], [0, 0, Z(m, m.d)], [0, m.H, Z(m, 9.5)])) return 'ride';
+        if (g.player.pos.y < m.H - 0.5) return 'top' + T.p();
+        T.walkTo([0, m.H, Z(m, 12.4)], 300, 0.3); T.walkTo([0, m.H, Z(m, 13.4)], 100, 0.2);
+        T.until(() => g.player.pos.y < 1.2 && g.player.grounded, 300); T.run(20);   // step off and land before walking on
+        if (m.carry) { if (g.held !== c) return 'held'; T.dropOn([3, 0, Z(m, m.L - 2.5)], [0, 1]); return T.sig(m.sig + 'b') || 'plate' + T.p(); }
+        return true;
       },
       cargo(m) {
         const c = T.near(-3, Z(m, 3)); if (!T.grab(c)) return 'grab';

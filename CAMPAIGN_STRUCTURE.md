@@ -1,6 +1,6 @@
 # Campaign Structure
 
-The campaign has 18 chapters, 153 levels in total: 17 chapters of exactly 8 levels, plus chapter 13 (The Tube Network), a bonus chapter of 17 very long levels. `src/levels/index.js` builds it and throws an error at load time if any chapter other than a bonus chapter does not have exactly 8 levels.
+The campaign has 19 chapters, 161 levels in total: 18 chapters of exactly 8 levels, plus chapter 14 (The Tube Network), a bonus chapter of 17 very long levels. `src/levels/index.js` builds it and throws an error at load time if any chapter other than a bonus chapter does not have exactly 8 levels.
 
 Each chapter follows the same role pattern:
 
@@ -13,19 +13,19 @@ Each chapter follows the same role pattern:
 | 5 | Advanced (new area) |
 | 6 | Multi-stage |
 | 7 | Difficult |
-| 8 | Chapter finale (in chapter 18, the final boss) |
+| 8 | Chapter finale (in chapter 19, the final boss) |
 
-Chapters 5–13 (the abandoned area, built from puzzle rooms) and 14–17 (the founders' wing) use the slots more loosely: each one introduces its gel in slot 1 and ends on a multi-stage finale.
+Chapters 5–14 (the abandoned area and salt mine, built from puzzle rooms) and 15–18 (the founders' wing) use the slots more loosely: each one introduces its gel in slot 1 and ends on a multi-stage finale.
 
 **Level ids.** Ids have the form `chapter-slot`, for example `2-4`. Levels carried over from the original 15-chamber campaign keep their old id as `legacyId`, so tests can load them as `T.load('L2-1')`.
 
-**Save format.** Progress is stored in save format v4 (`src/settings.js`):
+**Save format.** Progress is stored in save format v5 (`src/settings.js`):
 - the current chapter and slot
 - the highest unlocked level
 - a list of completed levels
 - secrets and archive logs
 
-Older saves (v1-v3) are migrated automatically: v3 inserted the underworks (+8 from index 24), v4 inserts chapters 5-13 (+81 from index 32).
+Older saves (v1-v4) are migrated automatically: v3 inserted the underworks (+8 from index 24), v4 inserted chapters 5-13 (+81 from index 32), v5 inserts the salt mine as chapter 12 (+8 from index 88).
 
 **Chapter select.** For each chapter it shows:
 - the chapter name and description
@@ -105,9 +105,9 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 4-7 | Pneumatic Exchange | Pneumatic transport | Ride the passenger tube to the sorting office, start the cargo pump, post both cubes by cargo tube onto the far plates, ride the crossing tube | Passenger and cargo tubes, toggle switch, two plates, multi-room | Playable | solve_deep |
 | 4-8 | The Test Track | Testing tracks / final area | Start the track car, ride it over the pit with the cube, power the shaft lift, ride it 12 m down, time two steam lines to the deep lift | Moving platforms (car and lift), plate, steam jets, lift down | Playable | solve_deep |
 
-## Chapters 5–13: the abandoned area
+## Chapters 5–14: the abandoned area
 
-*Below the underworks, eight chapters of abandoned facility and the bonus tube network. Each level is a run of puzzle rooms laid end to end behind the arrival lift (src/levels/chapter_abandoned.js): plates, two-plate interlocks, portal climbs over block walls, steam lines (some with valves), press lines, laser rooms, light bridges over coolant, passenger tubes, shuttle platforms, collapsing catwalks, cargo-tube posts and timed doors; the tube network adds long winding express tubes, two-tube relays with island stops, and tubes through solid bulkheads. Every room is real geometry with working mechanics, checkpointed at its door; every level is played from the lift to the exit lift by tests/solve_abandoned.cjs. Full notes: docs/ABANDONED_AREA.md.*
+*Below the underworks, nine chapters of abandoned facility (the salt mine among them) and the bonus tube network. Each level is a run of puzzle rooms laid end to end behind the arrival lift (src/levels/chapter_abandoned.js): plates, two-plate interlocks, portal climbs over block walls, steam lines (some with valves), press lines, laser rooms, light bridges over coolant, passenger tubes, shuttle platforms, collapsing catwalks, cargo-tube posts and timed doors; the tube network adds long winding express tubes, two-tube relays with island stops, and tubes through solid bulkheads. Every room is real geometry with working mechanics, checkpointed at its door; every level is played from the lift to the exit lift by tests/solve_abandoned.cjs. Full notes: docs/ABANDONED_AREA.md.*
 
 ## Chapter 5: The Flooded Galleries
 
@@ -214,119 +214,135 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 11-7 | Undercroft | passenger tube (power switch), collapsing catwalk, laser + redirection cube | 58 m | Playable | solve_abandoned |
 | 11-8 | Grand Finale Stage | portal climb (carry cube down), shuttle platform, steam jets (valve) | 58 m | Playable | solve_abandoned |
 
-## Chapter 12: The Great Shaft
+## Chapter 12: The Salt Mine
+
+*Storage caverns the founders cut into the rock salt under the arena: banded pink-white salt walls, ore carts on trestle track, hoist cages up sheer salt faces, crumbling salt ledges, stalactites and salt formations. Theme `salt`. Three new room types: the ore cart (runs only while a cube sits on the loading-bay plate; ride it over the chasm), the hoist cage (switch on the winder, ride up a 4.5-5 m face, cross the top and drop down; in two levels you carry a cube up with you for the far plate) and staggered salt ledges that give way under you.*
+
+
+| Id | Name | Rooms (in order) | Length | Status | Test |
+|---|---|---|---|---|---|
+| 12-1 | Mine Head | cube to plate, ore cart (cube on bay plate) | 41 m | Playable | solve_abandoned |
+| 12-2 | Hoist Station | hoist cage, crumbling salt ledges | 35 m | Playable | solve_abandoned |
+| 12-3 | Crystal Gallery | ore cart (cube on bay plate), laser + redirection cube, crumbling salt ledges | 63 m | Playable | solve_abandoned |
+| 12-4 | Brine Pumps | steam jets, hoist cage (carry cube up), ore cart (cube on bay plate) | 57 m | Playable | solve_abandoned |
+| 12-5 | Collapsed Drift | crumbling salt ledges, presses, portal climb | 51 m | Playable | solve_abandoned |
+| 12-6 | Storage Caverns | cargo tube post, hoist cage (carry cube up), power cell + light bridge | 52 m | Playable | solve_abandoned |
+| 12-7 | The Deep Seam | ore cart (cube on bay plate), crumbling salt ledges, timed door | 69 m | Playable | solve_abandoned |
+| 12-8 | Salt Cathedral | hoist cage, ore cart (cube on bay plate), crumbling salt ledges, laser + redirection cube | 86 m | Playable | solve_abandoned |
+
+## Chapter 13: The Great Shaft
 
 *The climb back up to the founders' wing. Theme `shaft`.*
 
 | Id | Name | Rooms (in order) | Length | Status | Test |
 |---|---|---|---|---|---|
-| 12-1 | Shaft Foot | cube to plate, shuttle platform | 42 m | Playable | solve_abandoned |
-| 12-2 | Ring Gallery One | portal climb, steam jets | 38 m | Playable | solve_abandoned |
-| 12-3 | Counterweight Room | presses, power cell + light bridge | 37 m | Playable | solve_abandoned |
-| 12-4 | Ring Gallery Two | passenger tube (power switch), two cubes, two plates | 42 m | Playable | solve_abandoned |
-| 12-5 | Cable Vault | laser + redirection cube, collapsing catwalk | 40 m | Playable | solve_abandoned |
-| 12-6 | Ring Gallery Three | cargo tube post, portal climb | 42 m | Playable | solve_abandoned |
-| 12-7 | Winding House | shuttle platform, steam jets (valve), timed door | 58 m | Playable | solve_abandoned |
-| 12-8 | Headframe | portal climb (carry cube down), presses, laser + redirection cube | 52 m | Playable | solve_abandoned |
+| 13-1 | Shaft Foot | cube to plate, shuttle platform | 42 m | Playable | solve_abandoned |
+| 13-2 | Ring Gallery One | portal climb, steam jets | 38 m | Playable | solve_abandoned |
+| 13-3 | Counterweight Room | presses, power cell + light bridge | 37 m | Playable | solve_abandoned |
+| 13-4 | Ring Gallery Two | passenger tube (power switch), two cubes, two plates | 42 m | Playable | solve_abandoned |
+| 13-5 | Cable Vault | laser + redirection cube, collapsing catwalk | 40 m | Playable | solve_abandoned |
+| 13-6 | Ring Gallery Three | cargo tube post, portal climb | 42 m | Playable | solve_abandoned |
+| 13-7 | Winding House | shuttle platform, steam jets (valve), timed door | 58 m | Playable | solve_abandoned |
+| 13-8 | Headframe | portal climb (carry cube down), presses, laser + redirection cube | 52 m | Playable | solve_abandoned |
 
-## Chapter 13: The Tube Network (bonus chapter, 17 levels)
+## Chapter 14: The Tube Network (bonus chapter, 17 levels)
 
 *Bonus chapter: seventeen very long levels across the old pneumatic transit network. Theme `network`.*
 
 | Id | Name | Rooms (in order) | Length | Status | Test |
 |---|---|---|---|---|---|
-| 13-1 | Central Exchange | passenger tube, cube to plate, express tube, steam jets, tube relay, cargo tube post, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), timed door | 472 m | Playable | solve_abandoned |
-| 13-2 | Line One Northbound | express tube, passenger tube (through bulkhead), presses, tube relay, cube to plate, express tube, collapsing catwalk, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, passenger tube (power switch) | 455 m | Playable | solve_abandoned |
-| 13-3 | Mail Room | cargo tube post, passenger tube, cargo tube post, express tube, two cubes, two plates, tube relay, cargo tube post, passenger tube (power switch) (through bulkhead), passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), cube to plate | 432 m | Playable | solve_abandoned |
-| 13-4 | Line Two Express | express tube, express tube, steam jets, express tube (power switch), timed door, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube | 485 m | Playable | solve_abandoned |
-| 13-5 | Pressure Station | passenger tube (power switch), steam jets (valve), tube relay, presses, express tube (power switch), laser + redirection cube, passenger tube (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, cube to plate | 444 m | Playable | solve_abandoned |
-| 13-6 | Sorting Junction | tube relay, cargo tube post, tube relay, cargo tube post, express tube, power cell + light bridge, tube relay, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, timed door | 491 m | Playable | solve_abandoned |
-| 13-7 | Line Three Loop | passenger tube (through bulkhead), express tube, passenger tube (power switch) (through bulkhead), collapsing catwalk, express tube, passenger tube (through bulkhead), shuttle platform, express tube, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, cube to plate | 497 m | Playable | solve_abandoned |
-| 13-8 | Canister Works | cube to plate, cargo tube post, two cubes, two plates, express tube, cargo tube post, steam jets, tube relay, laser + redirection cube, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube | 475 m | Playable | solve_abandoned |
-| 13-9 | The Long Haul | express tube, tube relay, express tube, tube relay, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), timed door | 559 m | Playable | solve_abandoned |
-| 13-10 | Blower House | passenger tube (power switch), express tube (power switch), presses, passenger tube (power switch) (through bulkhead), steam jets (valve), tube relay, express tube (power switch), passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, cube to plate | 444 m | Playable | solve_abandoned |
-| 13-11 | Dead Letter Office | cargo tube post, portal climb (carry cube down), cargo tube post, tube relay, laser + redirection cube, express tube, cargo tube post, collapsing catwalk, passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), passenger tube (through bulkhead) | 437 m | Playable | solve_abandoned |
-| 13-12 | Line Four Southbound | express tube, power cell + light bridge, express tube, presses, express tube (power switch), shuttle platform, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), cube to plate | 509 m | Playable | solve_abandoned |
-| 13-13 | Signal Box | laser + redirection cube, passenger tube (power switch), laser + redirection cube, tube relay, timed door, express tube, laser + redirection cube, tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, passenger tube (through bulkhead) | 456 m | Playable | solve_abandoned |
-| 13-14 | Flooded Line | passenger tube, tube relay, steam jets, express tube, collapsing catwalk, tube relay, power cell + light bridge, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube | 516 m | Playable | solve_abandoned |
-| 13-15 | Interchange | tube relay, express tube, cargo tube post, passenger tube (power switch) (through bulkhead), two cubes, two plates, express tube, presses, tube relay, timed door, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, cube to plate | 506 m | Playable | solve_abandoned |
-| 13-16 | Terminus Approach | express tube (power switch), portal climb, express tube, steam jets (valve), tube relay, laser + redirection cube, express tube, collapsing catwalk, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube (through bulkhead) | 575 m | Playable | solve_abandoned |
-| 13-17 | Grand Terminus | passenger tube (power switch), express tube, tube relay, cargo tube post, express tube, presses, tube relay, laser + redirection cube, express tube (power switch), express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), timed door | 621 m | Playable | solve_abandoned |
+| 14-1 | Central Exchange | passenger tube, cube to plate, express tube, steam jets, tube relay, cargo tube post, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), timed door | 472 m | Playable | solve_abandoned |
+| 14-2 | Line One Northbound | express tube, passenger tube (through bulkhead), presses, tube relay, cube to plate, express tube, collapsing catwalk, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, passenger tube (power switch) | 455 m | Playable | solve_abandoned |
+| 14-3 | Mail Room | cargo tube post, passenger tube, cargo tube post, express tube, two cubes, two plates, tube relay, cargo tube post, passenger tube (power switch) (through bulkhead), passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), cube to plate | 432 m | Playable | solve_abandoned |
+| 14-4 | Line Two Express | express tube, express tube, steam jets, express tube (power switch), timed door, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube | 485 m | Playable | solve_abandoned |
+| 14-5 | Pressure Station | passenger tube (power switch), steam jets (valve), tube relay, presses, express tube (power switch), laser + redirection cube, passenger tube (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, cube to plate | 444 m | Playable | solve_abandoned |
+| 14-6 | Sorting Junction | tube relay, cargo tube post, tube relay, cargo tube post, express tube, power cell + light bridge, tube relay, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, timed door | 491 m | Playable | solve_abandoned |
+| 14-7 | Line Three Loop | passenger tube (through bulkhead), express tube, passenger tube (power switch) (through bulkhead), collapsing catwalk, express tube, passenger tube (through bulkhead), shuttle platform, express tube, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, cube to plate | 497 m | Playable | solve_abandoned |
+| 14-8 | Canister Works | cube to plate, cargo tube post, two cubes, two plates, express tube, cargo tube post, steam jets, tube relay, laser + redirection cube, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube | 475 m | Playable | solve_abandoned |
+| 14-9 | The Long Haul | express tube, tube relay, express tube, tube relay, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), timed door | 559 m | Playable | solve_abandoned |
+| 14-10 | Blower House | passenger tube (power switch), express tube (power switch), presses, passenger tube (power switch) (through bulkhead), steam jets (valve), tube relay, express tube (power switch), passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, cube to plate | 444 m | Playable | solve_abandoned |
+| 14-11 | Dead Letter Office | cargo tube post, portal climb (carry cube down), cargo tube post, tube relay, laser + redirection cube, express tube, cargo tube post, collapsing catwalk, passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), passenger tube (through bulkhead) | 437 m | Playable | solve_abandoned |
+| 14-12 | Line Four Southbound | express tube, power cell + light bridge, express tube, presses, express tube (power switch), shuttle platform, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), cube to plate | 509 m | Playable | solve_abandoned |
+| 14-13 | Signal Box | laser + redirection cube, passenger tube (power switch), laser + redirection cube, tube relay, timed door, express tube, laser + redirection cube, tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, passenger tube (through bulkhead) | 456 m | Playable | solve_abandoned |
+| 14-14 | Flooded Line | passenger tube, tube relay, steam jets, express tube, collapsing catwalk, tube relay, power cell + light bridge, express tube, express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube | 516 m | Playable | solve_abandoned |
+| 14-15 | Interchange | tube relay, express tube, cargo tube post, passenger tube (power switch) (through bulkhead), two cubes, two plates, express tube, presses, tube relay, timed door, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), passenger tube (through bulkhead), express tube, cube to plate | 506 m | Playable | solve_abandoned |
+| 14-16 | Terminus Approach | express tube (power switch), portal climb, express tube, steam jets (valve), tube relay, laser + redirection cube, express tube, collapsing catwalk, express tube (power switch), passenger tube (through bulkhead), express tube, express tube, tube relay, express tube, passenger tube (through bulkhead) | 575 m | Playable | solve_abandoned |
+| 14-17 | Grand Terminus | passenger tube (power switch), express tube, tube relay, cargo tube post, express tube, presses, tube relay, laser + redirection cube, express tube (power switch), express tube, tube relay, express tube, passenger tube (power switch) (through bulkhead), tube relay, express tube (power switch), timed door | 621 m | Playable | solve_abandoned |
 
-## Chapter 14: Founders' Wing (jump gel)
+## Chapter 15: Founders' Wing (jump gel)
 
 *KESTREL dropped the lift down the shaft into the first test labs, built long before the Annex. They crumble around you (quakes, falling chunks). Blue jump gel throws you about 3 m up.*
 
 | Id | Name | Objective | Mechanics | Status | Test |
 |---|---|---|---|---|---|
-| 14-1 | Wreckage | Carry the cube up onto the ledge by bouncing off the gel | Jump gel, cube, plate | Playable | solve_ruins |
-| 14-2 | Pipeworks | Bounce to the middle ledge, then route the pipe's gel through apertures to paint it and bounce again | Gel pipe, gel through portals | Playable | solve_ruins |
-| 14-3 | Stepping Stones | Bounce stone to stone across acid carrying the cube | Jump gel chain, acid | Playable | solve_ruins |
-| 14-4 | Assembly Hall | Two cubes: one via a two-step bounce, one via a walk-in aperture to a pillar | Jump gel, walk-in aperture, two plates | Playable | solve_ruins |
-| 14-5 | Crumbling Bridge | Cross the collapsing slabs, bounce up to the exit | Collapsing floor, checkpoint reset | Playable | solve_ruins |
-| 14-6 | Signal Tower | Carry the redirection cube up the gel, turn it into the beam; cube on the plate | Jump gel, laser, redirection cube, latch | Playable | solve_ruins |
-| 14-7 | Sentry Bounce | Bounce onto the parapet walkway and come down behind two sentries | Jump gel, sentries | Playable | solve_ruins |
-| 14-8 | Founders' Atrium | Start the pump, steer its gel up three tiers with apertures, carry the cube to the top | Pump switch, gel routing, cube | Playable | solve_ruins |
+| 15-1 | Wreckage | Carry the cube up onto the ledge by bouncing off the gel | Jump gel, cube, plate | Playable | solve_ruins |
+| 15-2 | Pipeworks | Bounce to the middle ledge, then route the pipe's gel through apertures to paint it and bounce again | Gel pipe, gel through portals | Playable | solve_ruins |
+| 15-3 | Stepping Stones | Bounce stone to stone across acid carrying the cube | Jump gel chain, acid | Playable | solve_ruins |
+| 15-4 | Assembly Hall | Two cubes: one via a two-step bounce, one via a walk-in aperture to a pillar | Jump gel, walk-in aperture, two plates | Playable | solve_ruins |
+| 15-5 | Crumbling Bridge | Cross the collapsing slabs, bounce up to the exit | Collapsing floor, checkpoint reset | Playable | solve_ruins |
+| 15-6 | Signal Tower | Carry the redirection cube up the gel, turn it into the beam; cube on the plate | Jump gel, laser, redirection cube, latch | Playable | solve_ruins |
+| 15-7 | Sentry Bounce | Bounce onto the parapet walkway and come down behind two sentries | Jump gel, sentries | Playable | solve_ruins |
+| 15-8 | Founders' Atrium | Start the pump, steer its gel up three tiers with apertures, carry the cube to the top | Pump switch, gel routing, cube | Playable | solve_ruins |
 
-## Chapter 15: The Speedworks (run gel)
+## Chapter 16: The Speedworks (run gel)
 
 *Orange run gel: almost no friction and about 17 m/s top speed. Speed survives jumps, bounces and apertures, but bleeds away within metres on bare floor.*
 
 | Id | Name | Objective | Mechanics | Status | Test |
 |---|---|---|---|---|---|
-| 15-1 | Long Jump | Run-jump a 10 m acid trench (a walking jump reaches 4) | Run gel | Playable | solve_ruins |
-| 15-2 | Outrun | A 3 s door, 40 m away | Run gel, timed switch | Playable | solve_ruins |
-| 15-3 | High Arc | Orange into blue: fly over the trench onto a high ledge | Run + jump gel | Playable | solve_ruins |
-| 15-4 | Paint the Runway | Route the orange pipe through apertures to paint the runway, then jump | Gel pipe, portals, run gel | Playable | solve_ruins |
-| 15-5 | Dash and Carry | Run-jump the trench, fetch the cube, jump back with it | Run gel, carrying | Playable | solve_ruins |
-| 15-6 | Express Lane | Run into a wall aperture, fly out high on the same wall across the acid | Run gel, portal momentum | Playable | solve_ruins |
-| 15-7 | Breakneck | Jump the trench onto a blue pad with the cube and carry the speed up onto the ledge | Run + jump gel, cube | Playable | solve_ruins |
-| 15-8 | The Speedworks | Trench, paint the ledge with the blue pipe, timed door | Everything above | Playable | solve_ruins |
+| 16-1 | Long Jump | Run-jump a 10 m acid trench (a walking jump reaches 4) | Run gel | Playable | solve_ruins |
+| 16-2 | Outrun | A 3 s door, 40 m away | Run gel, timed switch | Playable | solve_ruins |
+| 16-3 | High Arc | Orange into blue: fly over the trench onto a high ledge | Run + jump gel | Playable | solve_ruins |
+| 16-4 | Paint the Runway | Route the orange pipe through apertures to paint the runway, then jump | Gel pipe, portals, run gel | Playable | solve_ruins |
+| 16-5 | Dash and Carry | Run-jump the trench, fetch the cube, jump back with it | Run gel, carrying | Playable | solve_ruins |
+| 16-6 | Express Lane | Run into a wall aperture, fly out high on the same wall across the acid | Run gel, portal momentum | Playable | solve_ruins |
+| 16-7 | Breakneck | Jump the trench onto a blue pad with the cube and carry the speed up onto the ledge | Run + jump gel, cube | Playable | solve_ruins |
+| 16-8 | The Speedworks | Trench, paint the ledge with the blue pipe, timed door | Everything above | Playable | solve_ruins |
 
-## Chapter 16: The Mirror Labs (portal gel)
+## Chapter 17: The Mirror Labs (portal gel)
 
 *Bare-metal labs. Pale silver portal gel makes any solid surface (not glass) take an aperture.*
 
 | Id | Name | Objective | Mechanics | Status | Test |
 |---|---|---|---|---|---|
-| 16-1 | First Coat | Two pre-painted patches: walk in low, come out on the ledge | Portal gel | Playable | solve_ruins |
-| 16-2 | Paint Job | A pipe pours a silver puddle: step into a floor aperture | Gel pipe, floor aperture | Playable | solve_ruins |
-| 16-3 | Across the Divide | Switch on a sprayer that silvers the far wall, then walk across through it | Sprayer pipe, switch | Playable | solve_ruins |
-| 16-4 | Beam Splitter | Send the laser through two silver patches to a receiver over acid; the bridge comes on | Laser through portals, latch, bridge | Playable | solve_ruins |
-| 16-5 | Shelf Life | Puddle aperture up to a shelf for the cube, drop down to the plate | Gel pipe, cube | Playable | solve_ruins |
-| 16-6 | Fling Coat | Fall from the balcony into a silver patch, fly out high across the acid | Fling, portal gel | Playable | solve_ruins |
-| 16-7 | Silver Backs | Come out of the silver wall behind two sentries | Portal gel, sentries | Playable | solve_ruins |
-| 16-8 | The Mirror Gallery | Plate starts the pump; puddle aperture up behind two ledge sentries | Plate, gel pipe, sentries | Playable | solve_ruins |
+| 17-1 | First Coat | Two pre-painted patches: walk in low, come out on the ledge | Portal gel | Playable | solve_ruins |
+| 17-2 | Paint Job | A pipe pours a silver puddle: step into a floor aperture | Gel pipe, floor aperture | Playable | solve_ruins |
+| 17-3 | Across the Divide | Switch on a sprayer that silvers the far wall, then walk across through it | Sprayer pipe, switch | Playable | solve_ruins |
+| 17-4 | Beam Splitter | Send the laser through two silver patches to a receiver over acid; the bridge comes on | Laser through portals, latch, bridge | Playable | solve_ruins |
+| 17-5 | Shelf Life | Puddle aperture up to a shelf for the cube, drop down to the plate | Gel pipe, cube | Playable | solve_ruins |
+| 17-6 | Fling Coat | Fall from the balcony into a silver patch, fly out high across the acid | Fling, portal gel | Playable | solve_ruins |
+| 17-7 | Silver Backs | Come out of the silver wall behind two sentries | Portal gel, sentries | Playable | solve_ruins |
+| 17-8 | The Mirror Gallery | Plate starts the pump; puddle aperture up behind two ledge sentries | Plate, gel pipe, sentries | Playable | solve_ruins |
 
-## Chapter 17: The Long Climb (all three gels)
+## Chapter 18: The Long Climb (all three gels)
 
 *Back up to the Annex through the founders' last labs.*
 
 | Id | Name | Objective | Mechanics | Status | Test |
 |---|---|---|---|---|---|
-| 17-1 | Mixed Coats | Bounce to tier 1, then silver floor to silver wall up to the top | Jump + portal gel | Playable | solve_ruins |
-| 17-2 | Coated Express | Express lane with silver patches instead of pale panels | Run + portal gel | Playable | solve_ruins |
-| 17-3 | Bounce House | Orange into blue over one trench, keep the speed over the second | Run + jump gel | Playable | solve_ruins |
-| 17-4 | Crusher Sprint | Four crushers slam together; run under them as they lift | Run gel, crushers | Playable | solve_ruins |
-| 17-5 | Silver Pipeworks | Route blue gel up to a silver ledge face | Jump gel pipe, portal gel | Playable | solve_ruins |
-| 17-6 | Long Way Round | 4 s door 40 m away: run west into silver, come out by the door | Run + portal gel, timed switch | Playable | solve_ruins |
-| 17-7 | Up and Over | Run, jump onto the blue pad, bounce onto the ledge, silver up to the top | All three gels | Playable | solve_ruins |
-| 17-8 | The Long Climb | Bounce, run-jump, then silver floor to silver wall: the way back to the Annex | All three gels | Playable | solve_ruins |
+| 18-1 | Mixed Coats | Bounce to tier 1, then silver floor to silver wall up to the top | Jump + portal gel | Playable | solve_ruins |
+| 18-2 | Coated Express | Express lane with silver patches instead of pale panels | Run + portal gel | Playable | solve_ruins |
+| 18-3 | Bounce House | Orange into blue over one trench, keep the speed over the second | Run + jump gel | Playable | solve_ruins |
+| 18-4 | Crusher Sprint | Four crushers slam together; run under them as they lift | Run gel, crushers | Playable | solve_ruins |
+| 18-5 | Silver Pipeworks | Route blue gel up to a silver ledge face | Jump gel pipe, portal gel | Playable | solve_ruins |
+| 18-6 | Long Way Round | 4 s door 40 m away: run west into silver, come out by the door | Run + portal gel, timed switch | Playable | solve_ruins |
+| 18-7 | Up and Over | Run, jump onto the blue pad, bounce onto the ledge, silver up to the top | All three gels | Playable | solve_ruins |
+| 18-8 | The Long Climb | Bounce, run-jump, then silver floor to silver wall: the way back to the Annex | All three gels | Playable | solve_ruins |
 
-## Chapter 18: Lockdown (KESTREL's sealed Annex)
+## Chapter 19: Lockdown (KESTREL's sealed Annex)
 
 *KESTREL has sealed the Annex and rides its ceiling rails after you (hostile, taunting). WREN guides you. Each level chains two or three mechanics; PELL hides whenever KESTREL comes near.*
 
 | Id | Name | Role | Objective | Mechanics | Story | Status | Test |
 |---|---|---|---|---|---|---|---|
-| 18-1 | Lockdown | Intro (hard) | Cube on the plate AND a 3.5 s switch on the high ledge, a sprint from the door past two sentries | Walk-in climb, timed switch, plate, sentries | PELL hides | Playable | solve_levels |
-| 18-2 | Coolant | Combine | Climb for the cube, then re-use the same two apertures to send the laser across the pit; the receiver locks the bridge on; carry the cube over | Aperture re-use, laser through portals, latch, bridge over acid, plate | | Playable | solve_levels |
-| 18-3 | Orbital | Advanced | One orb launcher, two catchers: lift power, then move an aperture for the exit; sentries at the top | Orb routing ×2, latching catchers, conduit lift, sentries | PELL hides | Playable | solve_levels |
-| 18-4 | Twin Plates | Larger chamber | Carry a cube through a launch to the island plate, which powers the second pad; climb for the far cube | Launch pads (one gated by a plate), carrying in flight, walk-in climb, two plates | | Playable | solve_levels |
-| 18-5 | Firewall | Advanced | A purge field fills the only gap and drops while the laser lands; route the laser by aperture (the cube is needed on the plate) and keep the beam off your path | Field (`unless` signal), laser through portals, cube carry, sentries | PELL hides | Playable | solve_levels |
-| 18-6 | Countdown | Timing | The ferry crosses the acid only while a 9 s switch runs (leaves 2 s after the press); then send the orb back over the pit to the south-wall catcher | Timed switch, delay logic, moving platform (toggle), long orb route | | Playable | solve_levels |
-| 18-7 | Gauntlet | Multi-stage | Redirection cube → bridge; orb → conduit lift; 3 s door past two sentries | Laser + redirection, latch, bridge, orb routing, conduit, timed door, sentries | | Playable | solve_levels |
-| 18-8 | The Core Chamber | **Final boss** | All-white arena: send KESTREL's own bombs back through portals to stun it, attach 8 corrupted cores to its head; the 8th makes the facility explode, then escape through WREN's hole in the wall | See BOSS_STATUS.md | Boss fight, reboot, escape, ending, credits, post-credits | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
+| 19-1 | Lockdown | Intro (hard) | Cube on the plate AND a 3.5 s switch on the high ledge, a sprint from the door past two sentries | Walk-in climb, timed switch, plate, sentries | PELL hides | Playable | solve_levels |
+| 19-2 | Coolant | Combine | Climb for the cube, then re-use the same two apertures to send the laser across the pit; the receiver locks the bridge on; carry the cube over | Aperture re-use, laser through portals, latch, bridge over acid, plate | | Playable | solve_levels |
+| 19-3 | Orbital | Advanced | One orb launcher, two catchers: lift power, then move an aperture for the exit; sentries at the top | Orb routing ×2, latching catchers, conduit lift, sentries | PELL hides | Playable | solve_levels |
+| 19-4 | Twin Plates | Larger chamber | Carry a cube through a launch to the island plate, which powers the second pad; climb for the far cube | Launch pads (one gated by a plate), carrying in flight, walk-in climb, two plates | | Playable | solve_levels |
+| 19-5 | Firewall | Advanced | A purge field fills the only gap and drops while the laser lands; route the laser by aperture (the cube is needed on the plate) and keep the beam off your path | Field (`unless` signal), laser through portals, cube carry, sentries | PELL hides | Playable | solve_levels |
+| 19-6 | Countdown | Timing | The ferry crosses the acid only while a 9 s switch runs (leaves 2 s after the press); then send the orb back over the pit to the south-wall catcher | Timed switch, delay logic, moving platform (toggle), long orb route | | Playable | solve_levels |
+| 19-7 | Gauntlet | Multi-stage | Redirection cube → bridge; orb → conduit lift; 3 s door past two sentries | Laser + redirection, latch, bridge, orb routing, conduit, timed door, sentries | | Playable | solve_levels |
+| 19-8 | The Core Chamber | **Final boss** | All-white arena: send KESTREL's own bombs back through portals to stun it, attach 8 corrupted cores to its head; the 8th makes the facility explode, then escape through WREN's hole in the wall | See BOSS_STATUS.md | Boss fight, reboot, escape, ending, credits, post-credits | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
 
 ## Story arc
 
@@ -342,8 +358,8 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 5–12 | The abandoned area: flooded galleries, cold storage, the foundry, the overgrowth, the records vaults, the generator halls, the sunken arena, then the great shaft back up. Foreman Hale's tapes, WREN and EVELYN talk you through. |
 | 13 | The tube network (bonus): seventeen long levels across the old pneumatic transit system, ending at the terminus under the founders' wing. |
 | 14–17 | The founders' wing: jump gel, run gel, portal gel, then all three together on the long climb back to the Annex. |
-| 18-1 – 18-7 | Lockdown: KESTREL hunts you along its ceiling rails; WREN leads you through the service routes. |
-| 18-8 | You fight it. It reboots on emergency power; WREN blows a hole in the arena wall and leads you down a tunnel too narrow for KESTREL's rails. It cannot follow. |
+| 19-1 – 19-7 | Lockdown: KESTREL hunts you along its ceiling rails; WREN leads you through the service routes. |
+| 19-8 | You fight it. It reboots on emergency power; WREN blows a hole in the arena wall and leads you down a tunnel too narrow for KESTREL's rails. It cannot follow. |
 | Ending | EVELYN goes back to its chassis; WREN restores grid control and stays to keep the logs; the surface hatch opens. In the post-credits scene, KESTREL wakes up alone at the end of its rails. |
 
 ## Completion

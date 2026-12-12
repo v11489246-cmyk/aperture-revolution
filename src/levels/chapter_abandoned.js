@@ -1,4 +1,4 @@
-// Chapters 5-12: the abandoned area below the underworks. Eight chapters of eight levels, each
+// Chapters 5-13: the abandoned area below the underworks. Nine chapters of eight levels, each
 // level a run of puzzle rooms ("cells") laid end to end along -Z behind an arrival lift:
 //
 //   plate    carry a cube onto a plate to open the door            climb   portal up onto a block wall
@@ -26,6 +26,7 @@ const PALETTE = {
   generator: ['generator', 'relayPylon', 'gearPair', 'controlPanel', 'wallFan'],
   sunken: ['puddle', 'debris', 'brokenPanel', 'barrel', 'hangingWires'],
   shaft: ['ladder', 'liftTube', 'controlPanel', 'crate', 'beacon'],
+  salt: ['debris', 'barrel', 'crate', 'beacon', 'hangingWires'],
   network: ['liftTube', 'controlPanel', 'callPanel', 'crate', 'wallFan', 'generator'],
 };
 // Underground model library (src/library.js, 'lib:' decor): per area, the machines and furniture that
@@ -40,6 +41,7 @@ const LIBPAL = {
   generator: { floor: [['transformer', 2.4, 1.9, 2.3], ['generator', 4.7, 1.6, 2.7], ['control_panel_industrial', 1.8, 0.8, 1.6], ['electric_motor', 1.6, 0.8, 0.9]], wall: ['breaker_panel', 'junction_box', 'red_warning_light'], ceil: ['industrial_lighting_housing', 'industrial_lighting_housing'] },
   sunken: { floor: [['ore_cart', 2.0, 1.5, 1.4], ['debris_pile', 2.6, 2.4, 1.2], ['salt_formations', 2.7, 2.0, 1.8], ['boulder_set', 2.8, 3.7, 1.3]], wall: ['wall_mounted_lamp', 'red_warning_light'], ceil: ['industrial_hanging_light', 'stalactite_cluster'] },
   shaft: { floor: [['storage_container', 1.25, 0.9, 0.95], ['control_panel_industrial', 1.8, 0.8, 1.6], ['freight_cart', 3.5, 1.5, 1.6], ['transport_capsule', 1.7, 0.8, 0.8]], wall: ['junction_box', 'security_camera', 'red_warning_light'], ceil: ['industrial_lighting_housing', 'industrial_hanging_light'] },
+  salt: { floor: [['salt_formations', 2.7, 2.0, 1.8], ['ore_cart', 2.0, 1.5, 1.4], ['boulder_set', 2.8, 3.7, 1.3], ['debris_pile', 2.6, 2.4, 1.2], ['storage_container', 1.25, 0.9, 0.95]], wall: ['wall_mounted_lamp', 'junction_box', 'red_warning_light'], ceil: ['stalactite_cluster', 'industrial_hanging_light', 'stalactite_cluster'] },
   network: { floor: [['cargo_delivery', 2.2, 5.9, 4.5], ['test_console', 2.6, 0.8, 1.4], ['measurement_station', 0.9, 0.7, 1.1], ['transport_capsule', 1.7, 0.8, 0.8], ['storage_container', 1.25, 0.9, 0.95]], wall: ['speaker', 'security_camera', 'wall_clock'], ceil: ['fluorescent_ceiling_light', 'industrial_hanging_light'] },
 };
 // every [x, y, z] point and box an op places (for keeping library props clear of the puzzle)
@@ -320,6 +322,44 @@ const CELLS = {
     for (let i = 0; i < n; i++) ops.push(['fallingFloor', [-1.5, -0.3, z0 - p0 - 2 * i - 2], [1.5, 0, z0 - p0 - 2 * i], { delay: c.delay || 0.8 }]);
     return { L, req: [], p1, ops };
   },
+  // SALT MINE: an ore cart on a trestle track across a chasm; it runs only while the plate at the
+  // loading bay holds a cube, so the cube goes on the plate first and then you ride
+  cart(c, w, z0, sig) {
+    const p0 = 7, L = c.L || 26, p1 = L - 5, y = -0.14;
+    const ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
+      ['platform', { points: [[0, y, z0 - p0 - 1.7], [0, y, z0 - p1 + 1.7]], size: [2.4, 0.3, 3.2], speed: c.speed || 3, wait: c.wait || 1.6, requires: sig, look: 'cart' }],
+      ['cube', [-3, 0.4, z0 - 2]], ['button', [3, 0, z0 - 4.5], sig],
+      ['notice', [-w + 0.01, 1.8, z0 - 3], PI / 2, ['ORE LINE ' + (c.no || 3), 'CART RUNS WHILE', 'BAY PLATE IS', 'LOADED']]];
+    // the track: rail sections on timber trestles down into the chasm
+    for (let d = p0; d < p1 - 0.5; d += 4.2) {
+      ops.push(['decor', 'lib:mine_track', [0, -0.95, z0 - Math.min(d + 2.1, p1 - 2.1)], 0, { collide: false }]);
+      ops.push(['decor', 'lib:mine_support', [0, -4.51, z0 - Math.min(d + 2.1, p1 - 2.1)], 0, { collide: false }]);
+    }
+    return { L, req: [], p0, p1, ops };
+  },
+  // SALT MINE: brittle salt ledges, staggered left and right over a chasm; each gives way under you
+  ledges(c, w, z0) {
+    const n = c.n || 5, p0 = 4, p1 = p0 + n * 2, L = c.L || p1 + 4, ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L)];
+    const xs = [];
+    for (let i = 0; i < n; i++) {
+      const x = (i % 2 ? 1 : -1) * (c.off ?? 1.0); xs.push(x);
+      ops.push(['fallingFloor', [x - 1.25, -0.3, z0 - p0 - 2 * i - 2], [x + 1.25, 0, z0 - p0 - 2 * i], { delay: c.delay || 0.75 }]);
+    }
+    ops.push(['decor', 'lib:salt_formations', [-w + 1.6, -8, z0 - (p0 + p1) / 2], 0.6, { collide: false }],
+      ['decor', 'lib:rock_pillar', [w - 2.3, -8, z0 - p0 - 3], 1.2, { collide: false }]);
+    return { L, req: [], p0, p1, xs, ops };
+  },
+  // SALT MINE: a hoist cage up a sheer salt face; switch the winder on, ride up, cross the top, drop down
+  hoist(c, w, z0, sig, h) {
+    const L = c.L || 18, H = c.H || 4.5, d = 4.2;
+    const ops = [floorBox(w, z0, 0, L), ['box', [-w, 0, z0 - 13], [w, H, z0 - 6], 'metal'],
+      ['platform', { points: [[0, -0.14, z0 - d], [0, H - 0.15, z0 - d]], size: [3, 0.3, 3], speed: c.speed || 1.6, wait: c.wait || 1.6, requires: sig, look: 'cage', cable: Math.max(1, h - 2.6) }],
+      ['switch', [-3.5, 0, z0 - 2], sig, { toggle: true, yaw: 0 }],
+      ['notice', [-w + 0.01, 1.8, z0 - 3.2], PI / 2, ['HOIST ' + (c.no || 2), 'WINDER SWITCH', 'RIDE TO TOP', 'STAND CLEAR']]];
+    let req = [];
+    if (c.carry) { ops.push(['cube', [-2.4, 0.4, z0 - 1.5]], ['button', [3, 0, z0 - (L - 2.5)], sig + 'b']); req = [sig + 'b']; }
+    return { L, req, H, d, ops };
+  },
   cargo(c, w, z0, sig, h) {
     const L = c.L || 16, top = Math.min(h - 1.5, 7);
     return { L, req: [], ops: [floorBox(w, z0, 0, L),
@@ -534,7 +574,29 @@ const sunken = ch('sunken', [
     say: [D('The finale stage. Bring the cube down, ride the shuttle, close the line.'), W('After this there is only the great shaft, and it goes up.')] }),
 ]);
 
-// CHAPTER 12 · THE GREAT SHAFT: the climb back up to the founders' wing
+// CHAPTER 12 · THE SALT MINE: the founders cut storage caverns into the rock salt under the arena.
+// Ore carts on trestle track over the old workings, hoist cages up the salt faces, ledges that crumble
+const S = PALETTE.salt;
+const salt = ch('salt', [
+  level('Mine Head', { pal: S, cells: [['plate', {}], ['cart', { no: 1 }]],
+    say: [W('Below the arena there is a salt mine. The founders hollowed it out for storage and never filled it.'), D('The carts still run on the old line. They only move when the bay plate is loaded. Load it.')] }),
+  level('Hoist Station', { pal: S, h: 10, cells: [['hoist', {}], ['ledges', { n: 4 }]],
+    say: [H('Hoist station two. The winder switch is on the left. Ride up, step off at the top, and do not lean on the salt.')] }),
+  level('Crystal Gallery', { pal: S, w: 8, cells: [['cart', { no: 2, L: 28 }], ['laser', {}], ['ledges', { n: 5 }]],
+    say: [W('The crystal gallery. The ledges are salt crust over nothing. Keep moving and they hold long enough.')] }),
+  level('Brine Pumps', { pal: S, h: 10, cells: [['steam', { jets: [[4, 2.4, 0, 0.5], [8, 2.4, 0.5, 0.5]], L: 12 }], ['hoist', { carry: true, no: 4 }], ['cart', { no: 4, speed: 3.4, wait: 1.2 }]],
+    say: [D('The brine pumps vent on a schedule. After them, take a cube up the hoist with you. The plate is on the far side.')] }),
+  level('Collapsed Drift', { pal: S, cells: [['ledges', { n: 6, delay: 0.7 }], ['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['climb', {}]],
+    say: [H('Drift six came down in the second winter. We shored what we could. The presses are the shoring.')] }),
+  level('Storage Caverns', { pal: S, h: 10, cells: [['cargo', {}], ['hoist', { carry: true, H: 5, no: 6 }], ['bridge', {}]],
+    say: [W('The storage caverns. Whatever they kept down here, they took it with them.'), D('Or it took itself. Post the cube, then carry the next one up.')] }),
+  level('The Deep Seam', { pal: S, cells: [['cart', { no: 7, L: 30, speed: 3.4 }], ['ledges', { n: 6, delay: 0.7 }], ['timed', { L: 18 }]],
+    say: [H('The deep seam. Last cart out, last ledge standing, and a door that does not wait.')] }),
+  level('Salt Cathedral', { pal: S, h: 10, cells: [['hoist', { H: 5, no: 8 }], ['cart', { no: 8, L: 30 }], ['ledges', { n: 6, delay: 0.7 }], ['laser', {}]],
+    say: [W('The salt cathedral. The biggest cavern they cut. The great shaft starts on the far side.'), D('[quiet] It is almost beautiful. Do not tell anyone I said that.')] }),
+]);
+
+// CHAPTER 13 · THE GREAT SHAFT: the climb back up to the founders' wing
 const shaft = ch('shaft', [
   level('Shaft Foot', { pal: PALETTE.shaft, cells: [['plate', {}], ['lift', {}]], down: false,
     say: [W('The great shaft. The service levels run all the way up to the founders\' wing.')] }),
@@ -554,7 +616,7 @@ const shaft = ch('shaft', [
     say: [D('The headframe. The tube network runs from the top of the shaft.'), W('The terminus is under the founders\' wing. We ride the rest of the way.')] }),
 ]);
 
-// CHAPTER 13 · THE TUBE NETWORK (bonus, 17 levels): the old facility's pneumatic transit system,
+// CHAPTER 14 · THE TUBE NETWORK (bonus, 17 levels): the old facility's pneumatic transit system,
 // every level a long run of tube lines, relays and posts across pits and bulkheads
 const P = PALETTE.network;
 // Every tube level is extended: its express lines run 25% longer (up to 60 m), and six more tube rooms go in
@@ -642,19 +704,21 @@ export const CHAPTERS_ABANDONED = [
   { id: 9, title: 'The Records Vaults', theme: 'vaults', intro: 'ch_ab9_intro', desc: 'Every old test on paper, behind beams and sorting tubes.', chambers: vaults },
   { id: 10, title: 'The Generator Halls', theme: 'generator', intro: 'ch_ab10_intro', desc: 'Switchgear, turbines and the main breaker.', chambers: generator },
   { id: 11, title: 'The Sunken Arena', theme: 'sunken', intro: 'ch_ab11_intro', desc: 'The demonstration arena, flooded on purpose.', chambers: sunken },
-  { id: 12, title: 'The Great Shaft', theme: 'shaft', intro: 'ch_ab12_intro', desc: 'The climb back up to the founders\' wing.', chambers: shaft },
-  { id: 13, title: 'The Tube Network', theme: 'network', intro: 'ch_ab13_intro', bonus: true, desc: 'Bonus chapter: seventeen very long levels across the old pneumatic transit network.', chambers: network },
+  { id: 12, title: 'The Salt Mine', theme: 'salt', intro: 'ch_salt_intro', desc: 'Storage caverns cut into the rock salt: ore carts, hoist cages and crumbling ledges.', chambers: salt },
+  { id: 13, title: 'The Great Shaft', theme: 'shaft', intro: 'ch_ab12_intro', desc: 'The climb back up to the founders\' wing.', chambers: shaft },
+  { id: 14, title: 'The Tube Network', theme: 'network', intro: 'ch_ab13_intro', bonus: true, desc: 'Bonus chapter: seventeen very long levels across the old pneumatic transit network.', chambers: network },
 ];
 
 // chapter intros (spoken over the chapter card)
 Object.assign(LINES_OUT, {
-  ch_ab5_intro: [W('Chapter five. Below the underworks: the flooded galleries.'), D('[dry] Eight more chapters of abandoned facility. Someone built a great deal of it.')],
+  ch_ab5_intro: [W('Chapter five. Below the underworks: the flooded galleries.'), D('[dry] Ten more chapters of abandoned facility. Someone built a great deal of it.')],
   ch_ab6_intro: [W('Chapter six. Cold storage.'), H('Freezers one through forty. Thirty-nine are broken. Guess which one works.')],
   ch_ab7_intro: [W('Chapter seven. The foundry.'), D('Mind the presses. They have had sixty years of practice.')],
   ch_ab8_intro: [W('Chapter eight. The overgrowth.'), H('Hydroponics. We grew lunch. Lunch grew back.')],
   ch_ab9_intro: [W('Chapter nine. The records vaults.'), D('Every failure they ever had, filed in triplicate.')],
   ch_ab10_intro: [W('Chapter ten. The generator halls.'), H('If the lights are on down here, thank the halls. If they are off, blame them.')],
   ch_ab11_intro: [W('Chapter eleven. The sunken arena.'), D('Their showroom. The investors did not stay for the flood.')],
-  ch_ab12_intro: [W('Chapter twelve. The great shaft. Up, finally.'), D('The founders\' wing is at the top. So is KESTREL\'s blind spot.')],
-  ch_ab13_intro: [W('Chapter thirteen. The tube network. Seventeen lines, and every one of them is long.'), D('[dry] The founders liked to travel. They did not like to walk.')],
+  ch_salt_intro: [W('Chapter twelve. The salt mine.'), H('We cut these caverns to store things nobody wanted upstairs. Mind the carts, they have right of way.')],
+  ch_ab12_intro: [W('Chapter thirteen. The great shaft. Up, finally.'), D('The founders\' wing is at the top. So is KESTREL\'s blind spot.')],
+  ch_ab13_intro: [W('Chapter fourteen. The tube network. Seventeen lines, and every one of them is long.'), D('[dry] The founders liked to travel. They did not like to walk.')],
 });
