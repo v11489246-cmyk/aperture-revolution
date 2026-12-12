@@ -180,7 +180,7 @@ The earlier device was converted from `Portal_Gun.STEP` (author "ION", no licenc
 
 - **Glossy, textured props.** The underground model library (151 original GLB models, see docs/MODEL_LIBRARY.md) replaces most procedural props underground, but it uses flat shared materials with baked vertex grime: there are no UV-unwrapped textures, normal maps or roughness maps.
 - **Placement.** 67 library models are packed into the game (`src/assets/library/`, 992 KB) and dress the 64 abandoned-area chambers and tube network (81 levels, about 1,900 placements). The other 84 library models exist as files but are not placed in any chamber yet. The Underworks chapter, the main facility and the founders' wing still use the older procedural props.
-- **Library puzzle entities.** The library's own cube, buttons, lasers, turret and other puzzle devices are complete models with collision and animation, but the game's working puzzle entities still use the existing meshes; the library versions appear only as set dressing.
+- **Library puzzle entities (by decision, not missing).** The owner chose to keep the supplied models for the weighted cube, sentry turret, cores (KESTREL and WREN) and portal device. The library's own cube, turret and core are not used in the game and will not replace them.
 - **Older procedural assets.** Library-only procedural props (ladder, hatch, pillar, keyboard, mug, clipboard, light strip) are still not placed in chambers.
 - **Characters.** No skeletal-rigged characters. KESTREL is fully procedurally animated. PELL and EVELYN are static or simply animated props.
 - **Voices.** No recorded voice acting; all voices are speech synthesis with a robotic filter.
