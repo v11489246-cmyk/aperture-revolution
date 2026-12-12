@@ -727,7 +727,7 @@
     2.4,
     0.48
    ],
-   "tris": 1968,
+   "tris": 1984,
    "materials": [
     "paint_grey",
     "metal_steel",
@@ -746,7 +746,7 @@
    "collision": "1 primitive",
    "lod1": {
     "file": "industrial_machinery/gear_assembly_lod1.glb",
-    "tris": 1332
+    "tris": 1348
    },
    "interactive": ""
   },
@@ -1549,7 +1549,7 @@
     2.744,
     0.935
    ],
-   "tris": 1420,
+   "tris": 1528,
    "materials": [
     "paint_offwhite",
     "metal_dark",
@@ -1561,7 +1561,10 @@
    "nodes": [],
    "animations": [],
    "collision": "1 primitive",
-   "lod1": null,
+   "lod1": {
+    "file": "gel_equipment/gel_dispenser_lod1.glb",
+    "tris": 1228
+   },
    "interactive": "Visual for the game's gel dispenser (src/gels.js): place it where a gel source op pours, mouth at y = 0."
   },
   "gel_nozzle": {
@@ -1576,7 +1579,7 @@
     0.4,
     0.543
    ],
-   "tris": 492,
+   "tris": 576,
    "materials": [
     "metal_dark",
     "metal_steel",
@@ -1867,7 +1870,7 @@
     4.5,
     2.2
    ],
-   "tris": 2744,
+   "tris": 2888,
    "materials": [
     "glass",
     "brass",
@@ -1885,7 +1888,7 @@
    "collision": "3 primitives",
    "lod1": {
     "file": "pneumatic_systems/cargo_delivery_lod1.glb",
-    "tris": 2732
+    "tris": 2876
    },
    "interactive": ""
   },
@@ -1901,7 +1904,7 @@
     4.1,
     3.2
    ],
-   "tris": 1880,
+   "tris": 2104,
    "materials": [
     "brass",
     "metal_dark",
@@ -1914,7 +1917,7 @@
    "collision": "1 primitive",
    "lod1": {
     "file": "pneumatic_systems/pneumatic_intake_lod1.glb",
-    "tris": 864
+    "tris": 1088
    },
    "interactive": "Visual for a tube intake; the game's tube op supplies the suction."
   },
@@ -2951,7 +2954,7 @@
     0.44,
     0.49
    ],
-   "tris": 340,
+   "tris": 484,
    "materials": [
     "metal_dark",
     "paint_grey",
@@ -3452,8 +3455,908 @@
    "collision": "none (decor, no collision)",
    "lod1": null,
    "interactive": ""
+  },
+  "weighted_cube": {
+   "name": "weighted_cube",
+   "folder": "storage_cubes",
+   "file": "storage_cubes/weighted_cube.glb",
+   "title": "Weighted storage cube",
+   "desc": "0.64 m test cube: off-white rounded core, eight dark corner bumpers, edge rails, and on every face a recessed square panel with a blue status ring and four screw heads.",
+   "use": "The standard cube: buttons, stacking, throwing, flinging.",
+   "size": [
+    0.666,
+    0.666,
+    0.666
+   ],
+   "tris": 4548,
+   "materials": [
+    "plastic_white",
+    "metal_dark",
+    "paint_grey",
+    "light_blue",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "storage_cubes/weighted_cube_lod1.glb",
+    "tris": 3684
+   },
+   "interactive": "Replaces the procedural mesh of the game's Cube (type standard); physics collider is the game's 0.32 half-extent cuboid."
+  },
+  "companion_cube": {
+   "name": "companion_cube",
+   "folder": "storage_cubes",
+   "file": "storage_cubes/companion_cube.glb",
+   "title": "Companion cube",
+   "desc": "0.64 m cube with the same body as the weighted cube but warm rose trim, and on each face an original emblem: three nested rose rings around a solid dot, like a target drawn by hand.",
+   "use": "The cube the player is asked to look after.",
+   "size": [
+    0.67,
+    0.67,
+    0.67
+   ],
+   "tris": 5172,
+   "materials": [
+    "plastic_white",
+    "salt_pink",
+    "paint_offwhite",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Replaces the game's Cube mesh (any cube flagged as the companion variant)."
+  },
+  "laser_redirection_cube": {
+   "name": "laser_redirection_cube",
+   "folder": "storage_cubes",
+   "file": "storage_cubes/laser_redirection_cube.glb",
+   "title": "Laser redirection cube",
+   "desc": "0.64 m cube with a glass prism core: lens rings on two opposite faces (entry and exit), a visible crystal through a glass window on top, and amber trim.",
+   "use": "Redirecting lasers into receivers.",
+   "size": [
+    0.66,
+    0.66,
+    0.668
+   ],
+   "tris": 3504,
+   "materials": [
+    "plastic_white",
+    "paint_yellow",
+    "metal_steel",
+    "glass",
+    "hardlight",
+    "paint_grey"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Replaces the game's Cube mesh for type \"redirect\" (the game already bends the beam)."
+  },
+  "floor_button": {
+   "name": "floor_button",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/floor_button.glb",
+   "title": "Floor button",
+   "desc": "Heavy floor button 1.56 m across: stepped steel base ring, eight indicator lamps in the rim, and a domed pad that sinks 6 cm when pressed (animated).",
+   "use": "Holding doors and devices open with a cube or the player.",
+   "size": [
+    1.6,
+    0.235,
+    1.6
+   ],
+   "tris": 1160,
+   "materials": [
+    "metal_dark",
+    "paint_grey",
+    "light_blue",
+    "metal_steel",
+    "plastic_white"
+   ],
+   "nodes": [
+    "pad"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's FloorButton (the press is detected by the game); play \"press\" or drive node pad."
+  },
+  "pedestal_button": {
+   "name": "pedestal_button",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/pedestal_button.glb",
+   "title": "Pedestal button",
+   "desc": "1.0 m pedestal switch: weighted base with cable conduit, fluted column, a cap with a large red push button that dips when pressed (animated) and a ring of countdown pips.",
+   "use": "Timed doors, droppers, one-shot devices.",
+   "size": [
+    1.04,
+    1.055,
+    0.68
+   ],
+   "tris": 994,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "plastic_white",
+    "paint_grey",
+    "light_amber",
+    "paint_red"
+   ],
+   "nodes": [
+    "cap"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's Pedestal / PedestalSwitch (the game handles the press and timer)."
+  },
+  "wall_button": {
+   "name": "wall_button",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/wall_button.glb",
+   "title": "Wall button",
+   "desc": "Wall-mounted push switch: bolted backplate with hazard frame, a big square button that pushes in (animated), a status lamp and a stencilled arrow.",
+   "use": "Doors and devices operated from a wall; good portal-through targets.",
+   "size": [
+    0.5,
+    0.6,
+    0.132
+   ],
+   "tris": 556,
+   "materials": [
+    "paint_grey",
+    "hazard_black",
+    "hazard",
+    "metal_steel",
+    "metal_dark",
+    "light_green",
+    "paint_blue"
+   ],
+   "nodes": [
+    "button"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Natural press point for the game's switch op."
+  },
+  "pressure_plate": {
+   "name": "pressure_plate",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/pressure_plate.glb",
+   "title": "Pressure plate",
+   "desc": "Flush 1.2 m square pressure plate: hazard-striped frame, ribbed steel tread plate that sinks 4 cm (animated), and corner indicator lamps.",
+   "use": "Floor triggers for traps, gates and timed events.",
+   "size": [
+    1.4,
+    0.071,
+    1.405
+   ],
+   "tris": 484,
+   "materials": [
+    "hazard",
+    "hazard_black",
+    "light_red",
+    "metal_steel",
+    "metal_galv"
+   ],
+   "nodes": [
+    "plate"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Pair with the game's trigger or FloorButton op."
+  },
+  "lever_switch": {
+   "name": "lever_switch",
+   "folder": "buttons_and_switches",
+   "file": "buttons_and_switches/lever_switch.glb",
+   "title": "Lever switch",
+   "desc": "Old knife-style lever on a floor post: cast housing, a long lever arm with a rubber grip that throws through 90° (animated), and two lamps for on and off.",
+   "use": "Manual switches in the old facility.",
+   "size": [
+    0.3,
+    1.61,
+    0.33
+   ],
+   "tris": 516,
+   "materials": [
+    "metal_dark",
+    "paint_green",
+    "light_red",
+    "light_dead",
+    "metal_steel",
+    "rubber"
+   ],
+   "nodes": [
+    "lever"
+   ],
+   "animations": [
+    "throw"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Natural press point for the game's switch op."
+  },
+  "laser_emitter": {
+   "name": "laser_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/laser_emitter.glb",
+   "title": "Laser emitter",
+   "desc": "0.7 m wall-mounted laser housing: finned body, angled front with a lens barrel and red-hot focusing ring, status lights and a power conduit. Faces +Z.",
+   "use": "Laser puzzles.",
+   "size": [
+    0.72,
+    1.15,
+    0.715
+   ],
+   "tris": 1020,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "plastic_white",
+    "laser",
+    "light_red",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's LaserEmitter (the game casts the beam from the lens along +Z)."
+  },
+  "laser_receiver": {
+   "name": "laser_receiver",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/laser_receiver.glb",
+   "title": "Laser receiver",
+   "desc": "0.9 m wall receiver: square plate with a hemispherical collector dome in a cage, eight segment lights that light up around it, and cooling slots. Faces +Z.",
+   "use": "Laser puzzles; opens doors when hit.",
+   "size": [
+    0.9,
+    0.9,
+    0.41
+   ],
+   "tris": 1158,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "glass_dirty",
+    "laser",
+    "metal_steel",
+    "light_dead"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's LaserReceiver; the segment lights can be swapped to a lit material when powered."
+  },
+  "hardlight_bridge_emitter": {
+   "name": "hardlight_bridge_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/hardlight_bridge_emitter.glb",
+   "title": "Hard-light bridge emitter",
+   "desc": "2.2 m wide floor-edge emitter: angled housing with a glowing emission slot, side end caps with conduits, and a translucent 4 m bridge segment (show or hide the \"bridge\" node).",
+   "use": "Light bridges across pits; walls of light that block or carry.",
+   "size": [
+    2.39,
+    0.45,
+    5
+   ],
+   "tris": 1164,
+   "materials": [
+    "plastic_white",
+    "hardlight",
+    "metal_dark",
+    "rubber",
+    "light_blue"
+   ],
+   "nodes": [
+    "bridge"
+   ],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "Visual for the game's BridgeEmitter; node \"bridge\" is the light surface (the game builds the real collider and length)."
+  },
+  "excursion_funnel_emitter": {
+   "name": "excursion_funnel_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/excursion_funnel_emitter.glb",
+   "title": "Gravity conduit emitter",
+   "desc": "Wall ring emitter 2.4 m across: a thick housing ring with coolant ribs, three counter-rotating inner rings (animated), and a translucent beam sleeve showing the tractor field. Faces +Z.",
+   "use": "Carrying the player and objects through the air (the game's gravity conduit).",
+   "size": [
+    2.6,
+    2.6,
+    3.32
+   ],
+   "tris": 2016,
+   "materials": [
+    "plastic_white",
+    "paint_grey",
+    "metal_dark",
+    "hardlight",
+    "metal_steel",
+    "light_blue"
+   ],
+   "nodes": [
+    "ring_a",
+    "ring_b",
+    "ring_c"
+   ],
+   "animations": [
+    "flow"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "lasers_and_puzzle_devices/excursion_funnel_emitter_lod1.glb",
+    "tris": 1632
+   },
+   "interactive": "Visual for the game's GravityConduit; the game moves bodies along its axis and can reverse it."
+  },
+  "energy_pellet_emitter": {
+   "name": "energy_pellet_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/energy_pellet_emitter.glb",
+   "title": "Energy orb launcher",
+   "desc": "Wall launcher for bouncing energy orbs: square housing with a flared barrel, a caged glowing orb ready in the chamber (pulsing, animated), and warning stripes. Fires along +Z.",
+   "use": "Orb puzzles: bounce orbs off portals into catchers.",
+   "size": [
+    0.8,
+    0.8,
+    0.705
+   ],
+   "tris": 1180,
+   "materials": [
+    "paint_grey",
+    "hazard",
+    "hazard_black",
+    "metal_dark",
+    "metal_steel",
+    "light_amber",
+    "glass"
+   ],
+   "nodes": [
+    "orb"
+   ],
+   "animations": [
+    "pulse"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's OrbLauncher."
+  },
+  "energy_pellet_catcher": {
+   "name": "energy_pellet_catcher",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/energy_pellet_catcher.glb",
+   "title": "Energy orb catcher",
+   "desc": "Wall socket that catches orbs: deep funnel mouth with a three-jaw clamp that closes when an orb arrives (animated), receiver coil and status ring.",
+   "use": "Orb puzzles; powers devices when it catches an orb.",
+   "size": [
+    0.9,
+    0.9,
+    0.54
+   ],
+   "tris": 1280,
+   "materials": [
+    "paint_grey",
+    "plastic_white",
+    "copper",
+    "light_amber",
+    "metal_dark"
+   ],
+   "nodes": [
+    "jaw0",
+    "jaw1",
+    "jaw2"
+   ],
+   "animations": [
+    "clamp"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's OrbCatcher."
+  },
+  "catapult": {
+   "name": "catapult",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/catapult.glb",
+   "title": "Launch plate (catapult)",
+   "desc": "Floor catapult 1.6 m: armoured base with hydraulic rams, a hinged launch plate that snaps up 60° (animated) and springs back, arrow lights showing the launch direction.",
+   "use": "Throwing the player or cubes along an arc to a target.",
+   "size": [
+    1.7,
+    0.51,
+    1.6
+   ],
+   "tris": 836,
+   "materials": [
+    "metal_dark",
+    "paint_yellow",
+    "light_orange",
+    "paint_red",
+    "plastic_white",
+    "hazard",
+    "metal_steel"
+   ],
+   "nodes": [
+    "plate"
+   ],
+   "animations": [
+    "launch"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's LaunchPad; the game applies the launch velocity."
+  },
+  "pneumatic_device": {
+   "name": "pneumatic_device",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/pneumatic_device.glb",
+   "title": "Pneumatic cube dropper",
+   "desc": "Ceiling dropper: 1.2 m glass tube with brass bands holding a cube, a ribbed collar and a five-leaf iris hatch at the bottom that opens (animated).",
+   "use": "Delivering cubes and objects from the ceiling.",
+   "size": [
+    1.66,
+    1.576,
+    1.66
+   ],
+   "tris": 1072,
+   "materials": [
+    "glass",
+    "brass",
+    "paint_grey",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "leaf0",
+    "leaf1",
+    "leaf2",
+    "leaf3",
+    "leaf4"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Visual for the game's Dropper (the game spawns and drops the object)."
+  },
+  "emancipation_field_emitter": {
+   "name": "emancipation_field_emitter",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/emancipation_field_emitter.glb",
+   "title": "Purge field emitter",
+   "desc": "Doorway field frame 3 x 3.2 m: two emitter posts with blue emitter strips and vent caps, a lintel conduit, and a shimmering translucent field plane that wavers (animated). Destroys carried objects that pass.",
+   "use": "Chamber exits: the player passes, cubes and portals do not.",
+   "size": [
+    3.56,
+    3.4,
+    0.37
+   ],
+   "tris": 960,
+   "materials": [
+    "plastic_white",
+    "light_blue",
+    "metal_dark",
+    "hardlight"
+   ],
+   "nodes": [
+    "field"
+   ],
+   "animations": [
+    "shimmer"
+   ],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": "Visual for the game's PurgeField (the game handles fizzling)."
+  },
+  "puzzle_door": {
+   "name": "puzzle_door",
+   "folder": "lasers_and_puzzle_devices",
+   "file": "lasers_and_puzzle_devices/puzzle_door.glb",
+   "title": "Mechanical chamber door",
+   "desc": "2.6 x 3 m chamber door: thick frame with status lights, three interlocking panels that retract (top up, two sides out, animated), hazard edging and a central locking hub that turns.",
+   "use": "Chamber entrances and exits, gates between puzzle stages.",
+   "size": [
+    3.31,
+    3.4,
+    0.61
+   ],
+   "tris": 1196,
+   "materials": [
+    "plastic_white",
+    "light_dead",
+    "paint_grey",
+    "hazard",
+    "hazard_black",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "top",
+    "left",
+    "right",
+    "hub"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "3 primitives",
+   "lod1": null,
+   "interactive": "Visual for the game's Door; play \"open\" when the game opens it."
+  },
+  "turret": {
+   "name": "turret",
+   "folder": "turrets_and_cameras",
+   "file": "turrets_and_cameras/turret.glb",
+   "title": "Sentry turret",
+   "desc": "Original sentry design 0.9 m tall: a slim upright capsule body in off-white with a dark visor band, a single amber sensor eye that scans (animated), two slatted gun pods that slide out from the sides (animated), and three thin splayed legs with pad feet.",
+   "use": "Guarding rooms; can be knocked over or carried.",
+   "size": [
+    0.419,
+    0.9,
+    0.355
+   ],
+   "tris": 1816,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "plastic_white",
+    "plastic_dark",
+    "light_red",
+    "light_amber"
+   ],
+   "nodes": [
+    "eye",
+    "pod_l",
+    "pod_r"
+   ],
+   "animations": [
+    "scan",
+    "deploy"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "turrets_and_cameras/turret_lod1.glb",
+    "tris": 1672
+   },
+   "interactive": "Visual for the game's Sentry (collider 0.40 x 0.90 x 0.34 m, centre at 0.45 m)."
+  },
+  "security_camera": {
+   "name": "security_camera",
+   "folder": "turrets_and_cameras",
+   "file": "turrets_and_cameras/security_camera.glb",
+   "title": "Security camera",
+   "desc": "Wall-mounted surveillance camera: bracket and swivel arm, a boxy weatherproof housing with sun hood, a lens with a red tally light, panning back and forth (animated).",
+   "use": "Watching the player from walls and ceilings (the overseer's eyes).",
+   "size": [
+    0.17,
+    0.307,
+    0.608
+   ],
+   "tris": 548,
+   "materials": [
+    "metal_dark",
+    "plastic_white",
+    "plastic_dark",
+    "glass",
+    "light_red"
+   ],
+   "nodes": [
+    "head"
+   ],
+   "animations": [
+    "pan"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Node \"head\" can be aimed at the player by game code."
+  },
+  "fluorescent_ceiling_light": {
+   "name": "fluorescent_ceiling_light",
+   "folder": "lighting",
+   "file": "lighting/fluorescent_ceiling_light.glb",
+   "title": "Fluorescent ceiling light",
+   "desc": "1.25 m recessed twin-tube fluorescent troffer: steel tray, two glowing tubes with end caps, and a louvred diffuser grid. Hangs from y = 0 downward.",
+   "use": "Offices, corridors, labs (add a RectAreaLight or point light in game).",
+   "size": [
+    1.25,
+    0.13,
+    0.32
+   ],
+   "tris": 280,
+   "materials": [
+    "paint_offwhite",
+    "light_white",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "industrial_hanging_light": {
+   "name": "industrial_hanging_light",
+   "folder": "lighting",
+   "file": "lighting/industrial_hanging_light.glb",
+   "title": "Industrial pendant lamp",
+   "desc": "Enamelled dome pendant on a 1.5 m chain: green outside, white inside, a cage guard over the bulb, swaying gently (animated). Hangs from y = 0.",
+   "use": "Workshops, mines, pump halls.",
+   "size": [
+    0.614,
+    1.76,
+    0.62
+   ],
+   "tris": 1392,
+   "materials": [
+    "metal_dark",
+    "paint_green",
+    "paint_offwhite",
+    "light_warm"
+   ],
+   "nodes": [
+    "lamp"
+   ],
+   "animations": [
+    "sway"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "emergency_light": {
+   "name": "emergency_light",
+   "folder": "lighting",
+   "file": "lighting/emergency_light.glb",
+   "title": "Emergency beacon",
+   "desc": "Rotating emergency beacon: wall bracket, base with a spinning reflector (animated) behind an amber dome, and a twin-head floodlight unit with battery box below.",
+   "use": "Corridors, alarm sequences, power-failure areas.",
+   "size": [
+    0.4,
+    0.54,
+    0.222
+   ],
+   "tris": 846,
+   "materials": [
+    "paint_red",
+    "plastic_dark",
+    "light_white",
+    "metal_dark",
+    "glass",
+    "light_amber",
+    "metal_steel"
+   ],
+   "nodes": [
+    "reflector"
+   ],
+   "animations": [
+    "spin"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "red_warning_light": {
+   "name": "red_warning_light",
+   "folder": "lighting",
+   "file": "lighting/red_warning_light.glb",
+   "title": "Red warning light",
+   "desc": "Caged red warning lamp: round wall base, a ribbed red glass lens behind a wire guard, and a small label plate.",
+   "use": "Beside doors, hazards, test-element alarms.",
+   "size": [
+    0.22,
+    0.263,
+    0.23
+   ],
+   "tris": 412,
+   "materials": [
+    "metal_dark",
+    "light_red",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "blue_indicator_light": {
+   "name": "blue_indicator_light",
+   "folder": "lighting",
+   "file": "lighting/blue_indicator_light.glb",
+   "title": "Blue indicator light strip",
+   "desc": "Wall indicator: a 0.6 m housing with five square blue lamps in a row and a dotted connector rail (the classic \"wire\" that tells the player what a button powers).",
+   "use": "Between buttons and the devices they power; along walls.",
+   "size": [
+    1.96,
+    0.12,
+    0.055
+   ],
+   "tris": 480,
+   "materials": [
+    "paint_grey",
+    "light_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ceiling_spotlight": {
+   "name": "ceiling_spotlight",
+   "folder": "lighting",
+   "file": "lighting/ceiling_spotlight.glb",
+   "title": "Ceiling spotlight",
+   "desc": "Adjustable stage-style spotlight on a ceiling yoke: cylindrical can with cooling fins, barn doors and a bright lens; tilts on the yoke (animated). Hangs from y = 0.",
+   "use": "Pooling light on puzzle elements, test chambers, observation decks.",
+   "size": [
+    0.37,
+    0.52,
+    0.343
+   ],
+   "tris": 812,
+   "materials": [
+    "metal_dark",
+    "plastic_dark",
+    "light_white"
+   ],
+   "nodes": [
+    "can"
+   ],
+   "animations": [
+    "tilt"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "broken_light_fixture": {
+   "name": "broken_light_fixture",
+   "folder": "lighting",
+   "file": "lighting/broken_light_fixture.glb",
+   "title": "Broken light fixture",
+   "desc": "A fluorescent fixture torn from the ceiling: one end still bolted, the other hanging by its cables at an angle, one tube shattered, sparking contact (dangles, animated). Hangs from y = 0.",
+   "use": "Ruined offices and corridors.",
+   "size": [
+    1.505,
+    0.968,
+    0.32
+   ],
+   "tris": 412,
+   "materials": [
+    "paint_offwhite",
+    "rubber",
+    "light_dead",
+    "light_white"
+   ],
+   "nodes": [
+    "fixture"
+   ],
+   "animations": [
+    "dangle"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "wall_mounted_lamp": {
+   "name": "wall_mounted_lamp",
+   "folder": "lighting",
+   "file": "lighting/wall_mounted_lamp.glb",
+   "title": "Wall bulkhead lamp",
+   "desc": "Cast-iron bulkhead lamp: oval body with a glass lens behind an eyelid grille, wall plate and conduit entry.",
+   "use": "Tunnels, stairwells, mine galleries, outside doors.",
+   "size": [
+    0.312,
+    0.504,
+    0.15
+   ],
+   "tris": 492,
+   "materials": [
+    "metal_dark",
+    "light_warm",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "industrial_lighting_housing": {
+   "name": "industrial_lighting_housing",
+   "folder": "lighting",
+   "file": "lighting/industrial_lighting_housing.glb",
+   "title": "High-bay light housing",
+   "desc": "Large high-bay industrial luminaire: finned aluminium heat-sink driver, a deep 0.6 m reflector bowl, glass cover and a safety chain. Hangs from y = 0.",
+   "use": "Tall halls, pump stations, freight bays.",
+   "size": [
+    0.594,
+    0.881,
+    0.6
+   ],
+   "tris": 604,
+   "materials": [
+    "metal_galv",
+    "metal_steel",
+    "light_white",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "companion_core": {
+   "name": "companion_core",
+   "folder": "companion_core",
+   "file": "companion_core/companion_core.glb",
+   "title": "Companion personality core",
+   "desc": "Original 0.62 m spherical personality core: an off-white shell split into upper and lower plates over a dark mechanical band, a recessed eye socket with a green illuminated eye, a pixelated iris built from a grid of square cells, a rectangular dark pupil, top and bottom carry handles (mechanical supports), and side attachment ports. The eye looks around and the shell plates open slightly when it talks (animated). Named nodes for game code: eye, pupil, lid_top, lid_bottom, handle_top, handle_bottom, attach_left, attach_right, attach_back.",
+   "use": "The player's companion (WREN / the green-eyed adventurer core), plug-in sockets, rail transport.",
+   "size": [
+    0.651,
+    0.913,
+    0.699
+   ],
+   "tris": 5306,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "metal_steel",
+    "plastic_white",
+    "eye_dark",
+    "eye_green",
+    "light_green",
+    "glass",
+    "brass"
+   ],
+   "nodes": [
+    "lid_top",
+    "lid_bottom",
+    "eye",
+    "pupil",
+    "handle_top",
+    "handle_bottom",
+    "attach_left",
+    "attach_right",
+    "attach_back"
+   ],
+   "animations": [
+    "look_around",
+    "nod",
+    "talk",
+    "idle_bob"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "companion_core/companion_core_lod1.glb",
+    "tris": 4446
+   },
+   "interactive": "Rig for the game's companion: drive \"eye\" (yaw/pitch) to look at things, \"pupil\" scale to dilate, lid_top/lid_bottom to emote; plug it into sockets via attach_back."
   }
  },
  "generated": "tools/models/export.mjs",
- "count": 121
+ "count": 151
 }

@@ -132,11 +132,11 @@ const industrial_machinery = {
         k.at('root'); cyl(k, 0.04, 0.04, 0.3, [x, y, 0.15], 'metal_steel', { rot: [PI / 2, 0, 0], seg: 8 });
       };
       g('gear_big', -0.5, 1.2, 0.8, 30, 'brass');
-      g('gear_pinion', 0.62, 1.55, 0.35, 13, 'metal_steel');
-      g('gear_idler', 0.55, 0.55, 0.3, 11, 'metal_steel');
+      g('gear_pinion', 0.713, 1.575, 0.4, 15, 'metal_steel');
+      g('gear_idler', 0.498, 0.655, 0.267, 10, 'metal_steel');
       k.at('root'); pipe(k, [-1.5, 2.2, 0.4], [1.5, 2.2, 0.4], 0.02, 'paint_yellow');
       k.collide({ type: 'box', min: [-1.6, 0, 0], max: [1.6, 2.4, 0.35] });
-      return { animations: [clip('turn', [spin('gear_big', 'z', 0.2, { duration: 5 }), spin('gear_pinion', 'z', -0.2 * 30 / 13, { duration: 5 }), spin('gear_idler', 'z', -0.2 * 30 / 11, { duration: 5 })])] };
+      return { animations: [clip('turn', [spin('gear_big', 'z', 1, { duration: 6 }), spin('gear_pinion', 'z', -1, { duration: 6, turns: 2 }), spin('gear_idler', 'z', -1, { duration: 6, turns: 3 })])] };
     },
   },
   flywheel: {

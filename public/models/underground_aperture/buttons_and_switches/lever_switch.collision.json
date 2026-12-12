@@ -1,0 +1,19 @@
+{
+ "model": "lever_switch",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.15,
+    0,
+    -0.15
+   ],
+   "max": [
+    0.15,
+    1.3,
+    0.15
+   ]
+  }
+ ]
+}

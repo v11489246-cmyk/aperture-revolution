@@ -1,0 +1,19 @@
+{
+ "model": "security_camera",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.085,
+    -0.197,
+    0
+   ],
+   "max": [
+    0.085,
+    0.11,
+    0.608
+   ]
+  }
+ ]
+}

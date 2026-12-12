@@ -52,7 +52,7 @@ const gel_equipment = {
       box(k, [0.8, 0.6, 0.8], [0, 1.65, 0], 'paint_offwhite', { r: 0.05 }); box(k, [0.82, 0.08, 0.82], [0, 1.4, 0], 'metal_dark');
       cyl(k, 0.06, 0.06, 0.04, [0.41, 1.75, 0], 'light_green', { rot: [0, 0, PI / 2], seg: 10 });
       box(k, [0.3, 0.2, 0.15], [-0.25, 1.65, 0.45], 'plastic_dark', { detail: true });
-      lathe(k, [[0.36, 0.6], [0.36, 0.5], [0.12, 0.08], [0.12, 0]], [0, 0.75, 0], 'metal_steel', { seg: 18 });
+      lathe(k, [[0.36, 0.6], [0.36, 0.5], [0.12, 0.08], [0.12, 0]], [0, 0.75, 0], 'metal_steel', { seg: 18, both: true });
       cyl(k, 0.34, 0.34, 0.06, [0, 1.36, 0], 'metal_dark', { seg: 18 });
       box(k, [0.5, 0.12, 0.16], [0, 0.66, 0], 'metal_dark', { r: 0.03 });
       for (const x of [-0.16, 0, 0.16]) { cyl(k, 0.05, 0.035, 0.1, [x, 0.55, 0], 'metal_steel', { seg: 10 }); cyl(k, 0.03, 0.03, 0.04, [x, 0.49, 0], 'gel_blue', { seg: 8, detail: true }); }
@@ -67,7 +67,7 @@ const gel_equipment = {
       sphere(k, 0.1, [0, 0, 0.12], 'metal_steel', { seg: 14, rings: 8 });
       k.node('head', [0, 0, 0.12]);
       cyl(k, 0.06, 0.06, 0.25, [0, 0, 0.15], 'paint_offwhite', { rot: [PI / 2, 0, 0], seg: 12 });
-      lathe(k, [[0.06, 0], [0.08, 0.05], [0.14, 0.14], [0.12, 0.15]], [0, 0, 0.27], 'metal_steel', { rot: [PI / 2, 0, 0], seg: 14 });
+      lathe(k, [[0.06, 0], [0.08, 0.05], [0.14, 0.14], [0.12, 0.15]], [0, 0, 0.27], 'metal_steel', { rot: [PI / 2, 0, 0], seg: 14, both: true });
       cyl(k, 0.11, 0.11, 0.005, [0, 0, 0.42], 'gel_blue', { rot: [PI / 2, 0, 0], seg: 14, detail: true });
       return { animations: [clip('sweep', [swing('head', 'y', 0.5, 3)])] };
     },
@@ -203,7 +203,7 @@ const pneumatic_systems = {
     build(k) {
       cyl(k, TR, TR, 3, [0, 3.0, 0], 'glass', { seg: 24, open: true });
       for (const y of [1.8, 2.8, 3.8]) torus(k, TR + 0.05, 0.06, [0, y, 0], 'brass', { rot: [PI / 2, 0, 0], seg: 24, tseg: 5 });
-      lathe(k, [[1.1, 0], [1.1, 0.3], [0.95, 0.8], [TR, 1.5]], [0, 0, 0], 'brass', { seg: 24 });
+      lathe(k, [[1.1, 0], [1.1, 0.3], [0.95, 0.8], [TR, 1.5]], [0, 0, 0], 'brass', { seg: 24, both: true });
       box(k, [1.4, 0.06, 0.8], [0, 0.85, 0], 'metal_dark', { detail: true });
       box(k, [2.0, 1.0, 0.7], [2.2, 0.5, 0], 'wood_dark', { r: 0.02 }); box(k, [2.1, 0.05, 0.8], [2.2, 1.02, 0], 'wood');
       box(k, [0.5, 0.03, 0.35], [2.6, 1.06, 0.05], 'paper', { rot: [0, 0.2, 0] }); box(k, [0.3, 0.18, 0.25], [1.7, 1.13, 0], 'paint_grey');
@@ -218,7 +218,7 @@ const pneumatic_systems = {
     title: 'Pneumatic intake', desc: 'Floor-standing tube mouth: flared brass intake on a riveted collar, ring of warning lamps, a loading grille and a mesh guard, with the tube rising out of the top.', use: 'Start of a ride-able tube (matches the intake the game draws).',
     interactive: 'Visual for a tube intake; the game\'s tube op supplies the suction.',
     build(k) {
-      lathe(k, [[1.5, 0], [1.4, 0.15], [1.1, 0.6], [TR + 0.1, 1.2], [TR + 0.1, 1.6]], [0, 0, 0], 'brass', { seg: 28 });
+      lathe(k, [[1.5, 0], [1.4, 0.15], [1.1, 0.6], [TR + 0.1, 1.2], [TR + 0.1, 1.6]], [0, 0, 0], 'brass', { seg: 28, both: true });
       cyl(k, 1.6, 1.6, 0.12, [0, 0.06, 0], 'metal_dark', { seg: 28 });
       bolts(k, ring(16, 1.52, (a, b) => [a, 0.13, b]), 0.03, 0.03, 'metal_steel', { axis: 'y' });
       for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; sphere(k, 0.06, [Math.cos(a) * 1.25, 0.45, Math.sin(a) * 1.25], 'light_amber', { seg: 8, rings: 5, detail: true }); }

@@ -187,7 +187,7 @@ const old_offices = {
     title: 'Wall speaker', desc: 'Public-address speaker: horn-shaped steel housing with mounting bracket, protective mesh and a cable gland.', use: 'High on walls and pillars: where the facility voice comes from.', collision: 'none',
     build(k) {
       box(k, [0.1, 0.25, 0.05], [0, 0, 0.025], 'metal_dark'); box(k, [0.05, 0.05, 0.2], [0, 0, 0.12], 'metal_dark');
-      lathe(k, [[0.06, 0], [0.08, 0.08], [0.14, 0.2], [0.18, 0.26], [0.17, 0.27]], [0, -0.04, 0.22], 'paint_grey', { rot: [PI / 2, 0, 0], seg: 18 });
+      lathe(k, [[0.06, 0], [0.08, 0.08], [0.14, 0.2], [0.18, 0.26], [0.17, 0.27]], [0, -0.04, 0.22], 'paint_grey', { rot: [PI / 2, 0, 0], seg: 18, both: true });
       cyl(k, 0.1, 0.1, 0.12, [0, -0.04, 0.17], 'paint_grey', { rot: [PI / 2, 0, 0], seg: 14 });
       grille(k, 0.24, 0.24, 0, 8, 0.008, 'metal_dark', { pos: [0, -0.04, 0.48] });
       pipe(k, [0, -0.04, 0.11], [0, -0.3, 0.11], 0.012, 'rubber', { seg: 5 });

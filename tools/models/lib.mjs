@@ -41,6 +41,7 @@ export function mat(name) {
   const d = MAT_DEFS[name]; if (!d) throw new Error('unknown material ' + name);
   const [color, roughness, metalness, extra = {}] = d;
   const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, vertexColors: true, ...extra });
+  if (extra.transparent) m.side = THREE.DoubleSide;   // glass, water, hard light: both faces visible
   m.name = name;
   if (extra.emissive !== undefined) m.emissive = new THREE.Color(extra.emissive);
   return (MATS[name] = m);
@@ -91,7 +92,9 @@ export function torus(k, r, tube, pos, m, { rot, seg = 20, tseg = 8, arc = PI * 
   return k.add(xf(new THREE.TorusGeometry(r, tube, tseg, seg, arc), pos, rot), m, { detail });
 }
 // lathe a profile [[r, y], ...] around Y
-export function lathe(k, prof, pos, m, { rot, seg = 20, detail } = {}) {
+// both: also add the inside surface (for open bells, horns and funnels seen from within)
+export function lathe(k, prof, pos, m, { rot, seg = 20, detail, both = false } = {}) {
+  if (both) k.add(xf(new THREE.LatheGeometry([...prof].reverse().map(([r, y]) => new THREE.Vector2(Math.max(0.001, r - 0.004), y)), seg), pos, rot), m, { detail });
   return k.add(xf(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), seg), pos, rot), m, { detail });
 }
 // extrude a 2D outline (XY plane) by depth along +Z, centred on z
@@ -202,12 +205,13 @@ export function assemble(k, { grime = 0.5, lod = 0, seed = 1 } = {}) {
 }
 
 // rotation animation for a node: axis 'x'|'y'|'z', turns per second (or an oscillation)
-export function spin(nodeName, axis, rps, { duration } = {}) {
-  const T = duration || (rps ? 1 / Math.abs(rps) : 2), steps = 8, times = [], vals = [];
+// spin: full turns about an axis. With duration, it makes `turns` whole turns in that time (meshing gears)
+export function spin(nodeName, axis, rps, { duration, turns = 1 } = {}) {
+  const T = duration || (rps ? 1 / Math.abs(rps) : 2), steps = 8 * turns, times = [], vals = [];
   const ax = new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
   for (let i = 0; i <= steps; i++) {
     times.push(T * i / steps);
-    const q = new THREE.Quaternion().setFromAxisAngle(ax, Math.sign(rps) * PI * 2 * i / steps);
+    const q = new THREE.Quaternion().setFromAxisAngle(ax, Math.sign(rps) * PI * 2 * turns * i / steps);
     vals.push(q.x, q.y, q.z, q.w);
   }
   return new THREE.QuaternionKeyframeTrack(`${nodeName}.quaternion`, times, vals);
