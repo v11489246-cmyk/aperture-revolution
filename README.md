@@ -100,7 +100,8 @@ Each of the 153 levels has an automated solve or traversal run. The boss test pl
 | `themes.js` | Per-area fog, lighting, lamp colour and flicker, particles, music mood |
 | `fx.js` | Ambient particles (dust, steam, embers, motes), bursts |
 | `input.js` | Key bindings and rebinding |
-| `assets/` | Procedural low-poly model library (about 60 props) and shared materials |
+| `assets/` | Procedural low-poly props (about 60), shared materials, and `library/`: 67 packed GLBs from the underground model library |
+| `library.js` | Loads the packed underground model library (lazy chunk) for chambers that use it |
 | `world.js` | Scene, physics world, collider metadata, merged static meshes |
 | `audio.js` | Procedural WebAudio sound effects, spatial loops, ambience and per-area music |
 | `textures.js` | Procedural canvas textures |
@@ -123,6 +124,21 @@ Each of the 153 levels has an automated solve or traversal run. The boss test pl
   - When the reference point crosses the plane (the eye for the player, the centre for cubes), position, velocity and orientation go through the same transform, so momentum is preserved.
   - A cube that is partly through is drawn twice, with each copy clipped at its portal plane.
 - **Beams.** Lasers and bridges are raycasts that continue through portals. Lasers also bend through redirection cubes.
+
+## Underground model library
+
+`public/models/underground_aperture/` holds 151 original models in 26 folders (architecture, machinery, pipes, gel equipment, pneumatic tubes, salt mine, offices, puzzle devices, lighting and more). Each has a GLB, a `.collision.json`, a preview PNG and, where useful, a lighter `_lod1.glb`. Their sources are the scripts in `tools/models/catalog/`. The full list with sizes, materials, collision and animation is in `docs/MODEL_LIBRARY.md`.
+
+Rebuild steps (the preview script starts its own server):
+
+```
+node tools/models/export.mjs      # write GLBs, LODs, collision and manifest
+node tools/models/preview.cjs     # render previews and contact sheets (also proves each GLB loads)
+node tools/models/inventory.mjs   # regenerate docs/MODEL_LIBRARY.md and the ASSET_INVENTORY section
+node tools/models/pack.mjs        # compress the in-game subset (tools/models/ingame.json) into src/assets/library/
+```
+
+In a chamber, `builder.decor('lib:<name>', pos, yaw, opts)` places a library model with its collision and animation.
 
 ## Performance notes (Chromebook)
 

@@ -10,6 +10,7 @@ import { materials } from './assets/materials.js';
 import { theme as themeDef } from './themes.js';
 import { AmbientParticles } from './fx.js';
 import { animateModels } from './assets/models.js';
+import { loadLibrary, usesLibrary } from './library.js';
 import { GameWorld, makeMaterials } from './world.js';
 import { PortalSystem, PORTAL_COLORS, PW, PH } from './portals.js';
 import { Player } from './player.js';
@@ -674,6 +675,7 @@ class Game {
     this.player.hasGun = false;
     let res;
     try {
+      if (usesLibrary(def)) await loadLibrary();
       res = buildChamber(this, world, def);
     } catch (err) {
       console.error(err);
@@ -1118,6 +1120,7 @@ class Game {
     this.time = (this.time || 0) + dt;
     if (this.particles) this.particles.update(dt, this.camera);
     if (this.world.animated?.length) animateModels(this.world.animated, dt, this.time, this.camera.position);
+    if (this.world.mixers) for (const mx of this.world.mixers) mx.update(dt);
     // KESTREL: motion, eye and moods; its eye brightens while it talks
     const speaker = this.dialogue.current && SPEAKERS[this.dialogue.current.who];
     for (const core of [this.companion, this.wren, this.directorate]) {

@@ -28,7 +28,79 @@ const PALETTE = {
   shaft: ['ladder', 'liftTube', 'controlPanel', 'crate', 'beacon'],
   network: ['liftTube', 'controlPanel', 'callPanel', 'crate', 'wallFan', 'generator'],
 };
-function dress(z0, L, w, h, seed, pal, door) {
+// Underground model library (src/library.js, 'lib:' decor): per area, the machines and furniture that
+// stand against the walls, what is fixed to the walls, and what hangs from the ceiling.
+// Floor items: [name, length along the wall, depth from the wall, height]
+const LIBPAL = {
+  flooded: { floor: [['pressure_tank', 2.2, 2.2, 5.1], ['pump_manifold', 4, 1.3, 1.7], ['storage_container', 1.25, 0.9, 0.95], ['transformer', 2.4, 1.9, 2.3]], wall: ['junction_box', 'red_warning_light', 'wall_mounted_lamp'], ceil: ['industrial_hanging_light', 'broken_light_fixture'], ground: ['puddle_leak'] },
+  cold: { floor: [['specimen_tank', 1.5, 1.5, 3.2], ['shelf_unit', 1.8, 0.5, 2.0], ['filing_cabinet', 0.5, 0.7, 1.35], ['storage_container', 1.25, 0.9, 0.95]], wall: ['wall_clock', 'junction_box', 'speaker'], ceil: ['fluorescent_ceiling_light', 'fluorescent_ceiling_light'] },
+  foundry: { floor: [['generator', 4.7, 1.6, 2.7], ['hydraulic_piston', 1.6, 1.2, 3.2], ['flywheel', 1.4, 2.4, 2.7], ['electric_motor', 1.6, 0.8, 0.9], ['conveyor', 4.1, 1.4, 1.1]], wall: ['breaker_panel', 'red_warning_light', 'junction_box'], ceil: ['industrial_lighting_housing', 'industrial_hanging_light'] },
+  overgrown: { floor: [['debris_pile', 2.6, 2.4, 1.2], ['boulder_set', 2.8, 3.7, 1.3], ['shelf_unit', 1.8, 0.5, 2.0], ['storage_container', 1.25, 0.9, 0.95]], wall: ['wall_mounted_lamp', 'wall_poster'], ceil: ['broken_light_fixture', 'vines_hanging'] },
+  vaults: { floor: [['old_computer', 1.0, 0.75, 2.0], ['filing_cabinet', 0.5, 0.7, 1.35], ['filing_boxes', 1.5, 0.9, 1.0], ['shelf_unit', 1.8, 0.5, 2.0], ['old_desk', 1.6, 0.8, 0.8]], wall: ['wall_clock', 'wall_poster', 'speaker'], ceil: ['fluorescent_ceiling_light', 'broken_light_fixture'] },
+  generator: { floor: [['transformer', 2.4, 1.9, 2.3], ['generator', 4.7, 1.6, 2.7], ['control_panel_industrial', 1.8, 0.8, 1.6], ['electric_motor', 1.6, 0.8, 0.9]], wall: ['breaker_panel', 'junction_box', 'red_warning_light'], ceil: ['industrial_lighting_housing', 'industrial_lighting_housing'] },
+  sunken: { floor: [['ore_cart', 2.0, 1.5, 1.4], ['debris_pile', 2.6, 2.4, 1.2], ['salt_formations', 2.7, 2.0, 1.8], ['boulder_set', 2.8, 3.7, 1.3]], wall: ['wall_mounted_lamp', 'red_warning_light'], ceil: ['industrial_hanging_light', 'stalactite_cluster'] },
+  shaft: { floor: [['storage_container', 1.25, 0.9, 0.95], ['control_panel_industrial', 1.8, 0.8, 1.6], ['freight_cart', 3.5, 1.5, 1.6], ['transport_capsule', 1.7, 0.8, 0.8]], wall: ['junction_box', 'security_camera', 'red_warning_light'], ceil: ['industrial_lighting_housing', 'industrial_hanging_light'] },
+  network: { floor: [['cargo_delivery', 2.2, 5.9, 4.5], ['test_console', 2.6, 0.8, 1.4], ['measurement_station', 0.9, 0.7, 1.1], ['transport_capsule', 1.7, 0.8, 0.8], ['storage_container', 1.25, 0.9, 0.95]], wall: ['speaker', 'security_camera', 'wall_clock'], ceil: ['fluorescent_ceiling_light', 'industrial_hanging_light'] },
+};
+// every [x, y, z] point and box an op places (for keeping library props clear of the puzzle)
+function opShapes(ops) {
+  const pts = [], boxes = [];
+  const walk = (v) => { if (!Array.isArray(v)) return; if (v.length === 3 && v.every(n => typeof n === 'number')) pts.push(v); else v.forEach(walk); };
+  for (const o of ops) {
+    if (o[0] === 'decor' && o[1] === 'pillar') { pts.push([o[2][0], 1, o[2][2]]); continue; }   // full-height columns
+    if (o[0] === 'box' && o[3] !== 'floor') boxes.push([o[1], o[2]]);
+    else if (o[0] === 'pit' || (o[0] === 'box' && o[3] === 'floor')) continue;
+    else walk(o.slice(1));
+    if (o[0] === 'tube') for (const p of o[1]) pts.push(p);
+  }
+  return { pts, boxes };
+}
+// where the floor is solid at y = 0 across the room: [dA, dB] depth ranges
+function floorRanges(ops, z0) {
+  return ops.filter(o => o[0] === 'box' && o[3] === 'floor' && o[2][1] === 0).map(o => [z0 - o[2][2], z0 - o[1][2]]);
+}
+function libDress(z0, L, w, h, seed, key, cellOps) {
+  const P = LIBPAL[key]; if (!P) return [];
+  const r = (k) => ((Math.sin(seed * 53.1 + k * 17.9) + 1) / 2), pick = (a, k) => a[Math.floor(r(k) * a.length) % a.length];
+  const { pts, boxes } = opShapes(cellOps), floors = floorRanges(cellOps, z0), ops = [];
+  // is the volume x0..x1, y0..y1, depth dA..dB (with a margin) clear of every puzzle point and box?
+  const clear = (x0, x1, y0, y1, dA, dB, m = 0.6) => {
+    const zA = z0 - dB - m, zB = z0 - dA + m;
+    if (pts.some(([x, y, z]) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m && z > zA && z < zB)) return false;
+    return !boxes.some(([a, b]) => a[0] < x1 + m && b[0] > x0 - m && a[1] < y1 && b[1] > y0 && a[2] < zB && b[2] > zA);
+  };
+  const onFloor = (dA, dB) => floors.some(([a, b]) => a <= dA - 0.2 && b >= dB + 0.2);
+  // floor machines: against the east wall near the entrance, and in both corners at the far end
+  const slots = [['e', 0.6], ['w', L - 0.6], ['e', L - 0.6]];
+  let k = 20;
+  const used = new Set();
+  for (const [side, d0] of slots) {
+    // start from a random palette entry and take the first one that fits here (each once per cell)
+    const i0 = Math.floor(r(k++) * P.floor.length);
+    for (let j = 0; j < P.floor.length; j++) {
+      const [name, len, dep, ht] = P.floor[(i0 + j) % P.floor.length];
+      if (used.has(name)) continue;
+      const far = d0 > L / 2, dA = far ? d0 - len : d0, dB = far ? d0 : d0 + len;
+      const x0 = side === 'e' ? w - 0.15 - dep : -w + 0.15, x1 = x0 + dep;
+      if (dB > L - 0.3 || dA < 0.3 || dep > w - 2.4 || ht > h - 1.5 || !onFloor(dA, dB) || !clear(x0, x1, 0, ht, dA, dB)) continue;
+      ops.push(['decor', 'lib:' + name, [(x0 + x1) / 2, 0, z0 - (dA + dB) / 2], side === 'e' ? -PI / 2 : PI / 2]);
+      used.add(name); break;
+    }
+  }
+  // fixed to the west wall, high enough to be clear of the notices at 1.8 m
+  for (const [i, d] of [[0, L * 0.45], [1, L * 0.8]]) {
+    const name = pick(P.wall, 40 + i);
+    if (d > 1 && d < L - 1 && clear(-w, -w + 0.8, 2.6, 4.2, d - 0.5, d + 0.5)) ops.push(['decor', 'lib:' + name, [-w + 0.02, 3.2, z0 - d], PI / 2, { collide: false }]);
+  }
+  // hanging from the ceiling
+  for (const [i, d] of [[0, L * 0.3], [1, L * 0.7]]) {
+    const name = pick(P.ceil, 60 + i), x = (i ? 1 : -1) * w * 0.45;
+    if (clear(x - 0.8, x + 0.8, h - 2.2, h, d - 0.8, d + 0.8, 0.4)) ops.push(['decor', 'lib:' + name, [x, h, z0 - d], r(70 + i) * PI, { collide: false }]);
+  }
+  if (P.ground) { const d = 0.6 + r(80) * 2.4; if (onFloor(d - 1, d + 1) && clear(-1.4, 1.4, 0, 0.3, d - 1, d + 1, 0.2)) ops.push(['decor', 'lib:' + P.ground[0], [0, 0, z0 - d], r(81) * PI, { collide: false }]); }
+  return ops;
+}
+function dress(z0, L, w, h, seed, pal, door, cellOps = []) {
   const r = (k) => ((Math.sin(seed * 91.7 + k * 37.3) + 1) / 2);
   const zc = z0 - L / 2, ops = [
     ['light', [0, h - 1, zc], 0xd6f0e0, 18, Math.max(16, L)],
@@ -47,12 +119,18 @@ function dress(z0, L, w, h, seed, pal, door) {
     ops.push(['decor', 'pillar', [-w + 0.28, -9, z0 - d], 0, { args: [h + 9] }], ['decor', 'pillar', [w - 0.28, -9, z0 - d], 0, { args: [h + 9] }]);
     ops.push(['decor', 'ibeam', [0, h - 0.3, z0 - d], 0, { args: [2 * w] }]);
   }
-  // two palette props against the walls (visual only, clear of the walking line at x = 0)
-  const a = pal[Math.floor(r(11) * pal.length)], b = pal[Math.floor(r(12) * pal.length)];
-  if (!['puddle', 'vines', 'hangingWires', 'debris'].includes(a)) ops.push(['decor', a, [-w + 0.9, 0, z0 - 1.2], PI / 2]);
-  else ops.push(['decor', a, [-w + 1.2, a === 'vines' || a === 'hangingWires' ? h : 0, z0 - 1.5], PI / 2]);
-  if (!['puddle', 'vines', 'hangingWires', 'debris'].includes(b)) ops.push(['decor', b, [w - 0.9, 0, z0 - 1.4], -PI / 2]);
-  else ops.push(['decor', b, [w - 1.2, b === 'vines' || b === 'hangingWires' ? h : 0, z0 - 1.6], -PI / 2]);
+  // library machines and furniture for this area (libDress); where none fits, the two lighter
+  // procedural palette props against the walls (visual only, clear of the walking line at x = 0)
+  const key = Object.keys(PALETTE).find(k => PALETTE[k] === pal);
+  const lib = libDress(z0, L, w, h, seed, key, [...cellOps, ...ops]);
+  ops.push(...lib);
+  if (!lib.some(o => o[1].startsWith('lib:') && o[2][1] === 0 && !o[4])) {
+    const a = pal[Math.floor(r(11) * pal.length)], b = pal[Math.floor(r(12) * pal.length)];
+    if (!['puddle', 'vines', 'hangingWires', 'debris'].includes(a)) ops.push(['decor', a, [-w + 0.9, 0, z0 - 1.2], PI / 2]);
+    else ops.push(['decor', a, [-w + 1.2, a === 'vines' || a === 'hangingWires' ? h : 0, z0 - 1.5], PI / 2]);
+    if (!['puddle', 'vines', 'hangingWires', 'debris'].includes(b)) ops.push(['decor', b, [w - 0.9, 0, z0 - 1.4], -PI / 2]);
+    else ops.push(['decor', b, [w - 1.2, b === 'vines' || b === 'hangingWires' ? h : 0, z0 - 1.6], -PI / 2]);
+  }
   if (door) ops.push(['decor', 'warnLight', [-1.9, 3.1, z0 - L + 0.15], 0], ['decor', 'hazardStrip', [0, 0, z0 - L + 0.5], 0, { args: [Math.min(2 * w, 12)] }]);
   return ops;
 }
@@ -297,7 +375,7 @@ function level(name, { w: W0 = 7, h: H0 = 9, cells, pal, say, down = true }) {
       gaps: { s: i === 0 ? [{ c: 0, w: 3.2, y0: 0, y1: 3.4 }] : ring || [], n: [{ c: 0, w: 2.4, y0: 0, y1: 3 }] } }]);
     ops.push(...cell.ops);
     if (cell.req.length) ops.push(['door', [0, 0, zN - 0.25], { axis: 'x', requires: cell.req }]);
-    ops.push(...dress(z0, cell.L, w, h, seed * 7 + i, pal, cell.req.length > 0));
+    ops.push(...dress(z0, cell.L, w, h, seed * 7 + i, pal, cell.req.length > 0, cell.ops));
     if (c.line) ops.push(...station(z0, cell.L, w, h, c.line, seed * 3 + i, c.traffic));
     if (i > 0) ops.push(['checkpoint', [-1.2, 0, z0 - 1.6], [1.2, 3, z0 + 0.2], { pos: [0, 0, z0 - 1], yaw: 0 }]);
     meta.push({ type, z0, sig, w, h, ...c, ...cell, ops: undefined });

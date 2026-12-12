@@ -30,9 +30,23 @@ const meshBin = {
   },
 };
 
+// The underground model library (src/assets/library/*.glb, packed by tools/models/pack.mjs): one lazily
+// loaded chunk, 'virtual:library' = { models: { name: base64 GLB }, index: index.json }.
+const LIBDIR = fileURLToPath(new URL('./src/assets/library/', import.meta.url));
+const libraryGlb = {
+  name: 'library-glb',
+  resolveId(id) { return id === 'virtual:library' ? '\0virtual:library' : null; },
+  load(id) {
+    if (id !== '\0virtual:library') return null;
+    const index = JSON.parse(readFileSync(LIBDIR + 'index.json', 'utf8')), models = {};
+    for (const name of Object.keys(index)) { const f = LIBDIR + name + '.glb'; this.addWatchFile(f); models[name] = readFileSync(f).toString('base64'); }
+    return `export default ${JSON.stringify({ models, index })};`;
+  },
+};
+
 export default ({ mode }) => ({
   base: './',
-  plugins: [deviceGlb, meshBin],
+  plugins: [deviceGlb, meshBin, libraryGlb],
   build: mode === 'single'
     ? { outDir: 'dist-single', cssCodeSplit: false, assetsInlineLimit: Infinity, modulePreload: false,
         chunkSizeWarningLimit: 8000, rollupOptions: { output: { inlineDynamicImports: true } } }

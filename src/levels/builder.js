@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Cube, FloorButton, Door, LaserEmitter, LaserReceiver, BridgeEmitter, PurgeField, Hazard, Trigger, Pedestal, ExitLift, Dropper } from '../props.js';
 import { MovingPlatform, GravityConduit, OrbLauncher, OrbCatcher, PedestalSwitch, Logic, Socket, Sentry, LaunchPad, BreachPlug } from '../mechanics.js';
 import { model, collectAnimated } from '../assets/models.js';
+import { libModel, libInfo } from '../library.js';
 import { signTexture } from '../textures.js';
 import { runAction } from './actions.js';
 import { Elevator, ArrivalLift, makeCar } from '../elevator.js';
@@ -206,16 +207,30 @@ export class Builder {
 
   // ---- decoration
   // decor(name, pos, yaw, {args, scale, collide:[hx,hy,hz], light:[color,intensity,dist,dy]})
+  // Names starting 'lib:' come from the underground model library (src/library.js); they bring their own
+  // collision primitives (opts.collide: false to skip) and glTF animation clips (opts.clip: name, 'all' or
+  // false; default the first clip, started at a random phase).
   decor(name, pos, yaw = 0, opts = {}) {
-    const m = model(name, ...(opts.args || []));
+    const isLib = name.startsWith('lib:');
+    const m = isLib ? libModel(name.slice(4)) : model(name, ...(opts.args || []));
     m.position.set(...pos); m.rotation.y = yaw;
     if (opts.rot) m.rotation.set(opts.rot[0], yaw, opts.rot[2] || 0);
     if (opts.scale) m.scale.setScalar(opts.scale);
-    const anim = collectAnimated(m); if (anim.length) this.world.animated.push(...anim);
+    const anim = isLib ? [] : collectAnimated(m); if (anim.length) this.world.animated.push(...anim);
+    if (isLib) {
+      const clips = m.userData.clips || [];
+      const play = opts.clip === false ? [] : opts.clip === 'all' ? clips : opts.clip ? clips.filter(c => c.name === opts.clip) : clips.slice(0, 1);
+      if (play.length) {
+        const mixer = new THREE.AnimationMixer(m);
+        for (const c of play) { const a = mixer.clipAction(c); a.play(); a.time = (pos[0] * 7.3 + pos[2] * 3.1) % c.duration; }
+        (this.world.mixers ||= []).push(mixer); anim.push(m);
+      } else if (clips.length) anim.push(m);   // has moving nodes: keep it out of the static batch
+      if (opts.collide !== false) this.libColliders(name.slice(4), pos, yaw, opts.scale || 1);
+    }
     // static props (no moving parts, no LOD) are batched: merged per material when the chamber is built
     if (this.batching && !anim.length && !m.isLOD && m.children.every(c => c.isMesh && !c.children.length)) (this.staticProps ||= []).push(m);
     else this.world.scene.add(m);
-    if (opts.collide) {
+    if (opts.collide && !isLib) {
       const R = this.game.R, [hx, hy, hz] = opts.collide;
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
       const col = this.world.physics.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(pos[0], pos[1] + hy, pos[2]).setRotation(q), this.world.fixedBody);
@@ -223,6 +238,24 @@ export class Builder {
     }
     if (opts.light) { const [c, i, d, dy = 0.5] = opts.light; this.world.pointLight(c, i, d, new THREE.Vector3(pos[0], pos[1] + dy, pos[2])); }
     return m;
+  }
+  // fixed colliders from a library model's collision primitives (box min/max, cyl r/h, sphere r, capsule r/h);
+  // primitives tied to a moving node are skipped (the game drives those itself)
+  libColliders(name, pos, yaw, s = 1) {
+    const info = libInfo(name); if (!info) return;
+    const R = this.game.R, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), P = new THREE.Vector3(...pos);
+    for (const c of info.collision?.colliders || info.collision || []) {
+      if (c.node) continue;
+      let desc, ctr, rot = q;
+      if (c.type === 'box') { const h = c.min.map((v, i) => (c.max[i] - v) / 2 * s); ctr = new THREE.Vector3(...c.min.map((v, i) => (v + c.max[i]) / 2 * s)); desc = R.ColliderDesc.cuboid(...h); }
+      else if (c.type === 'cyl') { ctr = new THREE.Vector3(...c.pos).multiplyScalar(s); desc = R.ColliderDesc.cylinder(c.h / 2 * s, c.r * s); }
+      else if (c.type === 'sphere') { ctr = new THREE.Vector3(...c.pos).multiplyScalar(s); desc = R.ColliderDesc.ball(c.r * s); }
+      else if (c.type === 'capsule') { ctr = new THREE.Vector3(...c.pos).multiplyScalar(s); desc = R.ColliderDesc.capsule(Math.max(0.01, c.h / 2 - c.r) * s, c.r * s); if (c.axis === 'x') rot = q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2))); }
+      else continue;
+      ctr.applyQuaternion(q).add(P);
+      const col = this.world.physics.createCollider(desc.setTranslation(ctr.x, ctr.y, ctr.z).setRotation(rot), this.world.fixedBody);
+      this.world.setMeta(col, { kind: 'static', portalable: false, type: 'metal' });
+    }
   }
   // Merge the batched static props: one mesh per material for the whole chamber instead of one per prop part
   flushProps() {
