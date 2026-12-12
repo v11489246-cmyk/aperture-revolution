@@ -1,4 +1,4 @@
-// Supplied fan-made meshes (weighted storage cube, sentry turret, companion core shell, the hanging chassis), converted from STL by
+// Supplied fan-made meshes (weighted storage cube, sentry turret, companion core shell), converted from STL by
 // tools/convert-stl.mjs and embedded as base64. decodeMesh() rebuilds a BufferGeometry with creased
 // normals and one draw group per colour class (see the converter for the class numbering).
 import * as THREE from 'three';
@@ -7,10 +7,8 @@ import cubeB64 from 'virtual:mesh/cube';
 import sentryB64 from 'virtual:mesh/sentry';
 import coreB64 from 'virtual:mesh/core';
 import directorateB64 from 'virtual:mesh/directorate';
-import chassisB64 from 'virtual:mesh/chassis';
-import chassisHeadB64 from 'virtual:mesh/chassis_head';
 
-const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64, directorate: directorateB64, chassis: chassisB64, chassis_head: chassisHeadB64 };
+const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64, directorate: directorateB64 };
 const cache = {};
 // lite: a reduced copy for small or distant instances (vertex clustering on a grid of `lite` cells across
 // the largest extent; every kept triangle keeps its colour class, so bands and handles stay in place)
