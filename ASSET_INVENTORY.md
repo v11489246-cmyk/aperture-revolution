@@ -133,6 +133,43 @@ All sound effects, ambience and music are synthesized at runtime with WebAudio i
 | Music: per-mood chord pad and arpeggio, original | Basic (procedural, short loops) |
 | Voices | Placeholder: Web Speech API synthesis or tone blips. Replace with licensed recordings later. |
 
+<!-- model-library:start -->
+## Underground model library (`public/models/underground_aperture/`)
+
+151 original models in 26 folders, 151 complete (built, loaded in a browser, previewed; see the checks in [docs/MODEL_LIBRARY.md](docs/MODEL_LIBRARY.md)). Requested items without a model: 0.
+
+| Folder | Models | Triangles | GLB size |
+|---|---|---|---|
+| architecture | support_beam, railing, ladder, stairs, catwalk, bridge_industrial, door_frame_chamber | 8704 | 476 KB |
+| concrete_structures | pillar_concrete, arch_large, tunnel_maintenance, shaft_section | 6036 | 229 KB |
+| walls_and_panels | concrete_wall_panel, concrete_wall_cracked, concrete_wall_damaged, portal_wall_panel, metal_wall_panel | 4636 | 187 KB |
+| floors_and_ceilings | concrete_floor_panel, metal_floor_panel, metal_grate, ceiling_panel, ceiling_broken | 4904 | 244 KB |
+| doors_and_elevators | elevator_car, elevator_doors, lift_cables | 2456 | 150 KB |
+| industrial_machinery | generator, turbine, electric_motor, hydraulic_piston, mechanical_arm, gear_assembly, flywheel, conveyor, industrial_fan, ventilation_unit, control_panel_industrial, support_frame, mechanical_lift, rotating_machinery | 21584 | 1078 KB |
+| pump_stations | giant_pump, pressure_tank, pump_manifold | 6490 | 276 KB |
+| pipes_and_valves | pipe_straight, pipe_elbow, pipe_tee_junction, pipe_cross_junction, valve_wheel, valve_assembly, pressure_gauge, pipe_rack | 7128 | 300 KB |
+| cables_and_electrical | cable_tray, cable_bundle, large_cable_system, junction_box, breaker_panel, transformer | 9372 | 397 KB |
+| old_offices | old_desk, office_chair, filing_cabinet, crt_monitor, keyboard, telephone, radio, microphone, paper_documents, clipboard, shelf_unit, old_computer, recording_equipment, speaker, wall_poster, wall_clock, filing_boxes, storage_container | 22028 | 973 KB |
+| laboratory_equipment | lab_table, fume_hood, specimen_tank | 2828 | 137 KB |
+| testing_equipment | test_console, test_dummy_rig, measurement_station | 4292 | 205 KB |
+| gel_equipment | gel_tank_blue, gel_tank_orange, gel_tank_white, gel_pipe, gel_dispenser, gel_nozzle, gel_valve, gel_junction, gel_reservoir, gel_surface, gel_collector | 15012 | 630 KB |
+| pneumatic_systems | pneumatic_tube_straight, pneumatic_tube_bend, tube_junction, transport_capsule, cargo_delivery, pneumatic_intake | 12368 | 390 KB |
+| transportation | lift_platform, freight_cart, conveyor_platform | 2924 | 159 KB |
+| storage_cubes | weighted_cube, companion_cube, laser_redirection_cube | 13224 | 395 KB |
+| buttons_and_switches | floor_button, pedestal_button, wall_button, pressure_plate, lever_switch | 3710 | 190 KB |
+| lasers_and_puzzle_devices | laser_emitter, laser_receiver, hardlight_bridge_emitter, excursion_funnel_emitter, energy_pellet_emitter, energy_pellet_catcher, catapult, pneumatic_device, emancipation_field_emitter, puzzle_door | 11882 | 467 KB |
+| turrets_and_cameras | turret, security_camera | 2364 | 96 KB |
+| lighting | fluorescent_ceiling_light, industrial_hanging_light, emergency_light, red_warning_light, blue_indicator_light, ceiling_spotlight, broken_light_fixture, wall_mounted_lamp, industrial_lighting_housing | 5730 | 239 KB |
+| environmental_props | debris_pile, vines_hanging, puddle_leak | 4860 | 156 KB |
+| salt_mine | rock_wall, salt_formations, mine_support, mine_tunnel, ore_cart, mine_track, suspended_bridge, cavern_platform, large_rock_formation, underground_water, distant_industrial_structure | 13762 | 531 KB |
+| rock_and_caverns | rock_pillar, cavern_floor, stalactite_cluster, boulder_set | 3558 | 98 KB |
+| observation_rooms | observation_window, observation_booth | 1692 | 87 KB |
+| signage | sign_set, hazard_sign_board | 6044 | 313 KB |
+| companion_core | companion_core | 5306 | 193 KB |
+
+Per-model name, file, description, dimensions, materials, collision, animation and status are in [docs/MODEL_LIBRARY.md](docs/MODEL_LIBRARY.md).
+<!-- model-library:end -->
+
 ## Licensing note: the portal device mesh
 
 The current device is "HD Portal Gun.blend", uploaded by the user, who confirmed it is a fan-made model whose licence allows reuse. The file names no creator and contains no licence text; it was prepared for the Source engine (references to `.dmx` exports). Its colour map carried real-world trademark decals (two iris logos and a wordmark), which `tools/convert-hd-gun.py` paints out. **Add the creator's name to the credits when known, and confirm the licence before any public distribution.** If in doubt, switch the default to the original rig (Settings → Device model: Original rig) and remove `src/assets/models/device.glb`.
