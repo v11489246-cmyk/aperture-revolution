@@ -1,0 +1,19 @@
+{
+ "model": "gear_assembly",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1.6,
+    0,
+    0
+   ],
+   "max": [
+    1.6,
+    2.4,
+    0.35
+   ]
+  }
+ ]
+}

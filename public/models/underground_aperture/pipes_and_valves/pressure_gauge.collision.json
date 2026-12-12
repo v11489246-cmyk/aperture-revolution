@@ -1,0 +1,5 @@
+{
+ "model": "pressure_gauge",
+ "units": "m",
+ "colliders": []
+}

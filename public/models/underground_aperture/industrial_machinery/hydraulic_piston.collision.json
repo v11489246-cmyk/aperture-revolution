@@ -1,0 +1,19 @@
+{
+ "model": "hydraulic_piston",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.6,
+    0,
+    -0.6
+   ],
+   "max": [
+    0.6,
+    3.2,
+    0.6
+   ]
+  }
+ ]
+}

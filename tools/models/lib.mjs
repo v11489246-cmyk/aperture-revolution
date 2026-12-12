@@ -114,8 +114,10 @@ export function pipe(k, a, b, r, m, { flange = 0, flangeMat = m, seg = 12, detai
   const mk = (g, t) => { g.applyQuaternion(q); const p = A.clone().lerp(B, t); g.translate(p.x, p.y, p.z); return g; };
   k.add(mk(new THREE.CylinderGeometry(r, r, len, seg, 1, false), 0.5), m, { detail });
   if (flange) for (const t of [0, 1]) {
-    const g = new THREE.CylinderGeometry(r + flange, r + flange, 0.05, seg); g.translate(0, t ? -0.025 : 0.025, 0);
+    const g = new THREE.CylinderGeometry(r + flange, r + flange, 0.05, seg); g.translate(0, t ? -0.013 : 0.013, 0);
     k.add(mk(g, t), flangeMat, { detail });
+    const bore = new THREE.CircleGeometry(r * 0.82, seg); bore.rotateX(t ? -PI / 2 : PI / 2); bore.translate(0, t ? 0.0135 : -0.0135, 0);
+    k.add(mk(bore, t), 'metal_dark', { detail });
   }
 }
 // bolt heads in a ring or row

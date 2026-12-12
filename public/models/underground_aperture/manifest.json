@@ -555,8 +555,873 @@
    "collision": "1 primitive",
    "lod1": null,
    "interactive": ""
+  },
+  "generator": {
+   "name": "generator",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/generator.glb",
+   "title": "Diesel generator set",
+   "desc": "Skid-mounted generator: engine block with rocker covers and exhaust stack, alternator drum, radiator with fan guard, control box and fuel lines. 4.2 x 2.4 x 1.6 m.",
+   "use": "Generator halls, emergency power rooms.",
+   "size": [
+    4.699,
+    2.65,
+    1.6
+   ],
+   "tris": 2412,
+   "materials": [
+    "metal_dark",
+    "paint_yellow",
+    "paint_green",
+    "metal_rust",
+    "metal_steel",
+    "paint_grey",
+    "screen",
+    "light_red",
+    "light_green",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/generator_lod1.glb",
+    "tris": 1996
+   },
+   "interactive": ""
+  },
+  "turbine": {
+   "name": "turbine",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/turbine.glb",
+   "title": "Steam turbine",
+   "desc": "Horizontal steam turbine 5 m long: split casing with bolted flange, steam inlet and governor valve, exposed shaft coupling and a turning rotor disc (animated).",
+   "use": "Turbine floors, generator halls.",
+   "size": [
+    4.984,
+    3.414,
+    2.2
+   ],
+   "tris": 1756,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "concrete_dark",
+    "metal_rust",
+    "paint_red"
+   ],
+   "nodes": [
+    "rotor"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/turbine_lod1.glb",
+    "tris": 1084
+   },
+   "interactive": ""
+  },
+  "electric_motor": {
+   "name": "electric_motor",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/electric_motor.glb",
+   "title": "Electric motor",
+   "desc": "1.2 m induction motor on a bedplate: ribbed cooling fins, end bells, terminal box, and a coupling that turns (animated).",
+   "use": "Next to pumps, fans and conveyors.",
+   "size": [
+    1.535,
+    0.897,
+    0.71
+   ],
+   "tris": 748,
+   "materials": [
+    "paint_blue",
+    "metal_dark",
+    "metal_steel",
+    "paint_yellow"
+   ],
+   "nodes": [
+    "coupling"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "hydraulic_piston": {
+   "name": "hydraulic_piston",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/hydraulic_piston.glb",
+   "title": "Hydraulic press piston",
+   "desc": "Vertical hydraulic ram 3 m tall: cylinder barrel with tie rods and hoses, chrome rod and a press head that strokes up and down (animated).",
+   "use": "Presses, crushers, lift jacks.",
+   "size": [
+    1.587,
+    3.147,
+    1.2
+   ],
+   "tris": 1096,
+   "materials": [
+    "metal_dark",
+    "paint_red",
+    "metal_steel",
+    "rubber",
+    "hazard",
+    "hazard_black"
+   ],
+   "nodes": [
+    "ram"
+   ],
+   "animations": [
+    "press"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "mechanical_arm": {
+   "name": "mechanical_arm",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/mechanical_arm.glb",
+   "title": "Mechanical arm",
+   "desc": "Ceiling-capable industrial arm: turntable base, shoulder, upper arm, forearm, wrist and two-finger gripper, hydraulic lines along the links. Shoulder and elbow sway (animated).",
+   "use": "Assembly lines, test-equipment handlers, cube factories.",
+   "size": [
+    1,
+    2.66,
+    2.14
+   ],
+   "tris": 1500,
+   "materials": [
+    "metal_dark",
+    "paint_yellow",
+    "rubber",
+    "metal_steel"
+   ],
+   "nodes": [
+    "turret",
+    "shoulder",
+    "elbow"
+   ],
+   "animations": [
+    "work"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "gear_assembly": {
+   "name": "gear_assembly",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/gear_assembly.glb",
+   "title": "Gear assembly",
+   "desc": "Open gear train on a wall plate: a large spur gear driving a pinion and an idler, with hubs, keys and a guard rail. Gears turn in mesh (animated).",
+   "use": "Lift winding rooms, lock mechanisms, decorative machinery walls.",
+   "size": [
+    3.2,
+    2.4,
+    0.48
+   ],
+   "tris": 1968,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paint_yellow",
+    "brass",
+    "metal_dark"
+   ],
+   "nodes": [
+    "gear_big",
+    "gear_pinion",
+    "gear_idler"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/gear_assembly_lod1.glb",
+    "tris": 1332
+   },
+   "interactive": ""
+  },
+  "flywheel": {
+   "name": "flywheel",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/flywheel.glb",
+   "title": "Flywheel",
+   "desc": "2.4 m spoked cast-iron flywheel on pedestal bearings with a belt pulley, turning slowly (animated).",
+   "use": "Old winding houses, pump stations, generator halls.",
+   "size": [
+    2.4,
+    2.65,
+    1.4
+   ],
+   "tris": 972,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "concrete_dark",
+    "metal_steel",
+    "paint_red"
+   ],
+   "nodes": [
+    "wheel"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "conveyor": {
+   "name": "conveyor",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/conveyor.glb",
+   "title": "Belt conveyor",
+   "desc": "4 m roller belt conveyor at waist height: side frames, legs with cross-bracing, rollers that turn (animated), drive motor and guard rails.",
+   "use": "Cube factories, cargo halls, the sorting office. The game moves objects on it.",
+   "size": [
+    4.04,
+    1.09,
+    1.38
+   ],
+   "tris": 1208,
+   "materials": [
+    "paint_yellow",
+    "paint_grey",
+    "metal_dark",
+    "rubber",
+    "paint_blue",
+    "metal_steel"
+   ],
+   "nodes": [
+    "roller0",
+    "roller1",
+    "roller2",
+    "roller3",
+    "roller4",
+    "roller5",
+    "roller6",
+    "roller7",
+    "roller8"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Pair with a surface-velocity trigger: objects on the belt are carried along +X."
+  },
+  "industrial_fan": {
+   "name": "industrial_fan",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/industrial_fan.glb",
+   "title": "Industrial wall fan",
+   "desc": "1.6 m extraction fan: square housing with shroud, five-blade rotor on a hub (animated), wire guard and motor pod.",
+   "use": "Ventilation walls, steam rooms, tunnels.",
+   "size": [
+    1.8,
+    1.8,
+    0.631
+   ],
+   "tris": 1344,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "paint_blue",
+    "metal_steel",
+    "metal_galv"
+   ],
+   "nodes": [
+    "rotor"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "ventilation_unit": {
+   "name": "ventilation_unit",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/ventilation_unit.glb",
+   "title": "Air handling unit",
+   "desc": "Floor-standing ventilation unit 2.4 m long: filter section with access doors and handles, fan section with louvres, rectangular duct rising to the ceiling and flexible connector.",
+   "use": "Plant rooms, offices, observation decks.",
+   "size": [
+    2.4,
+    3.63,
+    1.25
+   ],
+   "tris": 648,
+   "materials": [
+    "paint_cream",
+    "metal_dark",
+    "metal_steel",
+    "rubber",
+    "metal_galv",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "control_panel_industrial": {
+   "name": "control_panel_industrial",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/control_panel_industrial.glb",
+   "title": "Industrial control panel",
+   "desc": "Free-standing control desk 1.8 m wide: sloped face with gauges, rotary switches, push buttons, lit annunciator tiles, a small CRT and a mushroom emergency stop.",
+   "use": "Plant rooms, pump stations, control rooms. Works as a switch in the game.",
+   "size": [
+    1.8,
+    1.6,
+    0.725
+   ],
+   "tris": 1876,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paint_offwhite",
+    "paint_blue",
+    "paint_red",
+    "light_amber",
+    "light_green",
+    "light_red",
+    "plastic_dark",
+    "screen",
+    "paint_yellow",
+    "plastic_white"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "industrial_machinery/control_panel_industrial_lod1.glb",
+    "tris": 1512
+   },
+   "interactive": "Use with the game's switch op (the E-stop is the press point)."
+  },
+  "support_frame": {
+   "name": "support_frame",
+   "folder": "industrial_machinery",
+   "file": "industrial_machinery/support_frame.glb",
+   "title": "Industrial support frame",
+   "desc": "3 x 3 x 3 m steel equipment frame: H-section posts on base plates, braced bays, a grated top deck and lifting lugs.",
+   "use": "Raising tanks and machines; mezzanine bays; pipe supports.",
+   "size": [
+    3.4,
+    3.195,
+    3.4
+   ],
+   "tris": 1192,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "5 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "giant_pump": {
+   "name": "giant_pump",
+   "folder": "pump_stations",
+   "file": "pump_stations/giant_pump.glb",
+   "title": "Giant centrifugal pump",
+   "desc": "3.5 m volute pump: spiral casing with suction and discharge flanges, bearing housing, coupling guard, 2 m drive motor and a turning shaft (animated) on a concrete plinth.",
+   "use": "Pump stations, flood control, coolant plants.",
+   "size": [
+    5.925,
+    3.214,
+    2.77
+   ],
+   "tris": 2206,
+   "materials": [
+    "concrete_dark",
+    "paint_blue",
+    "metal_dark",
+    "metal_steel",
+    "paint_yellow",
+    "paint_green",
+    "paint_offwhite"
+   ],
+   "nodes": [
+    "shaft"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "2 primitives",
+   "lod1": {
+    "file": "pump_stations/giant_pump_lod1.glb",
+    "tris": 1674
+   },
+   "interactive": ""
+  },
+  "pressure_tank": {
+   "name": "pressure_tank",
+   "folder": "pump_stations",
+   "file": "pump_stations/pressure_tank.glb",
+   "title": "Pressure tank",
+   "desc": "Vertical pressure vessel 4.5 m tall: dished heads, four legs with base plates, manway with bolted cover, relief valve, sight glass, gauge and nameplate.",
+   "use": "Pump stations, steam plants, gel storage (re-tint).",
+   "size": [
+    2.06,
+    5.227,
+    2.285
+   ],
+   "tris": 2148,
+   "materials": [
+    "paint_cream",
+    "paint_grey",
+    "metal_dark",
+    "metal_steel",
+    "paint_red",
+    "glass",
+    "paint_offwhite",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pump_stations/pressure_tank_lod1.glb",
+    "tris": 1016
+   },
+   "interactive": ""
+  },
+  "pump_manifold": {
+   "name": "pump_manifold",
+   "folder": "pump_stations",
+   "file": "pump_stations/pump_manifold.glb",
+   "title": "Pump manifold",
+   "desc": "Header pipe 4 m long with three branch valves, flanged spools, pipe supports and a pressure gauge per branch.",
+   "use": "Behind pumps, between tanks and pump rooms.",
+   "size": [
+    4.027,
+    1.679,
+    1.214
+   ],
+   "tris": 2136,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "paint_grey",
+    "metal_steel",
+    "paint_red",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pump_stations/pump_manifold_lod1.glb",
+    "tris": 1944
+   },
+   "interactive": ""
+  },
+  "pipe_straight": {
+   "name": "pipe_straight",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_straight.glb",
+   "title": "Pipe, straight 3 m",
+   "desc": "0.4 m steel pipe 3 m long with bolted flanges, a weld seam band and a stencilled flow arrow.",
+   "use": "Tile along walls and ceilings.",
+   "size": [
+    3.06,
+    0.54,
+    0.54
+   ],
+   "tris": 720,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "metal_steel",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_elbow": {
+   "name": "pipe_elbow",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_elbow.glb",
+   "title": "Pipe elbow 90°",
+   "desc": "0.4 m long-radius elbow with flanges on both ends.",
+   "use": "Turning pipe runs.",
+   "size": [
+    0.888,
+    0.888,
+    0.54
+   ],
+   "tris": 448,
+   "materials": [
+    "paint_green",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_tee_junction": {
+   "name": "pipe_tee_junction",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_tee_junction.glb",
+   "title": "Pipe tee junction",
+   "desc": "Equal tee with flanged branches, a drain plug and a reinforcing saddle.",
+   "use": "Branching pipe runs.",
+   "size": [
+    1.427,
+    0.54,
+    0.984
+   ],
+   "tris": 424,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "brass"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_cross_junction": {
+   "name": "pipe_cross_junction",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_cross_junction.glb",
+   "title": "Pipe cross junction",
+   "desc": "Four-way cross with flanged stubs and a central valve chest.",
+   "use": "Pipe hubs in pump rooms.",
+   "size": [
+    1.627,
+    0.929,
+    1.627
+   ],
+   "tris": 828,
+   "materials": [
+    "paint_red",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "valve_wheel": {
+   "name": "valve_wheel",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/valve_wheel.glb",
+   "title": "Gate valve with handwheel",
+   "desc": "Flanged gate valve: bonnet, rising stem and a spoked handwheel that turns (animated).",
+   "use": "On pipe runs; the game can use it as a valve switch.",
+   "size": [
+    0.927,
+    1.195,
+    0.55
+   ],
+   "tris": 944,
+   "materials": [
+    "paint_red",
+    "metal_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "wheel"
+   ],
+   "animations": [
+    "turn"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "Use with the game's switch op as a valve (steam lines take an \"off\" signal)."
+  },
+  "valve_assembly": {
+   "name": "valve_assembly",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/valve_assembly.glb",
+   "title": "Valve assembly",
+   "desc": "Actuated butterfly valve set: pipe spool, valve body, pneumatic actuator with position indicator, solenoid box, air line and bypass with hand valve.",
+   "use": "Process lines in pump stations and gel plants.",
+   "size": [
+    2.427,
+    1.305,
+    1.282
+   ],
+   "tris": 1360,
+   "materials": [
+    "paint_green",
+    "metal_dark",
+    "paint_yellow",
+    "paint_red",
+    "plastic_dark",
+    "copper",
+    "paint_grey"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pressure_gauge": {
+   "name": "pressure_gauge",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pressure_gauge.glb",
+   "title": "Pressure gauge",
+   "desc": "0.3 m dial gauge on a siphon loop and isolation cock: bezel, printed dial with red zone, glass and a needle that flickers (animated).",
+   "use": "On tanks, pipes and panels.",
+   "size": [
+    0.3,
+    0.62,
+    0.07
+   ],
+   "tris": 640,
+   "materials": [
+    "brass",
+    "metal_steel",
+    "paint_offwhite",
+    "paint_red",
+    "plastic_dark"
+   ],
+   "nodes": [
+    "needle"
+   ],
+   "animations": [
+    "flicker"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "pipe_rack": {
+   "name": "pipe_rack",
+   "folder": "pipes_and_valves",
+   "file": "pipes_and_valves/pipe_rack.glb",
+   "title": "Pipe rack",
+   "desc": "4 m wall-mounted pipe rack: three brackets carrying four pipes of different sizes and colours with U-bolt clamps and a cable tray on top.",
+   "use": "Corridor walls, shafts, pump rooms (mount on a wall facing +Z).",
+   "size": [
+    4.001,
+    1.7,
+    0.578
+   ],
+   "tris": 1764,
+   "materials": [
+    "paint_grey",
+    "paint_green",
+    "metal_steel",
+    "paint_red",
+    "copper",
+    "paint_blue",
+    "metal_galv",
+    "rubber",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "pipes_and_valves/pipe_rack_lod1.glb",
+    "tris": 804
+   },
+   "interactive": ""
+  },
+  "cable_tray": {
+   "name": "cable_tray",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/cable_tray.glb",
+   "title": "Cable tray run",
+   "desc": "3 m ladder cable tray with rungs, a dozen cables of mixed sizes, cable ties and hanger brackets.",
+   "use": "Ceilings and walls of tunnels, plant rooms and shafts.",
+   "size": [
+    3.001,
+    0.73,
+    0.6
+   ],
+   "tris": 1656,
+   "materials": [
+    "metal_galv",
+    "rubber",
+    "paint_red",
+    "paint_yellow",
+    "paint_blue",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "cable_bundle": {
+   "name": "cable_bundle",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/cable_bundle.glb",
+   "title": "Hanging cable bundle",
+   "desc": "Five heavy cables sagging between two wall cleats over 4 m, with a tagged junction splice.",
+   "use": "Across ceilings and shafts; between equipment.",
+   "size": [
+    4.12,
+    0.932,
+    0.45
+   ],
+   "tris": 1516,
+   "materials": [
+    "rubber",
+    "paint_red",
+    "metal_dark",
+    "plastic_dark",
+    "paper"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "cables_and_electrical/cable_bundle_lod1.glb",
+    "tris": 1504
+   },
+   "interactive": ""
+  },
+  "large_cable_system": {
+   "name": "large_cable_system",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/large_cable_system.glb",
+   "title": "Large cable system",
+   "desc": "Two lattice pylons 6 m tall carrying three heavy power cables with insulator strings across a 10 m span.",
+   "use": "Over mine galleries, across big halls and shafts.",
+   "size": [
+    11.189,
+    6.617,
+    2.4
+   ],
+   "tris": 2944,
+   "materials": [
+    "metal_galv",
+    "glass_dirty",
+    "metal_dark",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "2 primitives",
+   "lod1": {
+    "file": "cables_and_electrical/large_cable_system_lod1.glb",
+    "tris": 1344
+   },
+   "interactive": ""
+  },
+  "junction_box": {
+   "name": "junction_box",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/junction_box.glb",
+   "title": "Junction box",
+   "desc": "Wall-mounted 0.6 x 0.8 m junction box: hinged door with latch and warning label, conduit entries top and bottom, earth strap.",
+   "use": "Walls everywhere power runs.",
+   "size": [
+    0.61,
+    1.8,
+    0.265
+   ],
+   "tris": 588,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "hazard",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "breaker_panel": {
+   "name": "breaker_panel",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/breaker_panel.glb",
+   "title": "Breaker panel",
+   "desc": "Old electrical distribution board: steel cabinet with an open door, two rows of breakers with toggles, a main switch handle, labels and busbars behind.",
+   "use": "Electrical rooms, offices; can be the switch for a lights-on puzzle.",
+   "size": [
+    0.9,
+    1.4,
+    0.31
+   ],
+   "tris": 972,
+   "materials": [
+    "paint_grey",
+    "metal_dark",
+    "plastic_dark",
+    "plastic_white",
+    "paper",
+    "paint_red",
+    "copper"
+   ],
+   "nodes": [
+    "door"
+   ],
+   "animations": [
+    "swing"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": "The main handle is a natural press point for the game's switch op."
+  },
+  "transformer": {
+   "name": "transformer",
+   "folder": "cables_and_electrical",
+   "file": "cables_and_electrical/transformer.glb",
+   "title": "Transformer",
+   "desc": "Oil-filled transformer 2 m tall: corrugated tank with cooling fins, three porcelain bushings, conservator tank, valve and a fenced plinth.",
+   "use": "Generator halls, substations in the mine.",
+   "size": [
+    2.443,
+    2.26,
+    1.85
+   ],
+   "tris": 1696,
+   "materials": [
+    "concrete_dark",
+    "paint_grey",
+    "plastic_white",
+    "copper",
+    "metal_dark",
+    "brass",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "cables_and_electrical/transformer_lod1.glb",
+    "tris": 1552
+   },
+   "interactive": ""
   }
  },
  "generated": "tools/models/export.mjs",
- "count": 22
+ "count": 51
 }
