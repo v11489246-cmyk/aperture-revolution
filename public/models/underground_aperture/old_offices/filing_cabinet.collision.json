@@ -1,0 +1,19 @@
+{
+ "model": "filing_cabinet",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.25,
+    0,
+    -0.33
+   ],
+   "max": [
+    0.25,
+    1.35,
+    0.34
+   ]
+  }
+ ]
+}

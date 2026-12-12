@@ -1,0 +1,19 @@
+{
+ "model": "storage_container",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.61,
+    0,
+    -0.41
+   ],
+   "max": [
+    0.61,
+    0.92,
+    0.41
+   ]
+  }
+ ]
+}

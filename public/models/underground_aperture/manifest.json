@@ -2571,8 +2571,889 @@
    "collision": "5 primitives",
    "lod1": null,
    "interactive": ""
+  },
+  "old_desk": {
+   "name": "old_desk",
+   "folder": "old_offices",
+   "file": "old_offices/old_desk.glb",
+   "title": "Old steel desk",
+   "desc": "Mid-century steel office desk 1.6 m: linoleum top with metal edge strip, pedestal of three drawers with handles, modesty panel, a blotter, pen tray and a scatter of papers.",
+   "use": "Offices, observation rooms, records rooms.",
+   "size": [
+    1.62,
+    0.799,
+    0.825
+   ],
+   "tris": 564,
+   "materials": [
+    "fabric",
+    "metal_steel",
+    "paint_green",
+    "leather",
+    "paper",
+    "bakelite",
+    "paint_red",
+    "plastic_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "office_chair": {
+   "name": "office_chair",
+   "folder": "old_offices",
+   "file": "old_offices/office_chair.glb",
+   "title": "Office swivel chair",
+   "desc": "Old swivel chair: five-star base with casters, gas column, padded leather seat and tilting backrest, armrests. The seat swivels (animated).",
+   "use": "At desks and consoles.",
+   "size": [
+    0.613,
+    1.049,
+    0.637
+   ],
+   "tris": 1072,
+   "materials": [
+    "metal_dark",
+    "rubber",
+    "metal_steel",
+    "leather",
+    "plastic_dark"
+   ],
+   "nodes": [
+    "seat"
+   ],
+   "animations": [
+    "swivel"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "filing_cabinet": {
+   "name": "filing_cabinet",
+   "folder": "old_offices",
+   "file": "old_offices/filing_cabinet.glb",
+   "title": "Filing cabinet",
+   "desc": "Four-drawer steel filing cabinet 1.35 m: drawer fronts with label frames and cup handles, top drawer half open with folders inside (animated slide), dented side.",
+   "use": "Offices and records rooms; tip one over for a ruined look.",
+   "size": [
+    0.5,
+    1.35,
+    0.69
+   ],
+   "tris": 828,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paper",
+    "paint_cream"
+   ],
+   "nodes": [
+    "drawer"
+   ],
+   "animations": [
+    "open"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "crt_monitor": {
+   "name": "crt_monitor",
+   "folder": "old_offices",
+   "file": "old_offices/crt_monitor.glb",
+   "title": "CRT monitor",
+   "desc": "Boxy cream-coloured CRT terminal monitor: deep tapered case with vents, curved green phosphor screen showing lines of text, brightness knobs and a swivel foot.",
+   "use": "Desks, consoles, observation rooms.",
+   "size": [
+    0.42,
+    0.44,
+    0.457
+   ],
+   "tris": 884,
+   "materials": [
+    "plastic_white",
+    "screen",
+    "light_green",
+    "plastic_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "keyboard": {
+   "name": "keyboard",
+   "folder": "old_offices",
+   "file": "old_offices/keyboard.glb",
+   "title": "Terminal keyboard",
+   "desc": "Heavy wedge keyboard: 60 individual keys in four rows, a space bar, function row and a coiled cable.",
+   "use": "In front of CRT monitors and old computers.",
+   "size": [
+    0.46,
+    0.064,
+    0.354
+   ],
+   "tris": 1188,
+   "materials": [
+    "plastic_white",
+    "paint_cream",
+    "plastic_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "telephone": {
+   "name": "telephone",
+   "folder": "old_offices",
+   "file": "old_offices/telephone.glb",
+   "title": "Rotary telephone",
+   "desc": "Bakelite desk telephone: sloped body, rotary dial with finger holes, handset in the cradle and a curly cord.",
+   "use": "Desks, reception counters, wall alcoves.",
+   "size": [
+    0.422,
+    0.165,
+    0.176
+   ],
+   "tris": 1068,
+   "materials": [
+    "bakelite",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "radio": {
+   "name": "radio",
+   "folder": "old_offices",
+   "file": "old_offices/radio.glb",
+   "title": "Valve radio",
+   "desc": "Wooden cabinet radio with an arched top, cloth speaker grille behind fretwork, a lit tuning dial and three knobs.",
+   "use": "Desks, shelves, break rooms.",
+   "size": [
+    0.45,
+    0.505,
+    0.223
+   ],
+   "tris": 668,
+   "materials": [
+    "wood",
+    "fabric",
+    "wood_dark",
+    "light_warm",
+    "paint_red",
+    "bakelite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "microphone": {
+   "name": "microphone",
+   "folder": "old_offices",
+   "file": "old_offices/microphone.glb",
+   "title": "Desk microphone",
+   "desc": "Chrome broadcast microphone: weighted round base, stand, sprung yoke and a ribbed capsule with grille, cable to the base.",
+   "use": "Announcer booths, observation rooms, the overseer's desk.",
+   "size": [
+    0.254,
+    0.385,
+    0.404
+   ],
+   "tris": 1120,
+   "materials": [
+    "metal_dark",
+    "metal_steel",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "paper_documents": {
+   "name": "paper_documents",
+   "folder": "old_offices",
+   "file": "old_offices/paper_documents.glb",
+   "title": "Paper documents",
+   "desc": "A loose spill of typed reports, folders with tabs, a stapled memo and a curled sheet, 1 m across.",
+   "use": "Scatter on desks and floors.",
+   "size": [
+    1.052,
+    0.08,
+    0.805
+   ],
+   "tris": 260,
+   "materials": [
+    "paint_cream",
+    "paper",
+    "paint_blue",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "clipboard": {
+   "name": "clipboard",
+   "folder": "old_offices",
+   "file": "old_offices/clipboard.glb",
+   "title": "Clipboard",
+   "desc": "Hardboard clipboard with a steel spring clip, a test checklist sheet and a pencil on a string.",
+   "use": "Hung on hooks beside test equipment, on desks.",
+   "size": [
+    0.23,
+    0.344,
+    0.019
+   ],
+   "tris": 912,
+   "materials": [
+    "wood",
+    "paper",
+    "plastic_dark",
+    "metal_steel",
+    "paint_yellow"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "shelf_unit": {
+   "name": "shelf_unit",
+   "folder": "old_offices",
+   "file": "old_offices/shelf_unit.glb",
+   "title": "Steel shelving unit",
+   "desc": "1.8 x 2 m bolted angle-iron shelving with five shelves stocked with binders, boxes, jars and a spare monitor.",
+   "use": "Storerooms, labs, records rooms; fill corridors with rows.",
+   "size": [
+    1.8,
+    2,
+    0.505
+   ],
+   "tris": 3428,
+   "materials": [
+    "paint_grey",
+    "metal_steel",
+    "paint_blue",
+    "paint_red",
+    "paint_green",
+    "paint_cream",
+    "glass",
+    "glass_dirty",
+    "wood",
+    "plastic_white",
+    "screen_off"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "old_offices/shelf_unit_lod1.glb",
+    "tris": 2816
+   },
+   "interactive": ""
+  },
+  "old_computer": {
+   "name": "old_computer",
+   "folder": "old_offices",
+   "file": "old_offices/old_computer.glb",
+   "title": "Mainframe cabinet",
+   "desc": "A 2 m tall tape-drive computer cabinet: two reel-to-reel tape decks behind glass (reels turn, animated), rows of indicator lamps, toggle switches and a vented lower panel.",
+   "use": "Computer rooms, records vaults, control rooms; line several up.",
+   "size": [
+    1,
+    2,
+    0.736
+   ],
+   "tris": 2812,
+   "materials": [
+    "paint_cream",
+    "metal_dark",
+    "glass",
+    "light_amber",
+    "light_dead",
+    "light_red",
+    "metal_steel",
+    "rubber"
+   ],
+   "nodes": [
+    "reel_a",
+    "reel_b"
+   ],
+   "animations": [
+    "run"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "old_offices/old_computer_lod1.glb",
+    "tris": 1684
+   },
+   "interactive": ""
+  },
+  "recording_equipment": {
+   "name": "recording_equipment",
+   "folder": "old_offices",
+   "file": "old_offices/recording_equipment.glb",
+   "title": "Reel-to-reel recorder",
+   "desc": "Portable tape recorder in a leather-cornered case with lid open: two reels (turning, animated), tape path over heads, VU meters, piano keys and a headphone set.",
+   "use": "Desks in labs and observation rooms; the source of old test recordings.",
+   "size": [
+    0.609,
+    0.497,
+    0.457
+   ],
+   "tris": 1252,
+   "materials": [
+    "leather",
+    "metal_steel",
+    "paint_red",
+    "metal_dark",
+    "paint_cream",
+    "plastic_dark",
+    "plastic_white"
+   ],
+   "nodes": [
+    "reel_l",
+    "reel_r"
+   ],
+   "animations": [
+    "play"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "speaker": {
+   "name": "speaker",
+   "folder": "old_offices",
+   "file": "old_offices/speaker.glb",
+   "title": "Wall speaker",
+   "desc": "Public-address speaker: horn-shaped steel housing with mounting bracket, protective mesh and a cable gland.",
+   "use": "High on walls and pillars: where the facility voice comes from.",
+   "size": [
+    0.355,
+    0.44,
+    0.49
+   ],
+   "tris": 340,
+   "materials": [
+    "metal_dark",
+    "paint_grey",
+    "rubber"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "wall_poster": {
+   "name": "wall_poster",
+   "folder": "old_offices",
+   "file": "old_offices/wall_poster.glb",
+   "title": "Wall posters (set of three)",
+   "desc": "Three original period posters on the wall plane, slightly curled and torn: a safety poster with a stick-figure hazard pictogram, a \"WORK SAFE\" lettered notice, and a faded staff-bulletin grid.",
+   "use": "Office and corridor walls.",
+   "size": [
+    2.26,
+    0.868,
+    0.016
+   ],
+   "tris": 1724,
+   "materials": [
+    "paint_cream",
+    "paint_red",
+    "hazard",
+    "hazard_black",
+    "plastic_dark",
+    "paper",
+    "paint_blue",
+    "paint_yellow",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "old_offices/wall_poster_lod1.glb",
+    "tris": 1308
+   },
+   "interactive": ""
+  },
+  "wall_clock": {
+   "name": "wall_clock",
+   "folder": "old_offices",
+   "file": "old_offices/wall_clock.glb",
+   "title": "Wall clock",
+   "desc": "0.35 m institutional wall clock: steel bezel, numbered dial, hour and minute hands and a sweeping red second hand (animated).",
+   "use": "Offices, test-room control booths.",
+   "size": [
+    0.36,
+    0.36,
+    0.065
+   ],
+   "tris": 548,
+   "materials": [
+    "metal_steel",
+    "paint_offwhite",
+    "plastic_dark",
+    "glass",
+    "paint_red"
+   ],
+   "nodes": [
+    "second"
+   ],
+   "animations": [
+    "tick"
+   ],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
+  },
+  "filing_boxes": {
+   "name": "filing_boxes",
+   "folder": "old_offices",
+   "file": "old_offices/filing_boxes.glb",
+   "title": "Archive box stack",
+   "desc": "Stack of seven cardboard archive boxes with lids, handle holes and labels, one lid off and spilling folders.",
+   "use": "Records rooms, corridors, under desks.",
+   "size": [
+    1.495,
+    0.97,
+    0.857
+   ],
+   "tris": 2400,
+   "materials": [
+    "paint_cream",
+    "plastic_dark",
+    "paper",
+    "paint_blue"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "old_offices/filing_boxes_lod1.glb",
+    "tris": 2232
+   },
+   "interactive": ""
+  },
+  "storage_container": {
+   "name": "storage_container",
+   "folder": "old_offices",
+   "file": "old_offices/storage_container.glb",
+   "title": "Steel storage crate",
+   "desc": "Ribbed steel storage crate 1.2 m with corner castings, stencilled number, hinged lid with latches and forklift slots.",
+   "use": "Storerooms, freight halls, cover in large rooms; stack them.",
+   "size": [
+    1.22,
+    0.92,
+    0.855
+   ],
+   "tris": 816,
+   "materials": [
+    "paint_blue",
+    "metal_dark",
+    "rubber",
+    "metal_steel",
+    "paint_offwhite"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "lab_table": {
+   "name": "lab_table",
+   "folder": "laboratory_equipment",
+   "file": "laboratory_equipment/lab_table.glb",
+   "title": "Laboratory bench",
+   "desc": "2.4 m lab bench: black resin top with raised lip, steel frame and cupboards, a reagent shelf, sink with gooseneck tap, gas tap, and glassware (flasks, beakers, test tube rack).",
+   "use": "Labs, testing prep rooms.",
+   "size": [
+    2.4,
+    1.58,
+    0.825
+   ],
+   "tris": 1468,
+   "materials": [
+    "plastic_dark",
+    "paint_cream",
+    "metal_steel",
+    "glass_dirty",
+    "glass",
+    "light_green",
+    "gel_orange",
+    "wood",
+    "brass",
+    "paint_red"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "fume_hood": {
+   "name": "fume_hood",
+   "folder": "laboratory_equipment",
+   "file": "laboratory_equipment/fume_hood.glb",
+   "title": "Fume hood",
+   "desc": "Laboratory fume hood 1.5 m: steel cabinet, sliding glass sash (raises and lowers, animated), interior lamp, airflow gauge and exhaust duct.",
+   "use": "Chemistry and gel labs.",
+   "size": [
+    1.5,
+    3.2,
+    0.85
+   ],
+   "tris": 228,
+   "materials": [
+    "paint_cream",
+    "plastic_dark",
+    "paint_offwhite",
+    "light_white",
+    "metal_galv",
+    "glass",
+    "metal_steel"
+   ],
+   "nodes": [
+    "sash"
+   ],
+   "animations": [
+    "sash"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "specimen_tank": {
+   "name": "specimen_tank",
+   "folder": "laboratory_equipment",
+   "file": "laboratory_equipment/specimen_tank.glb",
+   "title": "Specimen tank",
+   "desc": "Upright glass specimen cylinder 2 m tall filled with cloudy green fluid, bubbles rising, brass end caps, feed hoses and a status panel.",
+   "use": "Research labs, the founders' wing, eerie corridors.",
+   "size": [
+    1.489,
+    3.206,
+    1.475
+   ],
+   "tris": 1132,
+   "materials": [
+    "brass",
+    "glass",
+    "screen",
+    "rubber",
+    "metal_dark",
+    "light_amber",
+    "light_green"
+   ],
+   "nodes": [
+    "bubbles"
+   ],
+   "animations": [
+    "bubble"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "test_console": {
+   "name": "test_console",
+   "folder": "testing_equipment",
+   "file": "testing_equipment/test_console.glb",
+   "title": "Test observation console",
+   "desc": "Long sloped control console: three CRT bays, rows of buttons and dials, a microphone gooseneck, a big red abort button under a flip cover, and a logbook.",
+   "use": "Observation rooms looking down into test chambers.",
+   "size": [
+    2.6,
+    1.325,
+    0.775
+   ],
+   "tris": 1812,
+   "materials": [
+    "paint_grey",
+    "plastic_dark",
+    "screen",
+    "paint_blue",
+    "plastic_white",
+    "bakelite",
+    "paint_red",
+    "glass",
+    "metal_steel",
+    "metal_dark",
+    "paper"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "testing_equipment/test_console_lod1.glb",
+    "tris": 408
+   },
+   "interactive": "Works as a switch with the game's switch op (the abort button)."
+  },
+  "test_dummy_rig": {
+   "name": "test_dummy_rig",
+   "folder": "testing_equipment",
+   "file": "testing_equipment/test_dummy_rig.glb",
+   "title": "Impact test rig",
+   "desc": "Old impact test stand: a gantry with a swinging pendulum weight (animated), a target plate with scuffed paint and a measuring scale.",
+   "use": "Testing labs, backgrounds of old test rooms.",
+   "size": [
+    2.3,
+    2.675,
+    1.475
+   ],
+   "tris": 492,
+   "materials": [
+    "paint_yellow",
+    "metal_dark",
+    "paint_grey",
+    "plastic_dark",
+    "metal_steel"
+   ],
+   "nodes": [
+    "pendulum"
+   ],
+   "animations": [
+    "swing"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "measurement_station": {
+   "name": "measurement_station",
+   "folder": "testing_equipment",
+   "file": "testing_equipment/measurement_station.glb",
+   "title": "Measurement station",
+   "desc": "Wheeled instrument trolley: oscilloscope with a green trace, a chart recorder whose paper scrolls (animated), signal generator and coiled probe leads.",
+   "use": "Beside test elements, in labs and maintenance rooms.",
+   "size": [
+    0.916,
+    1.12,
+    0.713
+   ],
+   "tris": 1988,
+   "materials": [
+    "metal_steel",
+    "rubber",
+    "paint_blue",
+    "screen",
+    "light_green",
+    "plastic_dark",
+    "paint_cream",
+    "paint_grey",
+    "paint_red",
+    "paper"
+   ],
+   "nodes": [
+    "paper"
+   ],
+   "animations": [
+    "record"
+   ],
+   "collision": "1 primitive",
+   "lod1": {
+    "file": "testing_equipment/measurement_station_lod1.glb",
+    "tris": 1632
+   },
+   "interactive": ""
+  },
+  "sign_set": {
+   "name": "sign_set",
+   "folder": "signage",
+   "file": "signage/sign_set.glb",
+   "title": "Facility signs (set of six)",
+   "desc": "Six original wall signs with raised block lettering on enamel plates: EXIT (lit), DANGER, TEST 04, LEVEL B2, NO ENTRY and a blank arrow plate.",
+   "use": "Corridors, doors, test entrances (split by mesh, or place the whole board).",
+   "size": [
+    4.03,
+    0.9,
+    0.06
+   ],
+   "tris": 5556,
+   "materials": [
+    "light_green",
+    "paint_offwhite",
+    "metal_steel",
+    "paint_red",
+    "plastic_dark",
+    "paint_blue",
+    "paint_yellow",
+    "hazard_black",
+    "metal_dark"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "signage/sign_set_lod1.glb",
+    "tris": 5316
+   },
+   "interactive": ""
+  },
+  "hazard_sign_board": {
+   "name": "hazard_sign_board",
+   "folder": "signage",
+   "file": "signage/hazard_sign_board.glb",
+   "title": "Hazard warning board",
+   "desc": "Free-standing warning board on a weighted base: diagonal hazard stripes, a triangular pictogram of a falling figure, and a flashing amber beacon on top (animated).",
+   "use": "Edges of pits, broken floors, closed areas.",
+   "size": [
+    0.991,
+    1.52,
+    0.4
+   ],
+   "tris": 488,
+   "materials": [
+    "rubber",
+    "metal_steel",
+    "paint_offwhite",
+    "hazard",
+    "hazard_black",
+    "paint_red",
+    "plastic_dark",
+    "light_amber"
+   ],
+   "nodes": [
+    "beacon"
+   ],
+   "animations": [
+    "flash"
+   ],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "observation_booth": {
+   "name": "observation_booth",
+   "folder": "observation_rooms",
+   "file": "observation_rooms/observation_booth.glb",
+   "title": "Observation booth",
+   "desc": "Raised 4 x 3 m observation booth: concrete shell with a slanted 3-pane window, door, steel stairs up, interior test console, chair, filing cabinet and a ceiling lamp.",
+   "use": "Overlooking test chambers and halls (stand it on the floor; its floor is at y = 2).",
+   "size": [
+    4.2,
+    4.975,
+    5.5
+   ],
+   "tris": 1404,
+   "materials": [
+    "concrete",
+    "glass_dirty",
+    "metal_dark",
+    "paint_grey",
+    "metal_steel",
+    "metal_galv",
+    "paint_yellow",
+    "plastic_white",
+    "screen",
+    "leather",
+    "light_white"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "6 primitives",
+   "lod1": null,
+   "interactive": ""
+  },
+  "debris_pile": {
+   "name": "debris_pile",
+   "folder": "environmental_props",
+   "file": "environmental_props/debris_pile.glb",
+   "title": "Debris pile",
+   "desc": "Collapse rubble: broken concrete slabs with bent rebar, crumbled chunks, a snapped ceiling tile, a twisted pipe and dust.",
+   "use": "Under broken ceilings, blocking doors, corners of ruined rooms.",
+   "size": [
+    2.398,
+    1.216,
+    2.611
+   ],
+   "tris": 1428,
+   "materials": [
+    "concrete_dark",
+    "concrete",
+    "metal_rust",
+    "paint_offwhite",
+    "paint_green"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "1 primitive",
+   "lod1": null,
+   "interactive": ""
+  },
+  "vines_hanging": {
+   "name": "vines_hanging",
+   "folder": "environmental_props",
+   "file": "environmental_props/vines_hanging.glb",
+   "title": "Hanging overgrowth",
+   "desc": "Curtain of hanging vines and roots, 3 m wide and up to 2.5 m long, with leaf clusters; hangs from y = 0 downward.",
+   "use": "Ruined areas where the surface breaks through: ceilings, broken ducts, wall tops.",
+   "size": [
+    3.224,
+    2.341,
+    0.3
+   ],
+   "tris": 3148,
+   "materials": [
+    "wood_dark",
+    "fabric",
+    "dirt"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": {
+    "file": "environmental_props/vines_hanging_lod1.glb",
+    "tris": 2140
+   },
+   "interactive": ""
+  },
+  "puddle_leak": {
+   "name": "puddle_leak",
+   "folder": "environmental_props",
+   "file": "environmental_props/puddle_leak.glb",
+   "title": "Leak and puddle",
+   "desc": "A drip from a cracked ceiling pipe stain into a shallow floor puddle with a rust ring and a fallen bucket.",
+   "use": "Corridors and offices; under pipes.",
+   "size": [
+    2.15,
+    1.631,
+    1.21
+   ],
+   "tris": 284,
+   "materials": [
+    "water",
+    "metal_rust",
+    "metal_galv"
+   ],
+   "nodes": [],
+   "animations": [],
+   "collision": "none (decor, no collision)",
+   "lod1": null,
+   "interactive": ""
   }
  },
  "generated": "tools/models/export.mjs",
- "count": 91
+ "count": 121
 }

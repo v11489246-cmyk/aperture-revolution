@@ -1,0 +1,19 @@
+{
+ "model": "crt_monitor",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.21,
+    0,
+    -0.3
+   ],
+   "max": [
+    0.21,
+    0.44,
+    0.2
+   ]
+  }
+ ]
+}
