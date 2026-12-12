@@ -52,4 +52,9 @@ export const THEMES = {
     key: 0xff7a6a, keyI: 0.9, lamp: 0xff9080, particles: 'embers', flicker: 0.25, music: 'finale',
   },
 };
+// the final arena: every surface white and brightly lit, so any of it reads as an aperture surface
+THEMES.arena = {
+  label: 'The Core Chamber', fog: [0x8a9098, 40, 120], sky: 0xffffff, ground: 0xd8dce0, hemi: 2.4,
+  key: 0xffffff, keyI: 1.4, lamp: 0xf4f8ff, particles: 'motes', flicker: 0, music: 'finale',
+};
 export function theme(name) { return THEMES[name] || THEMES.clean; }

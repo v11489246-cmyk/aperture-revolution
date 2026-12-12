@@ -6,13 +6,17 @@ import { PW, PH } from './portals.js';
 import { model } from './assets/models.js';
 import { materials } from './assets/materials.js';
 import { meshGeometry } from './assets/meshes.js';
+import { makeCompanionModel } from './companion.js';
 
 const _snapQ = new THREE.Quaternion();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const UP = new THREE.Vector3(0, 1, 0);
 const CUBE_HALF = 0.32;
 // collision half-extents per carryable type
-const HALF = { standard: [0.32, 0.32, 0.32], redirect: [0.32, 0.32, 0.32], cell: [0.2, 0.34, 0.2], sentry: [0.2, 0.45, 0.17] };
+const HALF = { standard: [0.32, 0.32, 0.32], redirect: [0.32, 0.32, 0.32], cell: [0.2, 0.34, 0.2], sentry: [0.2, 0.45, 0.17], corrupt: [0.3, 0.3, 0.3] };
+// corrupted cores (final boss): each one's eye a different sickly colour
+const CORRUPT_EYES = [[255, 90, 220], [255, 140, 40], [120, 255, 240], [255, 60, 60], [200, 120, 255], [255, 230, 80], [150, 255, 90], [255, 255, 255]];
+let corruptN = 0;
 const CUBE_GEO = {};
 function cubeGeometry(type) {
   if (CUBE_GEO[type]) return CUBE_GEO[type];
@@ -79,6 +83,17 @@ export class Cube {
   }
   makeMesh(tex) {
     const g = new THREE.Group();
+    if (this.type === 'corrupt') {
+      // a corrupted personality core: the supplied core shell, scaled to carry, with a glitching eye
+      const on = CORRUPT_EYES[(this.eyeN ??= corruptN++) % CORRUPT_EYES.length];
+      const pal = { on, hot: on.map(v => Math.min(255, v + 60)), dim: on.map(v => Math.round(v * 0.12)), glow: on.map(v => v / 255), hex: (on[0] << 16) | (on[1] << 8) | on[2] };
+      const P = makeCompanionModel({ eye: 'green', tint: 0xcfc8c0 });
+      P.eye.pal = pal; P.glow.color.setHex(pal.hex); P.jet.visible = false;
+      P.root.scale.setScalar(0.72); g.add(P.root);
+      (this.eyes ||= []).push(P);
+      g.userData.mat = null;
+      return g;
+    }
     if (this.type === 'sentry') {
       // shared model materials can't take per-instance clip planes; sentries are drawn unclipped
       const m = model('sentry'); m.position.y = -0.05; g.add(m);
@@ -143,6 +158,11 @@ export class Cube {
   tick(dt) {
     const t = this.body.translation();
     this.prev.set(t.x, t.y, t.z);
+    if (this.eyes) for (const P of this.eyes) {   // corrupted core: twitchy, glitching eye
+      const s = P.eye.state; s.iris = 'jagged'; s.glitch = 0.35 + Math.random() * 0.3; s.bright = 1.3;
+      s.lx = Math.sin((this.game.time || 0) * 7 + (this.eyeN || 0)) * 0.6; s.ly = Math.cos((this.game.time || 0) * 5.3) * 0.4;
+      P.eye.update(dt);
+    }
     const lv = this.body.linvel();
     const vel = new THREE.Vector3(lv.x, lv.y, lv.z);
     this.game.portals.updateInside(this, this.prev, [this.prev], this.radius + 0.04, vel, dt);

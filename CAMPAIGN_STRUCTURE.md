@@ -86,9 +86,9 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 3-7 | The Breach | Difficult | You land in the founders' wing after the lift falls. KESTREL's rebuilt chamber: sentries, a purge field, an orb, a conduit, a slamming door | Sentries, purge field, orb, conduit, switch | Hostile KESTREL behind glass; PELL helps you | Playable | solve_levels |
 | 3-8 | Archive Vault | Finale | Laser into the north receiver with the redirection cube AND the high-shelf cube on the plate blows WREN's vault open | Walk-in aperture climb, laser + redirection cube, plate, AND/latch logic, breach plug | **WREN** (blue-eyed archive core) is freed and joins you | Playable | solve_levels |
 
-**Arrival gauntlets in the other chapters.** Chapter 1 from 1-6 and all of chapter 2 have one arrival crusher (3.6 s and 3.2 s cycles). Chapter 3 (except the 3-6 trap room) and chapter 9 (except the boss arena) have two, out of step (3.0 s and 2.4 s). The underworks have one from 4-3 on (3.4 s).
+**Arrival corridors.** The arrival crusher gauntlets (pistons between the lift and the lab door) have been removed from every chapter; levels start without them. Crushers inside the labs (3-6, 4-5, 7-4 and the founders' wing traps) are unchanged.
 
-**Arrival gauntlets (chapters 5–8).** Every founders' wing level starts with hydraulic crushers spanning the arrival corridor between the lift and the lab door. Chapter 5 has one (3.2 s cycle). Chapters 6, 7 and 8 have two, out of step, with a 1.1 m gap between them to wait in (cycles 2.6 s, 3.0 s and 2.2 s). Being under one when it slams kills you; you respawn in the lift.
+
 
 ## Chapter 4: The Underworks (abandoned service levels)
 
@@ -326,7 +326,7 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 18-5 | Firewall | Advanced | A purge field fills the only gap and drops while the laser lands; route the laser by aperture (the cube is needed on the plate) and keep the beam off your path | Field (`unless` signal), laser through portals, cube carry, sentries | PELL hides | Playable | solve_levels |
 | 18-6 | Countdown | Timing | The ferry crosses the acid only while a 9 s switch runs (leaves 2 s after the press); then send the orb back over the pit to the south-wall catcher | Timed switch, delay logic, moving platform (toggle), long orb route | | Playable | solve_levels |
 | 18-7 | Gauntlet | Multi-stage | Redirection cube → bridge; orb → conduit lift; 3 s door past two sentries | Laser + redirection, latch, bridge, orb routing, conduit, timed door, sentries | | Playable | solve_levels |
-| 18-8 | The Core Chamber | **Final boss** | Overload KESTREL's four struts with portal puzzles, seat the cell, then escape through WREN's hole in the wall | See BOSS_STATUS.md | Boss fight, reboot, escape, ending, credits, post-credits | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
+| 18-8 | The Core Chamber | **Final boss** | All-white arena: send KESTREL's own bombs back through portals to stun it, attach 8 corrupted cores to its head; the 8th makes the facility explode, then escape through WREN's hole in the wall | See BOSS_STATUS.md | Boss fight, reboot, escape, ending, credits, post-credits | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
 
 ## Story arc
 

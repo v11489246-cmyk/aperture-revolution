@@ -588,14 +588,5 @@ const longClimb = {
 
 export const CH7 = [mixedCoats, coatedExpress, bounceHouse, crusherSprint, silverPipeworks, longWayRound, upAndOver, longClimb];
 
-// Arrival gauntlet: the founders guarded every lab entrance with hydraulic crushers that span the
-// whole corridor (z 4.5 to 8.7 between the hall door and the lift car). Time your run under them;
-// dying here only puts you back in the lift. Chapter 4 has one; later chapters have two, out of
-// step with each other, so you cross one, wait in the 1.1 m gap between them, then cross the next.
-function gauntlet(period, phases) {
-  const spans = phases.length === 1 ? [[5.6, 7.6]] : [[4.6, 5.9], [7.0, 8.3]];
-  return spans.map(([z0, z1], i) => ['crusher', [-1.6, 0, z0], [1.6, 3.4, z1], { period, phase: phases[i], height: 1.2, gauntlet: true }]);
-}
-const GAUNTLETS = [[CH4, 3.2, [0]], [CH5, 2.6, [0, 0.5]], [CH6, 3.0, [0, 0.35]], [CH7, 2.2, [0, 0.5]]];
-for (const [ch, period, phases] of GAUNTLETS) for (const lvl of ch) lvl.ops.push(...gauntlet(period, phases));
+// (The founders' wing arrival gauntlets were removed at the owner's request: levels start without pistons.)
 export default { CH4, CH5, CH6, CH7 };

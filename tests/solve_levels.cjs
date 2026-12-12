@@ -393,63 +393,67 @@ const only = process.argv[2];
     return out;
   });
 
-  // Final boss: all four phases by portal puzzles, the defeat, the ending, credits, post-credits.
+  // Final boss: eight stuns with KESTREL's own bombs (caught in an aperture, sent back out of the other
+  // one), eight corrupted cores carried to it, the facility collapse, WREN's breach, the escape, the
+  // ending, credits, post-credits.
   await run('4-8', async () => {
     const g = window.__game; await T.load('@The Core Chamber'); T.reset();
-    const out = {}, b = g.boss;
-    b.passive = true;                                                   // attacks are checked separately below
-    T.walkTo([0, 0, -4], 400, 0.3);
-    out.p1 = b.phase;
-    // phase 1: south panel x -16 -> west panel above the ledge, then the overload switch
-    out.b1 = T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]);
-    out.r1 = T.fire(1, [8, 1.6, -24], [-19.95, 8.0, -24]);
-    T.walkTo([-16, 0, -2.2], 300, 0.2); T.set([-16, 0, -2.2], Math.PI); T.run(10);
-    T.stepUntil(Math.PI, () => g.player.pos.y > 5); T.run(40);
-    out.onLedge = T.p();
-    T.walkTo([-15.9, 6, -21], 300, 0.2); T.lookAt([-17, 7.1, -21]); T.use(); T.run(4);
-    out.p2 = b.phase; out.stun = b.stun > 0;
-    T.walkTo([-11, 0, -21], 300, 0.3); T.run(60);
-    // phase 2: the east laser into the west panel, out of the south panel into strut B
-    out.b2 = T.fire(0, [-12, 1.6, -13], [-19.95, 1.5, -10]);
-    out.r2 = T.fire(1, [12, 1.6, -6], [12, 1.5, -0.05]);
-    T.walkTo([5, 0, -6], 300, 0.3); T.run(20);
-    out.p3 = b.phase;
-    out.laserOff = !T.sig('phase2');
-    // phase 3: the orb down the west side, through the south panel x -10 and the west panel z -34.5
-    out.b3 = T.fire(0, [-6, 1.6, -6], [-10, 1.5, -0.05]);
-    out.r3 = T.fire(1, [-12, 1.6, -30], [-19.95, 1.5, -34.5]);
-    T.walkTo([5, 0, -15], 300, 0.3);
-    T.run(1500, [], () => (b.phase === 4 ? 'stop' : 0));
-    out.p4 = b.phase;
-    out.cell = g.cubes.some(c => c.type === 'cell');
-    out.coreY = +b.pos.y.toFixed(1);
-    // phase 4: up onto the east ledge, carry the cell into the core intake
-    out.b4 = T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]);
-    out.r4 = T.fire(1, [-8, 1.6, -24], [19.95, 8.0, -24]);
-    T.walkTo([-16, 0, -2.2], 300, 0.2); T.set([-16, 0, -2.2], Math.PI); T.run(10);
-    T.stepUntil(Math.PI, () => g.player.pos.y > 5); T.run(40);
-    out.onEast = T.p();
-    const cell = g.cubes.find(c => c.type === 'cell');
-    if (!cell) { out.passed = false; return out; }
-    T.walkTo([16, 6, -24], 300, 0.25);
-    out.heldCell = T.pickup(cell);
-    T.walkTo([11, 0, -21], 400, 0.3); T.run(60);
-    T.dropOn([0, 0, -18]); T.run(20);
-    out.intake = T.sig('coreIntake'); out.state = b.state;
-    out.healthHUD = document.querySelectorAll('#bossbar .pips i.on').length;
-    // defeat: eye dims and the lights power down... then emergency power brings KESTREL back
-    for (let i = 0; i < 40 && b.state !== 'rebooted'; i++) { g.dialogue.skip(); T.run(30); }
-    out.rebooted = b.state === 'rebooted'; out.wren = !!g.wren && g.wren.name === 'wren';
-    out.breachOpen = T.sig('breach');
-    out.pellHides = (g.pells || []).reduce((n, pl) => n + pl.hides, 0);   // times PELL ran for cover during the fight
-    // WREN's hole in the east wall, then the tunnel the core cannot follow into
+    const out = { cycles: [] }, b = g.boss;
+    T.walkTo([0, 0, -6], 400, 0.3);
+    out.started = b.state === 'fight';
+    out.arenaWhite = (() => {
+      // every arena surface takes an aperture: floor, ceiling and all four walls
+      const shots = [[[0, 1.6, -12], [3, 0, -16]], [[0, 1.6, -12], [0, 34, -16]], [[0, 1.6, -12], [-20, 3, -16]], [[0, 1.6, -12], [20, 3, -20]], [[0, 1.6, -12], [4, 3, -44]], [[0, 1.6, -20], [6, 3, 0]]];
+      return shots.every(([f, t]) => T.fire(0, f, t));
+    })();
+    // damage is recorded by source instead of applied, so the scripted player survives the whole fight
+    const hits = []; const realDamage = g.damagePlayer.bind(g);
+    g.damagePlayer = (amount, why) => { if (g.state === 'playing') hits.push(why); };
+    const THREE_clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    const live = (n, each) => { g.state = 'playing'; g.input.down = new Set(); for (let i = 0; i < n; i++) { g.tick(1 / 60); if (each && each() === 'stop') break; } g.state = 'scripted'; };
+    for (let k = 0; k < 8 && b.state === 'fight'; k++) {
+      const c = {};
+      // one aperture on the floor beside you (it catches the bombs), the other on the floor under KESTREL
+      T.set([0, 0, -12], 0); T.run(5);
+      c.p = T.fire(0, [0, 1.6, -12], [2.2, 0, -12.5]) && T.fire(1, [0, 1.6, -12], [0, 0, -18]);
+      const s0 = b.stuns, r0 = b.redirected; c.cores0 = b.cores;
+      live(2400, () => (b.stuns > s0 ? 'stop' : 0));
+      c.stunned = b.stun > 0; c.redirected = b.redirected > r0;
+      live(120);
+      c.low = +b.pos.y.toFixed(1);
+      const core = g.cubes.find(x => x.type === 'corrupt');
+      c.core = !!core;
+      if (core) {
+        T.walkTo([core.pos.x, 0, core.pos.z + 1.2], 400, 0.3); c.held = T.pickup(core);
+        // close the apertures first so the walk to the head can't drop you through the floor one
+        g.portals.closeAll(true);
+        const h = b.pos; T.walkTo([h.x, 0, h.z + 2.2], 400, 0.5);
+        // look up at the head, the way a player would, to lift the core into it
+        for (let i = 0; i < 90 && b.cores === c.cores0; i++) {
+          const y0 = g.player.yaw, p0 = g.player.pitch; T.lookAt([h.x, h.y, h.z]);
+          const dy = Math.atan2(Math.sin(g.player.yaw - y0), Math.cos(g.player.yaw - y0));
+          g.player.yaw = y0 + THREE_clamp(dy, 0.08); g.player.pitch = p0 + THREE_clamp(g.player.pitch - p0, 0.04); g.tick(1 / 60);
+        }
+        live(30);
+        if (b.cores === c.cores0) c.miss = { d: +core.pos.distanceTo(b.pos).toFixed(2), stun: +b.stun.toFixed(2), cy: +core.pos.y.toFixed(2), by: +b.pos.y.toFixed(2), pl: T.p(), held: g.held === core };
+      }
+      c.cores = b.cores;
+      out.cycles.push(c);
+    }
+    out.cores = b.cores; out.state = b.state;
+    out.bombHits = hits.filter(h => h === 'bomb').length;
+    out.attached = b.attached.length;
+    out.wren = !!g.wren && g.wren.name === 'wren'; out.breachOpen = T.sig('breach');
+    out.pellHides = (g.pells || []).reduce((n, pl) => n + pl.hides, 0);
+    // the facility comes apart: explosions and falling debris, a countdown to get out
+    live(180); out.blasts = b.blasts || 0; out.debris = b.debris.length; out.timer = +b.escapeLeft.toFixed(1);
+    g.damagePlayer = realDamage; g.player.health = 100;
     T.walkTo([17, 0, -6], 400, 0.3); T.walkTo([24, 0, -6], 300, 0.3);
-    out.inTunnel = T.p(); out.wrenAhead = g.wren ? +(g.wren.pos.x).toFixed(1) : null;
+    out.inTunnel = T.p();
     T.walkTo([34, 0, -6], 400, 0.3); T.run(10);
     out.escaped = b.state === 'escaped';
-    out.coreX = +b.pos.x.toFixed(1);                                    // stopped at the end of its rails
     for (let i = 0; i < 40 && !b.endingStarted; i++) { g.dialogue.skip(); T.run(30); }
-    out.dim = +b.dim.toFixed(2); out.endingStarted = !!b.endingStarted;
+    out.endingStarted = !!b.endingStarted;
     for (let i = 0; i < 10; i++) { g.dialogue.skip(); await new Promise(r => setTimeout(r, 50)); }
     await new Promise(r => setTimeout(r, 1500));
     out.credits = g.state === 'credits' && !document.querySelector('#credits').classList.contains('hidden');
@@ -459,59 +463,61 @@ const only = process.argv[2];
     await new Promise(r => setTimeout(r, 3000));
     out.pcLine = document.querySelector('#postcredits .line').textContent.slice(0, 30);
     g.uiAction('postcredits-done');
-    out.passed = out.p1 === 1 && out.p2 === 2 && out.p3 === 3 && out.p4 === 4 && out.intake && out.state === 'defeated'
-      && out.pellHides > 0 && out.rebooted && out.wren && out.breachOpen && out.escaped && out.coreX <= 13.6 && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
+    out.passed = out.started && out.arenaWhite && out.cycles.length === 8 && out.cycles.every(c => c.p && c.stunned && c.redirected && c.core && c.held && c.low < 5)
+      && out.cores === 8 && out.attached === 8 && out.state === 'collapse' && out.wren && out.breachOpen && out.pellHides > 0 && out.blasts > 0 && out.debris > 0 && out.timer < 45
+      && out.escaped && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
     return out;
   });
 
-  // Boss attack mechanics (in live play state): telegraph -> bolt -> damage; stun blocks attacks;
-  // dying resumes at the phase checkpoint with overloaded struts kept.
+  // Boss attacks (live play): telegraph -> bomb volley -> blast damage; a bomb that is not sent back
+  // does nothing to KESTREL; the slam; stunned it does not attack; the ceiling barrage from the 4th core;
+  // too slow in the collapse and the facility kills you; dying keeps the cores attached.
   await run('4-8-attacks', async () => {
     const g = window.__game; await T.load('@The Core Chamber'); T.reset();
     const out = {}, b = g.boss;
     T.walkTo([0, 0, -4], 400, 0.3);
-    // live play with damage recorded by source instead of applied (so the scripted player survives)
     const hits = []; const realDamage = g.damagePlayer.bind(g);
     g.damagePlayer = (amount, why) => { if (g.state === 'playing') hits.push([why, amount]); };
     const live = (n, each) => { g.state = 'playing'; g.input.down = new Set(); for (let i = 0; i < n; i++) { g.tick(1 / 60); if (each && each() === 'stop') break; } g.state = 'scripted'; };
-    // rail: the core hangs from the gantry and rides it towards you
     out.railStart = [+b.bridge.position.z.toFixed(1), +b.trolley.position.x.toFixed(1)];
-    // phase 1: telegraph then a bolt; health drops (regen is slowed in the arena)
+    // no apertures: bombs land on you and hurt; KESTREL is untouched
     T.set([0, 0, -12], 0);
-    let charged = false, hp = 100;
-    live(600, () => { if (b.charge > 0) charged = true; return b.shots ? 'stop' : 0; });
-    out.telegraph = charged; out.fired = b.shots;
+    let charged = false;
+    live(600, () => { if (b.charge > 0) charged = true; return b.thrown ? 'stop' : 0; });
+    out.telegraph = charged; out.thrown = b.thrown;
     live(240);
-    out.boltHits = hits.filter(h => h[0] === 'bolt').length; out.regenScale = g.regenScale;
-    // slam: stand still under it; the red ring appears, then the shockwave
-    g.player.health = 100; T.set([4, 0, -20], 0);
+    out.bombHits = hits.filter(h => h[0] === 'bomb').length; out.stunsNoPortals = b.stuns; out.regenScale = g.regenScale;
+    // slam: stand still under it
+    g.player.health = 100; T.set([b.pos.x, 0, b.pos.z], 0);
     let ring = false; const slams0 = b.slam.count; b.slam.cool = 0;
-    live(900, () => { if (b.ring.visible) ring = true; return b.slam.count > slams0 ? 'stop' : 0; });
+    live(900, () => { if (b.ring.visible) ring = true; T.set([b.pos.x, 0, b.pos.z], 0); return b.slam.count > slams0 ? 'stop' : 0; });
     out.slamRing = ring; out.slams = b.slam.count - slams0; out.slamHit = hits.some(h => h[0] === 'slam');
     b.update(1 / 60, g.camera.position);
-    out.railFollow = Math.abs(b.bridge.position.z - b.pos.z) < 1e-6 && Math.abs(b.trolley.position.x - b.pos.x) < 1e-6;
-    out.armLen = +b.shaft.scale.y.toFixed(1);
-    // stun blocks attacks
-    b.overload('A');
+    out.railFollow = Math.abs(b.bridge.position.z - b.mount.z) < 1e-6 && Math.abs(b.trolley.position.x - b.mount.x) < 1e-6;
+    // stunned: no attacks
+    b.hitByBomb();
     let chargedWhileStunned = false;
     live(150, () => { if (b.stun > 0 && b.charge > 0) chargedWhileStunned = true; });
-    out.phase = b.phase; out.stunBlocks = !chargedWhileStunned;
-    // phase 2: two-bolt volleys; aperture jam shuts a placed portal
-    g.player.health = 100;
-    T.fire(0, [-16, 1.6, -6], [-16, 1.5, -0.05]); T.fire(1, [-10, 1.6, -6], [-10, 1.5, -0.05]);   // not the laser route
-    const placedBefore = T.portals().filter(Boolean).length;
-    live(1500, () => (b.jam.count ? 'stop' : 0));
-    live(600, () => (b.rain.count ? 'stop' : 0));   // ceiling barrage: marks, then a strike where you stood
-    out.barrages = b.rain.count; out.barrageHit = hits.some(h => h[0] === 'rain');
-    out.jams = b.jam.count; out.portalsAfterJam = T.portals().filter(Boolean).length; out.placedBefore = placedBefore;
-    // dying keeps the phase and the dead strut, respawn at the checkpoint
-    out.checkpoint = g.checkpoint.pos;
+    out.stunBlocks = !chargedWhileStunned; out.coreDelivered = g.cubes.some(c => c.type === 'corrupt');
+    // four cores on: the ceiling barrage starts
+    const cores0 = b.cores;
+    for (let i = 0; i < 4; i++) { b.stun = 1; const c = g.cubes.find(x => x.type === 'corrupt') || (b.deliverCore(), g.cubes.find(x => x.type === 'corrupt')); b.attach(c); }
+    out.stage = b.stage; out.cores0 = cores0;
+    T.set([0, 0, -12], 0); b.barrage.t = 0.5; const thrown0 = b.thrown;
+    live(120); out.barrages = b.barrage.count; out.barrageBombs = b.thrown - thrown0;
+    // dying keeps the cores and puts you back at the arena mouth
     g.damagePlayer = realDamage;
     g.state = 'playing'; await g.killPlayer('test'); g.state = 'scripted';
-    out.afterDeath = { phase: b.phase, pos: T.p(), cableA: b.cables.A.done };
-    out.passed = out.telegraph && out.fired > 0 && out.boltHits > 0 && out.slamRing && out.slams > 0 && out.slamHit
-      && out.railFollow && out.barrages > 0 && out.barrageHit && out.phase === 2 && out.stunBlocks && out.jams > 0 && out.portalsAfterJam < placedBefore
-      && out.afterDeath.phase === 2 && out.afterDeath.cableA;
+    out.afterDeath = { cores: b.cores, pos: T.p() };
+    // the collapse: run out of time and the facility kills you
+    for (let i = b.cores; i < 8; i++) { b.stun = 1; b.deliverCore(); b.attach(g.cubes.find(x => x.type === 'corrupt')); }
+    out.collapse = b.state;
+    let died = false; const k0 = g.killPlayer.bind(g); g.killPlayer = (r, q) => { if (r === 'explosion') died = true; return k0(r, q); };
+    b.escapeLeft = 0.5; live(60);
+    out.timeoutKills = died;
+    out.passed = out.telegraph && out.thrown > 0 && out.bombHits > 0 && out.stunsNoPortals === 0 && out.slamRing && out.slams > 0 && out.slamHit
+      && out.railFollow && out.stunBlocks && out.coreDelivered && out.stage === cores0 + 5 && out.cores0 === 0 && out.barrages > 0 && out.barrageBombs >= 2
+      && out.afterDeath.cores === cores0 + 4 && out.collapse === 'collapse' && out.timeoutKills;
     return out;
   });
 

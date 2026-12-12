@@ -56,10 +56,10 @@ const { open } = require('./helpers.cjs');
     out.aim = { yaw: g.player.yaw === 0.7, pitch: g.player.pitch === 0.1, forwardSame: Math.abs(g.player.forward().y - Math.sin(0.1)) < 1e-6, camKick: g.weapon.camKick > 0 };
     step(240); out.aim.camKickReturns = g.weapon.camKick === 0;
 
-    // 7. the second aperture is orange: its colour, the device glow when it fires and the reticle's right half
-    const isOrange = (h) => { const c = new (g.weapon.color.constructor)(h); const hsl = {}; c.getHSL(hsl, 'srgb'); return hsl.s > 0.4 && hsl.l > 0.25 && hsl.h > 0.045 && hsl.h < 0.13; };
-    out.orangePortal = isOrange(out.red.weaponColor);
-    out.reticleOrange = isOrange('#' + getComputedStyle(document.querySelector('#reticle .right')).stroke.match(/\d+/g).slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join(''));
+    // 7. the second aperture is red (changed from orange at the owner's request): its colour, the device glow when it fires and the reticle's right half
+    const isRed = (h) => { const c = new (g.weapon.color.constructor)(h); const hsl = {}; c.getHSL(hsl, 'srgb'); return hsl.s > 0.4 && hsl.l > 0.25 && (hsl.h < 0.03 || hsl.h > 0.97); };
+    out.redPortal = isRed(out.red.weaponColor);
+    out.reticleRed = isRed('#' + getComputedStyle(document.querySelector('#reticle .right')).stroke.match(/\d+/g).slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join(''));
     // 8. chapter 1: the device only opens blue; the built-in orange aperture stays where it is
     await T.load('1-3'); g.state = 'playing';
     const fixedAt = g.portals.portals[1].pos.clone();
@@ -74,11 +74,11 @@ const { open } = require('./helpers.cjs');
   });
   console.log(JSON.stringify(results, null, 1));
   const pass = results.foundWall && results.blue.placed && results.blue.kick && results.blue.flash && results.recoilPeakThenReturn
-    && results.red.placed && results.red.weaponColor === '#ff8a1e'
+    && results.red.placed && results.red.weaponColor === '#ff2a2a'
     && results.rapid.bounded && results.rapid.settles && results.moving
     && results.invalid.feedback && results.invalid.shake && results.invalid.reticle
     && results.aim.yaw && results.aim.pitch && results.aim.forwardSame && results.aim.camKick && results.aim.camKickReturns
-    && results.orangePortal && results.reticleOrange
+    && results.redPortal && results.reticleRed
     && results.blueOnly.mode === 'blue' && results.blueOnly.orangeShot === false && results.blueOnly.stays && results.blueOnly.reticle
     && results.upgrade.before === 'blue' && results.upgrade.after === 'dual' && results.upgrade.reticle;
   console.log(errs.length ? 'ERRORS ' + errs.join('\n') : 'no page errors');

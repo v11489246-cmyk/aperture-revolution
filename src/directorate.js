@@ -1,30 +1,31 @@
 // EVELYN (the Directorate)'s chassis in 3-6 and the core swap.
-//  - DirectorateArm: the jointed ceiling arm (supplied model, tools/convert-arm.mjs) with a large
-//    blue-eyed core mounted where the model's sphere was.
+//  - DirectorateArm: the hanging chassis (src/chassis.js, the owner's supplied model) with its own oval
+//    head and a blue eye. EVELYN's core sits hidden inside the head; in the swap it is pulled out, the
+//    oval head comes off, and KESTREL's green-eyed core takes its place in the socket.
 //  - CoreCradle: a transfer cradle in the floor. Its hatch opens when `signal` turns on (the override
 //    button in the trap room). Bring KESTREL to it (carry it, or let it hover over) and the swap runs:
 //    the Directorate's core is ejected onto your Displacement Rig, KESTREL rides a beam up into the arm
 //    and takes over the facility.
 import * as THREE from 'three';
-import { meshGeometry } from './assets/meshes.js';
+import { makeChassis, HEAD_RADIUS } from './chassis.js';
 import { Companion } from './companion.js';
 import { runAction } from './levels/actions.js';
 
-const HEAD = new THREE.Vector3(4.343, -5.392, 0.143);   // core mount relative to the ceiling mount (convert-arm.mjs)
-const HEAD_SCALE = 4.0;                                   // core radius 0.42 x 4 ~ the model's sphere
-let armMats = null;
+// the level gives the ceiling point of the old arm model; the core hung at mount + HEAD. The chassis is
+// placed so its core sits at the same x/z (its own drop sets the height).
+const HEAD = new THREE.Vector3(4.343, -5.392, 0.143);
+const HEAD_SCALE = HEAD_RADIUS / 0.42;                    // a core (radius 0.42 at scale 1) as big as the oval head
+export const ACCENT = { evelyn: 0x4aaaff, kestrel: 0x4dff6a };
 
 export class DirectorateArm {
   constructor(game, world, mount, opts = {}) {
     this.game = game; this.world = world;
-    armMats ||= [0xe9e8e2, 0x9ea4a8, 0x2c3034].map(c => Object.assign(new THREE.MeshLambertMaterial({ color: c }), { userData: { shared: true } }));
-    this.group = new THREE.Group(); this.group.position.set(...mount); this.group.rotation.y = opts.yaw || 0;
-    const arm = new THREE.Mesh(meshGeometry('directorate'), armMats); arm.castShadow = false;
-    this.group.add(arm);
-    // a socket collar where the core sits, and the anchor the core follows
-    this.socket = new THREE.Object3D(); this.socket.position.copy(HEAD); this.group.add(this.socket);
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.18, 8, 24), armMats[2]);
-    collar.position.copy(HEAD).add(new THREE.Vector3(0, 1.3, 0)); collar.rotation.x = Math.PI / 2; this.group.add(collar);
+    this.chassis = makeChassis({ accent: ACCENT.evelyn });
+    const off = this.chassis.socketLocal(new THREE.Vector3());
+    this.group = this.chassis.root;
+    this.group.position.set(mount[0] + HEAD.x - off.x, mount[1], mount[2] + HEAD.z - off.z);
+    this.group.rotation.y = opts.yaw || 0;
+    this.socket = this.chassis.socket;
     world.scene.add(this.group);
     this.group.updateMatrixWorld(true);
     const at = this.socket.getWorldPosition(new THREE.Vector3());
@@ -33,6 +34,7 @@ export class DirectorateArm {
       style: { eye: 'blue', tint: 0xd5dce6 },
     });
     this.head.mount = this.socket;
+    this.head.root.visible = false;                      // inside the oval head until the swap
     this.t = 0; this.thrash = 0;
     this.light = world.pointLight(0x6ab8ff, 10, 14, at.clone().add(new THREE.Vector3(0, -1.5, 0)));
   }
@@ -40,9 +42,7 @@ export class DirectorateArm {
   tick(dt) {
     this.t += dt;
     this.thrash = Math.max(0, this.thrash - dt * 0.25);
-    const k = 0.025 + this.thrash * 0.25;
-    this.group.rotation.z = Math.sin(this.t * 0.5) * k + Math.sin(this.t * 7.3) * this.thrash * 0.05;
-    this.group.rotation.x = Math.sin(this.t * 0.37 + 1) * k * 0.6;
+    this.chassis.pose(this.t, { sway: 1, thrash: this.thrash });
     this.group.updateMatrixWorld(true);
   }
 }
@@ -121,14 +121,19 @@ export class CoreCradle {
       this.beam.material.opacity = 0.25 + Math.sin(t * 20) * 0.08;
     }
     if (crossed(1.0)) { head?.setMood('scared'); arm.thrash = 1; g.sfx?.activate?.(); }
-    if (head && t > 1 && t < 3) head.parts.eye.state.glitch = 0.5;
+    if (head && t > 1 && t < 3) { head.parts.eye.state.glitch = 0.5; arm.chassis.halo.visible = Math.random() > 0.35; }
+    if (crossed(3.0)) arm.chassis.halo.visible = true;
     // 3.0 s: the Directorate's core is pulled out and flies to the rig
-    if (crossed(3.0) && head) { head.mount = null; this.ejectFrom = head.pos.clone(); g.sfx?.pickup?.(); }
+    if (crossed(3.0) && head) {
+      head.mount = null; this.ejectFrom = head.pos.clone(); g.sfx?.pickup?.();
+      head.root.visible = true; arm.chassis.setHead(false);   // the oval head comes off; EVELYN's core flies out
+      g.effects?.burst(this.ejectFrom, new THREE.Vector3(0, -1, 0), 0x6ab8ff, 24);
+    }
     if (head && this.ejectFrom && t < 4.6) {
       const u = Math.min(1, (t - 3.0) / 1.5), cam = g.camera.position, f = g.player.forward();
       const dst = _d.copy(cam).addScaledVector(f, 0.8); dst.y -= 0.35;
       head.pos.lerpVectors(this.ejectFrom, dst, u * u); head.pos.y += Math.sin(u * Math.PI) * 2.5; head.anchor.copy(head.pos); head.vel.set(0, 0, 0);
-      head.root.scale.setScalar(4.0 * (1 - u) + 0.12 * u);
+      head.root.scale.setScalar(HEAD_SCALE * (1 - u) + 0.12 * u);
     }
     if (crossed(4.6) && head) {
       w.scene.remove(head.root); if (head.light) head.light.visible = false; g.directorate = null;
@@ -138,10 +143,11 @@ export class CoreCradle {
     if (k && t > 4.8 && t < 7.0) {
       const u = Math.min(1, (t - 4.8) / 2.2), e = u * u * (3 - 2 * u);
       k.mount = null; k.pos.lerpVectors(this.seat(_s), top, e); k.anchor.copy(k.pos); k.vel.set(0, 0, 0);
-      k.root.scale.setScalar(1 + 3 * e); k.setMood('excited');
+      k.root.scale.setScalar(1 + (HEAD_SCALE - 1) * e); k.setMood('excited');
     }
     if (crossed(7.0) && k) {
-      k.mount = arm.socket; k.root.scale.setScalar(4); k.setBase('hostile'); arm.thrash = 1.5;
+      k.mount = arm.socket; k.root.scale.setScalar(HEAD_SCALE); k.setBase('hostile'); arm.thrash = 1.5;
+      arm.chassis.glow.color.set(ACCENT.kestrel); if (arm.light) arm.light.color.set(0x6dff7a);   // the chassis is KESTREL's now
       this.beam.visible = false; g.sfx?.hit?.();
       if (k.light) k.light.distance = 14;
       w.signals.set(this.done, true);

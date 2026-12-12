@@ -79,8 +79,7 @@ Status legend:
 | Vertical traversal | Done | 1-2, 2-2, 5-3 |
 | Gels (`src/gels.js`): jump gel (bounce ≥3 m, wall kick, cubes bounce), run gel (≈17 m/s, low friction), portal gel (any non-glass static surface takes an aperture); pre-painted patches, splats that merge, newer gel paints over older; pipe dispensers whose blobs fly ballistically, pass through apertures and splat | Done | Chapters 5–8; tests/solve_ruins.cjs |
 | Traps (`src/traps.js`): crushers (kill, respawn cubes, stop on a signal), collapsing floor slabs (reset on respawn), falling ceiling rubble with quakes (hurts once; never aimed at where you stand) | Done | 3-6, 4-5, 7-4, founders' wing; tests/ruins.cjs |
-| Arrival crusher gauntlets in the other chapters too (`src/levels/index.js`): chapter 1 levels 1-6 to 1-8 and every chapter 2 level have one piston (3.6 s / 3.2 s cycle); chapter 3 (not the 3-6 trap room) and chapter 18 (not the boss arena) have two out of step (3.0 s / 2.4 s); the underworks one from 4-3 (3.4 s) | Done | tests/ruins.cjs: piston counts per level, careless timing crushed and a timed run gets through in 2-1, 15-2 and 18-1; other test files hold these pistons raised (`game.holdGauntlets`) so their puzzle solves stay deterministic |
-| Arrival crusher gauntlets: every founders' wing level (chapters 5–8) opens with full-width crushers across the arrival corridor: one in chapter 5 (3.2 s cycle), two out of step in chapters 6 (2.6 s), 7 (3.0 s) and 8 (2.2 s) with a 1.1 m gap to wait in | Done | tests/ruins.cjs (careless timing is crushed, timed run gets through); every solve in solve_ruins.cjs crosses it |
+| Arrival crusher gauntlets: removed from every chapter at the user's request (levels start without pistons in the arrival corridor) | Removed | tests/ruins.cjs asserts none are built |
 | Core swap (`src/directorate.js`): Directorate arm with a blue-eyed core, floor cradle, beam transfer, ejected core becomes the rig screen on the gun | Done | 3-6; tests/solve_new.cjs (`5-3`) |
 | Rooms that interconnect *within* a chamber beyond simple adjacency | Partial | Chambers connect in sequence by lifts; no hub map |
 
@@ -119,8 +118,8 @@ Each theme sets its own fog, lighting colours, lamp flicker, particles and music
 | Chapter select: name, description, 8 slots (completed / unlocked / locked), chapter progress, overall % | Done | Any unlocked level can be replayed; save v2 records completed levels and migrates v1 saves |
 | Secrets: 5 hidden rooms with archive logs, tracked in an extras summary | Done | |
 | Environmental storytelling | Done | Logs, dressing, signage |
-| Final boss (4-8): 4 phases, each beaten with a portal puzzle; telegraphed attacks, stuns, checkpoints | Done | See BOSS_STATUS.md; the `4-8` and `4-8-attacks` tests pass |
-| Escape: boss reboot, WREN's wall breach (`BreachPlug`), tunnel the core's rails can't reach | Done | The `4-8` test walks through the hole and checks the core stops at its rail end |
+| Final boss (4-8): all-white arena; KESTREL's bombs sent back through portals stun it; 8 corrupted cores attached to its head; the 8th sets off the facility collapse | Done | See BOSS_STATUS.md; the `4-8` and `4-8-attacks` tests pass |
+| Escape: facility collapse (blasts, debris, 45 s timer), WREN's wall breach (`BreachPlug`), tunnel the core's rails can't reach | Done | The `4-8` test walks through the hole and reaches the ending |
 | WREN, archive core (companion styles, own eye palette, own voice and barks) on her own ceiling rails: on your left, set in from the wall (0.38 of the hall's width), hanging about 1.45 m above your body centre and always 1 m clear of whatever is under her; yellow trolley lamp | Done | Freed in 3-8 (test checks caged → following); travels with you through chapters 4–9 |
 | PELL hides from hostile KESTREL (`src/pell.js`) | Done | Boss test checks PELL hid at least once; placed in 4-1, 4-3, 4-5, 4-8 |
 | Chapter 9 · Lockdown (9-1 … 9-7) and Archive Vault (3-8) | Done | Scripted solves for all eight in solve_levels.cjs |

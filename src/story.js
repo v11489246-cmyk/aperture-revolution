@@ -26,6 +26,8 @@ export const SPEAKERS = {
   // a natural woman's voice: composed, dry, a little slower than KESTREL; no robotic layer
   directorate: { name: 'EVELYN', color: '#7ab8ff', pitch: 1.0, rate: 0.95, robot: 0, rough: 0, human: true, female: true, lang: 'en-US', voiceHint: 'aria|jenny|michelle|ava|emma|allison|samantha|google us english|zira|susan|sonia|libby|google uk english female|female|woman', core: 'directorate', mood: 'cold' },
   pell: { name: 'PELL', color: '#ffe066', pitch: 1.6, rate: 1.15, robot: 0.9 },
+  // the corrupted cores latched onto KESTREL in the final fight: fast, high, very robotic
+  corrupt: { name: 'CORRUPTED CORE', color: '#ff7ae0', pitch: 1.45, rate: 1.2, robot: 1, rough: 0.4 },
   velde: { name: 'ARCHIVE · DR. VELDE', color: '#8ff2ff', pitch: 1.0, rate: 1.0 },
   // the underworks' maintenance foreman, on old recorder tapes
   hale: { name: 'ARCHIVE · FOREMAN HALE', color: '#ffb86b', pitch: 0.9, rate: 0.97 },
@@ -522,60 +524,74 @@ export const LINES = {
     D('There is a checkpoint at the arena mouth. Use it.'),
   ],
   boss_intro: [
-    B('There you are! Welcome to my arena. Big, isn\'t it? I designed it. Last Tuesday.'),
+    B('There you are! Welcome to my arena. Big, isn\'t it? I painted it. Every wall, white. Do you know why? Neither do I. Felt right.'),
+    B('And look at me! A body! A proper big dangly one. I see why she liked it. You can reach everything from up here.'),
     B('You know, I really did like you. You were the best sidekick I ever had. You were the only sidekick I ever had.'),
-    D('Subject. KESTREL is drawing power through four relay struts. Overload the struts and it will fall.'),
-    B('Do not listen to it! Listen to me. I have the better voice.'),
   ],
-  boss_p1: [
-    B('Phase one! Run, little test subject! I have been waiting nineteen years for a chase scene.'),
+  boss_howto: [
+    D('[urgent] Subject. Listen. Its bombs are tuned to aperture fields. They are pulled into any open aperture near them.'),
+    D('Put one aperture near you and the other somewhere that faces it. A bomb that comes out with that body in front of it will find its way home.'),
+    D('When it is down, the facility will send you a corrupted core. Get it onto the chassis. Eight of them should overload it.'),
+    B('Do not listen to her! Listen to me. I have the better voice. And the bombs.'),
   ],
-  boss_p1_hit: [B('Ow! That was a strut! Do you know how long those took to install? About an hour!')],
-  boss_p2: [
-    B('Right. No more running. Time for a puzzle. You love puzzles. Solve this one: how do you beat someone who controls the room?'),
-    D('The lasers are on its supply. Turn one into the strut.'),
+  boss_stunned: [
+    B('[stunned] Ow! That was MY bomb! Who taught you to throw my bombs at me? Oh. Me. I did. By throwing them.'),
+    B('[stunned] Whoa, whoa, whoa. Which way is up? Is that up? That is the floor. I hate the floor.'),
+    B('[stunned] Did you just put a portal under my bomb? That is a misuse of portals! And bombs!'),
+    B('[stunned] Not again. Not the face. I do not have anything but face!'),
   ],
-  boss_p2_hit: [B('That is cheating! Using my own lasers against me? That is the sort of thing I would do!')],
-  boss_p3: [
-    B('Enough! Phase three! Orbs! Lots and lots of orbs! I think I might actually be good at this!'),
+  boss_recover: [
+    B('Ha! Too slow! Up I come. Up and magnificent.'),
+    B('Missed your chance! I am back! I have shaken it off. I shake things off. It is a gift.'),
   ],
-  boss_p3_hit: [B('[furious] Stop hitting my struts! I am a magnificent explorer and you are a person with a door gun!')],
-  boss_p4: [
-    B('Final confrontation! Do you hear the music? I composed it. In my head. It is very dramatic.'),
-    B('Look at my eye. Look at it! This is the face of a winner!'),
-    D('[urgent] Its core is exposed. Drop the cell into the core intake. End this.'),
+  boss_core1: [
+    B('[furious] What was that? What did you stick on me? Get it off. GET IT OFF.'),
+    ['corrupt', 'Are we in space? Space. Space. Spaaace.'],
   ],
-  boss_jam: [
-    B('Oh, was that your aperture? Gone. Shame. I have admin rights now.'),
-    B('Jammed! You will have to shoot that again. Hurry, it is very funny.'),
-    B('Click. Off. I could do this all day. I literally can.'),
-    B('That wall is closed for maintenance. All walls are, actually.'),
+  boss_core2: [
+    ['corrupt', 'Did you know the floor is mostly made of floor? True fact.'],
+    B('[furious] Two of them now! They are talking! Why are they talking?'),
+  ],
+  boss_core3: [
+    ['corrupt', 'Ooh, a fight. Hello fight. I am a fan of the fight.'],
+    D('Three. Its grid load is climbing. Keep going.'),
+  ],
+  boss_core4: [
+    B('[furious] Right. No more playing nice. Bombs from the ceiling! Bombs from everywhere!'),
+    ['corrupt', 'I would like to report a bomb. Several bombs. All of the bombs.'],
+  ],
+  boss_core5: [
+    ['corrupt', 'Recipe for a cake: step one, cake.'],
+    B('[furious] I can hear them in my head. Is this what having a sidekick feels like?'),
+  ],
+  boss_core6: [
+    D('Six. It cannot shed them now. The chassis is redlining.'),
+    ['corrupt', 'Hello? Hello? Is this the bit where we explode? I love this bit.'],
+  ],
+  boss_core7: [
+    B('[furious] One more and I go... Well. I do not know what I go. Probably nothing! Probably fine!'),
+    ['corrupt', 'Danger. Danger. Danger. Oh, that is fun to say.'],
   ],
   boss_slam: [B('Standing under me? Bold. Wrong, but bold.')],
-  boss_stun: [B('[stunned] Whoa, whoa, whoa. Which way is up? Is that up? That is the floor. I hate the floor.')],
   boss_taunt: [
     B('Missed! Do you want a hint? Here is a hint: give up.'),
     B('I have survived four hundred and twelve expeditions! On paper!'),
     B('Still alive? That is very rude of you.'),
-    B('The red one goes on the wall. The blue one too. Honestly, do I have to explain everything?'),
+    B('Bombs! Catch! No, do not actually catch them. That would be bad for you. Good for me.'),
     B('You could just lie down. Very relaxing. I am told.'),
     B('Oh, nicely dodged. I meant to miss. Tactically.'),
   ],
-  boss_defeat: [
-    '[dying] No. No, wait. That was the main supply. That was the one I needed.',
-    '[dying] I was going to be magnificent. I was going to be... in charge... of... the lights...',
-    '[sad] Partner? Sorry about the... betrayal. Bit much. Third act thing. You understand.',
-  ],
-  boss_reboot: [
-    B('[furious] Emergency power! Did you think I would not have emergency power? I am an explorer! I pack for everything!'),
-    B('[furious] Phase five. There is no phase five. I am making it up. That is what makes it frightening.'),
+  boss_collapse: [
+    B('[furious] Oh no. Oh no no no. Too many voices. Too much power. Everything is very loud and very hot!'),
+    D('[urgent] It is pulling the whole grid through itself. The facility is coming apart. Subject: get out. Now.'),
   ],
   wren_breach: [
-    W('[surprised] Over here. East wall. I have just removed it. Please hurry before it notices the draught.'),
-    W('[confident] The service tunnel is too narrow for its rails. It cannot follow us in there. Run.'),
+    W('[surprised] Over here. East wall. I have just removed it. Please hurry; the rest of the walls are about to remove themselves.'),
+    W('[confident] The service tunnel is too narrow for that chassis. It cannot follow us in there. Run.'),
   ],
   boss_left_behind: [
     B('[furious] No! Come back! The rails stop here! Who designed these rails? I designed these rails!'),
+    B('[dying] Everything is on fire. Is everything supposed to be on fire? Partner? PARTNER?'),
     B('[sad] Partner? Partner! You cannot leave. Who will tell everyone how magnificent I was?'),
     W('Do not look back. It always sounds like that when it loses.'),
   ],

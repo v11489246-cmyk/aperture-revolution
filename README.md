@@ -57,7 +57,7 @@ A campaign of **18 chapters, 153 levels** (17 chapters × 8 levels, plus a 17-le
 
 **The abandoned area (chapters 5–13).** Below the underworks: eight chapters of eight levels, each with its own look (theme, tint, props, light), plus **The Tube Network**, a bonus chapter of 17 extremely long levels (424–603 m, 12–16 rooms each) built around the pneumatic tubes: express lines in five shapes (zigzag, dive, helix, ridge, slalom), two-tube relays with island stops, timed blowers, sunken galleries with riser tubes, switchyards with a loop line, tubes through bulkheads and cargo posts. Every tube room is a station on one of five coloured lines, with its own size, lamp colour and background canister traffic. Every level is a run of puzzle rooms laid end to end (plates, portal climbs, steam lines and valves, presses, lasers, light bridges, tubes, shuttles, collapsing catwalks, cargo posts, timed doors), checkpointed room by room, with lines from WREN, EVELYN and foreman Hale. All 81 levels are played from lift to exit lift by `tests/solve_abandoned.cjs`. Details: docs/ABANDONED_AREA.md.
 
-**Traps in the founders' wing.** Every level of chapters 14–17 (the founders' wing) opens with a crusher gauntlet in the arrival corridor (one piston in chapter 14, two out-of-step pistons in chapters 15–17, faster each chapter), on top of the collapsing floors, falling rubble, acid and sentries inside the labs. The other chapters have them too: one piston from 1-6 and in chapter 2, two out-of-step pistons in chapter 3 (not the 3-6 trap room) and chapter 18 (not the boss arena), and one piston in the underworks from 4-3.
+**Traps in the founders' wing.** The founders' wing (chapters 14–17) has collapsing floors, falling rubble, acid and sentries inside the labs. The arrival-corridor pistons that used to start levels have been removed from every chapter.
 
 **Apertures on gel.** Gel is drawn just in front of the surface it coats, so the gel shader cuts a hole wherever an aperture is open: an aperture on painted portal gel (or any gel) shows in full, framed by the gel around it.
 
@@ -107,7 +107,7 @@ Each of the 153 levels has an automated solve or traversal run. The boss test pl
 | `textures.js` | Procedural canvas textures |
 | `story.js` | Characters, all dialogue and archive logs |
 | `companion.js` | KESTREL: procedural model, LED pixel eye, moods, follow and animation |
-| `boss.js` | Final boss logic: phases, struts, attacks, stun, defeat |
+| `boss.js` | Final boss logic: gantry crane, bombs that can be sent back through portals, stun, 8 corrupted cores, facility collapse, escape |
 | `weapon.js` | Portal device recoil, springs and firing animation |
 | `levels/index.js` | Builds the 3 × 8 campaign from the level files |
 | `settings.js` | Settings, quality presets, save data (localStorage) |
