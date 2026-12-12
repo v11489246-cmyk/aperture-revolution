@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1014" />
     <title>Aperture Revolution</title>
-    <meta name="claude:search" content="A first-person 3D portal puzzle game played in the browser. Place linked blue and orange portals on pale walls, carry cubes, bend lasers, ride hard-light bridges and gravity conduits across 15 test chambers in an abandoned research facility. A puzzle-platformer in the style of the portal puzzle genre, with an original story and characters.">
+    <meta name="claude:search" content="A first-person 3D portal puzzle game played in the browser. Place linked blue and red portals on pale walls, carry cubes, bend lasers, ride hard-light bridges and gravity conduits across 15 test chambers in an abandoned research facility. A puzzle-platformer in the style of the portal puzzle genre, with an original story and characters.">
   </head>
   <body>
     <div id="app"></div>
@@ -13,7 +13,7 @@
     <!-- In-game HUD -->
     <div id="hud" class="hidden">
       <div id="reticle">
-        <!-- two split arcs: left = blue aperture, right = orange; each fills in once that aperture is open -->
+        <!-- two split arcs: left = blue aperture, right = red; each fills in once that aperture is open -->
         <svg viewBox="-20 -20 40 40" width="40" height="40" aria-hidden="true">
           <path class="half left"  d="M -3.5 -13.5 A 9 14 -18 0 0 1.5 13.8" />
           <path class="half right" d="M 3.5 13.5 A 9 14 -18 0 0 -1.5 -13.8" />
@@ -45,7 +45,7 @@
         <div id="chapters" class="panel hidden"></div>
         <p class="foot">WASD move · Shift sprint · Space jump · Ctrl/C crouch · LMB/RMB (or Q/F) apertures · E use · G throw held · Z/X or wheel rotate held · R reset · Esc pause · all keys rebindable in Settings</p>
       </div>
-      <div class="title-art"><div class="ring blue"></div><div class="ring orange"></div></div>
+      <div class="title-art"><div class="ring blue"></div><div class="ring red"></div></div>
     </div>
 
     <!-- Pause menu -->

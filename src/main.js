@@ -691,7 +691,7 @@ class Game {
     this.checkpoint = checkpoint || res.spawn;
     this.player.attach(world, this.checkpoint);
     this.player.hasGun = res.gun;
-    // chapter 1 levels carry the blue-only device; the orange aperture comes with the upgrade in 2-1
+    // chapter 1 levels carry the blue-only device; the red aperture comes with the upgrade in 2-1
     this.gunMode = def.gunMode || 'dual';
     $('#reticle').classList.toggle('blueonly', this.gunMode === 'blue');
     this.setRigCore(def.rigCore);
@@ -853,7 +853,7 @@ class Game {
     this.weapon.startDeploy?.();
     sfx.activate();
     this.dialogue.play('c2_upgrade');
-    this.toast('ORANGE APERTURE UNLOCKED');
+    this.toast('RED APERTURE UNLOCKED');
   }
   giveGun() {
     this.player.hasGun = true;

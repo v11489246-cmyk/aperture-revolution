@@ -53,10 +53,10 @@ export const LINES = {
     '[boast] I discovered that, by the way. Well, I read about it. Very quickly. Which is basically discovering.',
   ],
   c1_device: [
-    '[excited] Oh, look at that! A Displacement Rig! Left trigger, blue aperture. The orange half is locked on this one, but this wing has orange apertures built into the walls. Pale panels only.',
+    '[excited] Oh, look at that! A Displacement Rig! Left trigger, blue aperture. The red half is locked on this one, but this wing has red apertures built into the walls. Pale panels only.',
     '[confident] Dark metal will not take an aperture. Neither will glass. I would know. I once tried to put one on a window. Long story. Ends with a window.',
   ],
-  c2_upgrade: ['[excited] An upgrade! The orange half of the rig, unlocked at last. Right trigger, orange aperture. Now both ends go wherever you like. Pale panels only, still.'],
+  c2_upgrade: ['[excited] An upgrade! The red half of the rig, unlocked at last. Right trigger, red aperture. Now both ends go wherever you like. Pale panels only, still.'],
   c1_exit: ['[confident] Into the lift! I would lead the way, but you are the one with legs. Delegation. Sign of a great leader.'],
   c2_start: [
     '[confident] The exit is up on that landing and the door wants weight on its plate. Cube, plate, door. Classic. I have solved this one a thousand times.',
@@ -68,7 +68,7 @@ export const LINES = {
     '[confident] A pedestal switch. Press it and the far door opens, but only for a few seconds.',
     '[boast] The walk round that divider is too long. Lesser adventurers would run. You and I are going to think. Mostly you. I am resting my brilliance.',
   ],
-  c13_east: ['[suspicious] A blue aperture beside that exit now would save a lot of running later. The orange one by the switch is already open. Just a thought. A brilliant one.'],
+  c13_east: ['[suspicious] A blue aperture beside that exit now would save a lot of running later. The red one by the switch is already open. Just a thought. A brilliant one.'],
   c14_start: [
     '[excited] Now this is a proper room! The Proving Hall. Two plates, one door, and two cubes the facility has hidden from us.',
     '[confident] One cube is up on the gallery. The other is shut behind glass. Glass stops apertures but it does not stop a determined person walking round it.',
@@ -87,7 +87,7 @@ export const LINES = {
   c3_land: ['[excited] You flew! Magnificent! I would have flown further, obviously, but that was very respectable.'],
   c22_start: [
     '[confident] The lift shaft. The lift works, if something holds its plate down long enough to wake it up.',
-    '[suspicious] The only cube is locked in that glass cage. Glass stops apertures. But there is an orange aperture already open inside that cage. Interesting.',
+    '[suspicious] The only cube is locked in that glass cage. Glass stops apertures. But there is a red aperture already open inside that cage. Interesting.',
   ],
   c22_top: ['[boast] Top floor! The plate up here is hungry too. Good thing you brought a snack. A metal one.'],
   c23_start: [
@@ -557,7 +557,7 @@ export const LINES = {
     B('Missed! Do you want a hint? Here is a hint: give up.'),
     B('I have survived four hundred and twelve expeditions! On paper!'),
     B('Still alive? That is very rude of you.'),
-    B('The orange one goes on the wall. The blue one too. Honestly, do I have to explain everything?'),
+    B('The red one goes on the wall. The blue one too. Honestly, do I have to explain everything?'),
     B('You could just lie down. Very relaxing. I am told.'),
     B('Oh, nicely dodged. I meant to miss. Tactically.'),
   ],

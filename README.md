@@ -22,7 +22,7 @@ npm run build:single   # one offline file: release/aperture-revolution.html
 | --- | --- |
 | Move / look | WASD (or arrows) / mouse |
 | Jump / crouch | Space / Ctrl or C |
-| Blue / orange portal | Left / right click (or Q / F on a touchpad) |
+| Blue / red portal | Left / right click (or Q / F on a touchpad) |
 | Rotate carried object | Z / X |
 | Sprint | Shift |
 | Pick up / drop | E |

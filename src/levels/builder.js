@@ -136,7 +136,7 @@ export class Builder {
   // final boss (src/boss.js): one per chamber, reachable as game.boss
   boss(opts) { return this.world.addEntity(new BossCore(this.game, this.world, opts)); }
   socket(pos, signal) { return this.world.addEntity(new Socket(this.game, this.world, pos, signal)); }
-  // device pedestal; { upgrade: true } is the orange-aperture upgrade at the start of chapter 2
+  // device pedestal; { upgrade: true } is the red-aperture upgrade at the start of chapter 2
   pedestal(pos, opts) { return this.world.addEntity(new Pedestal(this.game, this.world, pos, opts)); }
   // exit elevator: doors open as you come, close, and it rides up (opts.yaw aims the doors; default +Z)
   exit(pos, opts) { return this.world.addEntity(new Elevator(this.game, this.world, pos, opts)); }

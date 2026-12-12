@@ -19,8 +19,8 @@ export const LEVELS_PER_CHAPTER = 8;
 // take chamber i of an original chapter file, keeping that file's theme as the default
 const from = (file, i, extra = {}) => ({ ...file.chambers[i], theme: file.chambers[i].theme || file.theme, legacyId: file.chambers[i].id, ...extra });
 
-// fixed orange apertures for chapter 1 (levels 1-2 .. 1-8): position, normal, up
-const ORANGE = [
+// fixed red apertures for chapter 1 (levels 1-2 .. 1-8): position, normal, up
+const RED = [
   [[-4, 5.2, -14], [0, 0, 1]],                           // 1-2: north wall above the landing
   [[-10, 1.2, -8], [1, 0, 0]],                           // 1-3: west wall beside the timed switch
   [[-11.9, 6.187, -16.992], [1, 0, 0]],                  // 1-4: gallery wall
@@ -30,16 +30,16 @@ const ORANGE = [
   [[0, 0.99, 5.037], [0, 0.866, -0.5], [0, -0.5, -0.866]], // 1-8: the angled launch panel
 ];
 const blueOnly = (c, [pos, n, up = [0, 1, 0]]) => ({ ...c, gunMode: 'blue', ops: [...c.ops, ['portal', 1, pos, n, up, { fixed: true }]] });
-// 2-1: the orange-aperture upgrade waits on a pedestal in the entry corridor
+// 2-1: the red-aperture upgrade waits on a pedestal in the entry corridor
 const upgrade = (c) => ({ ...c, gunMode: 'blue', ops: [...c.ops, ['pedestal', [0, 0, 2.2], { upgrade: true }]] });
 
 export const CHAPTERS = [
   {
     id: 1, title: 'Reactivation', theme: 'old', intro: 'ch1_intro',
     desc: 'Wake up in the abandoned testing wing. KESTREL, a very confident expedition core, has a plan. Learn the rig, cubes, plates, momentum and sentries.',
-    // chapter 1 carries the blue-only device: each level after the pickup has an orange aperture built in
+    // chapter 1 carries the blue-only device: each level after the pickup has a red aperture built in
     chambers: [from(ch1, 0), ...[from(ch1, 1), from(ch1, 2), { ...N.provingHall },
-      from(ch2, 0, { intro: 'area_damaged' }), from(ch2, 1), from(ch2, 2), { ...N.shortcut }].map((c, i) => blueOnly(c, ORANGE[i]))],
+      from(ch2, 0, { intro: 'area_damaged' }), from(ch2, 1), from(ch2, 2), { ...N.shortcut }].map((c, i) => blueOnly(c, RED[i]))],
   },
   {
     id: 2, title: 'Currents', theme: 'clean', intro: 'ch2_intro',
