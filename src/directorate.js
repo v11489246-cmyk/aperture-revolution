@@ -167,7 +167,8 @@ export class DirectorateArm {
       this.yaw += d * Math.min(1, dt * (this.mode === 'aim' ? 2.2 : 1.1));
       this.group.rotation.y = this.yaw;
     }
-    this.chassis.pose(this.t, { sway: 1, thrash: this.thrash, reach: this.mode === 'aim' ? 0.6 : 0 });
+    const talk = g.dialogue?.current?.who === 'directorate' && this.chassis.head.visible ? 1 : 0;
+    this.chassis.pose(this.t, { sway: 1, thrash: this.thrash, reach: this.mode === 'aim' ? 0.6 : 0, talk });
     this.group.updateMatrixWorld(true);
     if (this.track && this.chassis.head.visible) {
       const h = this.headPos(_h2), horiz = Math.hypot(chest.x - h.x, chest.z - h.z);

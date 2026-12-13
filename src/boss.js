@@ -151,7 +151,7 @@ export class BossCore {
   poseChassis() {
     const C = this.chassis;
     C.root.position.copy(this.mount); C.root.rotation.y = this.yaw;
-    C.pose(this.t, { sway: 1, thrash: this.thrash, droop: this.droop });
+    C.pose(this.t, { sway: 1, thrash: this.thrash, droop: this.droop, talk: this.restored && this.game.dialogue?.current?.who === 'directorate' ? 1 : 0 });
     C.root.updateMatrixWorld(true);
     C.socket.getWorldPosition(this.pos);
   }
