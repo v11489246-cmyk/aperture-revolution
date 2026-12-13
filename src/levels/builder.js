@@ -396,8 +396,8 @@ export class Builder {
     if (opts.fixed) this.game.portals.portals[index].fixed = true;
   }
   // Entry vestibule: arrival lift + short corridor, opening towards -Z at z = zDoor. Returns the spawn.
-  arrival(x, y, zDoor, length = 7) {
-    this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [zDoor + T, zDoor + T + length], n: null, ceil: 'metal' });
+  arrival(x, y, zDoor, length = 7, gaps = undefined) {
+    this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [zDoor + T, zDoor + T + length], n: null, ceil: 'metal', gaps });
     this.lamp(x, y + 3.4, zDoor + T + length / 2, 1.8, 0.5);
     this.arrivalLift([x, y, zDoor + T + length - 1.4]);
     this.decor('ventGrille', [x - 1.58, y + 2.4, zDoor + T + length / 2], Math.PI / 2);

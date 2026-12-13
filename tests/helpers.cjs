@@ -44,6 +44,37 @@ async function open(url = 'http://localhost:4173/') {
         }
         g.input.down = new Set(); return -1;
       },
+      // trap runs, played like a player: wait where you stand for the safe moment, then sprint across.
+      // A crusher: go as its block lifts past head height. A steam vent: go just after it stops blowing.
+      crossCrusher(c, dest) {
+        for (let k = 0; k < 900; k++) { const u = (c.t / c.period) % 1; if (u > 0.88 && u < 0.93) break; g.input.down = new Set(); g.tick(1 / 60); }
+        return T.dash(dest);
+      },
+      // sprint to just short of a point, then walk the last metre so you stop in the gap
+      dash(dest) {
+        const p = g.player.pos, dx = dest[0] - p.x, dz = dest[2] - p.z, L = Math.hypot(dx, dz);
+        if (L > 1.2) T.walkTo([dest[0] - dx / L * 0.9, 0, dest[2] - dz / L * 0.9], 300, 0.3, ['ShiftLeft']);
+        return T.walkTo(dest, 200, 0.3);
+      },
+      crossSteam(s, dest) {
+        for (let k = 0; k < 900; k++) { const u = (s.t / s.period) % 1; if (u > s.on + 0.02 && u < s.on + 0.08) break; g.input.down = new Set(); g.tick(1 / 60); }
+        return T.dash(dest);
+      },
+      // a ring of spring plates: walk straight at the middle, let a plate throw you, then as soon as you
+      // land run straight back in over it (it lies flat while it re-cocks) onto the dais
+      ringIn(ring) {
+        const c = ring.c, t0 = ring.throws;
+        for (let k = 0; k < 300 && ring.throws === t0; k++) {
+          const p = g.player.pos; g.player.yaw = Math.atan2(-(c.x - p.x), -(c.z - p.z));
+          g.input.down = new Set(['KeyW']); g.tick(1 / 60);
+        }
+        const thrown = ring.throws > t0;
+        let air = 0; for (let k = 0; k < 240; k++) { g.input.down = new Set(); g.tick(1 / 60); air++; if (k > 10 && g.player.grounded) break; }
+        const t1 = ring.throws;
+        T.walkTo([c.x, 0, c.z], 300, ring.r0 - 0.5, ['ShiftLeft']);
+        const p = g.player.pos;
+        return { thrown, air, again: ring.throws - t1, onDais: Math.hypot(p.x - c.x, p.z - c.z) < ring.r0 };
+      },
       chamber() { return g.chamber; },
       // look straight at a point (yaw/pitch from the eye)
       lookAt(t) { const e = g.player.eye(); const dx = t[0] - e.x, dy = t[1] - e.y, dz = t[2] - e.z; g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = Math.atan2(dy, Math.hypot(dx, dz)); },

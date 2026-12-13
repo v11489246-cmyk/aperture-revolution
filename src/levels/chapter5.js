@@ -79,18 +79,19 @@ export default {
     },
     // 5-3 Directorate Core (finale): a big circular arena. EVELYN, the Directorate, hangs over its
     // middle in her chassis, her yellow eye following you. Under her the transfer cradle is open: put
-    // KESTREL in it. The override that runs the swap stands on a small dais at the north end, inside a
-    // ring of spring plates: step on one and it leaps up and throws you back out (bait one, then sprint
-    // in across it while it re-cocks, or drop onto the dais through the portal panel over it). Press the
-    // override and the swap puts KESTREL in her body. No cubes, no backup cores, no puzzles.
+    // KESTREL in it. That opens the maintenance door in the entry corridor: the way to the override runs
+    // west and north through her traps (crushers, steam vents, a floor that drops into a pit) to a control
+    // room with a glass wall onto the arena. The override stands in a ring of spring plates: a plate you
+    // step on throws you back out, and lies flat while it re-cocks, so take the hit and run straight back
+    // in over it. Press the override and watch through the glass as the ripper does the swap.
     {
       id: '5-3', name: 'Directorate Core', theme: 'core',
       ops: [
-        ['arrival', 0, 0, 4, 7],
+        ['arrival', 0, 0, 4, 7, { w: [{ c: 8, w: 2.6, y1: 3.0 }] }],
         // the arena: floor, ceiling and a ring wall of portal panels and metal, 24 m across the middle
         ['box', [-26, -0.5, -46], [26, 0, 6], 'floor'],
         ['box', [-26, 14, -46], [26, 14.5, 6], 'metal'],
-        ['arenaRing', [0, 0, -20], { r: 24, h: 14, n: 40, gaps: [[0, 3.2], [Math.PI, 2.4]], detail: true }],
+        ['arenaRing', [0, 0, -20], { r: 24, h: 14, n: 40, gaps: [[0, 3.2], [Math.PI, 2.4], [-Math.PI / 2, 6]], detail: true }],
         // close the ring round the two doors
         ['box', [-2.6, 0, 3.8], [-1.6, 14, 4.8], 'metal'], ['box', [1.6, 0, 3.8], [2.6, 14, 4.8], 'metal'], ['box', [-2.6, 3.4, 3.8], [2.6, 14, 4.8], 'metal'],
         ['box', [-2.6, 0, -44.8], [-1.2, 14, -43.8], 'metal'], ['box', [1.2, 0, -44.8], [2.6, 14, -43.8], 'metal'], ['box', [-2.6, 3, -44.8], [2.6, 14, -43.8], 'metal'],
@@ -98,22 +99,46 @@ export default {
         ['directorateArm', [-4.343, 14, -20.143], { track: true, cores: 0 }],
         ['logic', { op: 'not', inputs: ['never'], output: 'cradleOpen' }],
         ['cradle', [0, 0, -20], { signal: 'cradleOpen', trigger: 'override', then: { say: 'betrayal', event: 'swapped' } }],
-        // the override on its dais, in a ring of spring plates
-        ['springRing', [0, 0, -33], { n: 10, r0: 1.5, r1: 4.0 }],
-        ['switch', [0, 0, -34.2], 'override', { yaw: 0, toggle: true }],
-        ['box', [-1.4, 13.9, -33.9], [1.4, 14, -31.1], 'white'],                // portal panel over the dais
-        ['box', [8, 0, -12], [11, 0.02, -9], 'white'],                          // and one in the floor
+        // ---- the maintenance route: opens once KESTREL is in the cradle
+        ['door', [-1.85, 0, 8], { axis: 'z', requires: ['kestrelSeated'] }],
+        ['hall', { x: [-38, -2.1], y: [0, 4.5], z: [5.6, 9.4], e: null, floor: null, gaps: { n: [{ c: -36, w: 4, y1: 4.5 }] } }],
+        ['box', [-24, -0.5, 5.1], [-2.1, 0, 9.9], 'floor'], ['box', [-38.5, -0.5, 5.1], [-30, 0, 9.9], 'floor'],
+        ['crusher', [-8, 0, 5.6], [-6, 4.4, 9.4], { period: 2.4, phase: 0 }],
+        ['crusher', [-12, 0, 5.6], [-10, 4.4, 9.4], { period: 2.4, phase: 0.5 }],
+        ['steam', [-17, 0, 5.6], [-15, 4.4, 9.4], { period: 2.6, on: 0.55, phase: 0 }],
+        ['steam', [-22, 0, 5.6], [-20, 4.4, 9.4], { period: 2.6, on: 0.55, phase: 0.5 }],
+        ['box', [-30, -6.5, 5.6], [-24, -6, 9.4], 'floor'], ['box', [-30, -6, 5.1], [-24, 0, 5.6], 'metal'], ['box', [-30, -6, 9.4], [-24, 0, 9.9], 'metal'],
+        ['hazard', [-30, -6, 5.6], [-24, -2.2, 9.4]],
+        ['fallingFloor', [-26, -0.3, 5.6], [-24, 0, 9.4], { delay: 0.5 }], ['fallingFloor', [-28, -0.3, 5.6], [-26, 0, 9.4], { delay: 0.5 }], ['fallingFloor', [-30, -0.3, 5.6], [-28, 0, 9.4], { delay: 0.5 }],
+        ['hall', { x: [-38, -34], y: [0, 4.5], z: [-25.6, 5.1], s: null, gaps: { e: [{ c: -20, w: 2.6, y1: 3.0 }] } }],
+        ['crusher', [-38, 0, -1], [-34, 4.4, 1], { period: 2.2, phase: 0 }],
+        ['crusher', [-38, 0, -6], [-34, 4.4, -4], { period: 2.2, phase: 0.5 }],
+        ['steam', [-38, 0, -12], [-34, 4.4, -10], { period: 2.4, on: 0.55, phase: 0 }],
+        ['steam', [-38, 0, -17], [-34, 4.4, -15], { period: 2.4, on: 0.55, phase: 0.5 }],
+        // the control room, with a glass wall onto the arena (and a door through it, for after the swap)
+        ['hall', { x: [-33.5, -23.1], y: [0, 5], z: [-25.6, -14.4], w: null, e: null }],
+        ['box', [-23.4, 0, -25.6], [-23.1, 5, -17.2], 'glass'], ['box', [-23.4, 0, -14.8], [-23.1, 5, -14.4], 'glass'], ['box', [-23.4, 3, -17.2], [-23.1, 5, -14.8], 'glass'],
+        ['box', [-24.7, 5, -25.7], [-23.1, 14, -14.3], 'metal'],
+        ['door', [-23.25, 0, -16], { axis: 'z', requires: ['swapDone'] }],
+        ['springRing', [-28.5, 0, -20], { n: 10, r0: 1.5, r1: 3.4, recharge: 2.6 }],
+        ['switch', [-28.5, 0, -20], 'override', { yaw: -PI / 2, toggle: true }],
+        ['checkpoint', [-6, 0, 5.6], [-2.1, 4, 9.4], { pos: [-3.5, 0, 7.5], yaw: PI / 2 }],
+        ['checkpoint', [-38, 0, 2], [-34, 4, 5.1], { pos: [-36, 0, 3.5], yaw: 0 }],
+        ['checkpoint', [-33.5, 0, -22], [-32, 4, -18], { pos: [-32.8, 0, -20], yaw: -PI / 2 }],
+        ['say', [-6, 0, 5.6], [-2.1, 4, 9.4], 'c53_traps'],
+        ['say', [-38, 0, -6.5], [-34, 4, -6], 'c53_gauntlet'],
+        ['when', 'kestrelSeated', { toast: 'MAINTENANCE DOOR OPEN · ENTRY CORRIDOR' }],
         ['when', 'override', { toast: 'OVERRIDE PRESSED · TRANSFER STARTED' }],
         ['when', 'cradleReady', { say: 'c53_cradle' }],
         ['say', [-3, 0, -3], [3, 4, 1], 'c53_start'],
-        ['say', [-7, 0, -29], [7, 4, -26], 'c53_traps'],
         // ---- after the swap the north lift opens. Step in: KESTREL has other plans for it.
         ['door', [0, 0, -44.25], { axis: 'x', requires: ['swapDone'] }],
         ['departure', 0, 0, -44, 7, { exit: { plunge: true, requires: 'swapDone' } }],
         // light and dressing
         ['light', [0, 11, -20], 0xffe6b0, 55, 36],
         ['light', [-13, 9, -12], 0xfff2dc, 22, 22], ['light', [13, 9, -12], 0xfff2dc, 22, 22], ['light', [-13, 9, -30], 0xfff2dc, 22, 22], ['light', [13, 9, -30], 0xfff2dc, 22, 22],
-        ['light', [0, 8, -33], 0xffc060, 22, 16],
+        ['light', [-28.5, 4.5, -20], 0xffe0a8, 14, 14], ['light', [-20, 4, 7.5], 0xffd0a0, 10, 14], ['light', [-36, 4, -6], 0xffd0a0, 10, 14],
+        ['lamp', -28.5, 5, -20, 2.4, 0.6], ['lamp', -10, 4.5, 7.5, 1.2, 0.4], ['lamp', -27, 4.5, 7.5, 1.2, 0.4], ['lamp', -36, 4.5, -2, 1.2, 0.4], ['lamp', -36, 4.5, -13, 1.2, 0.4],
         ['lamp', -8, 14, -12, 2.4, 0.6], ['lamp', 8, 14, -12, 2.4, 0.6], ['lamp', -8, 14, -28, 2.4, 0.6], ['lamp', 8, 14, -28, 2.4, 0.6],
         ['decor', 'cableRun', [-6, 13.5, -20], PI / 2, { args: [20, 1.5] }],
         ['decor', 'cableRun', [6, 13.5, -20], PI / 2, { args: [20, 1.5] }],

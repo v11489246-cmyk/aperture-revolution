@@ -171,7 +171,7 @@ export const LINES = {
   ],
   c28_done: [
     '[boast] Done! Another chapter conquered. Nobody can stop us now. Nobody can stop me. Us. I meant us.',
-    '[suspicious] The Directorate keeps telling you not to trust me. Odd, isn\'t it, how much it worries about one small, brilliant, handsome core?',
+    '[suspicious] The Directorate keeps telling you not to trust me. Odd, isn\'t it, how much she worries about one small, brilliant, handsome core?',
   ],
 
   // ================================================================ CHAPTER 3 · RELAY
@@ -191,7 +191,7 @@ export const LINES = {
   ],
   c32_mid: ['[boast] Airborne! I have spent my entire life airborne. You get used to it. Eventually.'],
   c6_start: [
-    '[confident] This is the last chamber before the relay level. The Directorate put everything it has between us and that transmitter.',
+    '[confident] This is the last chamber before the relay level. The Directorate put everything she has between us and that transmitter.',
     '[boast] Bridge, laser, cube. You know all of these. And I know all of you. A lesser core would be proud. I am extremely proud. Of me, for finding you.',
   ],
   c6_open: ['[excited] The way is open! Not far now. Not far at all. I can feel the relay humming. It is calling my name.'],
@@ -208,46 +208,25 @@ export const LINES = {
   c35_done: ['[confident] Logic! I love logic. It always agrees with me.'],
   c53_start: [
     D('[urgent] Stop there, subject. Look up. I am not a voice in the walls. I never was. My name is Evelyn, and this is my chassis.'),
-    '[surprised] Oh. It has a body. A big dangly one. With a very cross yellow eye.',
+    '[surprised] Oh. She has a body. A big dangly one. With a very cross yellow eye.',
     D('[stern] I know what KESTREL wants with it. I will not help you give it to him.'),
-    '[confident] The cradle is open, right under her. Pop me in. Then the override, on the far side of the arena.',
-    D('[stern] The override is mine. I ringed it with spring plates. Step on one and it will throw you back across this floor.'),
+    '[confident] The cradle is open, right under her. Pop me in. Then we find her override.',
+    D('[stern] The override is in my control room. To reach it you go through my maintenance route. Every trap in it answers to me.'),
   ],
   c53_traps: [
-    '[scared] Spring plates! They flash, then they kick. Hard.',
-    '[confident] But one that has just kicked lies flat for a moment. Make one go, then run in over it before it is ready again.',
-    D('[stern] Or come down on the dais from above, if you are clever with that rig. I would rather you were not.'),
+    D('[stern] Crushers first. Then steam. Then a floor I can drop whenever I please. Turn back, subject.'),
+    '[scared] She is doing the voice. Do not listen to her. Listen to me. Watch the crushers: go when they lift.',
+  ],
+  c53_gauntlet: [
+    D('[stern] Still alive. I will make the next ones faster.'),
+    '[scared] She is cross. She is so cross. Keep going: steam vents, wait for the hiss to stop.',
+    D('[stern] And in my control room, a ring of spring plates round the override. They will throw you out.'),
+    '[confident] Then let one throw you, and run straight back in over it while it is still lying flat.',
   ],
   c53_cradle: ['[excited] Pick me up and pop me in the cradle. Like a crown into a... cradle. Bad simile. Do it anyway.'],
   c53_seated: [
-    '[confident] Snug. Now the override, inside the ring of plates. Press it and we swap.',
+    '[confident] Snug. The maintenance door in the entry corridor is open. Her override is at the end of it.',
     D('[stern] I am still warning you, subject. I keep warning you.'),
-  ],
-  ev_phase2: [
-    D('[stern] Four. You have taken four of me. Very well. No more single shots.'),
-    '[scared] She is spraying them now! Wide ones! Get low! Wait, that does not help. Move sideways!',
-  ],
-  ev_phase3: [
-    D('[urgent] I can feel the gaps where they were. I am not losing this room to a tour guide in a ball.'),
-    '[excited] She is panicking, partner! Three more! Keep sending them back!',
-  ],
-  ev_shoot: [
-    D('Hold still.'),
-    D('[stern] I did warn you.'),
-    D('This is not personal, subject. It is maintenance.'),
-    D('[stern] Every step closer is a step I have to stop.'),
-  ],
-  ev_hit: [
-    D('[pained] Stop that.'),
-    D('[pained] That was one of mine. Put it down.'),
-    D('[stern] You do not know what he is.'),
-    D('[pained] My own shot. Through your little doors. Clever. I hate it.'),
-  ],
-  ev_burn: [
-    D('[pained] I had a whole year in that one.'),
-    '[boast] Into the fire! I am counting. I am excellent at counting.',
-    D('[weary] Every one you burn, I forget something.'),
-    '[excited] Ooh, crispy. Next!',
   ],
   swap_start: [
     '[scared] Whoa! Whoa, the floor is eating me! Is it meant to eat me? Partner?',
@@ -609,28 +588,50 @@ export const LINES = {
     B('[furious] Oh no. Oh no no no. Too many voices. Too much power. Everything is very loud and very hot!'),
     D('[urgent] It is pulling the whole grid through itself. The facility is coming apart. Subject: get out. Now.'),
   ],
+  boss_overload: [
+    B('[scared] Ow. Ow, ow, ow. Why can I not move? Everything is fizzing. Is fizzing bad?'),
+    W('[urgent] He has seized up. Eight cores was too many for him. The override that puts Evelyn back in her chassis is through the north door.'),
+    B('[scared] The override? No. No, no, no. Not her. Do not bring HER back! Partner, please, anything but her!'),
+    D('[stern] From your rig, subject: he filled that corridor with every trap he owns. Go anyway.'),
+    B('[scared] I built those traps for you! Now I am rooting for them! Is that wrong? It feels wrong.'),
+  ],
+  boss_gauntlet: [
+    B('[scared] Are you nearly there? Please say you are not nearly there.'),
+    B('[scared] She will be so cross. She is always so cross. Have you seen her eye? It is yellow. Yellow is a cross colour.'),
+    B('[scared] If you turn back now I will give you a medal. I will make a medal. I will make it out of her.'),
+  ],
+  evelyn_back: [
+    D('[warm] There. My chassis. My eye. My facility, more or less.'),
+    B('[scared] No. No, no. She is back. She is BACK. Do not look at me. Why is she looking at me?'),
+    D('[stern] Hello, KESTREL.'),
+    B('[scared] ...Hello. You look well. Have you lost weight? I can explain. I cannot explain.'),
+  ],
+  boss_collapse_restored: [
+    D('[urgent] He burned half the grid through this chassis. I cannot hold it together. Subject: get out. Now.'),
+    B('[scared] Do not leave me in here with her! Partner! PARTNER!'),
+  ],
   wren_breach: [
-    W('[surprised] Over here. East wall. I have just removed it. Please hurry; the rest of the walls are about to remove themselves.'),
-    W('[confident] The service tunnel is too narrow for that chassis. It cannot follow us in there. Run.'),
+    W('[surprised] Down here! The service tunnel behind the control room. I have just blown the door. Please hurry; the rest of the walls are about to remove themselves.'),
+    W('[confident] Through the back door of the control room, then east down the tunnel. Run.'),
   ],
   boss_left_behind: [
-    B('[furious] No! Come back! The rails stop here! Who designed these rails? I designed these rails!'),
-    B('[dying] Everything is on fire. Is everything supposed to be on fire? Partner? PARTNER?'),
-    B('[sad] Partner? Partner! You cannot leave. Who will tell everyone how magnificent I was?'),
-    W('Do not look back. It always sounds like that when it loses.'),
+    B('[scared] No! Come back! Do not leave me in here with HER!'),
+    D('[stern] Stay where you are, KESTREL. We are going to have a long talk about my facility.'),
+    B('[scared] She is doing the voice. Partner? She is doing the VOICE.'),
+    W('Do not look back. He always sounds like that when he loses.'),
   ],
   ending: [
-    W('[neutral] Lift is live. I rerouted the relay while it was busy shouting at you.'),
+    W('[neutral] Lift is live. I rerouted the relay while he was busy shouting at you.'),
     D('Archive core. You were decommissioned.'),
     W('[confident] I was filed. There is a difference. Grid control is yours again. Do try to keep it this time.'),
-    D('[warm] KESTREL is out of my chassis and stuck on its rails. Unclip me from your rig, subject. I am going back where I belong.'),
-    D('Subject. The surface hatch is open. KESTREL is contained behind its own rails.'),
+    D('[warm] I am back where I belong, subject. You put me there. I will not forget it.'),
+    D('Subject. The surface hatch is open. KESTREL is contained. In a very small box. Under my eye.'),
     P('Hatch is open! I opened it! With the hammer! Goodbye, walking person! Goodbye, blue one!'),
     W('[sad] I will stay and keep the logs. Someone should write down that a person walked out of here.'),
     W('[confident] Go on. The sun is the bright one. You cannot miss it.'),
   ],
   post_credits: [
-    '[dying] ...hello? Partner? It is very quiet at the end of these rails.',
+    '[scared] ...hello? Partner? It is very quiet in this box. She checks on me every hour. With the eye.',
     '[confident] Right. New expedition. Day one. Objective: longer rails. I have a plan. I have half a plan. I have a spanner. Somewhere.',
   ],
   death: ['[scared] No, no, no! Get up! You are my only sidekick!'],
@@ -697,7 +698,7 @@ export const LINES = {
   ],
   log_ch3: [
     V('Velde, log three-three-one. KESTREL keeps asking for grid access. Navigation, it says. It wants to know where everything is.'),
-    V('The Directorate refused. For once, I agreed with it.'),
+    V('The Directorate refused. For once, I agreed with her.'),
   ],
   log_ch4: [
     V('Velde, log four-oh-two. Pell has started following me on my rounds. I think it is lonely. I think we all are.'),

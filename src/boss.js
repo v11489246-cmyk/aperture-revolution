@@ -303,7 +303,7 @@ export class BossCore {
     this.cores++; this.stage = Math.min(CORES_NEEDED, this.cores + 1);
     sfx.bossHit(); g.effects?.burst(this.pos, null, 0xff5adc, 30);
     g.dialogue.clear();
-    if (this.cores >= CORES_NEEDED) { this.collapse(); return; }
+    if (this.cores >= CORES_NEEDED) { this.overload(); return; }
     // it shakes itself awake, angrier
     this.stun = 0; this.setMood('furious'); this.attackT = 2.2; this.thrash = 1;
     g.dialogue.play('boss_core' + this.cores);
@@ -311,14 +311,61 @@ export class BossCore {
   }
 
   // ------------------------------------------------------------------ the end
-  // eight cores: KESTREL overloads and takes the facility with it. WREN opens the east wall.
+  // eight cores: KESTREL overloads and seizes up. The north door opens on a run of traps to the
+  // override; pressing it (signal 'restore') puts EVELYN back in her chassis and throws KESTREL out.
+  overload() {
+    const g = this.game;
+    this.state = 'overload'; this.stun = 0;
+    this.clearBombs(); this.slam.active = false; this.ring.visible = false; this.chargeOrb.visible = false;
+    this.setMood('scared'); this.parts.eye.state.glitch = 0.9; this.thrash = 2;
+    g.regenScale = diff().boss ? 0.25 : 0.5;
+    this.world.signals.set('kOverload', true);
+    g.toast('KESTREL OVERLOADED · REACH THE OVERRIDE');
+    g.shake = Math.max(g.shake || 0, 0.8); sfx.bossHit();
+    g.effects?.burst(this.pos, null, 0xff5adc, 40);
+    if (this.o.checkpoints.gauntlet) g.setCheckpoint(this.o.checkpoints.gauntlet);
+    g.dialogue.clear(); g.dialogue.play('boss_overload');
+    this.updateBar();
+  }
+  // the override: EVELYN takes her chassis back
+  restore() {
+    if (this.state !== 'overload') return;
+    const g = this.game;
+    this.state = 'restoring'; this.restoreT = 0; this.restored = true;
+    g.toast('OVERRIDE · EVELYN RESTORED');
+    g.dialogue.clear(); g.dialogue.play('evelyn_back');
+    g.setRigCore(false);   // she leaves your rig
+    this.updateBar();
+  }
+  updateRestore(dt) {
+    const g = this.game, t0 = this.restoreT; this.restoreT += dt; const t = this.restoreT;
+    const at = (s) => t0 < s && t >= s;
+    this.thrash = Math.max(this.thrash, t < 1.4 ? 2.5 : 0.4);
+    if (at(0.6)) {
+      // KESTREL is thrown out of the socket and drops to the floor
+      this.ejected = true; this.kPos = this.pos.clone(); this.kVel = new THREE.Vector3((Math.random() - 0.5) * 3, 2, 3);
+      this.setMood('scared'); sfx.bossHit(); g.shake = Math.max(g.shake || 0, 1);
+      g.effects?.burst(this.pos, null, 0x6dff6a, 30); g.effects?.burst(this.pos, null, 0xffffff, 14);
+      for (const m of this.attached) m.root.visible = false;
+    }
+    if (at(1.2)) {
+      // her head comes back down into the socket, her yellow eye lights
+      this.chassis.setHead(true); this.chassis.glow.color.set(0xffc83a);
+      if (this.light) this.light.color.set(0xffc060);
+      g.effects?.burst(this.pos, null, 0xffc060, 40); sfx.bossCharge();
+    }
+    if (t > 4.5) this.collapse();
+  }
+  // the grid is too far gone (KESTREL burned it through the chassis): the facility comes apart.
+  // WREN opens the east wall.
   collapse() {
     const g = this.game;
     this.state = 'collapse'; this.stun = 0; this.collapseT = 0; this.escapeLeft = ESCAPE_TIME();
     this.clearBombs(); this.slam.active = false; this.ring.visible = false; this.chargeOrb.visible = false;
-    this.setMood('furious'); this.parts.eye.state.glitch = 1; this.thrash = 2;
+    if (this.restored) this.setMood('scared');
+    else { this.setMood('furious'); this.parts.eye.state.glitch = 1; this.thrash = 2; }
     g.regenScale = 1;
-    g.dialogue.play('boss_collapse', () => g.dialogue.play('wren_breach'));
+    g.dialogue.play(this.restored ? 'boss_collapse_restored' : 'boss_collapse', () => g.dialogue.play('wren_breach'));
     g.toast('FACILITY FAILURE · GET OUT');
     sfx.powerDown?.();
     const B = this.o.breach;
@@ -403,11 +450,25 @@ export class BossCore {
     this.game.dialogue.play('boss_left_behind', () => { this.endingStarted = true; this.game.startEnding(); });
   }
 
+  // KESTREL thrown out of the chassis: he drops, bounces, shrinks to his own size and cowers,
+  // edging away from her across the floor
+  updateKestrel(dt) {
+    const k = this.kPos, v = this.kVel, r = 0.42;
+    v.y -= G * dt; k.addScaledVector(v, dt);
+    const floor = this.floorAt(k.x, k.z, 0) + r;
+    if (k.y < floor) { k.y = floor; if (v.y < -2) { v.y *= -0.35; sfx.land?.(1); } else v.y = 0; v.x *= 0.9; v.z *= 0.9; }
+    // edge away from the chassis, slowly, shaking
+    const away = _u.set(k.x - this.pos.x, 0, k.z - this.pos.z);
+    if (away.lengthSq() > 1e-4 && k.y <= floor + 0.01) { away.setLength(0.6 * dt); if (Math.hypot(k.x, k.z + 22) < 16) k.add(away); }
+    this.kScale = Math.max(1, (this.kScale ?? CORE_SCALE) - dt * CORE_SCALE * 1.2);
+  }
   updateBar() {
     const pips = this.bar.querySelectorAll('i');
     pips.forEach((p, i) => p.classList.toggle('on', i < CORES_NEEDED - this.cores));
     const txt = this.bar.querySelector('.phase');
-    if (this.state === 'collapse') txt.textContent = `FACILITY FAILURE · ESCAPE · 0:${String(Math.max(0, Math.ceil(this.escapeLeft))).padStart(2, '0')}`;
+    if (this.state === 'overload') txt.textContent = 'KESTREL OVERLOADED · NORTH DOOR · REACH THE OVERRIDE';
+    else if (this.state === 'restoring') txt.textContent = 'OVERRIDE · EVELYN RESTORED';
+    else if (this.state === 'collapse') txt.textContent = `FACILITY FAILURE · ESCAPE · 0:${String(Math.max(0, Math.ceil(this.escapeLeft))).padStart(2, '0')}`;
     else if (this.stun > 0) txt.textContent = `STUNNED · ATTACH A CORRUPTED CORE · ${this.cores}/${CORES_NEEDED}`;
     else txt.textContent = `CORRUPTED CORES ${this.cores}/${CORES_NEEDED} · TURN ITS BOMBS BACK ON IT`;
   }
@@ -419,7 +480,11 @@ export class BossCore {
     // where to go
     let target = _w.copy(this.head);
     let speed = this.def.speed;
-    if (this.state === 'collapse' || this.state === 'escaped') {
+    if (this.restored) {
+      target.set(Math.sin(this.t * 0.4) * 1.5, HOVER_Y, -24); speed = 3;
+    } else if (this.state === 'overload') {
+      target.set(Math.sin(this.t * 2.1) * 2, HOVER_Y - 2 + Math.sin(this.t * 5) * 0.8, -24 + Math.cos(this.t * 1.7) * 2); speed = 4;
+    } else if (this.state === 'collapse' || this.state === 'escaped') {
       target.set(Math.sin(this.t * 1.3) * 6, HOVER_Y - 1 + Math.sin(this.t * 4) * 1.5, -24 + Math.cos(this.t * 0.9) * 8); speed = 6;
     } else if (this.stun > 0) {
       target.set(this.head.x, STUN_Y, this.head.z); speed = 9;
@@ -438,8 +503,15 @@ export class BossCore {
     this.yaw += dy * Math.min(1, dt * (this.stun > 0 ? 0.3 : 1.2));
     this.crane(target, dt, speed);
     this.droop += ((this.stun > 0 ? 1 : 0) - this.droop) * Math.min(1, dt * 3);
-    this.thrash = Math.max(this.state === 'collapse' ? 1.2 : 0, this.thrash - dt * 0.8);
+    this.thrash = Math.max(this.state === 'collapse' && !this.restored ? 1.2 : this.state === 'overload' ? 1.0 : 0, this.thrash - dt * 0.8);
     this.poseChassis();
+    if (this.ejected) this.updateKestrel(dt);
+    if (this.state === 'overload') {
+      if (this.world.signal('restore')) this.restore();
+      if ((this.sparkT = (this.sparkT ?? 0) - dt) <= 0) { this.sparkT = 0.3 + Math.random() * 0.4; this.game.effects?.burst(this.pos, null, Math.random() < 0.5 ? 0xff5adc : 0xffe080, 8); }
+      return;
+    }
+    if (this.state === 'restoring') { this.updateRestore(dt); return; }
 
     if (this.state === 'collapse' || this.state === 'escaped') { this.updateCollapse(dt); this.updateWren(); this.updateBombs(dt); return; }
     if (this.state !== 'fight') return;
@@ -526,13 +598,14 @@ export class BossCore {
     c.blades += (1 + this.cores * 0.15 - c.blades) * k;
     c.bright += (d.bright + this.charge - c.bright) * k;
     c.open += (d.open - c.open) * k;
-    this.root.position.copy(this.pos);
+    this.root.position.copy(this.ejected ? this.kPos : this.pos);
+    if (this.ejected) { this.root.scale.setScalar(this.kScale ?? CORE_SCALE); this.root.position.x += Math.sin(this.t * 31) * 0.03; }
     if (this.stun > 0) this.root.position.y += Math.sin(this.t * 9) * 0.1;
     // gantry: the bridge rides the rails in z, the trolley the bridge in x, the shaft reaches down to the disc
     this.bridge.position.z = this.mount.z;
     this.trolley.position.x = this.mount.x;
     this.shaft.scale.y = Math.max(0.05, SHAFT_TOP - this.mount.y);
-    const warn = this.charge > 0 || this.slam.active || this.state === 'collapse';
+    const warn = this.charge > 0 || this.slam.active || this.state === 'collapse' || this.state === 'overload';
     this.trolleyLamp.material.color.set(warn && Math.sin(this.t * 30) > 0 ? 0xff3a2a : 0x6dff6a);
     // the core faces you; stunned it lolls
     _v.copy(camPos).sub(this.pos);
@@ -540,7 +613,8 @@ export class BossCore {
     P.body.rotation.set(pitch * 0.5 + (this.stun > 0 ? Math.sin(this.t * 7) * 0.3 : 0), yaw, this.stun > 0 ? Math.cos(this.t * 5) * 0.35 : Math.sin(this.t * 0.9) * 0.1);
     const s = P.eye.state;
     s.bright = c.bright; s.lx = 0; s.ly = 0;
-    if (this.state === 'collapse' || this.state === 'escaped') s.glitch = 0.8;
+    if ((this.state === 'collapse' || this.state === 'escaped') && !this.restored) s.glitch = 0.8;
+    if (this.state === 'overload') s.glitch = 0.7;
     setLids(P, d.lt ?? 0.6, d.st ?? 0, d.lb ?? -0.8, d.sb ?? 0);
     s.open = 1;
     for (const a of P.arms) {

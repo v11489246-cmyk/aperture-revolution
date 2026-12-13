@@ -193,13 +193,15 @@ const only = process.argv[2];
 
   await run('5-3', async () => {
     const g = window.__game; await T.load('L5-3');
-    // 3-6: the circular arena. No backup cores, no bolts, no cubes, no puzzles: put KESTREL in the cradle,
-    // get past the spring plates to the override, press it and watch the ripper do the swap.
-    window.__ended = false; window.__betrayal = false;
-    const ev0 = g.storyEvent?.bind(g); g.storyEvent = (id) => { if (id === 'betrayal') window.__betrayal = true; ev0?.(id); };
+    // 3-6: the circular arena. Seat KESTREL in the cradle, then take the maintenance route through
+    // EVELYN's traps to her control room, get past the spring plates, press the override and watch
+    // the ripper do the swap through the glass; then out through the glass door to the lift.
+    window.__ended = false;
     g.completeChamber = async () => { window.__ended = true; };
     const TT = (n) => { for (let i = 0; i < n; i++) { T.run(1); for (const c of [g.companion, g.wren, g.directorate]) c?.update(1 / 60, g.camera.position); } };
     const arm = g.world.entities.find(e => e.chassis), cradle = g.world.entities.find(e => e.rip), ring = g.world.entities.find(e => e.plates);
+    const ents = (f) => g.world.entities.filter(f);
+    const crushers = ents(e => e.bottomAt), steams = ents(e => e.puffs), floors = ents(e => e.home && e.delay !== undefined);
     const clean = { cubes: g.cubes.length, cores: arm.cores.length, hostile: arm.hostile, bar: !!document.querySelector('#bossbar.on') };
     // into the arena; the cradle under EVELYN opens and KESTREL comes off his rail
     T.walkTo([0, 0, -2], 400, 0.4); TT(240);
@@ -211,28 +213,35 @@ const only = process.argv[2];
       const q = kc.pos; T.lookAt([q.x, q.y, q.z]); g.state = 'playing'; g.use(); g.state = 'scripted';
     }
     const grabbed = kc.held;
+    const doorShutBefore = !T.sig('kestrelSeated');
     T.walkTo([0, 0, -14], 400, 0.3); T.walkTo([0, 0, -17.9], 400, 0.15); g.player.yaw = 0; g.player.pitch = -0.2; TT(60);
     const seated = T.sig('kestrelSeated'), watching = arm.track && !arm.hostile && arm.bolts.length === 0;
-    // the plates: walk straight at the button and a plate throws you back out
-    T.walkTo([-5, 0, -22], 400, 0.3); T.walkTo([0, 0, -26.5], 400, 0.3); g.player.yaw = 0; g.player.pitch = 0;
-    g.state = 'playing'; const hp0 = g.player.health; let minZ = 0;
-    T.run(90, ['KeyW'], () => { minZ = Math.min(minZ, g.player.pos.z); });
-    T.run(120);
-    const thrown = { throws: ring.throws, hurt: +(hp0 - g.player.health).toFixed(1), deepest: +minZ.toFixed(2), landed: T.p(), alive: g.state === 'playing', pressed: T.sig('override') };
-    g.state = 'scripted'; g.player.health = 100;
-    // the way in: a portal in the floor panel, the other in the ceiling panel over the dais; drop through
-    const a = T.fire(0, [9.5, 1.6, -6], [9.5, 0, -10.5]);
-    const b = T.fire(1, [0, 1.6, -27], [0, 14, -32.5]);
-    T.walkTo([9.5, 0, -7], 400, 0.3); g.player.yaw = 0; g.player.pitch = 0;
-    g.state = 'playing'; let low = 0;
-    T.run(240, ['KeyW'], (k) => { low = Math.min(low, g.player.pos.y); if (g.player.pos.y > 5) return 'stop'; });
-    T.run(200, [], () => (g.player.onGround && g.player.pos.y < 0.5) ? 'stop' : 0);
-    const onDais = Math.hypot(g.player.pos.x - ring.c.x, g.player.pos.z - ring.c.z) < ring.r0 + 0.1;
-    const landed = T.p(), alive = g.state === 'playing', throws2 = ring.throws;
-    T.lookAt([0, 1.1, -34.2]); g.use(); T.run(5);
+    // ---- the maintenance route, live: traps hurt and kill from here
+    let deaths = 0; const k0 = g.killPlayer.bind(g); g.killPlayer = (r, q) => { deaths++; window.__lastDeath = r; return k0(r, q); };
+    T.walkTo([0, 0, 2], 400, 0.3); T.walkTo([0, 0, 8], 300, 0.3); T.walkTo([-4.5, 0, 7.5], 300, 0.3);
+    g.state = 'playing'; const log = [];
+    const cr = (x0) => crushers.find(c => Math.abs((c.min[0] + c.max[0]) / 2 - x0) < 0.2 || Math.abs((c.min[2] + c.max[2]) / 2 - x0) < 0.2);
+    const st = (x0) => steams.find(c => Math.abs((c.min[0] + c.max[0]) / 2 - x0) < 0.2 || Math.abs((c.min[2] + c.max[2]) / 2 - x0) < 0.2);
+    T.crossCrusher(cr(-7), [-9, 0, 7.5]); log.push(['c1', T.p(), g.player.health | 0]);
+    T.crossCrusher(cr(-11), [-13.5, 0, 7.5]); log.push(['c2', T.p(), g.player.health | 0]);
+    T.crossSteam(st(-16), [-18.5, 0, 7.5]); log.push(['s1', T.p(), g.player.health | 0]);
+    T.crossSteam(st(-21), [-23, 0, 7.5]); log.push(['s2', T.p(), g.player.health | 0]);
+    T.walkTo([-32, 0, 7.5], 300, 0.3, ['ShiftLeft']); log.push(['pit', T.p(), g.player.health | 0, floors.filter(f => f.gone || f.t >= 0).length]);
+    T.walkTo([-36, 0, 7.5], 200, 0.3); T.walkTo([-36, 0, 2.5], 200, 0.3);
+    T.crossCrusher(cr(0), [-36, 0, -2.5]); log.push(['c3', T.p(), g.player.health | 0]);
+    T.crossCrusher(cr(-5), [-36, 0, -7.8]); log.push(['c4', T.p(), g.player.health | 0]);
+    T.crossSteam(st(-11), [-36, 0, -13.5]); log.push(['s3', T.p(), g.player.health | 0]);
+    T.crossSteam(st(-16), [-36, 0, -18.6]); log.push(['s4', T.p(), g.player.health | 0]);
+    T.walkTo([-36, 0, -20], 200, 0.3); T.walkTo([-33.2, 0, -20], 200, 0.3);
+    const routeDeaths = deaths, hpRoute = g.player.health;
+    // ---- the spring plates: take a throw, run straight back in over the flat plate
+    const hp0 = g.player.health;
+    const plates = T.ringIn(ring);
+    plates.hurt = +(hp0 - g.player.health).toFixed(1);
+    T.lookAt([-28.5, 1.1, -20]); g.use(); T.run(5);
     const override = T.sig('override'); g.state = 'scripted';
-    // the swap: the ripper pulls KESTREL under, tears EVELYN's head off into the pit, KESTREL goes in
-    const log = []; let kHidden = false, ripUp = 0, headTorn = false, tornDown = false;
+    // ---- the swap, seen through the glass
+    let kHidden = false, ripUp = 0, headTorn = false, tornDown = false;
     for (let j = 0; j < 720; j++) {
       TT(1);
       if (cradle.phase === 'swap') {
@@ -240,22 +249,24 @@ const only = process.argv[2];
         ripUp = Math.max(ripUp, cradle.ripLen);
         if (cradle.torn) { const y = cradle.torn.position.y; if (!headTorn) window.__tornY = y; headTorn = true; if (window.__tornY - y > 6) tornDown = true; }
       }
-      if (j % 60 === 0) log.push([+cradle.t.toFixed(1), +cradle.ripLen.toFixed(1), arm.chassis.head.visible, !!g.directorate, !!kc.mount]);
     }
-    const swap = { done: T.sig('swapDone'), phase: cradle.phase, kHidden, ripUp: +ripUp.toFixed(1), headTorn, tornDown, headGone: !arm.chassis.head.visible, rig: g.rigCoreOn, dir: !!g.directorate, kMount: kc.mount === arm.socket, kScale: +kc.root.scale.x.toFixed(1), mood: kc.baseMood, log };
-    // ---- the north lift: KESTREL drives it down the shaft and it breaks
+    const swap = { done: T.sig('swapDone'), phase: cradle.phase, kHidden, ripUp: +ripUp.toFixed(1), headTorn, tornDown, headGone: !arm.chassis.head.visible, rig: g.rigCoreOn, dir: !!g.directorate, kMount: kc.mount === arm.socket, mood: kc.baseMood };
+    // ---- out through the glass door, across the arena to the lift: KESTREL drops it down the shaft
     g.skipLiftRide = false;
-    T.walkTo([0, 0, -38], 500, 0.3); T.walkTo([0, 0, -42], 300, 0.3); T.walkTo([0, 0, -46.5], 300, 0.3); T.walkTo([0, 0, -49.9], 300, 0.5); T.run(5);
+    T.walkTo([-26, 0, -16], 300, 0.3); T.walkTo([-20, 0, -16], 300, 0.3);
+    const outDoor = g.player.pos.x > -22;
+    T.walkTo([-6, 0, -30], 500, 0.4); T.walkTo([0, 0, -38], 500, 0.3); T.walkTo([0, 0, -42], 300, 0.3); T.walkTo([0, 0, -46.5], 300, 0.3); T.walkTo([0, 0, -49.9], 300, 0.5); T.run(5);
     const ex = g.world.entities.find(e => e.plunge);
     const phases = []; let fell = null;
     for (let j = 0; j < 3000 && !window.__ended; j++) { TT(1); if (j % 60 === 0) phases.push(ex.phase); if (ex.broken && fell === null) fell = +g.player.camLift.toFixed(1); }
     g.skipLiftRide = true;
-    return { clean, ready, grabbed, seated, watching, thrown, portals: [a, b], low: +low.toFixed(1), landed, onDais, alive, throws2, override, swap, at: T.p(), phases: [...new Set(phases)], fell, ended: window.__ended,
+    return { clean, ready, grabbed, doorShutBefore, seated, watching, traps: { crushers: crushers.length, steams: steams.length, floors: floors.length }, log, routeDeaths, lastDeath: window.__lastDeath, hpRoute: +hpRoute.toFixed(1), plates, override, swap, outDoor, at: T.p(), phases: [...new Set(phases)], fell, ended: window.__ended,
       passed: clean.cubes === 0 && clean.cores === 0 && !clean.hostile && !clean.bar && ready && seated && watching
-        && thrown.throws > 0 && thrown.deepest > -29.6 && thrown.landed[2] > -29 && thrown.hurt > 0 && !thrown.pressed
-        && onDais && alive && override && swap.done && swap.kHidden && swap.headTorn && swap.tornDown && swap.headGone && swap.rig && !swap.dir && swap.kMount
-        && ex.broken && window.__ended };
-  });
+        && crushers.length === 4 && steams.length === 4 && floors.length === 3 && routeDeaths === 0 && g.player.pos && log.length === 9
+        && plates.thrown && plates.hurt > 0 && plates.onDais && override
+        && swap.done && swap.kHidden && swap.headTorn && swap.tornDown && swap.headGone && swap.rig && !swap.dir && swap.kMount
+        && outDoor && ex.broken && window.__ended };
+  });;
 
   console.log('errors:', errs.join('\n'));
   await browser.close();

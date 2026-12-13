@@ -48,7 +48,7 @@
 | 3-3 | The Relay | experimental | Playable | logic |
 | 3-4 | Skyworks | experimental | Playable | solve_levels |
 | 3-5 | Logic Hall | experimental | Playable | solve_levels |
-| 3-6 | Directorate Core (circular arena, spring plates, head-ripping swap) | finale | Playable | solve_new (`5-3`) |
+| 3-6 | Directorate Core (circular arena, maintenance trap route, spring plates, head-ripping swap) | finale | Playable | solve_new (`5-3`) |
 | 3-7 | The Breach | ruins | Playable | solve_levels |
 | 3-8 | Archive Vault | ruins | Playable | solve_levels |
 
@@ -245,7 +245,7 @@
 | 18-5 | Firewall | finale | Playable | solve_levels |
 | 18-6 | Countdown | finale | Playable | solve_levels |
 | 18-7 | Gauntlet | finale | Playable | solve_levels |
-| 18-8 | The Core Chamber | arena | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
+| 18-8 | The Core Chamber (8 cores, override trap run, EVELYN restored, escape) | arena | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
 
 ## Last full run (2026-12-12, production build, Very Hard, SwiftShader)
 

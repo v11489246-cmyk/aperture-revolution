@@ -445,12 +445,44 @@ const only = process.argv[2];
     out.hitCycles = out.cycles.filter(c => c.stunned); out.missed = out.cycles.length - out.hitCycles.length;
     out.bombHits = hits.filter(h => h === 'bomb').length;
     out.attached = b.attached.length;
-    out.wren = !!g.wren && g.wren.name === 'wren'; out.breachOpen = T.sig('breach');
     out.pellHides = (g.pells || []).reduce((n, pl) => n + pl.hides, 0);
-    // the facility comes apart: explosions and falling debris, a countdown to get out
-    live(180); out.blasts = b.blasts || 0; out.debris = b.debris.length; out.timer = +b.escapeLeft.toFixed(1);
+    // ---- eight cores: KESTREL seizes up and the north door opens on the override run (live, traps kill)
+    out.overload = b.state === 'overload' && T.sig('kOverload');
     g.damagePlayer = realDamage; g.player.health = 100;
-    T.walkTo([17, 0, -6], 400, 0.3); T.walkTo([24, 0, -6], 300, 0.3);
+    let deaths = 0; const k0 = g.killPlayer.bind(g); g.killPlayer = (r, q) => { deaths++; out.lastDeath = r; return k0(r, q); };
+    const E = (f) => g.world.entities.filter(f);
+    const cr = (x, z) => E(e => e.bottomAt).find(c => Math.abs((c.min[0] + c.max[0]) / 2 - x) < 0.3 && Math.abs((c.min[2] + c.max[2]) / 2 - z) < 0.3);
+    const st = (x, z) => E(e => e.puffs).find(c => Math.abs((c.min[0] + c.max[0]) / 2 - x) < 0.3 && Math.abs((c.min[2] + c.max[2]) / 2 - z) < 0.3);
+    const ring = E(e => e.plates)[0];
+    T.walkTo([0, 0, -38], 500, 0.3); T.walkTo([0, 0, -45.2], 300, 0.3);
+    g.state = 'playing'; out.run = [];
+    const L = (k) => out.run.push([k, T.p(), Math.round(g.player.health)]);
+    T.crossCrusher(cr(0, -47), [0, 0, -49]); L('c1');
+    T.crossCrusher(cr(0, -51), [0, 0, -54.5]); L('c2');
+    T.walkTo([3.2, 0, -54.5], 200, 0.3);
+    T.crossSteam(st(6, -54.5), [8.25, 0, -54.5]); L('s1');
+    T.crossSteam(st(10.5, -54.5), [12.75, 0, -54.5]); L('s2');
+    T.crossSteam(st(15, -54.5), [17.3, 0, -54.5]); L('s3');
+    T.walkTo([28, 0, -54.5], 300, 0.3, ['ShiftLeft']); L('pit');
+    T.walkTo([29.5, 0, -54.5], 200, 0.3); T.walkTo([29.5, 0, -49], 300, 0.3);
+    T.crossCrusher(cr(29.5, -46), [29.5, 0, -44]); L('c3');
+    T.crossCrusher(cr(29.5, -42), [29.5, 0, -40]); L('c4');
+    T.crossCrusher(cr(29.5, -38), [29.5, 0, -35.5]); L('c5');
+    T.crossSteam(st(29.5, -33), [29.5, 0, -30.5]); L('s4');
+    T.crossSteam(st(29.5, -28), [29.5, 0, -25]); L('s5');
+    T.walkTo([29.5, 0, -22], 200, 0.3); T.walkTo([29.5, 0, -19], 200, 0.3);
+    out.routeDeaths = deaths;
+    const hp0 = g.player.health; out.plates = T.ringIn(ring); out.plates.hurt = Math.round(hp0 - g.player.health);
+    T.lookAt([27, 1.1, -14]); g.use(); T.run(5);
+    out.pressed = T.sig('restore'); out.restoring = b.state === 'restoring'; out.rigAfter = g.rigCoreOn;
+    // ---- EVELYN takes her chassis back; KESTREL is thrown out and cowers; then the collapse
+    live(300);
+    out.evelyn = { head: b.chassis.head.visible, ejected: !!b.ejected, kOnFloor: b.kPos ? +b.kPos.y.toFixed(2) : null, kScale: +(b.kScale || 0).toFixed(2), mood: b.mood };
+    out.state = b.state;
+    out.wren = !!g.wren && g.wren.name === 'wren'; out.breachOpen = T.sig('breach');
+    live(120); out.blasts = b.blasts || 0; out.debris = b.debris.length; out.timer = +b.escapeLeft.toFixed(1);
+    g.player.health = 100;
+    T.walkTo([29, 0, -10], 300, 0.3); T.walkTo([29, 0, -6], 300, 0.3);
     out.inTunnel = T.p();
     T.walkTo([34, 0, -6], 400, 0.3); T.run(10);
     out.escaped = b.state === 'escaped';
@@ -466,7 +498,9 @@ const only = process.argv[2];
     out.pcLine = document.querySelector('#postcredits .line').textContent.slice(0, 30);
     g.uiAction('postcredits-done');
     out.passed = out.started && out.arenaWhite && out.hitCycles.length === 8 && out.hitCycles.every(c => c.p && c.redirected && c.core && c.held && c.low < 5)
-      && out.cores === 8 && out.attached === 8 && out.state === 'collapse' && out.wren && out.breachOpen && out.pellHides > 0 && out.blasts > 0 && out.debris > 0 && out.timer < 45
+      && out.cores === 8 && out.attached === 8 && out.overload && out.routeDeaths === 0 && out.run.length === 11 && out.plates.thrown && out.plates.onDais && out.pressed && out.restoring && !out.rigAfter
+      && out.evelyn.head && out.evelyn.ejected && out.evelyn.kOnFloor < 1 && out.evelyn.kScale <= 1.01 && out.evelyn.mood === 'scared'
+      && out.state === 'collapse' && out.wren && out.breachOpen && out.pellHides > 0 && out.blasts > 0 && out.debris > 0 && out.timer < 45
       && out.escaped && out.endingStarted && out.credits && out.finished && out.postcredits && !!out.pcLine;
     return out;
   });
@@ -513,13 +547,15 @@ const only = process.argv[2];
     out.afterDeath = { cores: b.cores, pos: T.p() };
     // the collapse: run out of time and the facility kills you
     for (let i = b.cores; i < 8; i++) { b.stun = 1; b.deliverCore(); b.attach(g.cubes.find(x => x.type === 'corrupt')); }
+    out.overload = b.state;
+    b.restore(); live(320);
     out.collapse = b.state;
     let died = false; const k0 = g.killPlayer.bind(g); g.killPlayer = (r, q) => { if (r === 'explosion') died = true; return k0(r, q); };
     b.escapeLeft = 0.5; live(60);
     out.timeoutKills = died;
     out.passed = out.telegraph && out.thrown > 0 && out.bombHits > 0 && out.stunsNoPortals === 0 && out.slamRing && out.slams > 0 && out.slamHit
       && out.railFollow && out.stunBlocks && out.coreDelivered && out.stage === cores0 + 5 && out.cores0 === 0 && out.barrages > 0 && out.barrageBombs >= 2
-      && out.afterDeath.cores === cores0 + 4 && out.collapse === 'collapse' && out.timeoutKills;
+      && out.afterDeath.cores === cores0 + 4 && out.overload === 'overload' && out.collapse === 'collapse' && out.timeoutKills;
     return out;
   });
 
