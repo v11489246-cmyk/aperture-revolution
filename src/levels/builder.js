@@ -397,8 +397,13 @@ export class Builder {
   }
   // Entry vestibule: arrival lift + short corridor, opening towards -Z at z = zDoor. Returns the spawn.
   arrival(x, y, zDoor, length = 7, gaps = undefined) {
-    this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [zDoor + T, zDoor + T + length], n: null, ceil: 'metal', gaps });
-    this.lamp(x, y + 3.4, zDoor + T + length / 2, 1.8, 0.5);
+    // bright: a glowing ceiling, lit bands low and high on the (non-portal) metal walls, lit floor edges
+    const bands = [{ from: y, to: y + 0.35, t: 'metal' }, { from: y + 0.35, to: y + 0.45, t: 'light' }, { from: y + 0.45, to: y + 2.55, t: 'metal' },
+      { from: y + 2.55, to: y + 2.75, t: 'light' }, { from: y + 2.75, to: y + 3.4, t: 'metal' }];
+    const z0 = zDoor + T, z1 = zDoor + T + length;
+    this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [z0, z1], n: null, ceil: 'light', s: bands, w: bands, e: bands, gaps });
+    for (let k = 0.5; k < length - 0.4; k += 1.0) this.box([x - 1.6, y + 3.32, z0 + k - 0.04], [x + 1.6, y + 3.4, z0 + k + 0.04], 'metal', { noCollide: true });   // ceiling ribs over the glow
+    for (const sx of [-1, 1]) this.box([x + sx * 1.45 - 0.05, y, z0 + 0.2], [x + sx * 1.45 + 0.05, y + 0.02, z1 - 0.2], 'light', { noCollide: true });
     this.arrivalLift([x, y, zDoor + T + length - 1.4]);
     this.decor('ventGrille', [x - 1.58, y + 2.4, zDoor + T + length / 2], Math.PI / 2);
     return { pos: [x, y, zDoor + T + length - 1.4], yaw: 0 };
