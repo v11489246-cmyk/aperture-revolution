@@ -406,7 +406,7 @@ export class Builder {
   // Landing after the 3-6 lift plunge: you drop in from 10 m above onto a rubble heap beside the
   // wreck of the lift car. Returns the spawn (high above the heap).
   landing(x, y, z, yaw = 0) {
-    const car = makeCar(); car.position.set(x + 2.6, y + 0.9, z + 1.2); car.rotation.set(0.5, 1.2, -0.35); car.scale.set(1, 0.6, 1);
+    const car = makeCar({ cable: 0 }); car.position.set(x + 2.6, y + 0.9, z + 1.2); car.rotation.set(0.5, 1.2, -0.35); car.scale.set(1, 0.6, 1);
     this.world.scene.add(car);
     this.decor('debris', [x, y, z], 0, { args: [9] });
     this.decor('debris', [x + 2, y, z + 1.5], 1, { args: [6] });
@@ -441,22 +441,59 @@ export class Builder {
       for (let i = 0; i < STEPS; i++) this.box([rx - 0.04, y - RISE * (i + 0.5) + 0.92, zc - RUN * (i + 1)], [rx + 0.04, y - RISE * (i + 0.5) + 0.98, zc - RUN * i], 'metal', { noCollide: true });
     }
     for (let k = 0; k < 2; k++) this.lamp(x, y + 3.4, zc - 1.2 - k * 2.2, 1.2, 0.3);
-    // the lift hall
-    const r0 = zs - RD, mid = zs - RD / 2 - 0.5;
-    this.hall({ x: [x - RW, x + RW], y: [fy, fy + RH], z: [r0, zs], gaps: { s: [{ c: x, w: 3.2, y0: fy, y1: y + 3.4 }] } });
-    // a dark pit ring and a lit ring round the lift's footing, four tall pylons with light strips
-    this.box([x - 2.2, fy, mid - 2.2], [x + 2.2, fy + 0.04, mid + 2.2], 'metal', { noCollide: true });
-    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; this.box([x + Math.sin(a) * 2.0 - 0.12, fy + 0.04, mid + Math.cos(a) * 2.0 - 0.12], [x + Math.sin(a) * 2.0 + 0.12, fy + 0.06, mid + Math.cos(a) * 2.0 + 0.12], 'light', { noCollide: true }); }
-    for (const [px, pz] of [[-4.5, -4.5], [4.5, -4.5], [-4.5, 4.5], [4.5, 4.5]]) {
-      this.box([x + px - 0.35, fy, mid + pz - 0.35], [x + px + 0.35, fy + RH, mid + pz + 0.35], 'metal');
-      this.box([x + px - 0.06, fy + 0.6, mid + pz + (pz > 0 ? -0.36 : 0.35)], [x + px + 0.06, fy + RH - 0.6, mid + pz + (pz > 0 ? -0.35 : 0.36)], 'light', { noCollide: true });
+    // the lift hall: white panel walls over a dark base, a lit band at head height and a glowing cornice,
+    // a grid of big ceiling light panels, a white tiled floor
+    const r0 = zs - RD, mid = zs - RD / 2 - 0.5, X0 = x - RW, X1 = x + RW, Y1 = fy + RH;
+    const bands = [{ from: fy, to: fy + 1.0, t: 'metal' }, { from: fy + 1.0, to: fy + 2.6, t: 'white' }, { from: fy + 2.6, to: fy + 2.8, t: 'light' },
+      { from: fy + 2.8, to: Y1 - 0.5, t: 'white' }, { from: Y1 - 0.5, to: Y1, t: 'light' }];
+    this.hall({ x: [X0, X1], y: [fy, Y1], z: [r0, zs], floor: 'wfloor', ceil: 'white', n: bands, s: bands, w: bands, e: bands, gaps: { s: [{ c: x, w: 3.2, y0: fy, y1: y + 3.4 }] } });
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      const lx = x + (i - 1) * 4.4, lz = mid + (j - 1) * 4.6;
+      if (i === 1 && j === 1) continue;   // the shaft goes up through the middle
+      this.box([lx - 1.5, Y1 - 0.08, lz - 0.7], [lx + 1.5, Y1, lz + 0.7], 'light', { noCollide: true });
+      this.box([lx - 1.6, Y1 - 0.12, lz - 0.8], [lx + 1.6, Y1 - 0.08, lz + 0.8], 'trim', { noCollide: true });
     }
-    // gantry beams across the top to the shaft, ceiling lamps, wall light bands
-    this.box([x - RW, fy + RH - 1.0, mid - 0.25], [x - 1.5, fy + RH - 0.6, mid + 0.25], 'metal', { noCollide: true });
-    this.box([x + 1.5, fy + RH - 1.0, mid - 0.25], [x + RW, fy + RH - 0.6, mid + 0.25], 'metal', { noCollide: true });
-    for (const lz of [r0 + 2.5, zs - 2.5]) for (const lx of [-4, 4]) this.lamp(x + lx, fy + RH, lz, 2.4, 0.6);
-    for (const sx of [-1, 1]) this.box([x + sx * RW - (sx > 0 ? 0.04 : 0), fy + 3.0, r0 + 1], [x + sx * RW + (sx > 0 ? 0 : 0.04), fy + 3.12, zs - 1], 'light', { noCollide: true });
-    this.light([x, fy + RH - 1.5, mid + 3], 0xe6efff, 40, 22);
+    // a lit collar where the shaft meets the ceiling, and the hoist beam and pulley block the cable runs over
+    this.box([x - 1.9, Y1 - 0.3, mid - 1.9], [x + 1.9, Y1, mid - 1.6], 'trim', { noCollide: true });
+    this.box([x - 1.9, Y1 - 0.3, mid + 1.6], [x + 1.9, Y1, mid + 1.9], 'trim', { noCollide: true });
+    this.box([x - 1.9, Y1 - 0.3, mid - 1.6], [x - 1.6, Y1, mid + 1.6], 'trim', { noCollide: true });
+    this.box([x + 1.6, Y1 - 0.3, mid - 1.6], [x + 1.9, Y1, mid + 1.6], 'trim', { noCollide: true });
+    this.box([x - 1.95, Y1 - 0.36, mid - 1.95], [x + 1.95, Y1 - 0.3, mid + 1.95], 'light', { noCollide: true });
+    this.box([X0, Y1 - 1.0, mid - 0.25], [X1, Y1 - 0.6, mid + 0.25], 'metal', { noCollide: true });
+    this.box([x - 0.35, Y1 - 1.5, mid - 0.35], [x + 0.35, Y1 - 0.6, mid + 0.35], 'trim', { noCollide: true });
+    // the lift's footing: a dark plinth ring with hazard stripes and a lit ring, and lit path strips from the stairs
+    this.box([x - 2.2, fy, mid - 2.2], [x + 2.2, fy + 0.04, mid + 2.2], 'dark', { noCollide: true });
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2, cx = x + Math.sin(a) * 2.0, cz = mid + Math.cos(a) * 2.0;
+      this.box([cx - 0.12, fy + 0.04, cz - 0.12], [cx + 0.12, fy + 0.06, cz + 0.12], i % 2 ? 'hazard' : 'light', { noCollide: true });
+    }
+    for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) { const pz = zs - 0.8 - k * 0.9; this.box([x + sx * 0.9 - 0.05, fy, pz - 0.3], [x + sx * 0.9 + 0.05, fy + 0.02, pz + 0.3], 'light', { noCollide: true }); }
+    // four tall pylons with light strips on both faces, braced to the walls
+    for (const [px, pz] of [[-4.5, -4.5], [4.5, -4.5], [-4.5, 4.5], [4.5, 4.5]]) {
+      this.box([x + px - 0.35, fy, mid + pz - 0.35], [x + px + 0.35, Y1, mid + pz + 0.35], 'metal');
+      this.box([x + px - 0.45, fy, mid + pz - 0.45], [x + px + 0.45, fy + 0.6, mid + pz + 0.45], 'trim');
+      for (const f of [-1, 1]) this.box([x + px - 0.06, fy + 0.8, mid + pz + f * 0.355 - 0.005], [x + px + 0.06, Y1 - 0.6, mid + pz + f * 0.355 + 0.005], 'light', { noCollide: true });
+      this.box([px < 0 ? X0 : x + px + 0.35, fy + 6.2, mid + pz - 0.1], [px < 0 ? x + px - 0.35 : X1, fy + 6.45, mid + pz + 0.1], 'metal', { noCollide: true });
+    }
+    // wall pilasters every 3 m, cable trays and vents up high, consoles by the lift
+    for (let zz = r0 + 1.5; zz < zs - 1; zz += 3) for (const sx of [-1, 1]) {
+      const wx = sx < 0 ? X0 : X1;
+      this.box([sx < 0 ? wx : wx - 0.25, fy, zz - 0.2], [sx < 0 ? wx + 0.25 : wx, Y1, zz + 0.2], 'metal', { noCollide: true });
+      this.box([sx < 0 ? wx + 0.25 : wx - 0.26, fy + 1.8, zz - 0.06], [sx < 0 ? wx + 0.26 : wx - 0.25, fy + 2.3, zz + 0.06], 'light', { noCollide: true });
+    }
+    for (const sx of [-1, 1]) {
+      const wx = sx < 0 ? X0 : X1;
+      this.box([sx < 0 ? wx : wx - 0.3, fy + 7.4, r0 + 0.5], [sx < 0 ? wx + 0.3 : wx, fy + 7.55, zs - 0.5], 'metal', { noCollide: true });
+      this.decor('ventGrille', [wx + (sx < 0 ? 0.03 : -0.03), fy + 5, mid], sx < 0 ? Math.PI / 2 : -Math.PI / 2);
+      // a console facing the lift
+      const cx = x + sx * 3.0, cz = mid + 2.6;
+      this.box([cx - 0.45, fy, cz - 0.3], [cx + 0.45, fy + 1.0, cz + 0.3], 'trim');
+      this.box([cx - 0.4, fy + 1.0, cz - 0.25], [cx + 0.4, fy + 1.04, cz + 0.25], 'light', { noCollide: true });
+    }
+    this.decor('pipeBundle', [x - RW + 0.4, Y1 - 1.6, mid], 0, { args: [RD - 1] });
+    this.decor('pipeBundle', [x + RW - 0.4, Y1 - 1.6, mid], 0, { args: [RD - 1] });
+    this.light([x, fy + RH - 1.5, mid + 3.5], 0xf2f6ff, 55, 24);
+    this.light([x, fy + 3, zs - 2], 0xfff4e0, 25, 14);
     // the lift in the middle; its glass shaft starts at the hall's ceiling
     const lift = this.exit([x, fy, mid], { shaftFrom: RH, ...(exit || {}) });
     lift.route = [[x, y, z1 - 3], [x, y, zc - 0.2], [x, fy, zs - 0.6], [x, fy, mid + 3.0]];

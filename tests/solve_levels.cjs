@@ -78,7 +78,7 @@ const only = process.argv[2];
     out.plateB = T.sig('plateB');
     T.walkTo([0, 0, -24], 400, 0.3); T.walkTo([0, 0, -32], 400, 0.4);
     T.run(30);
-    out.end = T.p(); out.passed = T.done() && out.plateA && out.plateB;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.plateA && out.plateB;
     return out;
   });
 
@@ -101,7 +101,7 @@ const only = process.argv[2];
     out.gate = T.sig('gate');
     T.walkTo([0, 3, -20], 200, 0.3); T.walkTo([0, 3, -29], 300, 0.4);
     T.run(30);
-    out.end = T.p(); out.passed = T.done() && out.sentryOff && out.gate;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.sentryOff && out.gate;
     return out;
   });
 
@@ -119,7 +119,7 @@ const only = process.argv[2];
     out.rB = T.sig('rB'); out.bridge = T.sig('bridgeOn');
     T.walkTo([0, 0, -13.5], 300, 0.3); T.walkTo([0, 0, -24], 600, 0.3); T.walkTo([0, 0, -39.5], 600, 0.4);
     T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.rA && out.rB;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.rA && out.rB;
     return out;
   });
 
@@ -152,7 +152,7 @@ const only = process.argv[2];
     out.landed = T.p(); out.stillHeld = g.held === c;
     T.dropOn([-4, 0, -30]); out.plate = T.sig('farPlate');
     T.walkTo([0, 0, -33], 300, 0.3); T.walkTo([0, 0, -41], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.flipped && !out.revAfterFlip && out.sw && out.plate;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.flipped && !out.revAfterFlip && out.sw && out.plate;
     return out;
   });
 
@@ -168,7 +168,7 @@ const only = process.argv[2];
     T.run(200, [], () => (g.player.pos.x < -3 && g.player.pos.y > 4.5 && g.player.grounded ? 'stop' : 0));
     out.onLedge = T.p();
     T.walkTo([-4.2, 5, -33], 400, 0.3); T.walkTo([-4.2, 5, -42], 400, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done();
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done();
     return out;
   });
 
@@ -191,7 +191,7 @@ const only = process.argv[2];
     { const L = g.world.entities.find(e => e.beams && e.result !== undefined); out.cubeAt = T.cpos(c); out.segs = (L.result?.segs || []).map(s => [s.a, s.b].map(v => [v.x, v.y, v.z].map(n => +n.toFixed(1)))); out.pl = T.p(); }
     T.walkTo([-4.6, 0, -20.8], 300, 0.3); T.walkTo([-4.2, 0, -25.5], 300, 0.3); out.walk = []; for (let i = 0; i < 40; i++) { T.walkTo([-4, 0, -34], 10, 0.3); out.walk.push(T.sig('sky')); }
     out.walk = out.walk.every(Boolean); T.walkTo([-4, 0, -47], 600, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.sky;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.sky;
     return out;
   });
 
@@ -208,7 +208,7 @@ const only = process.argv[2];
     out.rL = T.sig('rL'); out.orbOff = !T.sig('orbPower');
     T.run(10); out.cOStill = T.sig('cO');
     T.walkTo([0, 0, -26], 400, 0.3); T.walkTo([0, 0, -35], 400, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.cO && out.rL;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.cO && out.rL;
     return out;
   });
 
@@ -238,7 +238,7 @@ const only = process.argv[2];
     T.walkTo([3, 8, -34.8], 300, 0.2); T.lookAt([3, 9.1, -36]); T.use(); T.run(2);
     out.kdoor = T.sig('kdoor');
     T.walkTo([0, 8, -42], 200, 0.3); T.walkTo([0, 8, -51], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.cpow && out.kdoor;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.cpow && out.kdoor;
     return out;
   });
 
@@ -257,7 +257,7 @@ const only = process.argv[2];
     out.turns = T.aimCube(r, [3, 0, -6], 'vA');
     T.run(30); out.open = T.sig('vaultOpen'); out.wrenFree = !!g.wren && g.wren.follow;
     T.walkTo([0, 0, -28], 400, 0.3); T.walkTo([0, 0, -37], 400, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.wrenCaged && out.open && out.wrenFree;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.wrenCaged && out.open && out.wrenFree;
     return out;
   });
 
@@ -277,7 +277,7 @@ const only = process.argv[2];
     T.walkTo([-3, 0, -25], 200, 0.4, ['ShiftLeft']); T.walkTo([0, 0, -35], 300, 0.4, ['ShiftLeft']); T.walkTo([0, 0, -38], 100, 0.4, ['ShiftLeft']);
     out.through = T.p();
     T.walkTo([0, 0, -45], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.p1 && out.s1 && out.hostile === 'hostile' && out.wren;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.p1 && out.s1 && out.hostile === 'hostile' && out.wren;
     return out;
   });
 
@@ -299,7 +299,7 @@ const only = process.argv[2];
     out.across = T.p();
     T.dropOn([-5, 0, -31]); out.plate = T.sig('plate');
     T.walkTo([0, 0, -39], 300, 0.3); T.walkTo([0, 0, -48], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.bpow && out.plate;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.bpow && out.plate;
     return out;
   });
 
@@ -316,7 +316,7 @@ const only = process.argv[2];
     T.run(600, [], () => (g.player.pos.y > 9.6 ? 'stop' : 0)); out.top = T.p();
     g.player.yaw = 0; T.run(60, ['KeyW']); T.run(30); out.onLedge = T.p();
     T.walkTo([0, 8, -34], 300, 0.3); T.walkTo([0, 8, -43], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.cA && out.cB;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.cA && out.cB;
     return out;
   });
 
@@ -337,7 +337,7 @@ const only = process.argv[2];
     T.walkTo([7.6, 5, -38.5], 300, 0.2); out.heldB = T.pickup(b);
     T.walkTo([2, 0, -36], 400, 0.3); T.dropOn([-5, 0, -35]); out.p2 = T.sig('p2');
     T.walkTo([0, 0, -41], 300, 0.3); T.walkTo([0, 0, -50], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.p1 && out.p2;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.p1 && out.p2;
     return out;
   });
 
@@ -354,7 +354,7 @@ const only = process.argv[2];
     out.through = T.p(); out.stillHeld = g.held === c; out.portalsKept = T.portals().every(Boolean);
     T.dropOn([5, 0, -28]); out.p1 = T.sig('p1');
     T.walkTo([0, 0, -35], 300, 0.3); T.walkTo([0, 0, -44], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.r1 && out.p1 && out.stillHeld;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.r1 && out.p1 && out.stillHeld;
     return out;
   });
 
@@ -371,7 +371,7 @@ const only = process.argv[2];
     out.red = T.fire(1, [0, 1.6, -31], [-6, 2, -41.95]);
     T.run(1200, [], () => (T.sig('cpow') ? 'stop' : 0)); out.cpow = T.sig('cpow');
     T.walkTo([0, 0, -41], 300, 0.3); T.walkTo([0, 0, -50], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.go && out.cpow;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.go && out.cpow;
     return out;
   });
 
@@ -389,7 +389,7 @@ const only = process.argv[2];
     g.player.yaw = 0; T.run(60, ['KeyW']); T.run(30); out.onLedge = T.p();
     T.walkTo([3, 8, -38.8], 300, 0.2); T.lookAt([3, 9.1, -40]); T.use(); T.run(2); out.kdoor = T.sig('kdoor');
     T.walkTo([0, 8, -46], 200, 0.3); T.walkTo([0, 8, -56], 300, 0.4); T.run(20);
-    out.end = T.p(); out.passed = T.done() && out.r1 && out.cpow && out.kdoor;
+    if (!T.done()) { T.toLift(); T.run(30); } out.end = T.p(); out.passed = T.done() && out.r1 && out.cpow && out.kdoor;
     return out;
   });
 

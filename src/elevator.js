@@ -54,7 +54,7 @@ function M() {
 }
 
 // The car. Its local -Z is where the doors are (rotate the group to aim them).
-export function makeCar() {
+export function makeCar({ cable = 40 } = {}) {
   const m = M(), g = new THREE.Group();
   const back0 = BACK0, backLen = Math.PI * 2 - DOOR_ARC;
   // a lit ring on the floor and a sill light across the doorway
@@ -79,6 +79,12 @@ export function makeCar() {
   put(new THREE.BoxGeometry(2 * R - 0.4, 0.18, 0.24), m.frame, 0, TOP + 0.09, 0);
   const drum = put(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 14), m.rib, 0, TOP + 0.3, 0); drum.rotation.z = Math.PI / 2;
   for (const sx of [-0.55, 0.55]) for (const sz of [-0.07, 0.07]) put(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 5), m.frame, sx, TOP + 1.2, sz);
+  // the main hoist cable: from the drum straight up the shaft to the roof (it rides with the car)
+  if (cable) {
+    put(new THREE.CylinderGeometry(0.06, 0.06, cable, 8), m.frame, 0, TOP + 0.5 + cable / 2, 0);
+    put(new THREE.CylinderGeometry(0.11, 0.13, 0.35, 10), m.rib, 0, TOP + 0.7, 0);   // the cable's socket on the drum
+    for (let k = 0; k < 4; k++) put(new THREE.CylinderGeometry(0.085, 0.085, 0.05, 10), m.frame, 0, TOP + 1.1 + k * 0.25, 0);   // clamps
+  }
   put(new THREE.BoxGeometry(0.12, 0.12, 0.12), m.glow, 0.75, TOP + 0.08, 0.4);
   // door header: a lit strip
   put(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.04, 20, 1, true, back0 + backLen + 0.15, DOOR_ARC - 0.3), m.glow, 0, H - 0.27, 0);
@@ -209,7 +215,7 @@ export class Elevator {
     this.game = game; this.world = world; this.pos = new THREE.Vector3(...pos); this.used = false;
     this.yaw = opts.yaw ?? Math.PI;
     this.ride = opts.ride ?? 5.0;                 // seconds of ride before the next level loads
-    this.car = makeCar(); this.car.position.copy(this.pos); this.car.rotation.y = this.yaw;
+    this.car = makeCar({ cable: opts.plunge ? 0 : 40 }); this.car.position.copy(this.pos); this.car.rotation.y = this.yaw;
     // the shaft starts at the corridor ceiling: below it the room shows round the car
     // plunge (3-6): KESTREL drives the car down the shaft and it breaks; a deep shaft below for the fall
     this.plunge = !!opts.plunge;
