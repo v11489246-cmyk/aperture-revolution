@@ -383,6 +383,16 @@ export class Door {
 
 // ---------------------------------------------------------------- beam tracing (lasers & bridges)
 // Traces a ray through linked portals (and optionally redirection cubes).
+// distance along a ray to where it enters an axis-aligned box (Infinity if it misses, 0 if it starts inside)
+function slabHit(o, d, mn, mx) {
+  let t0 = 0, t1 = Infinity;
+  for (const [a, k] of [['x', 0], ['y', 1], ['z', 2]]) {
+    if (Math.abs(d[a]) < 1e-9) { if (o[a] < mn[k] || o[a] > mx[k]) return Infinity; continue; }
+    let ta = (mn[k] - o[a]) / d[a], tb = (mx[k] - o[a]) / d[a]; if (ta > tb) [ta, tb] = [tb, ta];
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
 export function traceBeam(game, origin, dir, { kind = 'laser', maxSeg = 8, maxLen = 80 } = {}) {
   const R = game.R, world = game.world, sys = game.portals;
   const segs = [];
@@ -400,7 +410,18 @@ export function traceBeam(game, origin, dir, { kind = 'laser', maxSeg = 8, maxLe
   for (let s = 0; s < maxSeg; s++) {
     const hit = world.physics.castRayAndGetNormal(new R.Ray(o, d), maxLen, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, exclude, undefined, pred);
     exclude = undefined;
-    const len = hit ? hit.timeOfImpact : maxLen;
+    let len = hit ? hit.timeOfImpact : maxLen;
+    // a hard-light bridge ends at an emancipation grid (so one aimed down an exit corridor stops at
+    // its mouth instead of running out over the stairs)
+    if (kind === 'bridge') {
+      let cut = Infinity;
+      for (const f of world.entities) if (f instanceof PurgeField) cut = Math.min(cut, slabHit(o, d, f.min, f.max));
+      if (cut < len) {
+        const e2 = o.clone().addScaledVector(d, cut);
+        segs.push({ a: o.clone(), b: e2, dir: d.clone() });
+        return { segs, hit: null, meta: null, point: e2 };
+      }
+    }
     const end = o.clone().addScaledVector(d, len);
     segs.push({ a: o.clone(), b: end.clone(), dir: d.clone() });
     if (!hit) break;
