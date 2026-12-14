@@ -44,6 +44,14 @@ async function open(url = 'http://localhost:4173/') {
         }
         g.input.down = new Set(); return -1;
       },
+      // walk to the level's exit lift and into it, the way the level lays it out (a departure records its
+      // corridor, stairs and hall route on the lift); returns walkTo's result for the last leg
+      toLift() {
+        const L = g.world.entities.find(e => e.car && 'used' in e && !e.used);
+        if (!L) return -1;
+        for (const w of (L.route || [])) this.walkTo(w, 500, 0.4);
+        return this.walkTo([L.pos.x, L.pos.y, L.pos.z], 400, 0.4);
+      },
       // trap runs, played like a player: wait where you stand for the safe moment, then sprint across.
       // A crusher: go as its block lifts past head height. A steam vent: go just after it stops blowing.
       crossCrusher(c, dest) {

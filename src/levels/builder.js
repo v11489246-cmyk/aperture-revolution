@@ -415,14 +415,51 @@ export class Builder {
     this.on([x - 3, y - 1, z - 3], [x + 3, y + 3, z + 3], { signal: 'landedSig' });
     return { pos: [x, y + 10, z], yaw, landing: true };
   }
-  // Exit corridor north of a wall at zWall (slab zWall-T..zWall), with the lift at its end.
-  // Every exit corridor has an emancipation grid across its mouth (portals close, carried cubes dissolve).
+  // Exit north of a wall at zWall (slab zWall-T..zWall): a short corridor with an emancipation grid across
+  // its mouth (portals close, carried cubes dissolve), then a stairwell down (10 steps, 2.5 m) into a big
+  // lift hall, 14 m across and 10 m high, with the lift standing in the middle so you see all of it,
+  // roof cap, hoist and the glass shaft running up through the ceiling. `length` is kept for old level
+  // data (the corridor is always 4 m now). The lift records its walking route for the tests (T.toLift).
   departure(x, y, zWall, length = 8, { field = true, exit } = {}) {
-    const z1 = zWall - T, z0 = z1 - length;
-    this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [z0, z1], s: null });
-    this.lamp(x, y + 3.4, (z0 + z1) / 2, 1.8, 0.5);
+    const z1 = zWall - T, zc = z1 - 4, STEPS = 10, RISE = 0.25, RUN = 0.45;
+    const zs = zc - STEPS * RUN, fy = y - STEPS * RISE, RH = 10, RD = 15, RW = 7;
+    // the corridor
+    this.hall({ x: [x - 1.6, x + 1.6], y: [y, y + 3.4], z: [zc, z1], s: null, n: null });
+    this.lamp(x, y + 3.4, (zc + z1) / 2, 1.8, 0.5);
     if (field) this.field([x - 1.6, y, z1 - 2.1], [x + 1.6, y + 3.4, z1 - 1.9]);
-    this.decor('pipeBundle', [x + 1.45, y + 2.9, (z0 + z1) / 2], Math.PI / 2, { args: [length] });
-    this.exit([x, y, z0 + 1.6], exit);
+    this.decor('pipeBundle', [x + 1.45, y + 2.9, (zc + z1) / 2], Math.PI / 2, { args: [4] });
+    // the stairwell: steps down to the hall floor, hand rails, lights in the ceiling
+    this.hall({ x: [x - 1.6, x + 1.6], y: [fy, y + 3.4], z: [zs, zc], s: null, n: null });
+    for (let i = 0; i < STEPS - 1; i++) {
+      const top = y - RISE * (i + 1), za = zc - RUN * (i + 1), zb = zc - RUN * i;
+      this.box([x - 1.6, fy, za], [x + 1.6, top, zb], 'floor');
+      this.box([x - 1.6, top - 0.02, za - 0.02], [x + 1.6, top + 0.005, za + 0.05], 'light', { noCollide: true });   // lit nosing
+    }
+    for (const sx of [-1, 1]) {
+      const rx = x + sx * 1.45;
+      for (let i = 0; i <= STEPS; i += 2) this.box([rx - 0.03, y - RISE * i, zc - RUN * i - 0.03], [rx + 0.03, y - RISE * i + 0.95, zc - RUN * i + 0.03], 'metal', { noCollide: true });
+      for (let i = 0; i < STEPS; i++) this.box([rx - 0.04, y - RISE * (i + 0.5) + 0.92, zc - RUN * (i + 1)], [rx + 0.04, y - RISE * (i + 0.5) + 0.98, zc - RUN * i], 'metal', { noCollide: true });
+    }
+    for (let k = 0; k < 2; k++) this.lamp(x, y + 3.4, zc - 1.2 - k * 2.2, 1.2, 0.3);
+    // the lift hall
+    const r0 = zs - RD, mid = zs - RD / 2 - 0.5;
+    this.hall({ x: [x - RW, x + RW], y: [fy, fy + RH], z: [r0, zs], gaps: { s: [{ c: x, w: 3.2, y0: fy, y1: y + 3.4 }] } });
+    // a dark pit ring and a lit ring round the lift's footing, four tall pylons with light strips
+    this.box([x - 2.2, fy, mid - 2.2], [x + 2.2, fy + 0.04, mid + 2.2], 'metal', { noCollide: true });
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; this.box([x + Math.sin(a) * 2.0 - 0.12, fy + 0.04, mid + Math.cos(a) * 2.0 - 0.12], [x + Math.sin(a) * 2.0 + 0.12, fy + 0.06, mid + Math.cos(a) * 2.0 + 0.12], 'light', { noCollide: true }); }
+    for (const [px, pz] of [[-4.5, -4.5], [4.5, -4.5], [-4.5, 4.5], [4.5, 4.5]]) {
+      this.box([x + px - 0.35, fy, mid + pz - 0.35], [x + px + 0.35, fy + RH, mid + pz + 0.35], 'metal');
+      this.box([x + px - 0.06, fy + 0.6, mid + pz + (pz > 0 ? -0.36 : 0.35)], [x + px + 0.06, fy + RH - 0.6, mid + pz + (pz > 0 ? -0.35 : 0.36)], 'light', { noCollide: true });
+    }
+    // gantry beams across the top to the shaft, ceiling lamps, wall light bands
+    this.box([x - RW, fy + RH - 1.0, mid - 0.25], [x - 1.5, fy + RH - 0.6, mid + 0.25], 'metal', { noCollide: true });
+    this.box([x + 1.5, fy + RH - 1.0, mid - 0.25], [x + RW, fy + RH - 0.6, mid + 0.25], 'metal', { noCollide: true });
+    for (const lz of [r0 + 2.5, zs - 2.5]) for (const lx of [-4, 4]) this.lamp(x + lx, fy + RH, lz, 2.4, 0.6);
+    for (const sx of [-1, 1]) this.box([x + sx * RW - (sx > 0 ? 0.04 : 0), fy + 3.0, r0 + 1], [x + sx * RW + (sx > 0 ? 0 : 0.04), fy + 3.12, zs - 1], 'light', { noCollide: true });
+    this.light([x, fy + RH - 1.5, mid + 3], 0xe6efff, 40, 22);
+    // the lift in the middle; its glass shaft starts at the hall's ceiling
+    const lift = this.exit([x, fy, mid], { shaftFrom: RH, ...(exit || {}) });
+    lift.route = [[x, y, z1 - 3], [x, y, zc - 0.2], [x, fy, zs - 0.6], [x, fy, mid + 3.0]];
+    return lift;
   }
 }

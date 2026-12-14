@@ -1,6 +1,7 @@
-// Elevators: a detailed lift car (tread floor and undercarriage, ribbed and seamed back walls with
-// vents, a control panel and speaker, roof lamp and vent ring, a roof hoist with cables and a beacon,
-// two curved sliding glass doors with rails) in a glass-and-steel shaft with cross-braces, cable runs,
+// Elevators: the lift car is the supplied fan-made elevator model (a Tinkercad design, see
+// tools/convert-elevator.mjs: base ring, tread floor, pillars, hand rails, a back spine with pulleys and a
+// thick roof cap), closed in with glass, plus our own parts: two curved sliding glass doors with rails, a
+// roof lamp and rim lights, a sill light, the undercarriage and a roof hoist with cables and a beacon, in a glass-and-steel shaft with cross-braces, cable runs,
 // a counterweight track and junction boxes.
 //  - Elevator (exit): the doors slide open as you walk up, close behind you, and the car rides up
 //    the shaft with you inside before the next level loads.
@@ -10,6 +11,7 @@
 // locked, so the player's physics body never pushes through the ceiling slabs.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { meshGeometry } from './assets/meshes.js';
 
 // merge a group's direct mesh children (except `keep`) into one mesh per material
 function bake(g, keep = new Set()) {
@@ -30,7 +32,9 @@ function bake(g, keep = new Set()) {
 const DOOR_ARC = 1.9;          // radians of the front opening
 const R = 1.3;                 // car radius
 const BACK0 = Math.PI + DOOR_ARC / 2;   // back wall starts at the right door post (local -Z is the door centre)
-const H = 3.0;                 // car height
+const H = 3.0;                 // car height (floor to the roof cap)
+const GLASS_R = 1.2;           // the glass round the back (the model's pillars stand just outside it)
+const TOP = 4.57;              // top of the model's roof cap
 
 const mats = {};
 function M() {
@@ -53,65 +57,29 @@ function M() {
 export function makeCar() {
   const m = M(), g = new THREE.Group();
   const back0 = BACK0, backLen = Math.PI * 2 - DOOR_ARC;
-  // floor plate with a lit ring and hazard rim
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.14, 28), m.floor); floor.position.y = 0.07; g.add(floor);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(R - 0.12, 0.025, 4, 32), m.glow); rim.rotation.x = Math.PI / 2; rim.position.y = 0.15; g.add(rim);
-  const sill = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.03, 28, 1, true, back0 + backLen, DOOR_ARC), m.warn); sill.position.y = 0.155; g.add(sill);
-  // back wall: white panels below the hand rail and above head height, a glass band between
-  // them so you can see out of the car all the way round as it rides
-  const low = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.0, 28, 1, true, back0, backLen), m.panel); low.position.y = 0.5; g.add(low);
-  const high = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H - 2.5, 28, 1, true, back0, backLen), m.panel); high.position.y = (H + 2.5) / 2; g.add(high);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.5, 28, 1, true, back0, backLen), m.door); band.position.y = 1.75; g.add(band);
-  for (let i = 0; i <= 6; i++) {
-    const a = back0 + (i / 6) * backLen;
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.08, H, 0.08), m.rib);
-    rib.position.set(Math.sin(a) * (R - 0.04), H / 2, Math.cos(a) * (R - 0.04)); g.add(rib);
-  }
-  const rail = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.1, R - 0.1, 0.07, 28, 1, true, back0, backLen), m.rib); rail.position.y = 1.0; g.add(rail);
-  // roof: thick cap, lamp disc, rim lights
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.08, R + 0.08, 0.22, 28), m.frame); roof.position.y = H + 0.11; g.add(roof);
+  // a lit ring on the floor and a sill light across the doorway
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(R - 0.32, 0.025, 4, 32), m.glow); rim.rotation.x = Math.PI / 2; rim.position.y = 0.135; g.add(rim);
+  const sill = new THREE.Mesh(new THREE.CylinderGeometry(GLASS_R, GLASS_R, 0.03, 28, 1, true, back0 + backLen, DOOR_ARC), m.warn); sill.position.y = 0.14; g.add(sill);
+  // glass all the way round the back, inside the model's pillars' outer edge
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(GLASS_R, GLASS_R, H - 0.12, 28, 1, true, back0, backLen), m.door); band.position.y = 0.12 + (H - 0.12) / 2; band.renderOrder = 5; g.add(band);
   const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), m.lamp); lamp.rotation.x = Math.PI / 2; lamp.position.y = H - 0.005; g.add(lamp);
-  const top = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.05, 6, 32), m.glow); top.rotation.x = Math.PI / 2; top.position.y = H - 0.02; g.add(top);
-  // door frame posts and header
-  for (const s of [-1, 1]) {
-    const a = Math.PI + s * DOOR_ARC / 2;
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, H, 0.16), m.frame);
-    post.position.set(Math.sin(a) * R, H / 2, Math.cos(a) * R); post.rotation.y = a; g.add(post);
-  }
+  const top = new THREE.Mesh(new THREE.TorusGeometry(GLASS_R - 0.03, 0.04, 6, 32), m.glow); top.rotation.x = Math.PI / 2; top.position.y = H - 0.02; g.add(top);
+  // door header
   const header = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.04, R + 0.04, 0.3, 20, 1, true, back0 + backLen, DOOR_ARC), m.frame); header.position.y = H - 0.15; g.add(header);
   // ---- detail
   const put = (geo, mat, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
   const onWall = (a, r = R) => [Math.sin(a) * r, Math.cos(a) * r];
-  // floor tread: grooved rings and a centre plate
-  for (const rr of [0.35, 0.65, 0.95]) { const t = put(new THREE.TorusGeometry(rr, 0.018, 3, 28), m.frame, 0, 0.142, 0); t.rotation.x = Math.PI / 2; }
-  put(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 20), m.panel, 0, 0.15, 0);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; put(new THREE.BoxGeometry(0.04, 0.012, 0.55), m.frame, Math.sin(a) * 0.65, 0.145, Math.cos(a) * 0.65, a); }
   // undercarriage: a dark cone with braces and a lamp underneath
   const under = put(new THREE.CylinderGeometry(R * 0.95, 0.35, 0.55, 24), m.frame, 0, -0.27, 0);
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, b = put(new THREE.BoxGeometry(0.08, 0.5, 0.08), m.frame, Math.sin(a) * 0.8, -0.3, Math.cos(a) * 0.8, a); b.rotation.x = 0.6; }
   const ul = put(new THREE.CircleGeometry(0.22, 16), m.glow, 0, -0.56, 0); ul.rotation.x = Math.PI / 2;
-  // wall seams on the white panels, vent slots up high and rail brackets
-  for (const y of [0.32, 0.68, 2.62, 2.82]) put(new THREE.CylinderGeometry(R + 0.006, R + 0.006, 0.02, 28, 1, true, back0, backLen), m.frame, 0, y, 0);
-  for (let i = 0; i < 6; i++) {
-    const a = back0 + (i + 0.5) / 6 * backLen, [x, z] = onWall(a, R - 0.012);
-    for (let k = 0; k < 3; k++) put(new THREE.BoxGeometry(0.34, 0.025, 0.02), m.frame, x, 2.68 + k * 0.05, z, a);
-    const [bx, bz] = onWall(a, R - 0.06); put(new THREE.BoxGeometry(0.04, 0.05, 0.1), m.rib, bx, 1.0, bz, a);
-  }
-  // a control panel by the right door post: a dark plate, a lit floor display and three buttons
-  { const a = back0 + 0.22, [x, z] = onWall(a, R - 0.03);
-    put(new THREE.BoxGeometry(0.26, 0.5, 0.03), m.frame, x, 1.3, z, a);
-    put(new THREE.BoxGeometry(0.18, 0.08, 0.035), m.glow, x, 1.47, z, a);
-    for (let k = 0; k < 3; k++) put(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 8), m.glow, x, 1.33 - k * 0.08, z, a).rotation.x = Math.PI / 2; }
-  // speaker grille on the back wall
-  { const a = back0 + backLen / 2, [x, z] = onWall(a, R - 0.012);
-    for (let k = 0; k < 4; k++) put(new THREE.BoxGeometry(0.4, 0.02, 0.02), m.frame, x, 2.35 + k * 0.045, z, a); }
   // ceiling: a ring of vent slots round the lamp
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; put(new THREE.BoxGeometry(0.05, 0.01, 0.22), m.frame, Math.sin(a) * 0.8, H - 0.008, Math.cos(a) * 0.8, a); }
   // roof hoist: a crossbeam, a cable drum, four cables up, a beacon
-  put(new THREE.BoxGeometry(2 * R, 0.18, 0.24), m.frame, 0, H + 0.31, 0);
-  const drum = put(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 14), m.rib, 0, H + 0.52, 0); drum.rotation.z = Math.PI / 2;
-  for (const sx of [-0.55, 0.55]) for (const sz of [-0.07, 0.07]) put(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 5), m.frame, sx, H + 1.4, sz);
-  put(new THREE.BoxGeometry(0.12, 0.12, 0.12), m.glow, 0.85, H + 0.3, 0.4);
+  put(new THREE.BoxGeometry(2 * R - 0.4, 0.18, 0.24), m.frame, 0, TOP + 0.09, 0);
+  const drum = put(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 14), m.rib, 0, TOP + 0.3, 0); drum.rotation.z = Math.PI / 2;
+  for (const sx of [-0.55, 0.55]) for (const sz of [-0.07, 0.07]) put(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 5), m.frame, sx, TOP + 1.2, sz);
+  put(new THREE.BoxGeometry(0.12, 0.12, 0.12), m.glow, 0.75, TOP + 0.08, 0.4);
   // door header: a lit strip
   put(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.04, 20, 1, true, back0 + backLen + 0.15, DOOR_ARC - 0.3), m.glow, 0, H - 0.27, 0);
   // two curved door leaves that slide round behind the back wall
@@ -139,7 +107,11 @@ export function makeCar() {
     for (const p of doors) p.rotation.y = p.userData.startA + p.userData.s * t * (half + 0.05);
   };
   g.userData.setDoor(0);
-  return bake(g);
+  const car = bake(g);
+  // the supplied model (simplified offline to 8k triangles)
+  const body = new THREE.Mesh(meshGeometry('elevator'), [m.panel, m.frame, m.floor]);
+  body.userData.sharedGeo = true; car.add(body);
+  return car;
 }
 
 // The shaft around the car: dark steel tube (or a glass one) with ribs and guide rails, from y0 to y1.

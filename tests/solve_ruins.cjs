@@ -40,7 +40,7 @@ const only = process.argv[2];
     T.alive = () => g.player.health > 0 && g.state === 'playing';
     T.sentries = () => g.cubes.filter(c => c.type === 'sentry');
     // walk into the exit lift at the end of the north corridor
-    T.exit = (x, y, d) => { T.walkTo([x, y, -d - 2], 500, 0.4); T.walkTo([x, y, -d - 5.7], 400, 0.4); T.run(30); return T.done(); };
+    T.exit = (x, y, d) => { T.walkTo([x, y, -d - 2], 500, 0.4); T.toLift(); T.run(30); return T.done(); };
     T.grab = (c) => { const p = c.pos; T.walkTo([p.x, p.y, p.z + 1.3], 400, 0.4); for (let i = 0; i < 20; i++) { T.lookAt([p.x, p.y, p.z]); g.input.down = new Set(); g.tick(1 / 60); } return T.pickup(c); };
     T.leave = () => { if (g.player.pos.z > 3.5 && Math.abs(g.player.pos.x) < 1.7) T.walkTo([g.player.pos.x, g.player.pos.y, 1.5], 300, 0.4); };
     T.y = () => +g.player.pos.y.toFixed(2);

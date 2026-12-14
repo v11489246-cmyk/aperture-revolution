@@ -19,7 +19,7 @@ const arg = process.argv[2];
       start: async (id) => { await T.load(id); window.__completed = -1; g.state = 'playing'; T.run(5); },
       done: () => window.__completed === g.chamber,
       until: (pred, n = 600) => { for (let i = 0; i < n; i++) { if (pred()) return i; g.input.down = new Set(); g.tick(1 / 60); } return -1; },
-      exit: (x, y, d) => { T.walkTo([x, y, -d - 2], 600, 0.4); T.walkTo([x, y, -d - 5.7], 400, 0.4); T.run(30); return T.done(); },
+      exit: (x, y, d) => { T.walkTo([x, y, -d - 2], 600, 0.4); T.toLift(); T.run(30); return T.done(); },
       grab: (c) => { const p = c.pos; T.walkTo([p.x, p.y, p.z + 1.3], 500, 0.4); for (let i = 0; i < 20; i++) { T.lookAt([p.x, p.y, p.z]); g.input.down = new Set(); g.tick(1 / 60); } return T.pickup(c); },
       near: (x, z) => g.cubes.filter(c => c.type !== 'sentry').sort((a, b) => Math.hypot(a.pos.x - x, a.pos.z - z) - Math.hypot(b.pos.x - x, b.pos.z - z))[0],
       press: (x, z) => { T.walkTo([x, 0, z + 1.2], 400, 0.25); for (let i = 0; i < 20; i++) { T.lookAt([x, 1.2, z]); g.input.down = new Set(); g.tick(1 / 60); } g.use(); T.run(6); },
