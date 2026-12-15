@@ -171,7 +171,11 @@ export class Cube {
     }
     const lv = this.body.linvel();
     const vel = new THREE.Vector3(lv.x, lv.y, lv.z);
-    if (this.funnelIntoPortal(vel, dt)) this.body.setLinvel(vel, true);
+    let changed = this.funnelIntoPortal(vel, dt);
+    // terminal speed, as for the player: an endless floor-to-ceiling portal loop would otherwise
+    // speed a cube up until it tunnels through the walls
+    if (vel.lengthSq() > 44 * 44) { vel.setLength(44); changed = true; }
+    if (changed) this.body.setLinvel(vel, true);
     this.game.portals.updateInside(this, this.prev, [this.prev], this.radius + 0.04, vel, dt);
     if (this.inside[0] || this.inside[1]) this.body.wakeUp();
     // gravity conduits switch gravity off while they hold the cube; restore when released

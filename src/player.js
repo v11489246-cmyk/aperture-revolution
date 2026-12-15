@@ -211,6 +211,17 @@ export class Player {
     const wasGrounded = this.grounded;
     const fallSpeed = -this.vel.y;
     this.grounded = this.controller.computedGrounded();
+    // the invisible tunnel behind an aperture is never ground: falling fast through a floor portal the
+    // feet reach its far end in the same tick the eye crosses, and landing there would zero the speed
+    // (and break an endless fall between a floor and a ceiling portal)
+    if (this.grounded && (this.inside[0] || this.inside[1])) {
+      let real = false;
+      for (let k = 0; k < this.controller.numComputedCollisions(); k++) {
+        const c = this.controller.computedCollision(k);
+        if (c && c.collider && c.normal1.y > 0.6 && this.world.getMeta(c.collider)?.kind !== 'frame') { real = true; break; }
+      }
+      if (!real) this.grounded = false;
+    }
     this.groundPlatform = null;
     if (this.grounded) {
       for (let k = 0; k < this.controller.numComputedCollisions(); k++) {
