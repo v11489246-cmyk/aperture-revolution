@@ -198,22 +198,26 @@ export class Cube {
       if (this.dissolving <= 0) this.respawn();
     }
   }
-  // Portal funnel for loose cubes (thrown, dropped, falling or sliding). A cube heading for an
+  // Portal funnel for loose cubes. A cube you threw or dropped in the last 3 s that is heading for an
   // open portal is steered towards the middle of the opening, so a near miss goes through instead
-  // of bouncing off the rim. A cube resting half over a floor portal slides in. Held cubes are
+  // of bouncing off the rim (not a cube knocked out of your grip). A cube resting half over a floor
+  // portal's rim slides in. Held cubes are
   // steered by Game.updateHeld instead. Returns true if `vel` was changed.
   funnelIntoPortal(vel, dt) {
     const sys = this.game.portals;
     if (!sys.linked() || this.game.held === this || this.funnel || this.dissolving > 0) return false;
     const pos = this.prev;
     let changed = false;
+    const now = this.game.time || 0;
     for (const p of sys.portals) {
+      // never steer a cube straight back into the aperture it has just come out of
+      if (this.lastExit && this.lastExit.portal === p.index && now - this.lastExit.t < 1.5) continue;
       const q = p.toLocal(pos, _fq);
       if (q.z < -0.05 || q.z > 6 || Math.abs(q.x) > PW + 2.5 || Math.abs(q.y) > PH + 2.5) continue;
       // inner target box: keeps the whole cube inside the opening
       const ix = Math.max(0.05, PW - this.radius - 0.06), iy = Math.max(0.05, PH - this.radius - 0.1);
       const vn = vel.dot(p.normal);
-      if (vn < -0.8) {
+      if (vn < -0.8 && now - (this.releasedAt ?? -Infinity) < 3) {
         // flying at it: predict where it meets the surface plane (gravity included) and steer
         // the hit point into the inner box when it would land within the catch area around it
         const t = Math.max(0.02, (q.z - this.radius * 0.5) / -vn);
@@ -261,6 +265,7 @@ export class Cube {
     this.body.setAngvel(nav, true);
     this.inside[i] = false; this.inside[j] = true;
     this.prev.copy(cur);
+    this.lastExit = { portal: j, t: this.game.time || 0 };
     sfx.enterPortal();
   }
   respawn() {

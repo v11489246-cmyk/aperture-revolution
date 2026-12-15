@@ -4,7 +4,7 @@
 const { open } = require('./helpers.cjs');
 const out = process.argv[2] || '.';
 (async () => {
-  const { browser, page, errs, ev } = await open(process.env.URL);
+  const { browser, page, errs, ev } = await open();
   const r = await ev(async () => {
     const g = window.__game, o = {};
     g.completeChamber = async () => { window.__completed = g.chamber; };

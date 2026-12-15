@@ -13,10 +13,11 @@ const TABLE = {
   // more cut by 30%, floors that barely wait, and the founders' wing coming down round you more than twice as often
   veryhard: { damage: 2.5, regen: 6, regenDelay: 4, sentryLock: 0.3, sentryRange: 20, sentryCone: 62, sentryDps: 125, timer: 0.7, floorDelay: 0.55, crumble: 0.45, chunk: 35, boss: true, trapSpeed: 1, steamOn: 1 },
   // Brutal (the default): three and a half times the damage, healing that crawls back after 5 s, sentries
-  // that lock on in 0.22 s and hit harder still (same sight lines), floors that drop almost at once, rubble
-  // twice as often as Hard, crushers cycling 15% faster and steam jets blasting 15% longer each cycle.
+  // that lock on in 0.22 s and hit harder still (same sight lines), and crushers cycling 15% faster.
+  // Steam jets, old floors and falling rubble keep Very Hard's timing: the abandoned area's three-jet steam
+  // runs and the founders' collapsing bridge are already tuned to the limit of a flat-out sprint.
   // A rubble chunk still never kills from full health (25 x 3.5 = 87.5). Timed switches stay at Very Hard's cut: the tightest timed runs are tuned to it with under a second to spare.
-  brutal: { damage: 3.5, regen: 4, regenDelay: 5, sentryLock: 0.22, sentryRange: 20, sentryCone: 62, sentryDps: 160, timer: 0.7, floorDelay: 0.45, crumble: 0.35, chunk: 25, boss: true, trapSpeed: 0.85, steamOn: 1.15 },
+  brutal: { damage: 3.5, regen: 4, regenDelay: 5, sentryLock: 0.22, sentryRange: 20, sentryCone: 62, sentryDps: 160, timer: 0.7, floorDelay: 0.55, crumble: 0.45, chunk: 25, boss: true, trapSpeed: 0.85, steamOn: 1 },
 };
 export const DIFFICULTIES = Object.keys(TABLE);
 export function diff() { return TABLE[settings.difficulty] || TABLE.brutal; }

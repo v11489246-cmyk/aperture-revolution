@@ -1,11 +1,13 @@
 // Shared Playwright harness: opens the production preview and installs window.T helpers.
 const { chromium } = require('playwright');
-async function open(url = 'http://localhost:4173/') {
+async function open(url = process.env.URL || 'http://localhost:4173/') {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  // DIFF=normal|hard|veryhard|brutal plays on that difficulty (default: the game's default, Brutal)
+  if (process.env.DIFF) await page.addInitScript((d) => { const k = 'ar.settings.v1'; let s = {}; try { s = JSON.parse(localStorage.getItem(k)) || {}; } catch {} localStorage.setItem(k, JSON.stringify({ ...s, difficulty: d, veryHardOffered: true, brutalOffered: true })); }, process.env.DIFF);
   await page.goto(url);
   await page.waitForFunction(() => window.__game && window.__game.state === 'title', null, { timeout: 30000 });
   await page.evaluate(() => {

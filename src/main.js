@@ -997,10 +997,12 @@ class Game {
     sfx.drop();
     return true;
   }
-  dropHeld() {
+  // forced: the cube was pulled out of your grip (it fell too far behind), not let go on purpose
+  dropHeld(forced = false) {
     const c = this.held;
     if (!c) return;
     this.held = null;
+    c.releasedAt = forced ? -Infinity : (this.time || 0);   // the portal funnel helps cubes you throw or drop
     c.body.setGravityScale(1, true);
     if (c.tumble) c.tumble(this.player.forward());
     const lv = c.body.linvel();
@@ -1052,7 +1054,7 @@ class Game {
         if (d < best) { best = d; aim = cand; rot = this.portals.teleportQuat(i).multiply(yawQ); }
       }
     }
-    if (best > 3.2) { this.dropHeld(); return; }
+    if (best > 3.2) { this.dropHeld(true); return; }
     // carrying it into an aperture: steer it to the middle of the opening so an off-centre
     // approach does not wedge it against the rim (it slides in and comes out the other side)
     if (this.portals.linked()) {

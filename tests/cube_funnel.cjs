@@ -26,6 +26,7 @@ const { chromium } = require('playwright');
         c.body.setLinvel({ x: vel[0], y: vel[1], z: vel[2] }, true);
         c.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
         c.inside = [false, false]; c.prev.set(...pos);
+        c.releasedAt = g.time || 0;   // as if the player had just thrown or dropped it
         let through = false;
         for (let k = 0; k < frames; k++) { T.run(1); if (c.pos.x > 5 && Math.abs(c.pos.z + 3) < 2.5) through = true; }
         const p = c.pos; return { through, end: [p.x, p.y, p.z].map(v => +v.toFixed(2)) };
