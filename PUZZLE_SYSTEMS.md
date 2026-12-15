@@ -5,7 +5,7 @@ Every system below is a working entity with physics and signals, placed by level
 | System | What it does | Source | Tested by |
 |---|---|---|---|
 | Portal device | Two linked apertures (blue and red), fired as a projectile onto portal-able surfaces; recursion-rendered views; players, cubes, lasers, orbs, bolts and gel pass through with momentum kept. A **placement preview** (oval outline) shows where the next aperture would open, computed by the same `PortalSystem.aim()` that `fire()` uses | `src/portals.js`, `src/weapon.js`, `src/main.js` (`updatePortalPreview`) | weapon, edge, every solve suite |
-| Cubes | Standard, redirection (turns a laser), power cell, sentry-shell, corrupted and backup cores; carry, rotate, drop, throw | `src/props.js` `Cube` | all solve suites |
+| Cubes | Standard, redirection (turns a laser), power cell, sentry-shell, corrupted and backup cores; carry, rotate, drop, throw. Thrown or dropped cubes are funnelled into a portal they nearly hit, and slide into a floor portal they rest on the rim of | `src/props.js` `Cube` | all solve suites |
 | Floor buttons / plates | Pressed by a cube or the player; set a signal | `FloorButton` | all solve suites |
 | Doors | Open while their required signals are on | `Door` | all solve suites |
 | Lasers and receivers | Beam hurts the player, bends through redirection cubes and portals; receiver sets a signal (kept on with a `latch` logic gate where a level needs it) | `LaserEmitter`, `LaserReceiver` | solve_levels, solve_new, solve_abandoned (laser rooms) |

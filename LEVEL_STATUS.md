@@ -17,7 +17,7 @@
 
 | Id | Name | Theme | Status | Verified by |
 |---|---|---|---|---|
-| 1-1 | Awakening | old | Playable | logic, trav |
+| 1-1 | Awakening | old | Playable (new layout after a fan Tinkercad blockout: round glass entry pod, tapered corridor, recovery bay, tall hall with fixed apertures, stairs to a gallery, exit lift up in the far corner) | logic, trav, chamber_1_1 |
 | 1-2 | Upper Landing | old | Playable | logic, edge, trav |
 | 1-3 | Timed Passage | old | Playable | solve_new |
 | 1-4 | Proving Hall | old | Playable | solve_levels |

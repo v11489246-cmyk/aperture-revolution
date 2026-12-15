@@ -1113,7 +1113,11 @@ class Game {
     this.updateHeld();
     for (const c of this.cubes) c.tick(dt);
     for (const e of this.world.entities) if (!e.early) e.tick(dt);
-    this.world.physics.step(undefined, this.hooks);
+    // Rapier only runs the contact hooks when the step is given an event queue: without one the
+    // cube filter (portal surfaces turn non-solid for a cube inside an aperture) never runs
+    this.eventQueue ??= new RAPIER.EventQueue(true);
+    this.world.physics.step(this.eventQueue, this.hooks);
+    this.eventQueue.clear();
     this.player.postStep();
     for (const c of this.cubes) c.postStep();
     if (this.player.pos.y < -40) this.killPlayer('fall');

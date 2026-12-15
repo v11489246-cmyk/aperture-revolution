@@ -9,6 +9,7 @@ import { meshGeometry } from './assets/meshes.js';
 import { makeCompanionModel } from './companion.js';
 
 const _snapQ = new THREE.Quaternion();
+const _fq = new THREE.Vector3(), _fp = new THREE.Vector3(), _fh = new THREE.Vector3();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const UP = new THREE.Vector3(0, 1, 0);
 const CUBE_HALF = 0.32;
@@ -170,6 +171,7 @@ export class Cube {
     }
     const lv = this.body.linvel();
     const vel = new THREE.Vector3(lv.x, lv.y, lv.z);
+    if (this.funnelIntoPortal(vel, dt)) this.body.setLinvel(vel, true);
     this.game.portals.updateInside(this, this.prev, [this.prev], this.radius + 0.04, vel, dt);
     if (this.inside[0] || this.inside[1]) this.body.wakeUp();
     // gravity conduits switch gravity off while they hold the cube; restore when released
@@ -195,6 +197,48 @@ export class Cube {
       this.dissolving -= dt;
       if (this.dissolving <= 0) this.respawn();
     }
+  }
+  // Portal funnel for loose cubes (thrown, dropped, falling or sliding). A cube heading for an
+  // open portal is steered towards the middle of the opening, so a near miss goes through instead
+  // of bouncing off the rim. A cube resting half over a floor portal slides in. Held cubes are
+  // steered by Game.updateHeld instead. Returns true if `vel` was changed.
+  funnelIntoPortal(vel, dt) {
+    const sys = this.game.portals;
+    if (!sys.linked() || this.game.held === this || this.funnel || this.dissolving > 0) return false;
+    const pos = this.prev;
+    let changed = false;
+    for (const p of sys.portals) {
+      const q = p.toLocal(pos, _fq);
+      if (q.z < -0.05 || q.z > 6 || Math.abs(q.x) > PW + 2.5 || Math.abs(q.y) > PH + 2.5) continue;
+      // inner target box: keeps the whole cube inside the opening
+      const ix = Math.max(0.05, PW - this.radius - 0.06), iy = Math.max(0.05, PH - this.radius - 0.1);
+      const vn = vel.dot(p.normal);
+      if (vn < -0.8) {
+        // flying at it: predict where it meets the surface plane (gravity included) and steer
+        // the hit point into the inner box when it would land within the catch area around it
+        const t = Math.max(0.02, (q.z - this.radius * 0.5) / -vn);
+        if (t > 1.6) continue;
+        _fp.copy(pos).addScaledVector(vel, t); _fp.y -= 4.9 * t * t;
+        const h = p.toLocal(_fp, _fh);
+        const catchX = PW + 0.75, catchY = PH + 0.75;
+        if (Math.abs(h.x) > catchX || Math.abs(h.y) > catchY) continue;
+        const tx = THREE.MathUtils.clamp(h.x, -ix, ix), ty = THREE.MathUtils.clamp(h.y, -iy, iy);
+        if (tx === h.x && ty === h.y) continue;
+        const k = Math.min(1, dt * 12);
+        vel.addScaledVector(p.right, (tx - h.x) / t * k).addScaledVector(p.up, (ty - h.y) / t * k);
+        changed = true;
+      } else if (p.normal.y > 0.7 && q.z < this.radius + 0.25 && Math.abs(vn) < 1.5) {
+        // resting or sliding on a floor portal's rim: nudge it towards the centre so it drops in
+        const ex = Math.abs(q.x) - ix, ey = Math.abs(q.y) - iy;
+        if ((ex <= 0 && ey <= 0) || ex > this.radius + 0.35 || ey > this.radius + 0.35) continue;
+        const k = Math.min(1, dt * 6);
+        if (ex > 0) vel.addScaledVector(p.right, -Math.sign(q.x) * (ex * 6 + 0.6) * k);
+        if (ey > 0) vel.addScaledVector(p.up, -Math.sign(q.y) * (ey * 6 + 0.6) * k);
+        this.body.wakeUp();
+        changed = true;
+      }
+    }
+    return changed;
   }
   postStep() {
     const t = this.body.translation();

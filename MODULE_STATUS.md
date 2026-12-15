@@ -49,6 +49,7 @@ Status legend:
 | Rendering: oblique near plane, recursion by preset, animated interior and rim, open animation | Done | edge.cjs (near-plane and at-plane cases) |
 | Seamless traversal with rotation and velocity transform, momentum preserved | Done | trav.cjs, 2-1 |
 | Cubes, sentries and cells through portals (dual-clipped render) | Done | 1-2, 5-3 tests carry objects through |
+| Loose cubes through portals on their own (thrown, dropped, sliding): the physics step now passes an event queue so the cube contact filter actually runs (without one Rapier skips the hooks, and a cube hit the wall behind an aperture); a portal funnel steers a cube heading for an aperture into the middle of the opening (0.75 m catch margin round the rim) and nudges a cube resting on a floor portal's rim in | Done | tests/cube_funnel.cjs (off-centre wall throw, high throw, off-centre drop, rim rest) |
 | Beams through portals (lasers, bridges, conduits, orbs) | Done | 3-2, 3-3, 4-1, 4-2, 4-3 tests |
 | Placement feedback (crosshair arcs show which portals exist; denied sound and fizzle) | Done | |
 | Two portals on one wall plane | Done | Bug found in 5-3 (stale inside flag let the player fall through the wall); fixed and covered by the 5-3 test |
