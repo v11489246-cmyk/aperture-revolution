@@ -226,14 +226,14 @@ const only = process.argv[2];
     // set the cube down, steer the stream onto tier 1 (floor aperture under the pipe, tier-2 face)
     T.walkTo([9, 2.6, -27], 300, 0.4); g.dropHeld(); T.run(30);     // set the cube down away from the stream
     o.b1 = T.fire(0, [4.6, 4.2, -24.6], [6, 0, -21]);
-    o.r1 = T.fire(1, [0, 4.2, -26], [0, 4.0, -29.97]);
+    o.r1 = T.fire(1, [0, 4.2, -26], [0, 3.78, -29.97]);   // low on the tier-1 face
     o.g1 = T.until(() => T.gelSpot(1.2, 2.8, -29.6, -24.4, 2.6) || T.gelSpot(-2.8, -1.2, -29.6, -24.4, 2.6), 1200);
     const s1 = T.gelSpot(1.2, 2.8, -29.6, -24.4, 2.6) || T.gelSpot(-2.8, -1.2, -29.6, -24.4, 2.6); o.s1 = s1;   // (beside the aperture in the face)
     o.grab2 = T.grab(cube);
     if (s1) T.bounceUp(s1, 2.6, -24, -33);
     o.t2 = T.y();
     T.walkTo([8, 5.2, -33.5], 300, 0.4); g.dropHeld(); T.run(30);
-    o.r2 = T.fire(1, [0, 6.8, -31], [0, 6.6, -36.97]);
+    o.r2 = T.fire(1, [0, 6.8, -31], [0, 6.38, -36.97]);   // low on the tier-2 face
     o.g2 = T.until(() => T.gelSpot(1.2, 2.8, -36.6, -30.4, 5.2) || T.gelSpot(-2.8, -1.2, -36.6, -30.4, 5.2), 1200);
     const s2 = T.gelSpot(1.2, 2.8, -36.6, -30.4, 5.2) || T.gelSpot(-2.8, -1.2, -36.6, -30.4, 5.2); o.s2 = s2;
     o.grab3 = T.grab(cube);

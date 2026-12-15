@@ -210,9 +210,10 @@ export class Player {
 
     // ---- step up into a raised wall portal ----
     // Portals open exactly where they are aimed, so one shot at eye height has its lower rim off the
-    // floor. Walking (or running, or hopping) into it lifts you over the rim (up to 0.8 m), like stepping
-    // through a raised hatch.
-    if (!this.inside[0] && !this.inside[1] && !this.funnel && !this.tube && this.vel.y < 2) this.stepIntoPortal();
+    // floor. Walking or running into it (on the ground, or just off a ledge) lifts you over the rim (up to
+    // 0.8 m), like stepping through a raised hatch. Never in mid-jump or mid-bounce: a gel bounce beside a
+    // wall portal must carry you past it, not into it.
+    if ((this.grounded || this.coyote > 0) && !this.inside[0] && !this.inside[1] && !this.funnel && !this.tube && this.vel.y < 2) this.stepIntoPortal();
     // ---- portal zone + collision ----
     this.game.portals.updateInside(this, this.pos, this.capsuleEnds(), RADIUS, this.vel, dt);
     const desired = this.vel.clone().multiplyScalar(dt);
