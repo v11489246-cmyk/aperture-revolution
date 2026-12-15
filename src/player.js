@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import { settings } from './settings.js';
+import { PW, PH } from './portals.js';
 
 const RADIUS = 0.3;
 const HH_STAND = 0.55, HH_CROUCH = 0.2;          // capsule half-heights (total 1.7m / 1.0m)
@@ -13,6 +14,7 @@ const JUMP_V = 5.6;
 // gels (gels.js): jump gel's smallest bounce (~3.2 m), run gel's top speed and its low grip
 const BOUNCE_V = 9.8, RUN_GEL = 17, RUN_FRICTION = 0.6, RUN_ACCEL = 5;
 const UP = new THREE.Vector3(0, 1, 0);
+const _stepV = new THREE.Vector3();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 
 export class Player {
@@ -75,6 +77,31 @@ export class Player {
   }
 
   eye(out = new THREE.Vector3()) { return out.copy(this.pos).addScaledVector(UP, this.eyeOffset); }
+  stepIntoPortal() {
+    const sys = this.game.portals;
+    if (!sys?.linked?.()) return;
+    const feet = this.pos.y - this.halfHeight - RADIUS;
+    for (const p of sys.portals) {
+      if (!p.placed || Math.abs(p.normal.y) > 0.3) continue;
+      const into = -(this.vel.x * p.normal.x + this.vel.z * p.normal.z);   // speed towards the wall
+      if (into < 0.8) continue;
+      const l = p.toLocal(this.pos, _stepV);
+      if (l.z < 0 || l.z > RADIUS + 0.45 || Math.abs(l.x) > PW + RADIUS - 0.05) continue;   // any overlap with the opening
+      const rise = p.pos.y - PH + 0.03 - feet;          // lower rim of the opening above the feet
+      if (rise <= 0.02 || rise > 0.8) continue;
+      if (p.pos.y + PH - 0.05 < feet + rise + 2 * (this.halfHeight + RADIUS) - 0.1) continue;   // too low to stand in
+      // slide sideways just enough for the body to fit through the opening
+      const side = PW - RADIUS - 0.03;
+      if (Math.abs(l.x) > side) { _stepV.set(Math.sign(l.x) * side, l.y, l.z).applyMatrix4(p.matrix); this.pos.x = _stepV.x; this.pos.z = _stepV.z; }
+      this.pos.y += rise;
+      this.body.setTranslation(this.pos, true);
+      this.body.setNextKinematicTranslation(this.pos);
+      this.world.physics.propagateModifiedBodyPositionsToColliders?.();
+      this.world.physics.updateSceneQueries?.();
+      if (this.vel.y < 0) this.vel.y = 0;
+      return;
+    }
+  }
   capsuleEnds() {
     const hh = this.halfHeight;
     return [this.pos.clone().addScaledVector(UP, hh), this.pos.clone().addScaledVector(UP, -hh)];
@@ -181,6 +208,11 @@ export class Player {
       this.vel.y = Math.max(-TERMINAL, this.vel.y - GRAVITY * dt);
     }
 
+    // ---- step up into a raised wall portal ----
+    // Portals open exactly where they are aimed, so one shot at eye height has its lower rim off the
+    // floor. Walking (or running, or hopping) into it lifts you over the rim (up to 0.8 m), like stepping
+    // through a raised hatch.
+    if (!this.inside[0] && !this.inside[1] && !this.funnel && !this.tube && this.vel.y < 2) this.stepIntoPortal();
     // ---- portal zone + collision ----
     this.game.portals.updateInside(this, this.pos, this.capsuleEnds(), RADIUS, this.vel, dt);
     const desired = this.vel.clone().multiplyScalar(dt);

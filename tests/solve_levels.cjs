@@ -64,7 +64,7 @@ const only = process.argv[2];
     // back up through the east aperture and fire into the glass room from the gallery
     T.walkTo([10.6, 0, -8], 600, 0.2); g.player.yaw = -Math.PI / 2; T.run(90, ['KeyW']);
     T.set([-7, 5, -20], Math.PI / 2);
-    out.blue2 = T.fire(0, [-7, 6.6, -20], [11.95, 2, -22]);
+    out.blue2 = T.fire(0, [-7, 6.6, -20], [11.95, 1.8, -22]);   // low on the wall: step back in over its rim
     out.redAt = T.portals()[1];
     T.set([-10.3, 5, T.portals()[1][2]], Math.PI / 2);
     T.run(90, ['KeyW']);                                               // into the gallery-wall aperture

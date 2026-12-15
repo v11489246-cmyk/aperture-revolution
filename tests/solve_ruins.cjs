@@ -551,7 +551,7 @@ const only = process.argv[2];
     o.ledge = T.p();
     T.walkTo([5, 2.6, -33], 300, 0.3);
     o.blue = T.fire(0, [5, 4.2, -33], [5, 2.6, -37.8]);
-    o.red = T.fire(1, [0, 4.2, -33], [-5, 10.6, -45.98]);
+    o.red = T.fire(1, [0, 4.2, -33], [-5, 9.4, -45.98]);   // low on the coated wall: come out just above the ledge
     T.into([5, 2.6, -35.4], 0, () => g.player.pos.y > 8.2); T.run(40);
     o.top = T.y();
     o.exit = T.exit(0, 7.6, 46);

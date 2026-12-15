@@ -114,8 +114,8 @@ const only = process.argv[2];
   await run('Lift Graveyard', async () => {
     const g = window.__game; await T.start('Lift Graveyard'); const o = {};
     o.blue = T.fire(0, [5, 1.6, -9], [10, 1.4, -9]);
-    o.red = T.fire(1, [8, 1.6, -9], [-10, 7, -9]);
-    T.walkTo([8.4, 0, -9], 300, 0.3); g.player.yaw = -Math.PI / 2; g.player.pitch = 0; T.run(70, ['KeyW']);   // walk into the east panel
+    o.red = T.fire(1, [8, 1.6, -9], [-10, 6.7, -9]);   // low on the high panel, just above the balcony floor
+    T.walkTo([8.4, 0, -9], 300, 0.3); g.player.yaw = -Math.PI / 2; g.player.pitch = 0; T.run(70, ['KeyW'], () => (g.player.pos.y > 5 && g.player.grounded ? 'stop' : 0));   // walk into the east panel, stop on the balcony
     T.run(40); o.balcony = T.p();
     o.grab = T.grab(g.cubes[0]);
     T.walkTo([-3, 0, -9], 400, 0.4); T.run(30); o.down = T.y();
