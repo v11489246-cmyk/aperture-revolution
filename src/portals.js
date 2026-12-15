@@ -218,8 +218,9 @@ export class PortalSystem {
     return -1;
   }
 
-  // Slide the portal's centre until its whole ellipse lies on one flat portalable surface
-  // and does not overlap the other portal. Returns the fitted centre or null.
+  // The portal is centred on the hit point. Only if its whole ellipse would not lie on one flat
+  // portalable surface, or would overlap the other portal, is the centre slid the shortest way until it
+  // does. Returns the centre or null.
   fit(index, hitPoint, normal, up) {
     const R = this.game.R, physics = this.world.physics;
     physics.updateSceneQueries();
@@ -265,15 +266,8 @@ export class PortalSystem {
       if (center.distanceTo(hitPoint) > 1.8) return null;
     }
     if (!found) return null;
-    // Wall portals settle onto a floor just below them so they can be walked into.
-    if (Math.abs(normal.y) < 0.3) {
-      const c2 = center.clone();
-      for (let k = 0; k < 40; k++) {                 // up to 2 m: shots aimed at eye level still land
-        c2.addScaledVector(up, -0.05);
-        if (check(c2) !== 0) break;
-        center.copy(c2);
-      }
-    }
+    // No settling: the portal opens exactly where the shot lands. It only slides (as little as it can)
+    // when the opening would hang off the surface or overlap the other portal.
     return center;
   }
 
