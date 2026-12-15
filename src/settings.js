@@ -28,7 +28,7 @@ const DEFAULTS = {
   coreRough: 1.0,       // KESTREL voice: roughness / distortion multiplier (0 = clean)
   musicVolume: 0.5,
   deviceModel: 'supplied',
-  difficulty: 'veryhard',  // see difficulty.js
+  difficulty: 'brutal',  // see difficulty.js
   roboticVoice: true,   // synthesized robotic layer under PELL and WREN (KESTREL and Evelyn are human voices)
 };
 
@@ -45,6 +45,8 @@ if (!QUALITY_PRESETS[settings.quality]) settings.quality = 'low';
 // (the Settings choice still works afterwards)
 // Very Hard arrived after Hard was the default: move players still on that old default up once
 if (!settings.veryHardOffered) { if (settings.difficulty === 'hard') settings.difficulty = 'veryhard'; settings.veryHardOffered = true; write(SETTINGS_KEY, settings); }
+// and Brutal after Very Hard: move players on that default up once too (they can pick it again in Options)
+if (!settings.brutalOffered) { if (settings.difficulty === 'veryhard') settings.difficulty = 'brutal'; settings.brutalOffered = true; write(SETTINGS_KEY, settings); }
 if (!settings.deviceModelHD) { settings.deviceModel = 'supplied'; settings.deviceModelHD = true; write(SETTINGS_KEY, settings); }
 
 const listeners = new Set();

@@ -16,7 +16,8 @@ export class Crusher {
   // min/max: the footprint (x, z) and travel (y: max[1] = top when raised, min[1] = floor)
   constructor(game, world, min, max, opts = {}) {
     this.game = game; this.world = world; this.min = min; this.max = max;
-    this.period = opts.period ?? 3.2; this.t = (opts.phase ?? 0) * this.period;
+    // Brutal runs the whole cycle faster (applied when the level is built)
+    this.period = (opts.period ?? 3.2) * diff().trapSpeed; this.t = (opts.phase ?? 0) * this.period;
     this.h = opts.height ?? 1.2;                       // block thickness
     this.stopOn = opts.stopOn || null; this.gauntlet = !!opts.gauntlet;
     const sx = max[0] - min[0], sz = max[2] - min[2];
@@ -202,7 +203,8 @@ function puffMaterial() {
 export class SteamJet {
   constructor(game, world, min, max, opts = {}) {
     this.game = game; this.world = world; this.min = min; this.max = max;
-    this.period = opts.period ?? 3; this.on = opts.on ?? 0.45; this.t = (opts.phase ?? 0) * this.period;
+    // Brutal: each blast lasts longer (the share of the cycle at full blast, applied when the level is built)
+    this.period = opts.period ?? 3; this.on = Math.min(0.8, (opts.on ?? 0.45) * diff().steamOn); this.t = (opts.phase ?? 0) * this.period;
     this.dps = opts.dps ?? 70; this.off = opts.off || null; this.push = opts.push || null;
     this.id = 'steam' + Math.random().toString(36).slice(2, 7);
     steamMat ||= Object.assign(new THREE.MeshBasicMaterial({ color: 0xe8f0f0, map: steamTexture(), alphaMap: steamFade(), transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }), { userData: { shared: true } });

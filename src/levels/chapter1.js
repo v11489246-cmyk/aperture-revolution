@@ -5,7 +5,9 @@ const PI = Math.PI;
 export default {
   id: 1, title: 'Reactivation', theme: 'old', intro: 'ch1_intro',
   chambers: [
-    // 1-1 Awakening: no device yet; walk through fixed portals to the exit.
+    // 1-1 Awakening: no device yet. Time the steam jets in the corridor, carry the cube from the
+    // recovery bay through the fixed apertures onto the plate that unlocks the stairs, then hit the
+    // gallery switch and sprint the length of the gallery before the exit door shuts again.
     // Layout follows a fan Tinkercad blockout (round entry tower, tapered corridor, square room,
     // tall hall north of it, exit lift high in the far corner), built from our own pieces: you rise
     // in the glass pod, follow the narrowing corridor into the recovery bay, cross the tall hall
@@ -40,6 +42,13 @@ export default {
         ['box', [-10.3, 0, 5.4], [-4.1, 0.02, 5.5], 'light', { noCollide: true }], ['box', [-10.3, 0, 7.5], [-4.1, 0.02, 7.6], 'light', { noCollide: true }],
         ['decor', 'pipeBundle', [-8.3, 3.1, 4.75], 0, { args: [4] }],
         ['decor', 'cableRun', [-8.3, 3.3, 8.2], 0],
+        // three ruptured steam lines across the corridor, staggered: wait for each gap
+        ['steam', [-10.0, 0, 4.5], [-9.0, 3.6, 8.5], { period: 2.4, on: 0.45, phase: 0 }],
+        ['steam', [-7.9, 0, 4.9], [-6.9, 3.6, 8.1], { period: 2.4, on: 0.45, phase: 0.33 }],
+        ['steam', [-5.6, 0, 5.3], [-4.6, 3.0, 7.7], { period: 2.4, on: 0.45, phase: 0.66 }],
+        ['decor', 'steamVent', [-9.5, 3.3, 6.5], 0], ['decor', 'steamVent', [-7.4, 3.3, 6.5], 0], ['decor', 'steamVent', [-5.1, 2.7, 6.5], 0],
+        ['decor', 'warnLight', [-10.3, 2.6, 4.6], PI / 2], ['decor', 'hazardStrip', [-7.4, 0.01, 6.5], PI / 2],
+        ['notice', [-10.38, 1.7, 7.6], PI / 2, ['STEAM LINE', 'RUPTURED', 'WAIT FOR', 'THE HISS TO STOP'], 0.8],
         // recovery bay (the square room): bed, cabinet, a round floor hatch in the corner
         ['hall', { x: [-4, 4], y: [0, 5], z: [2.5, 10], n: null, w: 'white', e: 'white', s: 'white', floor: 'wfloor', ceil: 'white', gaps: { w: [{ c: 6.5, w: 2.4, y1: 3 }] } }],
         ['lamp', 0, 5, 6.5, 2.4, 0.6],
@@ -49,6 +58,15 @@ export default {
         ['box', [1.3, 0.7, 9.5], [3.7, 1.6, 9.9], 'glass', { noCollide: true }],
         ['decor', 'cabinet', [-3.5, 0, 9.4], PI, { collide: [0.25, 0.65, 0.3] }],
         ['decor', 'hatch', [3.0, 0.01, 3.4], 0],
+        ['cube', [-2.4, 0.4, 4.0]],
+        ['decor', 'desk', [-3.3, 0, 6.6], PI / 2, { collide: [0.35, 0.4, 0.6] }],
+        ['decor', 'monitor', [-3.3, 0.78, 6.4], PI / 2], ['decor', 'keyboard', [-3.1, 0.78, 6.9], PI / 2],
+        ['decor', 'chair', [-2.5, 0, 6.7], -PI / 2], ['decor', 'mug', [-3.4, 0.78, 7.1], 0], ['decor', 'clipboard', [-3.2, 0.78, 6.0], 0.4],
+        ['decor', 'shelf', [3.7, 0, 5.4], -PI / 2, { collide: [0.2, 0.9, 0.5] }],
+        ['decor', 'wallFan', [3.95, 3.6, 8.6], -PI / 2],
+        ['decor', 'pipe', [0, 4.7, 9.9], 0, { args: [7.6] }],
+        ['notice', [-1.6, 1.7, 9.98], PI, ['RECOVERY BAY', 'SUBJECT MAY CARRY', 'ONE (1) CUBE', ''], 0.8],
+        ['on', [-4, 0, 2.5], [4, 3, 10], { checkpoint: { pos: [0, 0, 7], yaw: 0 } }],
         ['decor', 'lightStrip', [-3.95, 4.2, 6.5], PI / 2],
         ['decor', 'lightStrip', [3.95, 4.2, 6.5], -PI / 2],
         ['decor', 'securityCamera', [-3.6, 4.6, 3.0], PI * 0.75],
@@ -65,6 +83,13 @@ export default {
         ['light', [0, 9, -11], 0xdfe8ff, 26, 20],
         ['portal', 0, [-8, 1.17, -2], [1, 0, 0]],
         ['portal', 1, [8, 1.17, -11], [-1, 0, 0]],
+        // the stairs are locked until the plate north of the glass is held down (by the cube: you
+        // cannot stand on it and climb at the same time)
+        ['button', [2, 0, -10.5], 'stairPlate'],
+        ['door', [-6.8, 0, -8.25], { axis: 'x', requires: ['stairPlate'] }],
+        ['decor', 'hazardStrip', [-6.8, 0.01, -7.9], 0],
+        ['notice', [-4.6, 1.8, -7.22], 0, ['STAIR LOCK', 'WEIGHT ON PLATE', 'REQUIRED', ''], 0.8],
+        ['decor', 'controlPanel', [3.6, 0, -9.0], -PI / 2],
         // stairs up the west wall (16 steps, 4 m) to a gallery along the north wall, lit nosings
         ...Array.from({ length: 16 }, (_, k) => ['box', [-8, 0, -8.5 - (k + 1) * 0.32], [-5.6, (k + 1) * 0.25, -8.5 - k * 0.32], 'trim']),
         ...Array.from({ length: 16 }, (_, k) => ['box', [-5.62, (k + 1) * 0.25 - 0.03, -8.5 - (k + 1) * 0.32], [-5.57, (k + 1) * 0.25 + 0.005, -8.5 - k * 0.32], 'light', { noCollide: true }]),
@@ -76,7 +101,22 @@ export default {
         ['box', [-2.2, 0, -15.4], [-1.8, 3.6, -15.0], 'metal'], ['box', [3.6, 0, -15.4], [4.0, 3.6, -15.0], 'metal'],
         ['box', [-1.85, 0.3, -15.05], [-1.75, 3.5, -14.95], 'light', { noCollide: true }], ['box', [3.95, 0.3, -15.05], [4.05, 3.5, -14.95], 'light', { noCollide: true }],
         ['decor', 'observationWindow', [0, 8, 1.95], PI],
-        ['door', [5, 4, -16.25], { axis: 'x', requires: ['wake'] }],
+        // the exit only opens for a moment: hit the switch at the far end of the gallery and sprint
+        ['switch', [-7.3, 4, -15.2], 'exitRun', { duration: 2.6, yaw: -PI / 2 }],
+        ['door', [5, 4, -16.25], { axis: 'x', requires: ['wake', 'exitRun'] }],
+        ['decor', 'beacon', [5, 7.4, -15.95], 0], ['decor', 'callPanel', [6.7, 5.4, -15.95], 0],
+        ['notice', [-5.5, 5.6, -15.96], 0, ['EXIT TIMER', '2.6 SECONDS', 'RUN', ''], 0.8],
+        ['on', [-8, 3.9, -16], [-5.6, 6, -13.6], { checkpoint: { pos: [-6.8, 4, -14.6], yaw: -PI / 2 } }],
+        // hall detail: pipe runs, cable trays, ducts, a lit strip under the gallery, desks below it
+        ['decor', 'pipeBundle', [7.85, 9.2, -7], PI / 2, { args: [16] }],
+        ['decor', 'cableRun', [-7.85, 9.6, -7], PI / 2],
+        ['decor', 'duct', [0, 10.4, -7], PI / 2],
+        ['decor', 'ibeam', [0, 10.8, -2], 0], ['decor', 'ibeam', [0, 10.8, -11], 0],
+        ['box', [-5.6, 3.55, -13.75], [8, 3.6, -13.65], 'light', { noCollide: true }],
+        ['decor', 'serverRack', [1.0, 0, -15.5], 0, { collide: [0.3, 1, 0.3] }],
+        ['decor', 'desk', [6.4, 0, -15.3], 0, { collide: [0.6, 0.4, 0.35] }], ['decor', 'monitor', [6.4, 0.78, -15.4], 0],
+        ['decor', 'warnLight', [-6.8, 3.3, -8.0], 0],
+        ['decor', 'lightStrip', [7.95, 6.0, -2], -PI / 2], ['decor', 'lightStrip', [-7.95, 6.0, -11], PI / 2],
         ['decor', 'vines', [-7.9, 11, 0.5], PI / 2],
         ['decor', 'debris', [6.5, 0, 0.5], 0, { args: [3] }],
         ['decor', 'puddle', [-5, 0, -4.5], 0],

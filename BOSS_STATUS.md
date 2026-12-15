@@ -32,7 +32,7 @@ The chassis is an original procedural model built in `src/chassis.js`.
 ## How the fight works
 
 1. **Bombs.** KESTREL throws ballistic bombs at you. The trolley lamp flashes red before each volley. A bomb that reaches you or the floor near you explodes. It also slams the crane down if you stay under it.
-   - **Very Hard (the default):**
+   - **Very Hard and Brutal (Brutal is the default):**
      - Volleys of 2–4 bombs every 2.5 s, dropping to 1.3 s by the last core.
      - A 3.2 m blast: a bomb hit is fatal at full health.
      - Ceiling barrages from the second core on, with more bombs each time.

@@ -2,7 +2,7 @@
 
 144 levels in 18 chapters of exactly 8 levels each. Generated from the live level list (`src/levels/index.js`) and the per-level test column of CAMPAIGN_STRUCTURE.md.
 
-**Playable** means two things. The level loads without errors, and a scripted run has finished it from the arrival lift to the exit on Very Hard (the default difficulty). The run uses only player actions. For the boss level, the run goes through to the credits. "Verified by" names the test file (`tests/`).
+**Playable** means two things. The level loads without errors, and a scripted run has finished it from the arrival lift to the exit on Brutal (the default difficulty). The run uses only player actions. For the boss level, the run goes through to the credits. "Verified by" names the test file (`tests/`).
 
 **Last full run:** see the summary at the end of this file.
 
@@ -17,7 +17,7 @@
 
 | Id | Name | Theme | Status | Verified by |
 |---|---|---|---|---|
-| 1-1 | Awakening | old | Playable (new layout after a fan Tinkercad blockout: round glass entry pod, tapered corridor, recovery bay, tall hall with fixed apertures, stairs to a gallery, exit lift up in the far corner) | logic, trav, chamber_1_1 |
+| 1-1 | Awakening | old | Playable (layout after a fan Tinkercad blockout: glass entry pod; three staggered steam jets in the tapered corridor; carry the recovery-bay cube through the fixed apertures onto the plate that unlocks the stairs; a gallery switch opens the exit for 2.6 s, so sprint the gallery) | logic, trav, chamber_1_1 |
 | 1-2 | Upper Landing | old | Playable | logic, edge, trav |
 | 1-3 | Timed Passage | old | Playable | solve_new |
 | 1-4 | Proving Hall | old | Playable | solve_levels |

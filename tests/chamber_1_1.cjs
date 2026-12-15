@@ -15,16 +15,35 @@ const out = process.argv[2] || '.';
     T.run(240);
     g.skipLiftRide = true;
     o.wake = T.sig('wake'); o.locked = !!g.lockInput;
-    o.legs = [[-9, 0, 6.5], [-2, 0, 6.5], [0, 0, 3.6], [0, 0, 0], [-5.5, 0, -2]].map(w => T.walkTo(w, 600, 0.35));
-    o.atBlue = T.p();
-    o.portal = T.walkTo([-10, 0, -2], 240, 0.3);   // into the blue aperture, out of the orange one
-    o.afterPortal = T.p();
-    o.north = o.afterPortal[2] < -7.3;
-    o.legs2 = [[-4.6, 0, -8.0], [-6.8, 0, -8.1], [-6.8, 4, -13.4], [-6.8, 4, -14.6], [5, 4, -14.6]].map(w => T.walkTo(w, 700, 0.35));
+    const E = (f) => g.world.entities.filter(f);
+    const jets = E(e => e.puffs).sort((a, b) => a.min[0] - b.min[0]);
+    o.jets = jets.length;
+    T.walkTo([-10.7, 0, 6.5], 300, 0.3);
+    T.crossSteam(jets[0], [-8.45, 0, 6.5]); T.crossSteam(jets[1], [-6.25, 0, 6.5]); T.crossSteam(jets[2], [-3.6, 0, 6.5]);
+    o.afterSteam = T.p(); o.hp = Math.round(g.player.health); o.deaths = g.deaths ?? null;
+    // the cube in the recovery bay
+    const c = g.cubes[0];
+    T.walkTo([-2.4, 0, 5.5], 300, 0.3);
+    o.picked = T.pickup(c);
+    o.legs = [[0, 0, 3.6], [0, 0, 0.4], [-5.5, 0, -2]].map(w => T.walkTo(w, 600, 0.35));
+    g.player.pitch = 0;
+    o.portal = T.walkTo([-10, 0, -2], 200, 0.3);   // into the blue aperture with the cube, out of the orange one
+    o.afterPortal = T.p(); o.north = o.afterPortal[2] < -7.3; o.stillHeld = g.held === c;
+    T.walkTo([2, 0, -8.6], 400, 0.25); T.walkTo([2, 0, -8.7], 60, 0.1);
+    g.player.yaw = 0; g.player.pitch = -0.35; T.run(40);
+    g.use(); T.run(90);
+    o.cube = T.cpos(c); o.plate = T.sig('stairPlate');
+    g.player.pitch = 0;
+    o.legs2 = [[-4.6, 0, -7.8], [-6.8, 0, -7.8], [-6.8, 4, -13.4], [-6.8, 4, -14.6]].map(w => T.walkTo(w, 900, 0.35));
     o.gallery = T.p();
+    // the exit switch, then sprint for the door
+    T.lookAt([-7.3, 4.9, -15.2]); g.use(); T.run(1);
+    o.run = T.sig('exitRun');
+    T.walkTo([4.8, 4, -15.1], 300, 0.3, ['ShiftLeft']); T.walkTo([5, 4, -18.5], 200, 0.3, ['ShiftLeft']);
+    o.throughExit = T.p()[2] < -16.6;
     T.toLift(); T.run(60);
     o.end = T.p(); o.done = T.done();
-    o.passed = o.wake && !o.locked && o.north && o.gallery[1] > 3.9 && o.done;
+    o.passed = o.wake && !o.locked && o.jets === 3 && o.hp === 100 && o.picked && o.north && o.stillHeld && o.plate && o.gallery[1] > 3.9 && o.run && o.throughExit && o.done;
     return o;
   });
   console.log(JSON.stringify(r));
