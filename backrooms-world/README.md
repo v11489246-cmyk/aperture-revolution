@@ -15,7 +15,7 @@
 
 - **Getting between levels:** black holes in the floor drop you one level down (you land in water, so no fall damage). Rare ladder shafts beside stone-brick pillars lead from the Poolrooms back up to Level 0.
 - **Supplies:** a chest at spawn has a sword, a bow, armour, food and **Almond Water** (healing potions). More supply chests are hidden on every level.
-- **Monsters:** the world starts with about 9,000 monsters across the levels, and the game is set to Normal difficulty. Lights are out in some areas, and new monsters keep spawning in the dark there.
+- **Monsters:** the world starts with about 10,000 monsters across the levels, and the game is set to Normal difficulty. Lights are out in some areas, and new monsters keep spawning in the dark there.
 - **Infinite:** the hand-built area is 2048 × 2048 blocks. Past it the world is a superflat with the same three floors, so every level goes on forever as endless open halls. Vanilla 1.8.8 can't generate mazes by itself, which is why the maze part is pre-built.
 - **Unbreakable:** Adventure mode with cheats off, so you can't break or place blocks. Bedrock seals the top, mob griefing is off, so creepers and endermen can't damage it. It is always "day", with no weather.
 
