@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errs = [];
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-  await page.goto('http://localhost:4173/');
+  await page.goto(process.env.URL || 'http://localhost:4173/');
   await page.waitForFunction(() => window.__game && window.__game.state === 'title', null, { timeout: 30000 });
   await page.screenshot({ path: process.argv[2] + '/title.png' });
   await page.click('button[data-act=new]');

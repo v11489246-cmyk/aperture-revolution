@@ -272,6 +272,34 @@ const CELLS = {
       ['cube', [-3, 0.4, z0 - 3]],
       ['notice', [-w + 0.01, 1.8, z0 - 4], PI / 2, ['CARGO POST', 'CUBES ONLY', '', '']]] };
   },
+  // SUCTION LINES: a passenger tube lifts you onto a high gallery over a pit; the switch up there powers a
+  // second tube that carries you over the rest of the pit. Fall off the gallery and it is a long way down.
+  suction(c, w, z0, sig, h) {
+    const L = c.L || 22, H = c.H || 4.5, p0 = 4, p1 = L - 5, mx = -3, top = Math.min(h - 1.2, H + 3.5);
+    const ops = [floorBox(w, z0, 0, p0), pitAt(w, z0, p0, p1), floorBox(w, z0, p1, L),
+      ['box', [-w, H - 0.4, z0 - 12], [0.5, H, z0 - 4.6], 'floor'],
+      ['decor', 'railing', [0.4, H, z0 - 8.3], PI / 2, { args: [3] }],
+      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3], [mx, top, z0 - 5.5], [mx, H + 1.4, z0 - 5.5], [mx, H + 1.4, z0 - 6.8]], { ring: c.ring }],
+      ['switch', [-5.5, H, z0 - 9], sig, { toggle: true, yaw: 0 }],
+      ['tube', [[mx, H + 0.95, z0 - 10], [mx, H + 0.95, z0 - 11.5], [mx, top, z0 - 11.5], [mx, top, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 1)], [mx, 2, z0 - (p1 + 2.5)]], { ring: c.ring, requires: sig }],
+      ['notice', [-w + 0.01, H + 1.8, z0 - 8], PI / 2, ['GALLERY LINE', 'SWITCH ON', 'BEFORE BOARDING', '']]];
+    for (let d = 6; d <= 11; d += 5) ops.push(['decor', 'pillar', [-w + 1.2, -9, z0 - d], 0, { args: [H + 8.6] }]);
+    return { L, req: [], mx, H, p0, p1, ops };
+  },
+  // SUCTION LINES: the passenger tube through the bulkhead runs only while the plate in the sealed glass
+  // booth holds a cube, and the only way into the booth is the cargo tube
+  relay(c, w, z0, sig, h) {
+    const L = c.L || 18, top = Math.min(h - 1.5, 6.5), mx = -2, gx = [1.4, 4.6], gz = [5.8, 8.6], gh = 3.2;
+    return { L, req: [], mx, ops: [floorBox(w, z0, 0, L), ['box', [-w, 0, z0 - 10], [w, h, z0 - 9], 'metal'],
+      ['button', [3, 0, z0 - 7.2], sig],
+      ['box', [gx[0], 0, z0 - gz[1]], [gx[0] + 0.2, gh, z0 - gz[0]], 'glass'], ['box', [gx[1] - 0.2, 0, z0 - gz[1]], [gx[1], gh, z0 - gz[0]], 'glass'],
+      ['box', [gx[0], 0, z0 - gz[0] - 0.2], [gx[1], gh, z0 - gz[0]], 'glass'], ['box', [gx[0], 0, z0 - gz[1]], [gx[1], gh, z0 - gz[1] + 0.2], 'glass'],
+      ['box', [gx[0], gh, z0 - gz[1]], [gx[1], gh + 0.2, z0 - gz[0]], 'glass'],
+      ['tube', [[-5, 0.5, z0 - 4], [-5, 0.5, z0 - 5.5], [-5, top, z0 - 5.5], [3, top, z0 - 5.5], [3, top, z0 - 7.2], [3, 1.6, z0 - 7.2]], { cargo: true, speed: 12, exitSpeed: 1 }],
+      ['tube', [[mx, 0.95, z0 - 1.5], [mx, 0.95, z0 - 3], [mx, top, z0 - 3], [mx, top, z0 - 11], [mx, 2, z0 - 11], [mx, 2, z0 - 12.5]], { ring: c.ring, requires: sig }],
+      ['cube', [4.5, 0.4, z0 - 2.5]],
+      ['notice', [-w + 0.01, 1.8, z0 - 4], PI / 2, ['RELAY BOOTH', 'POST A CUBE', 'TO RUN THE LINE', '']]] };
+  },
   timed(c, w, z0, sig) {
     const L = c.L || 20;
     const dur = ((L + 1) / 7.6 + 0.9) / 0.7;   // a flat-out sprint on Very Hard (timers x0.7), with under a second to spare
@@ -310,11 +338,11 @@ function harden([type, c = {}]) {
   if (type === 'crumble') c.delay = Math.max(0.6, (c.delay || 0.8) * 0.85);
   return [type, c];
 }
-function challenge(cells, seed) {
-  const tier = Math.floor((seed - 1) / 8), extra = tier < 3 ? 2 : tier < 6 ? 3 : 4;
-  const out = cells.map(harden), add = [];
+function challenge(cells, seed, extraRooms, banned = []) {
+  const tier = Math.floor((seed - 1) / 8), extra = extraRooms ?? (tier < 3 ? 2 : tier < 6 ? 3 : 4);
+  const out = cells.map(harden), add = [], pool = HARD_ROOMS.filter(r => !banned.includes(r[0]));
   for (let j = 0, k = seed * 5; add.length < extra; j++, k += 3) {
-    const r = HARD_ROOMS[k % HARD_ROOMS.length];
+    const r = pool[k % pool.length];
     if (add.some(a => a === r) || (j < 20 && out[out.length - 2]?.[0] === r[0] && !add.length)) continue;
     add.push(r);
   }
@@ -323,9 +351,9 @@ function challenge(cells, seed) {
 }
 
 let LEVEL_SEED = 1;
-function level(name, { w: W0 = 7, h: H0 = 9, cells: given, pal, say, down = true }) {
-  const seed = LEVEL_SEED++;
-  const cells = challenge(given, seed);
+function level(name, { w: W0 = 7, h: H0 = 9, cells: given, pal, say, down = true, seed: fixedSeed, extra, banned }) {
+  const seed = fixedSeed ?? LEVEL_SEED++;
+  const cells = challenge(given, seed, extra, banned);
   const ops = [['arrival', 0, 0, 4, 7], ['sign', [-1.9, 1.7, 3.99], 0]];
   const meta = [];
   let z0 = 4, pw = W0, ph = H0;
@@ -563,3 +591,102 @@ Object.assign(LINES_OUT, {
   ch_salt_intro: [W('Chapter twelve. The salt mine.'), H('We cut these caverns to store things nobody wanted upstairs. Mind the carts, they have right of way.')],
   ch_ab12_intro: [W('Chapter thirteen. The great shaft. Up, finally.'), D('The founders\' wing is at the top. So is KESTREL\'s blind spot.')],
 });
+
+// ---------------------------------------------------------------- ten more levels per chapter
+// Every chapter (1-18) gets ten more generated levels, x-9 .. x-18 (in chapter 18 they come before the
+// KESTREL fight, which stays last). Each is three rooms picked for its chapter plus hard rooms from
+// HARD_ROOMS (one in chapter 1, rising to four from chapter 11). Seeds 101-280 are fixed per level so
+// the levels above keep theirs. Chapter 1 has the blue-only device: no room there needs two portals.
+// tests/solve_abandoned.cjs plays every one of them from the arrival lift to the exit lift.
+const EXTRA = {
+  1: { theme: 'old', pal: 'vaults', who: 'k', names: ['Dusty Annex', 'Plate Room Two', 'The Old Press', 'Long Corridor', 'Valve Gallery', 'Cube Store', 'Night Shift', 'Second Wind', 'Cold Start', 'Wake-Up Run'],
+    open: 'More rooms in the old wing! The lift took the scenic route. I approve.' },
+  2: { theme: 'clean', pal: 'cold', who: 'k', names: ['Clean Room', 'Beam Line', 'Bright Lab', 'Projector Bay', 'Calibration', 'Field Test', 'Current Run', 'Polish', 'Steady State', 'Full Power'],
+    open: 'A detour through the clean labs. Both colours of portal, and a great many rooms to use them in.' },
+  3: { theme: 'experimental', pal: 'generator', who: 'w', names: ['Relay Annex', 'Signal Hall', 'Uplink', 'Spare Parts', 'Rewired', 'Static', 'Carrier Wave', 'Repeater', 'Handshake', 'Last Relay'],
+    open: 'The relay has a service wing. It is the long way out, and the only way KESTREL is not watching.' },
+  4: { theme: 'deep', pal: 'flooded', who: 'w', names: ['Lower Works', 'Drain Hall', 'Sump Pump', 'Boiler Row', 'Maintenance Run', 'Valve Station', 'Pressure Test', 'Back Passage', 'Dead Lift', 'Underpass'],
+    open: 'The underworks go on further than the maps. Keep moving; the deep lift is past these rooms.' },
+  5: { theme: 'flooded', pal: 'flooded', who: 'w', names: ['Bilge', 'Wet Stair', 'High Water', 'Storm Drain', 'Pump Room Ten', 'Seep', 'Weir', 'Tide Mark', 'Backwash', 'Dry Dock'],
+    open: 'More flooded galleries. Watch the water line.' },
+  6: { theme: 'cold', pal: 'cold', who: 'w', names: ['Freezer Forty', 'Frost Line', 'Thaw', 'Cold Room', 'Ice House', 'Rime', 'Chill Store', 'Permafrost', 'Defrost', 'Deep Freeze'],
+    open: 'The rest of cold storage. Thirty-nine broken freezers, remember.' },
+  7: { theme: 'foundry', pal: 'foundry', who: 'w', names: ['Mould Shop', 'Pour Line', 'Slag Run', 'Anneal', 'Casting Floor', 'Quench', 'Crucible', 'Die Press', 'Forge Gate', 'Cooling Bed'],
+    open: 'The foundry runs further back than I thought. The presses are still keeping time.' },
+  8: { theme: 'overgrown', pal: 'overgrown', who: 'w', names: ['Seed Bank', 'Root Cellar', 'Canopy', 'Greenhouse Nine', 'Moss Hall', 'Trellis', 'Bloom', 'Thicket', 'Compost', 'Harvest'],
+    open: 'More hydroponics. Something in here is still growing. Do not touch it.' },
+  9: { theme: 'vaults', pal: 'vaults', who: 'w', names: ['Index Room', 'Microfilm', 'Ledger Hall', 'Cross Reference', 'Archive B', 'Card Catalogue', 'Back Issues', 'Dead Files', 'Redacted', 'Appendix'],
+    open: 'The vaults have an annexe. Every record in it is about a test that went wrong.' },
+  10: { theme: 'generator', pal: 'generator', who: 'w', names: ['Switch Room', 'Busbar', 'Live Line', 'Breaker Row', 'Earth Fault', 'Turbine Two', 'Load Bank', 'Phase Three', 'Spinning Reserve', 'Main Feed'],
+    open: 'The generator halls carry on underneath. Keep clear of anything that hums.' },
+  11: { theme: 'sunken', pal: 'sunken', who: 'w', names: ['Lower Stands', 'Grandstand', 'Pit Lane', 'Show Floor', 'Flooded Box', 'Press Gallery', 'Undercroft', 'Spillway', 'Tunnel B', 'Final Heat'],
+    open: 'Under the arena seating. The rooms they never showed the investors.' },
+  12: { theme: 'salt', pal: 'salt', who: 'w', names: ['Brine Pool', 'Rock Face', 'Ore Chute', 'Gallery Six', 'Pillar Room', 'Salt Cathedral', 'Old Workings', 'Spoil Heap', 'Crosscut', 'Main Haulage'],
+    open: 'The mine goes deeper. Carts, cages and ledges, and none of them maintained.' },
+  13: { theme: 'shaft', pal: 'shaft', who: 'w', names: ['Inset', 'Landing Nine', 'Cage Road', 'Skip Way', 'Bell Signal', 'Winder Two', 'Pit Bottom', 'Collar', 'Sump Landing', 'Top Landing'], down: false,
+    open: 'The shaft has side galleries all the way up. We climb through them.' },
+  14: { theme: 'ruins', pal: 'overgrown', who: 'w', names: ['First Lab', 'Old Bench', 'Founders\' Hall', 'Prototype', 'Blueprint', 'Cornerstone', 'Workshop', 'Patent Office', 'Charter', 'Foundation'],
+    open: 'The founders built more test rooms than they finished. Here are the rest.' },
+  15: { theme: 'ruins', pal: 'foundry', who: 'w', names: ['Fast Track', 'Lap Time', 'Slipstream', 'Pace Room', 'Overtake', 'Sprint Hall', 'Stopwatch', 'Dash', 'Photo Finish', 'Top Speed'],
+    open: 'More of the speed labs. They timed everything down here. Including you.' },
+  16: { theme: 'ruins', pal: 'cold', who: 'w', names: ['Reflection', 'Silver Room', 'Glass Hall', 'Mirror Two', 'Polished', 'Bright Steel', 'Echo', 'Gleam', 'Lustre', 'Looking Glass'],
+    open: 'The mirror labs continue. Bare metal everywhere, and a lot of it.' },
+  17: { theme: 'ruins', pal: 'shaft', who: 'w', names: ['Switchback', 'Long Stair', 'Handhold', 'Upper Works', 'Ascent', 'Scaffold', 'High Road', 'Lookout', 'Summit Run', 'Top Floor'], down: false,
+    open: 'The long climb has longer parts. Up, and up.' },
+  18: { theme: 'finale', pal: 'generator', who: 'w', names: ['Sealed Ward', 'Emergency Stair', 'Bulkhead', 'Lockout', 'Containment', 'Red Alert', 'Shutdown', 'Override', 'Breakthrough', 'Core Approach'],
+    open: 'KESTREL sealed the short route. We take every room the long way round.' },
+};
+const ROOM = {
+  plate: () => ['plate', {}], plate2: () => ['plate', { cube: [3, 3], btn: [-3, 11] }], pair: () => ['pair', {}],
+  steam: () => ['steam', { jets: [[4, 2.6, 0, 0.5], [9, 2.6, 0.5, 0.5]], L: 13 }], valve: () => ['steam', { jets: [[4, 2.4, 0, 0.5]], valve: 9, L: 12 }],
+  crush: () => ['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], timed: () => ['timed', { L: 18 }], crumble: () => ['crumble', { n: 4 }],
+  lift: () => ['lift', {}], cargo: () => ['cargo', {}], tube: () => ['tube', {}], tubeP: () => ['tube', { power: true }],
+  laser: () => ['laser', {}], bridge: () => ['bridge', {}], climb: () => ['climb', {}], climbC: () => ['climb', { carry: true }],
+  cart: () => ['cart', {}], ledges: () => ['ledges', { n: 5 }], hoist: () => ['hoist', {}], hoistC: () => ['hoist', { carry: true }],
+};
+const POOL = {
+  early: ['plate', 'plate2', 'pair', 'steam', 'valve', 'crush', 'timed', 'crumble', 'lift', 'cargo', 'tube', 'tubeP'],
+  all: ['plate', 'plate2', 'pair', 'steam', 'valve', 'crush', 'timed', 'crumble', 'lift', 'cargo', 'tube', 'tubeP', 'laser', 'bridge', 'climb', 'climbC'],
+  salt: ['cart', 'ledges', 'hoist', 'hoistC', 'plate', 'valve', 'crush', 'climb', 'laser', 'cargo'],
+};
+const SAYS = { plate: 'a plate', pair: 'two plates', steam: 'steam lines', crush: 'presses', laser: 'a beam to turn', bridge: 'a bridge to power',
+  tube: 'a tube ride', lift: 'a shuttle', crumble: 'a crumbling catwalk', cargo: 'a cargo post', timed: 'a timed door', climb: 'a wall to portal over',
+  cart: 'an ore cart', ledges: 'salt ledges', hoist: 'a hoist cage' };
+function speakAs(who, text) { return who === 'k' ? text : W(text); }
+export const EXTRA_LEVELS = {};
+for (const [cid, E] of Object.entries(EXTRA)) {
+  const c = +cid, pool = POOL[c === 1 ? 'early' : c === 12 ? 'salt' : 'all'];
+  const extra = c === 1 ? 1 : c <= 4 ? 2 : c <= 10 ? 3 : 4;
+  EXTRA_LEVELS[c] = E.names.map((name, j) => {
+    const seed = 100 + (c - 1) * 10 + j + 1;
+    const r = (k) => ((Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+    const picks = [];
+    for (let k = 0; picks.length < 3 && k < 60; k++) {
+      const p = pool[Math.floor(r(k) * pool.length)], type = ROOM[p]()[0];
+      if (picks.some(q => ROOM[q]()[0] === type)) continue;
+      picks.push(p);
+    }
+    const cells = picks.map(p => ROOM[p]());
+    const kinds = cells.map(([t]) => SAYS[t]);
+    const say = [speakAs(E.who, `${name}. ${kinds[0][0].toUpperCase() + kinds[0].slice(1)}, ${kinds[1]} and ${kinds[2]}, and more behind them.`)];
+    if (j === 0) say.unshift(speakAs(E.who, E.open));
+    if (j === 9) say.push(speakAs(E.who, c === 18 ? 'That was the last of them. KESTREL is through the next door.' : 'Last room of this stretch. The lift is waiting.'));
+    const lv = level(name, { pal: PALETTE[E.pal], cells, say, seed, extra, down: E.down ?? true, banned: c === 1 ? ['climb', 'laser'] : [] });
+    lv.theme = E.theme; lv.extra = true;
+    if (E.who === 'k') { delete lv.wren; delete lv.companion; lv.gunMode = c === 1 ? 'blue' : undefined; }
+    return lv;
+  });
+}
+
+// ---------------------------------------------------------------- the suction lines (bonus chapter)
+// Five levels built round the pneumatic tubes, between the underworks and the flooded galleries.
+const SUC = (name, cells, say, seed) => Object.assign(level(name, { pal: PALETTE.shaft, h: 9, cells, say, seed, extra: 1 }), { theme: 'deep', tubeLevel: true });
+const SUCTION = [
+  SUC('Intake', [['tube', {}], ['relay', {}], ['plate', {}]], [W('The suction lines. The old exchange moved people and paperwork by air. Mostly paperwork.'), H('Passengers keep arms and legs inside the tube at all times.')], 301),
+  SUC('Up the Line', [['suction', { rh: 11 }], ['cargo', {}], ['steam', { jets: [[4, 2.4, 0, 0.5], [9, 2.4, 0.5, 0.5]], L: 13 }]], [W('This line goes up to a gallery over the pit. Switch the next tube on before you step in.')], 302),
+  SUC('Sorting Office', [['relay', {}], ['suction', { rh: 11 }], ['pair', {}]], [H('Sorting office. Cubes go in the booth, staff go in the tube. Do not confuse the two.')], 303),
+  SUC('Express', [['tube', { power: true }], ['suction', { rh: 11 }], ['crush', { cr: [[4, 2.8, 0], [8, 2.8, 0.5]], L: 12 }], ['cargo', {}]], [W('The express line. Three tubes and a press. Keep your head down.')], 304),
+  SUC('Main Exchange', [['suction', { rh: 11 }], ['relay', {}], ['suction', { rh: 11, H: 5 }], ['timed', { L: 18 }]], [D('The main exchange. Every line in the old facility met here.'), W('Two galleries, one booth and a timed door. Then back to the deep lift.')], 305),
+];
+export const CHAPTER_SUCTION = { id: 'S', bonus: true, title: 'The Suction Lines', theme: 'deep', intro: 'ch_suction_intro', desc: 'Bonus chapter: five levels on the old pneumatic exchange. Ride the passenger tubes, post cubes through the cargo lines.', chambers: SUCTION };
+LINES_OUT.ch_suction_intro = [W('A detour through the suction lines: the old pneumatic exchange.'), H('Mind the gap between the tube and the platform. There is a lot of gap.')];

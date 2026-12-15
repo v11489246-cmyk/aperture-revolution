@@ -6,7 +6,7 @@ const out = process.argv[2];
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await page.goto('http://localhost:4173/');
+  await page.goto(process.env.URL || 'http://localhost:4173/');
   await page.waitForFunction(() => window.__game && window.__game.state === 'title', null, { timeout: 30000 });
   await page.evaluate(() => {
     const g = window.__game;

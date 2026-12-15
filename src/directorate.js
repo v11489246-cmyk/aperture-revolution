@@ -657,7 +657,7 @@ const _w2 = new THREE.Vector3(), _a2 = new THREE.Vector3(), _b2 = new THREE.Vect
 // EVELYN's bolts: radius, speed (m/s), damage (scaled by difficulty), life (s), aperture pull (m), homing cone (cos 75°)
 const BOLT = { r: 0.2, speed: 17, damage: 16, life: 4, pull: 2.8, cone: Math.cos(75 * Math.PI / 180) };
 
-// the boss health bar (shared look with KESTREL's in 18-8)
+// the boss health bar (shared look with KESTREL's in 18-18)
 function makeBossBar(name, n, cls) {
   document.querySelector('#bossbar')?.remove();
   const el = document.createElement('div'); el.id = 'bossbar'; if (cls) el.classList.add(cls);

@@ -1,4 +1,4 @@
-// 18-8 The Core Chamber: final boss. KESTREL, in the central chassis, hangs from a ceiling gantry over a
+// 18-18 The Core Chamber: final boss. KESTREL, in the central chassis, hangs from a ceiling gantry over a
 // 40 x 44 m arena. Every surface - walls, floor, ceiling, ledges - is white and takes apertures.
 // (src/boss.js has the fight; tests/solve_levels.cjs '4-8' plays it end to end.)
 //

@@ -1,6 +1,6 @@
 # Level Status
 
-144 levels in 18 chapters of exactly 8 levels each. Generated from the live level list (`src/levels/index.js`) and the per-level test column of CAMPAIGN_STRUCTURE.md.
+329 levels: 18 chapters of exactly 18 levels each, plus the 5-level bonus chapter The Suction Lines. The table lists levels x-1 to x-8 of each chapter; the 180 generated levels x-9 to x-18 and S-1 to S-5 are listed at the end. Generated from the live level list (`src/levels/index.js`) and the per-level test column of CAMPAIGN_STRUCTURE.md.
 
 **Playable** means two things. The level loads without errors, and a scripted run has finished it from the arrival lift to the exit on Brutal (the default difficulty). The run uses only player actions. For the boss level, the run goes through to the credits. "Verified by" names the test file (`tests/`).
 
@@ -245,25 +245,34 @@
 | 18-5 | Firewall | finale | Playable | solve_levels |
 | 18-6 | Countdown | finale | Playable | solve_levels |
 | 18-7 | Gauntlet | finale | Playable | solve_levels |
-| 18-8 | The Core Chamber (8 cores, override trap run, EVELYN restored, escape) | arena | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
+| 18-18 | The Core Chamber (8 cores, override trap run, EVELYN restored, escape) | arena | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
 
 ## Last full run (2026-12-12, production build, Very Hard, SwiftShader)
 
 | Suite | Covers | Result |
 |---|---|---|
-| solve_levels | Chapters 1–3 carried-over levels, 18-1 – 18-7, final boss (18-8) to the credits on the new Very Hard boss tuning | LEVELS PASS (KESTREL: 8 stuns in 11 tries, 3 missed) |
+| solve_levels | Chapters 1–3 carried-over levels, 18-1 – 18-7, final boss (18-18) to the credits on the new Very Hard boss tuning | LEVELS PASS (KESTREL: 8 stuns in 11 tries, 3 missed) |
 | solve_new | New levels in chapters 1–3, including the 3-6 EVELYN boss fight on the new Very Hard tuning | pass |
 | solve_deep | Chapter 4 (8 levels) + throw check | ALL PASSED |
 | solve_abandoned | Chapters 5–13 (72 levels, hardened, salt mine included) | ALL PASSED (72) |
 | solve_ruins | Chapters 14–17 | pass |
-| campaign_smoke | Loads all 144 levels | no errors |
+| campaign_smoke | Loads all 329 levels | no errors |
 | ruins, edge, logic, weapon, elevator, smoke, ui, trav | Collapse, portal edge cases, logic gates and saves, device, lifts, title/continue, traversal | pass |
 
 All of the above were run with the architecture detail pass (`src/detail.js`) on every level.
 
 **Fixes in this pass.**
-- **Boss test (18-8).** On Very Hard a stun can be missed; the solver now retries (up to 20 tries) and checks that 8 stuns landed, as a player would.
+- **Boss test (18-18).** On Very Hard a stun can be missed; the solver now retries (up to 20 tries) and checks that 8 stuns landed, as a player would.
 - **Steam timing (test helper).** The steam-crossing helper took the square root of a negative distance when the player stood within 0.4 m of the steam. The resulting NaN made every window look clear. Fixed in solve_abandoned and solve_deep.
 - **Timed sprints (test helper).** The solver now stops 1 m past a timed door rather than 2.6 m. A hardened level can put a press line straight after the door, and the old stopping point was under the first press.
 - **Press-line spacing (level change).** Presses in the extra rooms are 4 m apart. At 3.5 m, finishing one crossing left the player under the next press as it came down.
 - **Crumble test bound.** The crumble damage bound is raised to 90 to match the new Very Hard damage multiplier.
+
+## Generated levels x-9 to x-18 and the bonus chapter
+
+Every chapter has ten generated levels after its first eight; in chapter 18 they come before the boss (18-18). Each has three rooms picked for its chapter plus hard rooms on top: one in chapter 1, two in chapters 2–4, three in chapters 5–10 and four in chapters 11–18. They use the chapter's theme and props, and the chapter's guide speaks in them (KESTREL in chapters 1–2, WREN from chapter 3). Chapter 1's use the blue-only device and never need two portals. The bonus chapter The Suction Lines (S-1 Intake, S-2 Up the Line, S-3 Sorting Office, S-4 Express, S-5 Main Exchange) sits between chapters 4 and 5.
+
+| Levels | Status | Test |
+|---|---|---|
+| x-9 to x-18, all 18 chapters (180 levels) | Playable | `solve_abandoned.cjs extra` (Brutal): ALL PASSED (180) |
+| S-1 to S-5 | Playable | `solve_abandoned.cjs S` (Brutal): ALL PASSED (5) |

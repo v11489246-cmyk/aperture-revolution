@@ -1,6 +1,6 @@
 # Campaign Structure
 
-The campaign has 18 chapters of exactly 8 levels, 144 levels in total. `src/levels/index.js` builds it and throws an error at load time if any chapter does not have exactly 8 levels. (The 17-level Tube Network bonus chapter was removed at the owner's request.)
+The campaign has 18 chapters of exactly 18 levels, 324 levels in total, plus the five-level bonus chapter The Suction Lines (S-1 to S-5) between chapters 4 and 5. `src/levels/index.js` builds it and throws an error at load time if any chapter does not have exactly 18 levels. Levels x-1 to x-8 are the ones listed below. Levels x-9 to x-18 in every chapter are generated (EXTRA_LEVELS in `src/levels/chapter_abandoned.js`); in chapter 18 they come before the boss, which is 18-18. Saves from before the change (format v6) are moved to the new numbering (settings.js V6_TO_V7). (The 17-level Tube Network bonus chapter was removed at the owner's request.)
 
 Each chapter follows the same role pattern:
 
@@ -318,7 +318,7 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 18-5 | Firewall | Advanced | A purge field fills the only gap and drops while the laser lands; route the laser by aperture (the cube is needed on the plate) and keep the beam off your path | Field (`unless` signal), laser through portals, cube carry, sentries | PELL hides | Playable | solve_levels |
 | 18-6 | Countdown | Timing | The ferry crosses the acid only while a 9 s switch runs (leaves 2 s after the press); then send the orb back over the pit to the south-wall catcher | Timed switch, delay logic, moving platform (toggle), long orb route | | Playable | solve_levels |
 | 18-7 | Gauntlet | Multi-stage | Redirection cube → bridge; orb → conduit lift; 3 s door past two sentries | Laser + redirection, latch, bridge, orb routing, conduit, timed door, sentries | | Playable | solve_levels |
-| 18-8 | The Core Chamber | **Final boss** | All-white arena: send KESTREL's own bombs back through portals to stun it, attach 8 corrupted cores to its head; the 8th makes the facility explode, then escape through WREN's hole in the wall | See BOSS_STATUS.md | Boss fight, reboot, escape, ending, credits, post-credits | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
+| 18-18 | The Core Chamber | **Final boss** | All-white arena: send KESTREL's own bombs back through portals to stun it, attach 8 corrupted cores to its head; the 8th makes the facility explode, then escape through WREN's hole in the wall | See BOSS_STATUS.md | Boss fight, reboot, escape, ending, credits, post-credits | Playable | solve_levels (`4-8`, `4-8-attacks`: run labels from before the renumbering; loaded by name) |
 
 ## Story arc
 
@@ -335,13 +335,13 @@ All suites run against `npx vite preview --port 4173`; see the README.
 | 13 | The tube network (bonus): seventeen long levels across the old pneumatic transit system, ending at the terminus under the founders' wing. |
 | 14–17 | The founders' wing: jump gel, run gel, portal gel, then all three together on the long climb back to the Annex. |
 | 18-1 – 19-7 | Lockdown: KESTREL hunts you along its ceiling rails; WREN leads you through the service routes. |
-| 18-8 | You fight it. It reboots on emergency power; WREN blows a hole in the arena wall and leads you down a tunnel too narrow for KESTREL's rails. It cannot follow. |
+| 18-18 | You fight it. It reboots on emergency power; WREN blows a hole in the arena wall and leads you down a tunnel too narrow for KESTREL's rails. It cannot follow. |
 | Ending | EVELYN goes back to its chassis; WREN restores grid control and stays to keep the logs; the surface hatch opens. In the post-credits scene, KESTREL wakes up alone at the end of its rails. |
 
 ## Completion
 
 - All 153 levels are playable from start to finish.
 - Each level has a scripted solve, or a traversal and logic check, that passes.
-- Finishing 18-8 writes `finished: true` to the save, shows the credits, and then runs the post-credits scene.
+- Finishing 18-18 writes `finished: true` to the save, shows the credits, and then runs the post-credits scene.
 
 Scripted solves prove each level *can* be completed. They do not prove it is well paced or that a human will find the solution. Human play-testing has not been done.

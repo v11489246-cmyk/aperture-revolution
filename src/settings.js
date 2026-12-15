@@ -66,21 +66,26 @@ const uniq = (a) => [...new Set(a || [])];
 // v5 inserts the salt mine (eight levels) as chapter 12, before the great shaft: from index 88 on, +8.
 // v6 removes the tube network (17 levels at 104-120): progress inside it moves to the founders' wing (104),
 // everything after it moves down by 17.
-export const SAVE_VERSION = 6;
+// v7 adds ten levels to every chapter (eighteen per chapter): old level p of chapter c (0-based, eight a
+// chapter) moves to c * 18 + p, and the KESTREL fight (old 18-8) to the last slot of chapter 18. The bonus
+// chapter of five suction-tube levels comes after chapter 4: chapters 5 on move up five more.
+export const SAVE_VERSION = 7;
 const V1_TO_V2 = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 18, 21];
 const V2_TO_V3 = (i) => (typeof i === 'number' && i >= 24 ? i + 8 : i);
 const V3_TO_V4 = (i) => (typeof i === 'number' && i >= 32 ? i + 81 : i);
 const V4_TO_V5 = (i) => (typeof i === 'number' && i >= 88 ? i + 8 : i);
 const V5_TO_V6 = (i) => (typeof i !== 'number' || i < 104 ? i : i <= 120 ? 104 : i - 17);
+const V6_TO_V7 = (i) => { if (typeof i !== 'number') return i; const c = Math.floor(i / 8), p = i % 8; return (c >= 17 && p === 7 ? 17 * 18 + 17 : c * 18 + p) + (c >= 4 ? 5 : 0); };
 const shiftAll = (s, f, v) => ({ ...s, v, chamber: f(s.chamber), unlocked: f(s.unlocked ?? s.chamber), completed: (s.completed || []).map(f) });
 function migrate(s) {
   if ((s.v || 1) >= SAVE_VERSION) return s;
   // a level checkpoint (a position in the old level) still holds where the level index moved
-  if (s.v === 5) return shiftAll(s, V5_TO_V6, SAVE_VERSION);
-  if (s.v === 4) return shiftAll(s, (i) => V5_TO_V6(V4_TO_V5(i)), SAVE_VERSION);
-  if (s.v === 3) return shiftAll(s, (i) => V5_TO_V6(V4_TO_V5(V3_TO_V4(i))), SAVE_VERSION);
-  if (s.v === 2) return shiftAll(s, (i) => V5_TO_V6(V4_TO_V5(V3_TO_V4(V2_TO_V3(i)))), SAVE_VERSION);
-  const map = (i) => V5_TO_V6(V4_TO_V5(V1_TO_V2[Math.max(0, Math.min(V1_TO_V2.length - 1, i | 0))]));
+  if (s.v === 6) return shiftAll(s, V6_TO_V7, SAVE_VERSION);
+  if (s.v === 5) return shiftAll(s, (i) => V6_TO_V7(V5_TO_V6(i)), SAVE_VERSION);
+  if (s.v === 4) return shiftAll(s, (i) => V6_TO_V7(V5_TO_V6(V4_TO_V5(i))), SAVE_VERSION);
+  if (s.v === 3) return shiftAll(s, (i) => V6_TO_V7(V5_TO_V6(V4_TO_V5(V3_TO_V4(i)))), SAVE_VERSION);
+  if (s.v === 2) return shiftAll(s, (i) => V6_TO_V7(V5_TO_V6(V4_TO_V5(V3_TO_V4(V2_TO_V3(i))))), SAVE_VERSION);
+  const map = (i) => V6_TO_V7(V5_TO_V6(V4_TO_V5(V1_TO_V2[Math.max(0, Math.min(V1_TO_V2.length - 1, i | 0))])));
   const completed = [];
   for (let i = 0; i < Math.min(s.unlocked ?? s.chamber, 15); i++) completed.push(map(i));
   // the old finale ended the game; in v2 it is level 3-6 and the story continues past it

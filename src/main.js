@@ -605,7 +605,7 @@ class Game {
         return `<button class="slot ${cls}" data-act="chapter" data-index="${i}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : c.name}">`
           + `<span class="lv">LEVEL ${k + 1}</span><span class="nm">${locked ? 'LOCKED' : c.name}</span><span class="st">${ok ? '✓ COMPLETE' : locked ? '🔒' : i === unlocked ? 'NEXT' : 'UNLOCKED'}</span></button>`;
       }).join('');
-      return `<div class="chapter-group"><div class="chapter-title">CHAPTER ${ch.id} · ${ch.title.toUpperCase()} <span class="chapter-prog">${n} / ${ch.chambers.length}</span></div>`
+      return `<div class="chapter-group"><div class="chapter-title">${ch.bonus ? 'BONUS' : 'CHAPTER ' + ch.id} · ${ch.title.toUpperCase()} <span class="chapter-prog">${n} / ${ch.chambers.length}</span></div>`
         + `<div class="chapter-desc">${ch.desc}</div><div class="chapter-bar"><i style="width:${n / ch.chambers.length * 100}%"></i></div><div class="slots">${items}</div></div>`;
     }).join('');
   }
@@ -635,7 +635,7 @@ class Game {
     if (this.state !== 'playing') return;
     this.state = 'paused';
     const d = CHAMBERS[this.chamber];
-    $('#pause-chamber').textContent = `CHAPTER ${d.chapter} · ${d.chapterTitle.toUpperCase()} — ${d.id} ${d.name}`;
+    $('#pause-chamber').textContent = `${d.chapterLabel} · ${d.chapterTitle.toUpperCase()} — ${d.id} ${d.name}`;
     this.renderSlots();
     this.show('#pause');
     this.input.clear();
@@ -737,7 +737,7 @@ class Game {
   showCard() {
     const c = $('#card');
     const d = CHAMBERS[this.chamber];
-    c.querySelector('.num').textContent = `CHAPTER ${d.chapter} · ${d.chapterTitle.toUpperCase()} · ${d.id}`;
+    c.querySelector('.num').textContent = `${d.chapterLabel} · ${d.chapterTitle.toUpperCase()} · ${d.id}`;
     c.querySelector('.name').textContent = d.name.toUpperCase();
     c.classList.add('on');
     clearTimeout(this.cardTimer); this.cardTimer = setTimeout(() => c.classList.remove('on'), 3500);

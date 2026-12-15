@@ -38,3 +38,14 @@ Defined in `src/levels/chapter_abandoned.js` (`CELLS`), solved in `tests/solve_a
 
 - Every exit is reachable. Each level is played from its arrival lift to its exit lift by a scripted solve on **Very Hard**, using only player actions: walking, sprinting, firing apertures, carrying, dropping and switching.
 - Checkpoints sit at each room door. Hazards reset on respawn: floors come back, bolts clear, and cubes return.
+
+## Endless portal falls
+
+A floor portal directly under a ceiling portal makes an endless fall. The player keeps terminal speed (42 m/s) through every pass: the invisible tunnel behind an aperture never counts as ground, so the frame where the feet reach it does not zero the fall (`player.js`, after `computedGrounded`). Cubes are capped at 44 m/s so a long loop cannot speed one up until it tunnels through walls (`props.js` Cube.tick). Test: `tests/portal_loop.cjs` (player and cube, 900 ticks each, 60+ loops).
+
+## Suction-line rooms (bonus chapter S-1 to S-5)
+
+Two room types in `src/levels/chapter_abandoned.js`, both played by `tests/solve_abandoned.cjs S`:
+
+- **suction**: a passenger tube lifts you onto a gallery 4.5–5 m up over a pit. A switch on the gallery powers the second tube, which carries you over the rest of the pit to the far floor. Falling off the gallery means falling into the pit.
+- **relay**: a solid bulkhead fills the room. The passenger tube through it runs only while the plate in a sealed glass booth holds a cube. The booth has no door: the cube has to go in through the cargo tube.

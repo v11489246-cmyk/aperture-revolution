@@ -1,4 +1,4 @@
-// Campaign registry: nine chapters of EXACTLY eight levels each. Levels are built from the
+// Campaign registry: eighteen chapters of EXACTLY eighteen levels each (eight hand-placed or generated, ten generated). Levels are built from the
 // chamber files (chapter1-5.js hold the original fifteen chambers, chapter*_new.js the levels
 // added for the eight-per-chapter structure). The flat CHAMBERS list is what saves, chapter select
 // and the exit lifts index into. Each level keeps its original chamber id as `legacyId`.
@@ -13,9 +13,9 @@ import BOSS from './boss.js';
 import L from './chapter_lockdown.js';
 import R from './chapter_ruins.js';
 import U from './chapter_deep.js';
-import { CHAPTERS_ABANDONED } from './chapter_abandoned.js';
+import { CHAPTERS_ABANDONED, EXTRA_LEVELS, CHAPTER_SUCTION } from './chapter_abandoned.js';
 
-export const LEVELS_PER_CHAPTER = 8;
+export const LEVELS_PER_CHAPTER = 18;
 // take chamber i of an original chapter file, keeping that file's theme as the default
 const from = (file, i, extra = {}) => ({ ...file.chambers[i], theme: file.chambers[i].theme || file.theme, legacyId: file.chambers[i].id, ...extra });
 
@@ -58,6 +58,8 @@ export const CHAPTERS = [
     desc: 'WREN\'s service route runs down before it runs up: through the abandoned underworks below the Annex. Dead lifts, forgotten offices, steam lines, the old pneumatic exchange and the test track, then the deep lift further down.',
     chambers: U.CH,
   },
+  // bonus: the suction lines, five pneumatic-tube levels (chapter_abandoned.js)
+  CHAPTER_SUCTION,
   // chapters 5-13: the abandoned area and the salt mine below the underworks (chapter_abandoned.js)
   ...CHAPTERS_ABANDONED,
   {
@@ -86,6 +88,11 @@ export const CHAPTERS = [
     chambers: [L.lockdown, L.coolant, L.orbital, L.twinPlates, L.firewall, L.countdown, L.gauntlet, BOSS],
   },
 ];
+// ten more generated levels in every chapter (x-9 .. x-18); in chapter 18 they come before the KESTREL fight
+for (const ch of CHAPTERS) {
+  const more = EXTRA_LEVELS[ch.id] || [];
+  if (ch.id === 18) ch.chambers.splice(ch.chambers.length - 1, 0, ...more); else ch.chambers.push(...more);
+}
 for (const ch of CHAPTERS) if (!ch.bonus && ch.chambers.length !== LEVELS_PER_CHAPTER) throw new Error(`Chapter ${ch.id} has ${ch.chambers.length} levels; every chapter needs exactly ${LEVELS_PER_CHAPTER}`);
 
 export const CHAMBERS = [];
@@ -95,6 +102,7 @@ for (const ch of CHAPTERS) {
     c.id = `${ch.id}-${i + 1}`;
     c.chapter = ch.id;
     c.chapterTitle = ch.title;
+    c.chapterLabel = ch.bonus ? 'BONUS' : `CHAPTER ${ch.id}`;
     c.indexInChapter = i;
     c.theme = c.theme || ch.theme;
     c.areaLabel = THEMES[c.theme]?.label;

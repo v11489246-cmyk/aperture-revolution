@@ -100,8 +100,8 @@ Status legend:
 | Founders' wing (old crumbling labs) | Done | Chapters 5–8 and 3-7, 3-8 (`ruins`: sepia, dust, quakes, falling rubble) |
 | The Underworks (chapter 4): eight original abandoned underground levels (lift graveyard, first tests, observation offices, service ducts, condemned chamber, damaged labs, pneumatic exchange, test track); theme `deep` | Done | tests/solve_deep.cjs (all 8 solved start to finish); docs/UNDERWORKS.md |
 | Pneumatic transport tubes (`src/tubes.js`): passenger and cargo tubes, power signal, delivery signal | Done | 4-7 solve: passenger tube up, cargo tubes to both plates, crossing tube |
-| Steam jets with shut-off valves (`src/traps.js` SteamJet) | Done | 4-4 and 4-8 solves time the jets; 4-4 closes a valve; 3-6 and 18-8 trap routes |
-| Spring-plate ring (`src/traps.js` SpringRing, builder op `springRing`): hinged plates round a dais that flash, kick up and throw the player out; re-cock after ~2–2.6 s | Done | 3-6 (10 plates), 18-8 (12 plates); solve_new 5-3, solve_levels 4-8 |
+| Steam jets with shut-off valves (`src/traps.js` SteamJet) | Done | 4-4 and 4-8 solves time the jets; 4-4 closes a valve; 3-6 and 18-18 trap routes |
+| Spring-plate ring (`src/traps.js` SpringRing, builder op `springRing`): hinged plates round a dais that flash, kick up and throw the player out; re-cock after ~2–2.6 s | Done | 3-6 (10 plates), 18-18 (12 plates); solve_new 5-3, solve_levels 4-8 |
 | Circular arena wall (builder op `arenaRing`): rotated wall segments with tiers, light band and door gaps; `detail: true` adds pillars, a second light band, balcony rail, cornice, lit tier edges, ceiling beams and light rings, floor rings and inlays (all merged into the level's batches) | Done | 3-6 |
 | Core-swap ripper (`src/directorate.js` CoreCradle): telescoping claw pulls KESTREL under, tears EVELYN's head off into the pit, rams KESTREL into the socket | Done | 3-6; solve_new 5-3 |
 | Exit lifts that ride down (`down: true`), wall notices, positional ambient sound sources | Done | Every underworks level |

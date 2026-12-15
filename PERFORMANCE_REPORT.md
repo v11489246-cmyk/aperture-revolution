@@ -38,7 +38,7 @@ Each level was measured with the player standing in its first room, looking down
 | 14-1 Wreckage | 106 | 44.9k | 11 |
 | 16-8 The Mirror Gallery | 91 | 93.5k | 13 |
 | 18-1 Lockdown | 149 | 108.7k | 13 |
-| 18-8 The Core Chamber (final boss) | 110 | 51.3k | 7 |
+| 18-18 The Core Chamber (final boss) | 110 | 51.3k | 7 |
 
 **Load check.** `tests/campaign_smoke.cjs` loads all 144 levels, runs 120 ticks in each and renders. It found no errors. That run counts only the last render pass, so it is a load check, not a cost figure.
 
@@ -60,7 +60,7 @@ Every level's walls, ceilings and floors are dressed with trim, ribs, conduits, 
 | 14-1 | 67 → 71 | 28.1k → 30.7k |
 | 16-8 | 81 → 85 | 78.8k → 81.8k |
 | 17-1 | 45 → 49 | 26.5k → 29.6k |
-| 18-8 (final boss, all-white arena) | 75 → 75 | 47.5k → 47.5k |
+| 18-18 (final boss, all-white arena) | 75 → 75 | 47.5k → 47.5k |
 
 Typically 4–7 extra draw calls and 2–6k extra triangles. The numbers above come from the same harness as the older table, so they are comparable with each other. They differ from the older table because that one was measured from a different spot.
 

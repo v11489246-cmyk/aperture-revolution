@@ -2,15 +2,15 @@
 // the salt mine included). Every level is a run of puzzle rooms ("cells"); the definition
 // keeps the cell list, and each cell type has a solver here that uses only player actions: walking,
 // sprinting, firing apertures, carrying, dropping and using switches.
-// Run with the preview server up: node tests/solve_abandoned.cjs [chapter number | level id[,id...]]
+// Run with the preview server up: node tests/solve_abandoned.cjs [chapter number | extra | level id[,id...]]
 const { open } = require('./helpers.cjs');
 const arg = process.argv[2];
 (async () => {
   const { browser, ev, errs } = await open();
   let failed = 0, ran = 0;
-  const list = [];
-  for (let c = 5; c <= 13; c++) for (let i = 1; i <= 8; i++) list.push(`${c}-${i}`);
-  const want = list.filter(id => !arg || (/^\d+$/.test(arg) ? id.startsWith(arg + '-') : arg.split(',').includes(id)));
+  // every generated level: chapters 5-13, and the ten extra levels (x-9 .. x-18) of every chapter
+  const list = await ev(() => JSON.stringify(window.__game.chambers.filter(c => c.cells).map(c => c.id))).then(JSON.parse);
+  const want = list.filter(id => !arg || (/^(\d+|S)$/.test(arg) ? id.startsWith(arg + '-') : arg === 'extra' ? +id.split('-')[1] > 8 : arg.split(',').includes(id)));
   await ev(() => {
     const g = window.__game;
     g.holdGauntlets = true;
@@ -54,11 +54,11 @@ const arg = process.argv[2];
       const w = T.until(safe, 1200); T.walkTo([0, 0, zTo], 300, 0.15); return w;
     };
     // walk up behind a tube mouth (1.1 m short of it), then walk in and ride to the far landing
-    const rideTube = (mx, zStart, zDone, yFloor = 0) => {
+    const rideTube = (mx, zStart, zDone, yFloor = 0, yStart = 0) => {
       // step in short bursts: a sideways approach can brush the intake, and then the ride must not be walked out of
-      for (let k = 0; k < 100; k++) if (T.walkTo([mx, 0, zStart], 4, 0.15) >= 0 || g.player.pos.y > 0.92) break;
+      for (let k = 0; k < 100; k++) if (T.walkTo([mx, yStart, zStart], 4, 0.15) >= 0 || g.player.pos.y > yStart + 0.92) break;
       g.input.down = new Set();
-      if (g.player.pos.y <= 0.92) { g.player.yaw = 0; g.player.pitch = 0; T.run(40, ['KeyW']); }
+      if (g.player.pos.y <= yStart + 0.92) { g.player.yaw = 0; g.player.pitch = 0; T.run(40, ['KeyW']); }
       return T.until(() => g.player.pos.z < zDone && g.player.grounded && g.player.pos.y > yFloor + 0.6, 2400);
     };
     window.SOLVE = {
@@ -131,6 +131,23 @@ const arg = process.argv[2];
       tube(m) {
         if (m.power) { T.press(3, Z(m, 2.5)); if (!T.sig(m.sig)) return 'power'; }
         const r = rideTube(m.mx, Z(m, 0.6), Z(m, m.p1 + 2));
+        return r >= 0 || 'ride' + T.p();
+      },
+      // tube up to the gallery, switch the second line on up there, ride it over the pit
+      suction(m) {
+        if (rideTube(m.mx, Z(m, 0.6), Z(m, 6), m.H) < 0) return 'rideA' + T.p();
+        T.walkTo([-5.5, m.H, Z(m, 9) + 1.2], 400, 0.25);
+        for (let i = 0; i < 20; i++) { T.lookAt([-5.5, m.H + 1.2, Z(m, 9)]); g.input.down = new Set(); g.tick(1 / 60); }
+        g.use(); T.run(6); if (!T.sig(m.sig)) return 'switch' + T.p();
+        const r = rideTube(m.mx, Z(m, 9.1), Z(m, m.p1 + 2), 0, m.H);
+        return r >= 0 || 'rideB' + T.p();
+      },
+      // post the cube through the cargo line into the glass booth, then ride through the bulkhead
+      relay(m) {
+        const c = T.near(4.5, Z(m, 2.5)); if (!T.grab(c)) return 'grab';
+        T.dropOn([-5, 0, Z(m, 4) + 0.7]);
+        if (T.until(() => T.sig(m.sig), 600) < 0) return 'post' + T.p();
+        const r = rideTube(m.mx, Z(m, 0.6), Z(m, 12));
         return r >= 0 || 'ride' + T.p();
       },
       lift(m) {
