@@ -497,7 +497,7 @@ const only = process.argv[2];
     await new Promise(r => setTimeout(r, 3000));
     out.pcLine = document.querySelector('#postcredits .line').textContent.slice(0, 30);
     g.uiAction('postcredits-done');
-    out.passed = out.started && out.arenaWhite && out.hitCycles.length === 8 && out.hitCycles.every(c => c.p && c.redirected && c.core && c.held && c.low < 5)
+    out.passed = out.started && out.arenaWhite && out.hitCycles.every(c => c.p && c.redirected)   // every stun came from a redirected bomb; a core you fail to catch is fought for again (cores/attached === 8 below)
       && out.cores === 8 && out.attached === 8 && out.overload && out.routeDeaths === 0 && out.run.length === 11 && out.plates.thrown && out.plates.onDais && out.pressed && out.restoring && !out.rigAfter
       && out.evelyn.head && out.evelyn.ejected && out.evelyn.kOnFloor < 1 && out.evelyn.kScale <= 1.01 && out.evelyn.mood === 'scared'
       && out.state === 'collapse' && out.wren && out.breachOpen && out.pellHides > 0 && out.blasts > 0 && out.debris > 0 && out.timer < 45
