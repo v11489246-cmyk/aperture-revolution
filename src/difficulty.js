@@ -15,8 +15,8 @@ const TABLE = {
   // Brutal (the default): three and a half times the damage, healing that crawls back after 5 s, sentries
   // that lock on in 0.22 s and hit harder still (same sight lines), floors that drop almost at once, rubble
   // twice as often as Hard, crushers cycling 15% faster and steam jets blasting 15% longer each cycle.
-  // Timed switches stay at Very Hard's cut: the tightest timed runs are tuned to it with under a second to spare.
-  brutal: { damage: 3.5, regen: 4, regenDelay: 5, sentryLock: 0.22, sentryRange: 20, sentryCone: 62, sentryDps: 160, timer: 0.7, floorDelay: 0.45, crumble: 0.35, chunk: 35, boss: true, trapSpeed: 0.85, steamOn: 1.15 },
+  // A rubble chunk still never kills from full health (25 x 3.5 = 87.5). Timed switches stay at Very Hard's cut: the tightest timed runs are tuned to it with under a second to spare.
+  brutal: { damage: 3.5, regen: 4, regenDelay: 5, sentryLock: 0.22, sentryRange: 20, sentryCone: 62, sentryDps: 160, timer: 0.7, floorDelay: 0.45, crumble: 0.35, chunk: 25, boss: true, trapSpeed: 0.85, steamOn: 1.15 },
 };
 export const DIFFICULTIES = Object.keys(TABLE);
 export function diff() { return TABLE[settings.difficulty] || TABLE.brutal; }
