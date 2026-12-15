@@ -49,3 +49,7 @@ Two room types in `src/levels/chapter_abandoned.js`, both played by `tests/solve
 
 - **suction**: a passenger tube lifts you onto a gallery 4.5–5 m up over a pit. A switch on the gallery powers the second tube, which carries you over the rest of the pit to the far floor. Falling off the gallery means falling into the pit.
 - **relay**: a solid bulkhead fills the room. The passenger tube through it runs only while the plate in a sealed glass booth holds a cube. The booth has no door: the cube has to go in through the cargo tube.
+
+## Exact portal placement
+
+A portal opens centred exactly where the shot lands (`portals.js` fit). It only slides, by the shortest way, when its opening would hang off the surface or overlap the other portal. Wall portals no longer drop to the floor below the shot. A wall portal aimed at eye height therefore has its lower rim off the floor: walking or running into one whose rim is up to 0.8 m above your feet lifts you over it and slides you sideways just enough to fit (`player.js` stepIntoPortal), from the ground or just off a ledge, never in mid-jump or mid-bounce. Tests: `tests/portal_exact.cjs`; every solve suite on the new behaviour (solve_abandoned: ALL PASSED, 257 levels).
