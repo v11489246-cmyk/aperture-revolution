@@ -40,7 +40,7 @@ Each level was measured with the player standing in its first room, looking down
 | 18-1 Lockdown | 149 | 108.7k | 13 |
 | 18-18 The Core Chamber (final boss) | 110 | 51.3k | 7 |
 
-**Load check.** `tests/campaign_smoke.cjs` loads all 144 levels, runs 120 ticks in each and renders. It found no errors. That run counts only the last render pass, so it is a load check, not a cost figure.
+**Load check.** `tests/campaign_smoke.cjs` loads all 329 levels, runs 120 ticks in each and renders. It found no errors. That run counts only the last render pass, so it is a load check, not a cost figure.
 
 ## Architecture detail pass (`src/detail.js`)
 

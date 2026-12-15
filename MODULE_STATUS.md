@@ -83,7 +83,7 @@ Status legend:
 | Arrival crusher gauntlets: removed from every chapter at the user's request (levels start without pistons in the arrival corridor) | Removed | tests/ruins.cjs asserts none are built |
 | Final boss overload and restore (`src/boss.js`): after 8 cores KESTREL overloads, the override run opens, the override returns EVELYN's head and ejects KESTREL onto the floor | Done | solve_levels `4-8`, `4-8-attacks` |
 | Core swap (`src/directorate.js`): 3-6 is a circular arena; EVELYN watches but does not attack. KESTREL is seated in the floor cradle, a maintenance trap route (crushers, steam, collapsing slabs) leads to a control room behind glass, a spring-plate ring guards the override, and the press runs the head-ripping swap (`CoreCradle` ripper); her core becomes the rig screen | Done | 3-6; tests/solve_new.cjs (`5-3`) |
-| Architecture detail pass (`src/detail.js`): trim, ribs, conduits, fixtures, ceiling beams, light fittings, ducts and floor seams on every level's own walls, ceilings and floors; portal surfaces left plain | Done | All levels. tests/campaign_smoke.cjs loads all 144 with it; draw-call cost in PERFORMANCE_REPORT.md |
+| Architecture detail pass (`src/detail.js`): trim, ribs, conduits, fixtures, ceiling beams, light fittings, ducts and floor seams on every level's own walls, ceilings and floors; portal surfaces left plain | Done | All levels. tests/campaign_smoke.cjs loads all 329 with it; draw-call cost in PERFORMANCE_REPORT.md |
 | Rooms that interconnect *within* a chamber beyond simple adjacency | Partial | Chambers connect in sequence by lifts; no hub map |
 
 ## 2. Environments (`src/themes.js`, `src/levels/`)
@@ -192,3 +192,7 @@ All of the following are **Done**:
 - Human play-testing of all 32 levels and of boss difficulty. Only scripted solves have been run.
 - Profiling on actual Celeron Chromebook hardware.
 - Gamepad support.
+
+| Endless portal falls (floor portal under ceiling portal) | Done | tests/portal_loop.cjs: player 63 loops at 42 m/s, cube 44 loops at 44 m/s, no errors |
+| Ten generated levels per chapter (x-9 .. x-18, 180 levels), save format v7 | Done | solve_abandoned.cjs extra: ALL PASSED (180) on Brutal; campaign_smoke loads all 329 levels, no errors |
+| Bonus chapter The Suction Lines (S-1 .. S-5): suction-gallery and relay-booth rooms | Done | solve_abandoned.cjs S: ALL PASSED (5) on Brutal |
