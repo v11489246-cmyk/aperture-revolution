@@ -32,6 +32,26 @@ npm run build:single   # one offline file: release/aperture-revolution.html
 
 All keys can be rebound in Settings → Controls.
 
+### VR (WebXR headsets)
+
+In a WebXR browser (for example the Meta Quest browser, or desktop Chrome with a PC headset) the title
+and pause menus show **Enter VR**. The game starts or resumes inside the headset.
+
+| Action | Controller |
+| --- | --- |
+| Walk / sprint | Left stick / click the left stick |
+| Snap turn 30° | Right stick left or right |
+| Blue / red portal | Right trigger / left trigger (both aim with the right hand) |
+| Use, pick up, drop | Either grip |
+| Jump / crouch (hold) | A / B |
+| Throw held object | X |
+| Leave VR (the game pauses) | Y |
+
+You walk where you look. Your real head can lean about 20 cm before the body follows. Subtitles and
+prompts appear on a panel below your view. A trigger resumes the game if it pauses while you are in VR.
+Portals render a separate view for each eye, with one level of recursion to keep the frame rate up.
+This has been tested only on an emulated Quest 3 (`tests/vr.cjs`), not on a real headset.
+
 ## The game
 
 A campaign of **18 chapters, 324 levels** (18 chapters × 18 levels) plus a **bonus chapter of 5 suction-tube levels** (329 in all), linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (18 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
@@ -91,6 +111,7 @@ node tests/solve_new.cjs         # scripted playthroughs of the original chamber
 node tests/weapon.cjs            # recoil, firing and orange/blue portal tests
 node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining chambers and portal edge cases
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
+node tests/vr.cjs                # VR on an emulated Quest 3: enter, walk, turn, fire, per-eye portals, exit
 ```
 
 Each of the 329 levels has an automated solve or traversal run. The boss test plays through to the credits. See MODULE_STATUS.md.

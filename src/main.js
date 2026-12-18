@@ -15,6 +15,7 @@ import { loadLibrary, usesLibrary } from './library.js';
 import { GameWorld, makeMaterials } from './world.js';
 import { PortalSystem, PORTAL_COLORS, PW, PH } from './portals.js';
 import { Player } from './player.js';
+import { VR } from './vr.js';
 import { CHAMBERS, CHAPTERS, SECRET_IDS, LOG_IDS } from './levels/index.js';
 import { buildChamber } from './levels/interpreter.js';
 import { LINES, SPEAKERS, LOG_TEXT } from './story.js';
@@ -354,6 +355,7 @@ class Game {
       filterIntersectionPair: () => true,
     };
     this.setupViewmodel();
+    this.vr = new VR(this);
     this.bindInput();
     this.bindUI();
     addEventListener('resize', () => this.applyQuality());
@@ -361,7 +363,8 @@ class Game {
     $('#loading').classList.add('hidden');
     this.showTitle();
     this.last = performance.now();
-    requestAnimationFrame(t => this.frame(t));
+    // the renderer's loop (requestAnimationFrame on a screen, the headset's frames in VR)
+    this.renderer.setAnimationLoop(t => this.frame(t));
   }
 
   cubeCollides(cube, otherHandle, otherMeta) {
@@ -470,10 +473,11 @@ class Game {
     }, { passive: true });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement !== canvas && this.state === 'playing') this.pause();
+      if (document.pointerLockElement !== canvas && this.state === 'playing' && !this.vr?.presenting) this.pause();
     });
   }
   lockPointer() {
+    if (this.vr?.presenting) return;
     const c = this.renderer.domElement;
     try { const p = c.requestPointerLock(); if (p?.catch) p.catch(() => {}); } catch { /* ignored */ }
   }
@@ -499,7 +503,9 @@ class Game {
     const s = {
       forward: i.held('forward'), back: i.held('back'), left: i.held('left'), right: i.held('right'),
       crouch: i.held('crouch'), sprint: i.held('sprint'), jumpPressed: this.jumpQueued,
+      axis: this.vr?.presenting ? this.vr.axis : null,
     };
+    if (this.lockInput) s.axis = null;
     if (this.lockInput) for (const k in s) s[k] = false;   // elevator rides and cutscenes
     this.jumpQueued = false;
     return s;
@@ -539,6 +545,8 @@ class Game {
     switch (act) {
       case 'continue': { const s = loadSave(); if (s) this.startGame(s.finished ? 0 : s.chamber, s.finished ? null : s.checkpoint); break; }
       case 'new': this.startGame(0); break;
+      case 'vr': initAudio(); this.vr.enter(); break;
+      case 'continue-or-new': { const s = loadSave(); if (s) this.uiAction('continue'); else this.startGame(0); break; }
       case 'chapters': this.renderChapters(); $('#chapters').classList.toggle('hidden'); break;
       case 'chapter': this.startGame(+el.dataset.index); break;
       case 'settings': this.settingsReturn = this.state === 'paused' ? 'pause' : 'title'; this.syncSettings(); this.show('#settings'); break;
@@ -665,7 +673,7 @@ class Game {
     this.dialogue.clear();
     stopLoops();
     if (this.held) this.held = null;
-    if (this.world) { this.player.detach(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
+    if (this.world) { this.player.detach(); this.vr?.rig.removeFromParent(); this.world.dispose(); this.particles?.dispose(); this.particles = null; }
     this.lockInput = false; this.player.camLift = 0;
     this.cubes = []; this.receivers = []; this.companion = null; this.wren = null; this.directorate = null; this.boss = null; this.pells = []; this.regenScale = 1;
     const def = this.def = CHAMBERS[index];
@@ -909,6 +917,21 @@ class Game {
   }
 
   // ------------------------------------------------------------ actions
+  // where the device points: the right controller in VR, the view everywhere else
+  aimRay() {
+    const eye = this.player.eye();
+    const a = this.vr?.presenting && this.vr.aim();
+    if (!a) return { origin: eye, dir: this.player.forward() };
+    // never fire from inside a wall: if the hand is through one, start at the eye along the hand's line
+    const R = RAPIER, to = a.origin.clone().sub(eye), d = to.length();
+    if (d > 1.2) return { origin: eye, dir: a.dir };
+    if (d > 1e-3) {
+      const hit = this.world.physics.castRay(new R.Ray(eye, to.clone().divideScalar(d)), d, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
+        (col) => { const m = this.world.getMeta(col); return !m || (m.kind !== 'trigger' && m.kind !== 'frame' && m.kind !== 'cube'); });
+      if (hit) return { origin: eye, dir: a.dir };
+    }
+    return a;
+  }
   fire(index) {
     if (this.fireCooldown > 0 || this.state !== 'playing') return;
     if (index === 1 && this.gunMode === 'blue') { this.flashReticle(); sfx.fizzle?.(); this.fireCooldown = 0.28; this.toast?.('THIS DEVICE ONLY OPENS BLUE PORTALS'); return; }
@@ -917,12 +940,11 @@ class Game {
     this.lastFired = index;
     this.weapon.fire(index, PORTAL_COLORS[index]);
     sfx.shoot(index); sfx.mechanism();
-    const origin = this.player.eye();
-    const dir = this.player.forward();
+    const { origin, dir } = this.aimRay();
     this.shots = (this.shots || 0) + 1;
     // coloured burst just in front of the muzzle, in world space
     const right = _v.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
-    const mz = this.camera.position.clone().addScaledVector(dir, 0.7).addScaledVector(right, 0.18).addScaledVector(this.camera.up, -0.12);
+    const mz = this.vr?.presenting ? origin.clone().addScaledVector(dir, 0.3) : this.camera.position.clone().addScaledVector(dir, 0.7).addScaledVector(right, 0.18).addScaledVector(this.camera.up, -0.12);
     this.effects.burst(mz, dir, PORTAL_COLORS[index], 8);
     // the energy shot flies from the muzzle to whatever the aim ray hits
     {
@@ -949,7 +971,7 @@ class Game {
       return;
     }
     const R = RAPIER;
-    const origin = this.player.eye(), dir = this.player.forward();
+    const { origin, dir } = this.aimRay();
     const hit = this.world.physics.castRay(new R.Ray(origin, dir), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
       (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame' && m.kind !== 'trigger'; });
     const m = hit && this.world.getMeta(hit.collider);
@@ -972,7 +994,7 @@ class Game {
   // a core close enough and roughly under the crosshair (within its shell) to pick up
   coreInReach() {
     if (this.state !== 'playing' || this.heldCore()) return null;
-    const e = this.player.eye(), f = this.player.forward();
+    const { origin: e, dir: f } = this.aimRay();
     let best = null, bd = Infinity;
     for (const c of [this.wren, this.companion]) {
       if (!c || c.world !== this.world) continue;
@@ -992,7 +1014,7 @@ class Game {
     const c = this.held;
     if (!c) return false;
     this.dropHeld();
-    const f = this.player.forward(), v = this.player.vel;
+    const f = this.aimRay().dir, v = this.player.vel;
     c.body.setLinvel({ x: f.x * speed + v.x, y: f.y * speed + Math.max(0, v.y) + 1.5, z: f.z * speed + v.z }, true);
     sfx.drop();
     return true;
@@ -1004,7 +1026,7 @@ class Game {
     this.held = null;
     c.releasedAt = forced ? -Infinity : (this.time || 0);   // the portal funnel helps cubes you throw or drop
     c.body.setGravityScale(1, true);
-    if (c.tumble) c.tumble(this.player.forward());
+    if (c.tumble) c.tumble(this.aimRay().dir);
     const lv = c.body.linvel();
     const max = 6, sp = Math.hypot(lv.x, lv.y, lv.z);
     if (sp > max) c.body.setLinvel({ x: lv.x / sp * max, y: lv.y / sp * max, z: lv.z / sp * max }, true);
@@ -1029,7 +1051,7 @@ class Game {
     const on = settings.portalPreview !== false && this.player.hasGun && this.state === 'playing' && !this.held;
     if (!on) { m.visible = false; return; }
     if ((this.previewN = (this.previewN || 0) + 1) % 4 !== 0) return;
-    const dir = this.player.forward(), r = this.portals.aim(0, this.player.eye(), dir, dir);
+    const { origin: o, dir } = this.aimRay(), r = this.portals.aim(0, o, dir, dir);
     this.previewOk = r.ok;
     if (!r.ok) { m.visible = false; return; }
     m.visible = true;
@@ -1041,7 +1063,7 @@ class Game {
   updateHeld() {
     const c = this.held;
     if (!c) return;
-    const eye = this.player.eye(), fwd = this.player.forward();
+    const { origin: eye, dir: fwd } = this.aimRay();
     const raw = eye.clone().addScaledVector(fwd, 1.7);
     const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.player.yaw + Math.PI + this.heldRot);
     let aim = raw, rot = yawQ;
@@ -1130,7 +1152,7 @@ class Game {
   }
 
   frame(now) {
-    requestAnimationFrame(t => this.frame(t));
+    this.vr?.poll();
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     this.fps.frames++; this.fps.t += dt;
@@ -1151,11 +1173,13 @@ class Game {
 
   render(dt) {
     const alpha = this.acc / STEP;
-    this.player.updateCamera(this.camera, Math.min(1, alpha));
+    const vr = this.vr?.presenting;
+    if (vr) this.vr.update(alpha);
+    else this.player.updateCamera(this.camera, Math.min(1, alpha));
     // visual-only recoil kick on the camera: applied after the aim is read, never written back to the player
-    if (this.weapon?.camKick) { this.camera.rotateX(this.weapon.camKick); this.camera.updateMatrixWorld(true); }
+    if (this.weapon?.camKick && !vr) { this.camera.rotateX(this.weapon.camKick); this.camera.updateMatrixWorld(true); }
     // the old facility shuddering (traps.js Crumble sets game.shake each step)
-    if (this.shake > 0.002 && settings.screenShake !== false) {
+    if (this.shake > 0.002 && settings.screenShake !== false && !vr) {
       this.camera.rotateX((Math.random() - 0.5) * 0.03 * this.shake); this.camera.rotateZ((Math.random() - 0.5) * 0.03 * this.shake);
       this.camera.updateMatrixWorld(true);
     }
@@ -1206,6 +1230,8 @@ class Game {
     this.device.position.set(pose.x * fit, pose.y * (0.85 + 0.15 * fit), pose.z);
     this.device.rotation.set(pose.rx, pose.ry * (0.4 + 0.6 * fit), pose.rz);
     this.device.scale.setScalar(0.72 + 0.28 * fit);
+    if (vr) this.vr.poseDevice(this.device, this.player.hasGun);
+    else if (this.device.parent !== this.vmScene) this.restoreDevice();
     if (this.barrel) { this.barrel.position.z = -pose.barrel; this.barrel.scale.set(1 + (pose.prong - 1) * 0.2, 1 + (pose.prong - 1) * 0.2, 1); }
     this.coil.material.color.copy(PORTAL_COLORS[this.lastFired]).multiplyScalar(Math.min(2.2, pose.glow));
     const fs = this.flashSprite;
@@ -1219,6 +1245,16 @@ class Game {
     }
 
     const r = this.renderer;
+    if (vr) {
+      // headset: per-eye portal views, then the scene through the XR camera into the headset's framebuffer
+      this.vr.updatePanel();
+      const base = r.getRenderTarget();
+      this.portals.render(r, this.world.scene, this.camera, r.xr.getCamera());
+      r.setRenderTarget(base);
+      r.clear();
+      r.render(this.world.scene, this.vr.cam);
+      return;
+    }
     this.portals.render(r, this.world.scene, this.camera);
     r.setRenderTarget(null);
     r.clear();
@@ -1226,6 +1262,8 @@ class Game {
     if (this.player.hasGun) { r.clearDepth(); r.render(this.vmScene, this.vmCam); }
   }
 
+  // put the device back on the screen overlay after VR
+  restoreDevice() { if (this.device.parent !== this.vmScene) this.vmScene.add(this.device); }
   updatePrompt() {
     let text = '';
     const core = this.heldCore() || this.coreInReach();
@@ -1233,7 +1271,8 @@ class Game {
     else if (core) text = core.held ? (core === this.wren ? 'E  SET WREN DOWN' : 'E  LET GO OF KESTREL') : (core === this.wren ? 'E  PICK UP WREN' : 'E  GRAB KESTREL');
     else if (this.state === 'playing') {
       const R = RAPIER;
-      const hit = this.world.physics.castRay(new R.Ray(this.player.eye(), this.player.forward()), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
+      const ar = this.aimRay();
+      const hit = this.world.physics.castRay(new R.Ray(ar.origin, ar.dir), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
         (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame'; });
       const m = hit && this.world.getMeta(hit.collider);
       if (m?.kind === 'cube' && !m.owner.locked) text = m.owner.type === 'sentry' ? 'E  PICK UP SENTRY' : m.owner.type === 'cell' ? 'E  PICK UP POWER CELL' : 'E  PICK UP';

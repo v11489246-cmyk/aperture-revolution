@@ -58,11 +58,12 @@ export class Input {
   }
   release(code) { this.down.delete(code); }
   clear() { this.down.clear(); this.edges.clear(); }
-  held(action) { return bindings()[action].some(c => c && this.down.has(c)); }
+  // 'XR:<action>' codes come from VR controllers (vr.js)
+  held(action) { return this.down.has('XR:' + action) || bindings()[action].some(c => c && this.down.has(c)); }
   // edge-triggered: true once per physical press
   pressed(action) {
     const b = bindings()[action];
-    let hit = false;
+    let hit = this.edges.delete('XR:' + action);
     for (const c of b) if (c && this.edges.has(c)) { this.edges.delete(c); hit = true; }
     return hit;
   }

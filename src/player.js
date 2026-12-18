@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import { settings } from './settings.js';
-import { PW, PH } from './portals.js';
+import { PW, PH, BODY_LAYER } from './portals.js';
 
 const RADIUS = 0.3;
 const HH_STAND = 0.55, HH_CROUCH = 0.2;          // capsule half-heights (total 1.7m / 1.0m)
@@ -172,8 +172,14 @@ export class Player {
     if (input.back) wish.sub(fwd);
     if (input.right) wish.add(right);
     if (input.left) wish.sub(right);
-    const wishSpeed = wish.lengthSq() > 0 ? (this.crouched ? CROUCH_SPEED : (input.sprint ? SPRINT : WALK)) : 0;
-    if (wishSpeed) wish.normalize();
+    // analog stick (VR): direction and how far it is pushed
+    let analog = 1;
+    if (input.axis && (input.axis.x || input.axis.y)) {
+      wish.addScaledVector(fwd, input.axis.y).addScaledVector(right, input.axis.x);
+      analog = Math.min(1, Math.hypot(input.axis.x, input.axis.y));
+    }
+    let wishSpeed = wish.lengthSq() > 1e-6 ? (this.crouched ? CROUCH_SPEED : (input.sprint ? SPRINT : WALK)) : 0;
+    if (wishSpeed) { wish.normalize(); wishSpeed *= Math.max(analog, 0.35); }
 
     if (input.jumpPressed) this.jumpBuffer = 0.15;
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
@@ -413,7 +419,7 @@ function makePlayerModel() {
   const dark = new THREE.MeshLambertMaterial({ color: 0x2b3236 });
   const skin = new THREE.MeshLambertMaterial({ color: 0xc89f82 });
   const accent = new THREE.MeshLambertMaterial({ color: 0x3aa0c8 });
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.layers.set(1); g.add(m); return m; };
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.layers.set(BODY_LAYER); g.add(m); return m; };
   add(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, -0.11, 0.4, 0);
   add(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, 0.11, 0.4, 0);
   add(new THREE.CylinderGeometry(0.24, 0.2, 0.62, 10), suit, 0, 1.12, 0);
@@ -423,7 +429,7 @@ function makePlayerModel() {
   const arm = add(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 6), suit, 0.27, 1.15, -0.12); arm.rotation.x = 1.0;
   const dev = add(new THREE.BoxGeometry(0.16, 0.16, 0.5), new THREE.MeshLambertMaterial({ color: 0xeeeeee }), 0.25, 1.2, -0.4);
   const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.1, 8), accent);
-  tip.position.set(0, 0, -0.28); tip.rotation.x = Math.PI / 2; tip.layers.set(1); dev.add(tip);
+  tip.position.set(0, 0, -0.28); tip.rotation.x = Math.PI / 2; tip.layers.set(BODY_LAYER); dev.add(tip);
   g.traverse(o => { if (o.isMesh) o.userData.ownMaterial = false; });
   return g;
 }

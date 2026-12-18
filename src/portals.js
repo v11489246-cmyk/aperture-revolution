@@ -5,6 +5,8 @@ import { quality } from './settings.js';
 import { sfx } from './audio.js';
 
 const _gn = new THREE.Vector3(), _gp = new THREE.Vector3();
+// the player's third-person body: seen only by portal cameras (not layers 1-2, which WebXR uses for the eyes)
+export const BODY_LAYER = 4;
 export const PW = 0.62;          // portal half-width (m)
 export const PH = 1.12;          // portal half-height (m)
 export const FRAME_DEPTH = 1.9;  // how far behind the surface an object may extend while passing through
@@ -35,13 +37,13 @@ const surfaceVert = /* glsl */`
 const surfaceFrag = /* glsl */`
   uniform sampler2D map;
   uniform float hasMap;
-  uniform vec2 resolution;
+  uniform vec4 viewport;   // the view's pixel rectangle in the framebuffer (one eye's half in VR)
   uniform vec3 color;
   uniform float time;
   uniform float open;
   varying vec3 vLocal;
   void main() {
-    vec2 uv = gl_FragCoord.xy / resolution;
+    vec2 uv = (gl_FragCoord.xy - viewport.xy) / viewport.zw;
     float r = length(vLocal.xy);
     vec3 col;
     if (hasMap > 0.5) {
@@ -82,7 +84,7 @@ class Portal {
     this.frames = [];
     this.openT = 0;
     this.uniforms = {
-      map: { value: null }, hasMap: { value: 0 }, resolution: { value: new THREE.Vector2(1, 1) },
+      map: { value: null }, hasMap: { value: 0 }, viewport: { value: new THREE.Vector4(0, 0, 1, 1) },
       color: { value: this.color.clone() }, time: { value: 0 }, open: { value: 0 },
     };
     this.surface = new THREE.Mesh(tubeGeo, new THREE.ShaderMaterial({
@@ -119,9 +121,23 @@ export class PortalSystem {
     this.portals = [new Portal(0), new Portal(1)];
     this.vcam = new THREE.PerspectiveCamera();
     this.vcam.matrixAutoUpdate = false;
-    this.vcam.layers.enable(1); // the player's own body is visible through portals
-    this.rts = [[null, null], [null, null]];
-    this.rtSize = new THREE.Vector2();
+    this.vcam.layers.enable(BODY_LAYER); // the player's own body is visible through portals
+    this.eyes = [newEye(), newEye()];   // per view: render targets [portal][ping-pong], size, final maps
+    this.xrViews = null;
+    // in VR the scene is drawn once per eye: give each draw of a surface its own eye's picture
+    for (const p of this.portals) {
+      p.eyeMaps = [null, null];
+      p.surface.onBeforeRender = (r, sc, cam) => {
+        if (!this.xrViews || !r.xr.enabled || !r.xr.isPresenting) return;
+        const e = this.xrViews.indexOf(cam);
+        if (e < 0) return;
+        const map = p.eyeMaps[e];
+        p.uniforms.hasMap.value = map ? 1 : 0;
+        p.uniforms.map.value = map;
+        p.uniforms.viewport.value.copy(cam.viewport);
+        p.surface.material.uniformsNeedUpdate = true;
+      };
+    }
     this.time = 0;
     this.enabled = [true, true];
     this.stats = { passes: 0 };
@@ -435,21 +451,21 @@ export class PortalSystem {
   }
 
   // ---------- rendering ----------
-  ensureTargets(renderer) {
-    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  ensureTargets(eye, vw, vh) {
+    const E = this.eyes[eye];
     const s = quality().portalScale;
-    const w = Math.max(64, Math.floor(size.x * s)), h = Math.max(64, Math.floor(size.y * s));
-    if (this.rts[0][0] && this.rtSize.x === w && this.rtSize.y === h) return size;
-    this.rtSize.set(w, h);
+    const w = Math.max(64, Math.floor(vw * s)), h = Math.max(64, Math.floor(vh * s));
+    if (E.rts[0][0] && E.size.x === w && E.size.y === h) return;
+    E.size.set(w, h);
     for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) {
-      this.rts[i][k]?.dispose();
+      E.rts[i][k]?.dispose();
       const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false, generateMipmaps: false });
       rt.texture.colorSpace = THREE.SRGBColorSpace;
       rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter;
-      this.rts[i][k] = rt;
+      E.rts[i][k] = rt;
     }
-    return size;
   }
+  get rtSize() { return this.eyes[0].size; }
 
   // Normalised screen rectangle [x0,y0,x1,y1] covered by portal p for a camera, or null if not visible.
   screenRect(p, camMatrixWorld, camInverse, proj) {
@@ -470,19 +486,38 @@ export class PortalSystem {
     return [x0, y0, x1, y1];
   }
 
-  render(renderer, scene, camera) {
-    const canvasSize = this.ensureTargets(renderer);
+  // Desktop: one view filling the canvas. VR (xrCamera given): one view per eye, each into its own
+  // targets; the surfaces then pick their eye's picture per draw (see onBeforeRender in the Portal).
+  render(renderer, scene, camera, xrCamera = null) {
     this.stats.passes = 0;
-    for (const p of this.portals) { p.uniforms.resolution.value.copy(canvasSize); p.uniforms.hasMap.value = 0; p.uniforms.map.value = null; }
+    for (const p of this.portals) { p.uniforms.hasMap.value = 0; p.uniforms.map.value = null; p.eyeMaps = [null, null]; }
+    const views = xrCamera ? xrCamera.cameras : null;
+    this.xrViews = views;
     if (!this.linked()) return;
-    const maxDepth = quality().recursion;
     const prevTarget = renderer.getRenderTarget();
-    const vc = this.vcam;
-    vc.fov = camera.fov; vc.aspect = camera.aspect; vc.near = camera.near; vc.far = camera.far;
-    vc.updateProjectionMatrix();
-    const baseProj = camera.projectionMatrix;
-    const T = new THREE.Matrix4(), inv = new THREE.Matrix4();
+    const xrOn = renderer.xr.enabled;
+    renderer.xr.enabled = false;   // the portal passes render plain cameras into textures
+    if (views) {
+      for (let e = 0; e < Math.min(2, views.length); e++) {
+        const c = views[e], vp = c.viewport;
+        this.renderView(renderer, scene, c, e, vp.z, vp.w, Math.min(1, quality().recursion));
+      }
+    } else {
+      const size = renderer.getDrawingBufferSize(_size);
+      this.renderView(renderer, scene, camera, 0, size.x, size.y, quality().recursion);
+      for (const p of this.portals) { p.uniforms.viewport.value.set(0, 0, size.x, size.y); if (p.eyeMaps[0]) { p.uniforms.hasMap.value = 1; p.uniforms.map.value = p.eyeMaps[0]; } }
+    }
+    renderer.xr.enabled = xrOn;
+    renderer.setRenderTarget(prevTarget);
+  }
 
+  renderView(renderer, scene, camera, eye, vw, vh, maxDepth) {
+    this.ensureTargets(eye, vw, vh);
+    const E = this.eyes[eye], W = E.size.x, H = E.size.y;
+    const vc = this.vcam;
+    const baseProj = camera.projectionMatrix;
+    vc.near = camera.near; vc.far = camera.far;
+    const T = new THREE.Matrix4(), inv = new THREE.Matrix4();
     for (const A of this.portals) {
       const B = this.portals[1 - A.index];
       let rect = this.screenRect(A, camera.matrixWorld, camera.matrixWorldInverse, baseProj);
@@ -502,15 +537,15 @@ export class PortalSystem {
         rect = nr;
       }
       B.surface.visible = false;
-      A.uniforms.resolution.value.copy(this.rtSize);
+      A.uniforms.viewport.value.set(0, 0, W, H);
       for (let d = chain.length; d >= 1; d--) {
-        const target = this.rts[A.index][d & 1];
+        const target = E.rts[A.index][d & 1];
         if (d === chain.length) { A.uniforms.hasMap.value = 0; A.uniforms.map.value = null; }
-        else { A.uniforms.hasMap.value = 1; A.uniforms.map.value = this.rts[A.index][(d + 1) & 1].texture; }
+        else { A.uniforms.hasMap.value = 1; A.uniforms.map.value = E.rts[A.index][(d + 1) & 1].texture; }
         vc.matrixWorld.copy(chain[d - 1].m);
         vc.matrixWorldInverse.copy(vc.matrixWorld).invert();
         setOblique(vc, baseProj, B.normal, B.pos);
-        const r = chain[d - 1].rect, W = this.rtSize.x, H = this.rtSize.y;
+        const r = chain[d - 1].rect;
         const x = Math.floor(r[0] * W) - 2, y = Math.floor(r[1] * H) - 2;
         target.scissor.set(x, y, Math.ceil((r[2] - r[0]) * W) + 4, Math.ceil((r[3] - r[1]) * H) + 4);
         target.scissorTest = true;
@@ -521,22 +556,24 @@ export class PortalSystem {
         this.stats.passes++;
       }
       B.surface.visible = true;
-      A.uniforms.resolution.value.copy(canvasSize);
-      A.uniforms.hasMap.value = 1;
-      A.uniforms.map.value = this.rts[A.index][1].texture;
+      A.uniforms.hasMap.value = 0; A.uniforms.map.value = null;
+      A.eyeMaps[eye] = E.rts[A.index][1].texture;
     }
-    renderer.setRenderTarget(prevTarget);
   }
 
+
   dispose() {
-    for (const row of this.rts) for (const rt of row) rt?.dispose();
-    this.rts = [[null, null], [null, null]];
+    for (const E of this.eyes) for (const row of E.rts) for (const rt of row) rt?.dispose();
+    this.eyes = [newEye(), newEye()];
   }
 }
 
 // Replace the near plane with the destination portal's plane (Lengyel's oblique frustum),
 // so geometry behind the exit surface never appears in the view.
 const _plane = new THREE.Plane(), _clip = new THREE.Vector4(), _qv = new THREE.Vector4();
+function newEye() { return { rts: [[null, null], [null, null]], size: new THREE.Vector2() }; }
+const _size = new THREE.Vector2();
+
 function setOblique(cam, baseProj, normal, point) {
   cam.projectionMatrix.copy(baseProj);
   _plane.setFromNormalAndCoplanarPoint(normal, point).applyMatrix4(cam.matrixWorldInverse);

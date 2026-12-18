@@ -182,6 +182,7 @@ All of the following are **Done**:
 | No memory leaks across chamber loads | Done | Six load cycles over three chambers kept 149 geometries / 19 textures constant |
 | Error handling | Done | Chamber build wrapped in try/catch; startup failure message; WebGL context loss pauses and reloads into the autosave (tested with `WEBGL_lose_context`) |
 | Runs in a browser, no install | Done | |
+| VR headsets (WebXR) | Partial | `src/vr.js`: Enter VR button (shown when the browser reports `immersive-vr`), head-tracked view, left-stick walking, snap turn, controller aiming and firing, the device on the right controller, per-eye portal views, in-headset subtitles and prompts. Tested only on an emulated Meta Quest 3 (`tests/vr.cjs`, iwer); not tried on a real headset |
 | Measured on real Celeron hardware | Not started | Only measured under SwiftShader software rendering (a pessimistic ~10 fps) |
 
 ## Not done / next steps
