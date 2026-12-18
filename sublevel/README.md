@@ -98,6 +98,38 @@ WebXR and the microphone require **HTTPS**, except on `localhost`.
 * Voice chat is peer-to-peer WebRTC, with the server relaying the connection setup. It is positional 3D audio (HRTF). Settings include push-to-talk or open mic, muting yourself and muting other players (saved). The microphone is only requested when you turn voice on, and your audio is never sent to or stored on the server.
 * Monsters can hear players who talk: the Crawler's *Echo* reveals survivors who are speaking or moving fast, and Gaunt hunts by sound in The Base.
 
+## Graphics and audio
+
+The look is our own (a dark, dirty industrial setting) and is not copied from any other game. Every texture, model and sound is generated in code at load time, and the project ships no third-party asset files.
+
+* **Materials:** all procedural textures (concrete, rusty metal, painted steel, plaster, wood, cloth, rubber, fur, skin, hide and others) are rendered at 512 px. A normal map and a roughness/metalness map are derived from each one, so rust patches turn rough, bare metal reflects and painted surfaces chip. Wet floors, gloss and steel use their own material sets.
+* **Lighting:** lighting is baked into vertices with falloff and a surface-angle term, and is combined with PBR shading and a dim environment map for reflections.
+  * 4 pooled dynamic lights flicker, pulse or spark. Sparks throw particles and play a sound.
+  * The player's headlamp casts real shadows on the high tier.
+  * Fake light shafts hang under ceiling fixtures, with fog and ACES tone mapping.
+* **Environment detail:** barrels, lockers, crates, pallets, gas cylinders, machines with gauges and blinking lamps, spinning vent fans, cable trays, barricades, fallen light fittings, abandoned camps, stencilled signs, puddles, stains, debris, steam vents and strings of caged bulbs are spread through every map.
+* **Water:** animated wave normals, ripples from hands and bodies crossing the surface, splash droplets, reflections of the room lights and headlamp, and fresnel.
+* **Characters:**
+  * **Apes:** a fur-textured body, a face with muzzle, brow, nostrils, eyes with lids and a mouth driven by voice; a backpack with straps and a bedroll; hats; arms that follow the controllers through two-bone IK with shoulder and elbow joints; legs that walk; breathing.
+  * **Monsters:** textured hide, plaster or eel skin.
+  * **Animations:** catches play an attack lunge. Caught players fall over and dissolve.
+* **Items:** ore with metal flecks, a bevelled gold ingot, a cut diamond, printed keycards with a chip and barcode, and a pickaxe with a wood handle, a wrapped grip and a steel head. Rare loot glows with a halo sprite, not a real light.
+* **Audio:**
+  * Sound effects are positioned in 3D with HRTF, and room reverb changes by area: room, hall, tunnel, cave or water.
+  * Machines, vents and buzzing lights have looping sounds.
+  * Distant groans, pipe knocks and bangs play at random.
+  * Monsters respond to voice and noise, as described under Monsters.
+* **Menus:** buttons in VR menus glow and grow slightly on hover, sink and flash on press, play a hover tick and a press click, and send a small haptic pulse.
+* **Quality tiers** (Settings → GRAPHICS; the change applies after a reload):
+  * `low`: Lambert shading with baked light only.
+  * `medium`: full PBR. This is the default on Quest 2.
+  * `high`: PBR plus headlamp shadows and a 1.2× XR render scale. This is the default elsewhere.
+* Detail is kept and the per-frame cost is cut instead:
+  * Static geometry is merged into a few meshes per material.
+  * Platforms are instanced, and avatar parts are merged per material.
+  * There is no per-item light.
+  * The far plane is clipped by the fog.
+
 ## Tests
 With the server running (`npm start`), run:
 
@@ -105,7 +137,7 @@ With the server running (`npm start`), run:
 npm test
 ```
 
-The browser tests use real headless Chromium clients connected through the real server:
+The browser tests use real headless Chromium clients (on the `low` graphics tier, because they render on a CPU rasteriser; set `QUALITY=high` to override) connected through the real server:
 * `accounts.mjs`: economy checks, including level purchase, duplicate-purchase rejection, the level-50 unlock and owner keys.
 * `smoke.mjs`: the page loads, connects and has no errors.
 * `hunt.mjs`: 3 networked players play a full Hunt round, including monster selection, a rejected out-of-range catch, a real catch, the win, rewards, the automatic restart and a Mod Menu toggle that is refused mid-match.
@@ -115,6 +147,7 @@ The browser tests use real headless Chromium clients connected through the real 
 ### Honest status
 * **Tested:** everything listed above passes in headless Chromium on Linux.
 * **Not tested:** this has **not been tested on a physical Meta Quest headset**. The VR input path (controller grips, buttons, haptics) uses the standard WebXR gamepad layout, but in testing it was only driven through a simulated-input hook. Expect some tuning of arm feel, comfort and performance on real hardware.
-* **Performance:** this was measured on desktop. After the optimisation pass the draw calls per eye are about 20–50: lighting is baked into vertices, static geometry is merged, the platforms are instanced and the far plane is set by the fog distance.
+* **Performance:** this was measured on desktop only. With the detailed scenery there are about 40–190 draw calls per frame, counting the shadow pass on the high tier. The medium and high tiers were checked visually and for errors on every map, but their frame rate on a Quest is **not measured**. If the Quest drops frames, use `medium` or `low`.
+* **Art:** the textures and models are procedural and low-to-mid poly, built in code. They are not hand-sculpted or photo-scanned assets.
 * **Voice:** voice was tested between two browsers on the same machine. Across the internet, some networks need a TURN server (see `ICE_SERVERS`).
 * **Not Unity:** this is not a Unity project or an APK, because no Unity or Android toolchain was available. WebXR in the Quest Browser is the delivery route instead.

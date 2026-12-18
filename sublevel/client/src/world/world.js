@@ -40,7 +40,20 @@ export class World {
     for (const h of this.hazards) h.update(dt);
     for (const d of this.deposits) d.update(dt);
     this.recycler?.update(dt);
-    for (const w of this.waters) w.userData.tick?.(this.t);
+    for (const w of this.waters) {
+      w.userData.tick?.(this.t, this.game);
+      // anything that breaks the surface (hands, feet, monsters) leaves rings + droplets
+      w.userData.rT = (w.userData.rT || 0) - dt;
+      if (w.userData.rT <= 0 && actors) {
+        const wy = w.position.y, bb = w.geometry.boundingBox || (w.geometry.computeBoundingBox(), w.geometry.boundingBox);
+        for (const a of actors) for (const p of [...(a.hands || []), a.body].filter(Boolean)) {
+          if (Math.abs(p.y - wy) < 0.18 && p.x > w.position.x + bb.min.x && p.x < w.position.x + bb.max.x && p.z > w.position.z + bb.min.z && p.z < w.position.z + bb.max.z) {
+            w.userData.ripple(p.x, p.z, this.t, 0.6); w.userData.rT = 0.25;
+            this.game.particles.emit(p.clone().setY(wy), { count: 4, color: 0x6a8a8a, speed: 1.2, life: 0.5, size: 0.03, dir: new THREE.Vector3(0, 1, 0), cone: 0.8, gravity: -9.8 });
+          }
+        }
+      }
+    }
     for (const u of this.updaters) u(dt, this.t);
     // water drips
     for (const d of this.drips) {

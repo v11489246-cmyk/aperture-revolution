@@ -1,8 +1,10 @@
 // THE RESERVOIR: flooded hall for Don't Splash. The course (platforms,
 // sweeper pipes, bulkheads) is rebuilt each round from a shared seed.
 import * as THREE from 'three';
+import { surfaceMaterial } from '../engine/pbr.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { World } from './world.js';
+import { dressReservoir } from './dressing.js';
 import { makeWater } from './components.js';
 import { RESERVOIR as R, generateSplashCourse, platformState, sweeperAngle } from '../../../shared/splashLayout.js';
 import { getTexture } from '../engine/textures.js';
@@ -24,13 +26,14 @@ export function buildReservoir(game) {
   B.sign(["DON'T", 'SPLASH'], [R.x0 + 0.35, 6, 0], '+x', 4, 2, { stripes: true });
   for (const z of [-20, 0, 20]) B.pipe([R.x0 + 0.5, 9, z], [R.x1 - 0.5, 9, z], 0.25, 'metal:4', false);
   W.physics.addWater(R.x0, R.x1, R.startZ[1], R.goalZ[0], R.waterY);
-  const water = makeWater(R.x0, R.x1, R.startZ[1], R.goalZ[0], R.waterY, 0x0a2a30); W.group.add(water); W.waters.push(water); W.water = water;
+  const water = makeWater(R.x0, R.x1, R.startZ[1], R.goalZ[0], R.waterY, 0x0a2a30, B.lights); W.group.add(water); W.waters.push(water); W.water = water;
   B.emitters.push({ pos: new THREE.Vector3(0, 0.3, 0), sound: 'water_lap', vol: 0.6 }, { pos: new THREE.Vector3(-14, 3, 0), sound: 'hum', vol: 0.2 });
   W.spawn.set(0, 0.6, -32); W.spawnYaw = Math.PI; // facing +z
+  dressReservoir(W, R);
   W.finalize();
 
   // ---------------- dynamic course
-  const platMat = new THREE.MeshLambertMaterial({ map: getTexture('metal', 31), color: 0xa0a8a8, emissive: 0x161a1c, vertexColors: true });
+  const platMat = surfaceMaterial('metal', { seed: 31, color: 0xa0a8a8, emissive: 0x161a1c, vertexColors: true  });
   const WHITE = new THREE.Color(1, 1, 1), WARN = new THREE.Color(2.2, 0.55, 0.45);
   const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
   const part = (geo, y, col) => { geo.translate(0, y, 0); const n = geo.attributes.position.count, cl = new Float32Array(n * 3); const cc = new THREE.Color(col); for (let i = 0; i < n; i++) cc.toArray(cl, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(cl, 3)); return geo; };
@@ -39,8 +42,8 @@ export function buildReservoir(game) {
     part(new THREE.BoxGeometry(1.05, 0.1, 1.05), -0.03, 0xffc020),
     part(new THREE.CylinderGeometry(0.35, 0.4, 1.4, 8), -1, 0x8a3a20),
   ]);
-  const pipeMat = new THREE.MeshLambertMaterial({ map: getTexture('metal', 32), color: 0xc05030 });
-  const wallMat = new THREE.MeshLambertMaterial({ map: getTexture('concrete', 33), color: 0x8a8a80 });
+  const pipeMat = surfaceMaterial('metal', { seed: 32, color: 0xc05030  });
+  const wallMat = surfaceMaterial('concrete', { seed: 33, color: 0x8a8a80  });
   W.course = null; W.courseGroup = new THREE.Group(); W.group.add(W.courseGroup);
   W.touched = {}; W.roundStart = 0;
   W.buildCourse = (seed, round, roundStart) => {

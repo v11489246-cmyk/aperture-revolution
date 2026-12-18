@@ -1,13 +1,15 @@
 // Game orchestrator: renderer + WebXR session, systems, map/mode switching,
 // network message routing, account/progression mirror and the frame loop.
 import * as THREE from 'three';
+import { QUALITY, makeEnvironment } from './engine/pbr.js';
+import { setTextureScale } from './engine/textures.js';
 import { PhysicsWorld } from './engine/physics.js';
 import { audio } from './engine/audio.js';
 import { Particles, Dust } from './engine/particles.js';
 import { LightPool } from './world/builder.js';
 import { Input } from './player/input.js';
 import { Player } from './player/player.js';
-import { ItemManager } from './player/items.js';
+import { ItemManager, makeItemMesh } from './player/items.js';
 import { buildGaunt, buildStill, buildDrowner, Avatar } from './player/avatar.js';
 import { HUD } from './ui/hud.js';
 import { UIManager } from './ui/panel.js';
@@ -32,8 +34,12 @@ const MAP_BUILD = { lobby: buildLobby, facility: buildFacility, foundry: buildFo
 
 export class Game {
   constructor(container) {
-    this.settings = Object.assign({ master: 0.9, voice: 1, quality: /OculusBrowser|Quest/.test(navigator.userAgent) ? 'low' : 'high', snapAngle: 45, smoothTurn: false }, JSON.parse(localStorage.getItem('sublevel.settings') || '{}'));
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: this.settings.quality === 'high', powerPreference: 'high-performance' });
+    this.settings = Object.assign({ master: 0.9, voice: 1, quality: /Quest 2|Quest\b(?! [3P])/.test(navigator.userAgent) && /OculusBrowser/.test(navigator.userAgent) ? 'medium' : 'high', snapAngle: 45, smoothTurn: false }, JSON.parse(localStorage.getItem('sublevel.settings') || '{}'));
+    if (!['low', 'medium', 'high'].includes(this.settings.quality)) this.settings.quality = 'high';
+    QUALITY.level = this.settings.quality; setTextureScale(QUALITY.level === 'low' ? 1 : 2);
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: this.settings.quality !== 'low', powerPreference: 'high-performance' });
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.45;
+    r.shadowMap.enabled = this.settings.quality === 'high'; r.shadowMap.type = THREE.PCFShadowMap;
     r.setPixelRatio(Math.min(devicePixelRatio, this.settings.quality === 'high' ? 1.5 : 1));
     r.setSize(innerWidth, innerHeight);
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -44,6 +50,7 @@ export class Game {
     this.scene.fog = new THREE.Fog(0x000000, 2, 30);
     this.scene.background = new THREE.Color(0x000000);
     this.scene.add(new THREE.HemisphereLight(0x8090a0, 0x201810, 0.12));
+    if (QUALITY.level !== 'low') this.scene.environment = makeEnvironment(r);
     this.camera = new THREE.PerspectiveCamera(78, innerWidth / innerHeight, 0.03, 200);
     addEventListener('resize', () => { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
 
@@ -51,6 +58,8 @@ export class Game {
     this.particles = new Particles(this.scene);
     this.dust = new Dust(this.scene);
     this.lightPool = new LightPool(this.scene, 4);
+    // broken fixtures spit sparks that bounce on the floor
+    this.lightPool.onSpark = (p) => { this.particles.emit(p, { count: 18, color: 0xffd080, speed: 3.2, life: 0.9, size: 0.025, dir: new THREE.Vector3(0, -1, 0), cone: 1.2, gravity: -9.8 }); this.sfx('spark', p, 0.5); };
     this.input = new Input(r, new THREE.Group(), this.camera, r.domElement);
     this.hud = new HUD(this);
     this.ui = new UIManager(this);
@@ -86,7 +95,7 @@ export class Game {
     audio.init();
     if (!navigator.xr) throw new Error('WebXR not available in this browser');
     const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'layers'] });
-    this.renderer.xr.setFramebufferScaleFactor(this.settings.quality === 'high' ? 1.1 : 0.9);
+    this.renderer.xr.setFramebufferScaleFactor({ high: 1.2, medium: 1.0, low: 0.9 }[this.settings.quality] || 1);
     await this.renderer.xr.setSession(session);
     this.player.rig.rotation.y = this.input.yaw; this.input.yaw = 0; this.input.pitch = 0; this.camera.quaternion.identity();
     session.addEventListener('end', () => { this.player.rig.rotation.y = 0; });
@@ -190,6 +199,33 @@ export class Game {
   loop(name, pos, vol = 1, rate = 1) { return audio.loop(name, { pos, vol, rate }); }
   toast(text, color) { this.hud.toast(text, color); }
   stat(key) { this.net.send({ t: 'stat', key }); }
+  // pick a reverb preset for wherever the listener's head is
+  acousticPreset() {
+    const a = this.world.areaAt?.(this.player.headWorld), n = a?.name || '';
+    if (/CAVERN|MINE/.test(n)) return 'cave';
+    if (/CORRIDOR/.test(n)) return 'tunnel';
+    if (/RESERVOIR|PUMP/.test(n) || this.mapId === 'reservoir') return 'water';
+    if (/HALL|HUB|VAULT|SLAG/.test(n) || this.mapId === 'foundry') return 'hall';
+    return 'room';
+  }
+  // Inspection hook (automated screenshots): lines up every body/monster/item
+  // in front of a point. Returns a cleanup function.
+  debugShowcase(at, kind = 'bodies') {
+    const grp = new THREE.Group(); grp.position.copy(at); this.scene.add(grp);
+    const avs = [];
+    if (kind === 'bodies') {
+      const forms = [['ape', { fur: 'fur0', bag: 'bag1' }], ['ape', { fur: 'fur2', hat: 'minerhelm', bag: 'bag2' }], ['brute'], ['crawler'], ['shapeshifter']];
+      forms.forEach(([f, look], i) => { const a = new Avatar(this.scene, { form: f, look, name: f.toUpperCase() }); a.headPos.set(at.x + (i - 2) * 1.5, at.y + (f === 'brute' ? 1.9 : f === 'crawler' ? 0.7 : 1.35), at.z); a.hands[0].set(at.x + (i - 2) * 1.5 - 0.35, at.y + 0.9, at.z + 0.3); a.hands[1].set(at.x + (i - 2) * 1.5 + 0.35, at.y + 1.1, at.z + 0.35); a.yaw = 0; avs.push(a); });
+    } else if (kind === 'ai') {
+      [buildGaunt(), buildStill(), buildDrowner()].forEach((r, i) => { r.root.position.set((i - 1) * 2, 0, 0); grp.add(r.root); });
+    } else {
+      const kinds = ['scrap', 'canister', 'copper', 'iron', 'circuit', 'battery', 'silver', 'crystal', 'gold', 'goldbar', 'diamond', 'idol', 'key1', 'key2', 'key3'];
+      kinds.forEach((k, i) => { const m = makeItemMesh(k); m.scale.setScalar(2.2); m.position.set(((i % 5) - 2) * 0.5, 1.4 - Math.floor(i / 5) * 0.45, 0); m.rotation.set(0.5, 0.6, 0); grp.add(m); });
+    }
+    const tick = (dt) => { for (const a of avs) a.update(dt); return !grp.userData.dead; };
+    this.addTween(tick);
+    return () => { grp.userData.dead = true; this.scene.remove(grp); avs.forEach(a => a.dispose()); };
+  }
   addTween(fn) { this.tweens.push(fn); }
   // Noise the monsters can hear (local physical sounds).
   noise(pos, loud) {
@@ -233,12 +269,27 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ frame
+  // headlamp shadow participation: lit surfaces receive, solid things cast
+  // (not the local player's own hands/held items, which would blot out the view)
+  updateShadowFlags() {
+    const own = this.player.rig;
+    this.scene.traverse(o => {
+      if (!o.isMesh || o.userData.shadowSet) return;
+      o.userData.shadowSet = true;
+      const basic = o.material && (o.material.isMeshBasicMaterial || o.material.transparent || o.material.isShaderMaterial);
+      if (basic) return;
+      o.receiveShadow = true;
+      let p = o, mine = false; while (p) { if (p === own) { mine = true; break; } p = p.parent; }
+      o.castShadow = !mine && !o.userData.noShadow;
+    });
+  }
   frame() {
     const dt = Math.min(this.clock.getDelta(), 1 / 20);
     const t = this.clock.elapsedTime;
     const inp = this.input;
     inp.update(dt);
     this.ui.update(dt);
+    if (this.renderer.shadowMap.enabled && (this.shadowT = (this.shadowT || 0) - dt) <= 0) { this.shadowT = 0.5; this.updateShadowFlags(); }
     // global controls
     const xrMenu = inp.hands[0].down('b'); // left Y = pause menu (everywhere)
     if (inp.keyDown('Tab') || inp.keyDown('Escape') || xrMenu) this.menus.togglePause();
@@ -263,6 +314,18 @@ export class Game {
     this.hud.update(dt);
     this.camera.updateMatrixWorld();
     audio.updateListener(this.camera);
+    // distant ambience: groans, pipe knocks, far bangs, creaks (not in the lobby)
+    this.ambT = (this.ambT ?? 8) - dt;
+    if (this.ambT <= 0 && this.world && this.mapId !== 'lobby') {
+      this.ambT = 9 + Math.random() * 16;
+      const kinds = ['groan', 'pipe_knock', 'distant_bang', 'creak', 'pipe_knock', 'drip'];
+      const k = kinds[Math.floor(Math.random() * kinds.length)];
+      const a = Math.random() * Math.PI * 2, d = 12 + Math.random() * 18;
+      const p = this.player.headWorld.clone().add(new THREE.Vector3(Math.cos(a) * d, (Math.random() - 0.3) * 4, Math.sin(a) * d));
+      this.sfx(k, p, k === 'distant_bang' ? 0.7 : 0.5, 0.8 + Math.random() * 0.4);
+    }
+    this.acousticsT = (this.acousticsT || 0) - dt;
+    if (this.acousticsT <= 0 && this.world) { this.acousticsT = 0.5; audio.setReverb(this.acousticPreset()); }
     this.renderer.render(this.scene, this.camera);
     inp.endFrame();
   }

@@ -4,6 +4,7 @@
 //   Storage -> Blast door -> Flooded Pump Hall C2 -> (L3) Vault D2
 import * as THREE from 'three';
 import { World } from './world.js';
+import { dressFacility } from './facilityDressing.js';
 import { Door, HazardDoor, Deposit, Recycler, makeWater, terminal } from './components.js';
 
 const NOTES = [
@@ -168,7 +169,7 @@ export function buildFacility(game, mode) {
     openings: [{ side: 'n', a: -2, b: 2, y0: 0, y1: 3.6 }, { side: 's', a: -2, b: 2, y0: 0.5, y1: 4 }] });
   const WATER_Y = 0;
   W.physics.addWater(-11, 11, 48, 72, WATER_Y);
-  const water = makeWater(-11, 11, 48, 72, WATER_Y, 0x0a2424); W.group.add(water); W.waters.push(water);
+  const water = makeWater(-11, 11, 48, 72, WATER_Y, 0x0a2424, B.lights); W.group.add(water); W.waters.push(water);
   W.pumpWater = water;
   // catwalks (top at y=0.5) with gaps that must be jumped or swung across
   const cw = (x0, z0, x1, z1) => { B.box([x0, 0.3, z0], [x1, 0.5, z1], 'grate', { texScale: 1, surface: 'metal' }); for (const [x, z] of [[x0, z0], [x1 - 0.15, z1 - 0.15]]) B.box([x, -3, z], [x + 0.15, 0.3, z + 0.15], 'metal:3'); };
@@ -222,6 +223,7 @@ export function buildFacility(game, mode) {
   };
   W.safeZone = (p) => p.x > -10 && p.x < 10 && p.z > -12 && p.z < 10.5;
 
+  dressFacility(W);
   if (!roam) W.forceDoorsOpen(true);
   W.finalize();
   return W;

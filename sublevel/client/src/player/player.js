@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Locomotion } from './locomotion.js';
 import { makePickaxe } from './items.js';
-import { lambert, compactRig } from './avatar.js';
+import { lambert, compactRig, apeHand } from './avatar.js';
 import { SHOP, ITEMS, MONSTER_TYPES, STATE_RATE } from '../../../shared/config.js';
 
 const FORM_EYE = { ape: 1.15, brute: 1.55, crawler: 0.75, shapeshifter: 1.3 };
@@ -28,6 +28,8 @@ export class Player {
     this.backpack = []; // stored items
     this.lamp = new THREE.SpotLight(0xfff1d6, 9, 13, 0.55, 0.45, 1.4);
     this.lamp.position.set(0, 0.05, 0); this.lamp.target.position.set(0, -0.15, -1);
+    // headlamp shadows (high quality): monsters and props throw long shadows across the walls
+    if (game.renderer.shadowMap.enabled) { this.lamp.castShadow = true; this.lamp.shadow.mapSize.set(1024, 1024); this.lamp.shadow.camera.near = 0.25; this.lamp.shadow.bias = -0.0015; this.lamp.shadow.normalBias = 0.03; }
     game.camera.add(this.lamp); game.camera.add(this.lamp.target);
     this.lampOn = true;
     this.dead = false; this.respawnT = 0; this.stateT = 0;
@@ -50,14 +52,16 @@ export class Player {
       const look = this.game.lookFromAccount();
       const fur = (SHOP.fur.find(f => f.id === look.fur) || SHOP.fur[0]).color;
       if (form === 'ape') {
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), lambert(0x3a2e28)); palm.scale.set(1, 0.7, 1.25); m.add(palm);
-        for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.04, 3, 6), lambert(0x3a2e28)); f.position.set((k - 1.5) * 0.024, -0.012, -0.065); f.rotation.x = Math.PI / 2 + 0.6; m.add(f); }
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.12, 8), lambert(fur)); cuff.rotation.x = Math.PI / 2; cuff.position.z = 0.09; m.add(cuff);
+        // first-person hands: same sculpted leathery hand as the body model, fingers forward (-z)
+        const hand = apeHand(lambert(0x7a6658, { tex: 'skin', fill: 0.14 }), i === 0); hand.rotation.y = Math.PI; m.add(hand);
+        const furM = lambert(new THREE.Color(fur).multiplyScalar(1.35).getHex(), { tex: 'fur', fill: 0.12 });
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.056, 0.14, 12), furM); cuff.rotation.x = Math.PI / 2; cuff.position.z = 0.1; m.add(cuff);
+        for (let k = 0; k < 6; k++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.045, 4), furM); const a = k / 6 * Math.PI * 2; t.position.set(Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.035); t.rotation.x = -Math.PI / 2; m.add(t); }
       } else {
         const color = form === 'brute' ? 0x4a2418 : form === 'crawler' ? 0x8f9a88 : 0x2a1a2e;
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(form === 'brute' ? 0.09 : 0.055, 10, 8), lambert(color)); palm.scale.set(1, 0.7, 1.2); m.add(palm);
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(form === 'brute' ? 0.09 : 0.055, 10, 8), lambert(color, { tex: 'hide', fill: 0.12 })); palm.scale.set(1, 0.7, 1.2); m.add(palm);
         for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(form === 'brute' ? 0.022 : 0.012, form === 'crawler' ? 0.2 : 0.13, 5), lambert(0xd8d0b8)); c.position.set((k - 1.5) * 0.03, -0.01, -0.1); c.rotation.x = -Math.PI / 2; m.add(c); }
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.16, 8), lambert(color)); arm.rotation.x = Math.PI / 2; arm.position.z = 0.11; m.add(arm);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.16, 10), lambert(color, { tex: 'hide', fill: 0.12 })); arm.rotation.x = Math.PI / 2; arm.position.z = 0.11; m.add(arm);
       }
       compactRig({ root: m });
     }
@@ -77,7 +81,7 @@ export class Player {
       this.game.scene.remove(this.pickaxe); this.pickaxe = makePickaxe(acc.equipped.pickaxe); this.pickTier = acc.equipped.pickaxe; this.game.scene.add(this.pickaxe);
     }
     const lamp = SHOP.lamp.find(l => l.id === acc.equipped.lamp) || SHOP.lamp[0];
-    this.lamp.intensity = this.lampOn ? lamp.intensity : 0; this.lamp.distance = lamp.range; this.lampBase = lamp.intensity;
+    this.lampBase = lamp.intensity * (this.game.renderer.toneMapping ? 1.5 : 1); this.lamp.intensity = this.lampOn ? this.lampBase : 0; this.lamp.distance = lamp.range;
     this.buildHandModels();
   }
   toggleLamp() { this.lampOn = !this.lampOn; this.lamp.intensity = this.lampOn ? (this.lampBase || 9) : 0; this.game.sfx('ui', null, 0.4); }

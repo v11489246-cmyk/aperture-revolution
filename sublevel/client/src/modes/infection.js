@@ -68,6 +68,7 @@ export class InfectionMode extends Mode {
       } else {
         g.hud.toast(`${victim?.name || '?'} WAS INFECTED BY ${by?.name || '?'}`, '#9dff3a');
         g.remotes.get(m.id)?.avatar.pulseTransform();
+        const rb = g.remotes.get(m.by); if (rb) rb.avatar.attack = 1.5;
       }
     }
   }

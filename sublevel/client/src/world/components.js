@@ -1,6 +1,7 @@
 // Interactive world pieces: sliding keycard doors, cycling hazard blast doors,
 // mineable deposits, the recycler, water surfaces and terminals.
 import * as THREE from 'three';
+import { surfaceMaterial } from '../engine/pbr.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getTexture } from '../engine/textures.js';
 import { DEPOSITS, ITEMS, DEPOSIT_RESPAWN } from '../../../shared/config.js';
@@ -18,8 +19,8 @@ export class Door {
     this.center = new THREE.Vector3(o.x, this.y, o.z);
     this.open = 0; this.target = 0; this.openUntil = 0; this.forced = !!o.forceOpen;
     const g = new THREE.Group(); world.group.add(g); this.group = g;
-    const mat = new THREE.MeshLambertMaterial({ map: getTexture('metal', 3), color: 0x8a8f90 });
-    const stripe = new THREE.MeshLambertMaterial({ map: getTexture('hazard'), color: 0xffffff });
+    const mat = surfaceMaterial('metal', { seed: 3, color: 0x8a8f90  });
+    const stripe = surfaceMaterial('hazard', { seed: 1, color: 0xffffff  });
     this.leaves = [];
     for (const s of [-1, 1]) {
       const leaf = new THREE.Group();
@@ -103,7 +104,7 @@ export class HazardDoor {
     this.axis = o.axis || 'x'; this.w = o.w || 4; this.h = o.h || 3.4; this.y = o.y || 0; this.center = new THREE.Vector3(o.x, this.y, o.z);
     this.period = o.period || 11; this.phase = o.phase || 0;
     const g = new THREE.Group(); world.group.add(g);
-    const mat = new THREE.MeshLambertMaterial({ map: getTexture('hazard'), color: 0xbbbbbb });
+    const mat = surfaceMaterial('hazard', { seed: 1, color: 0xbbbbbb  });
     const th = 0.5;
     this.slab = new THREE.Mesh(new THREE.BoxGeometry(this.axis === 'x' ? this.w : th, this.h, this.axis === 'x' ? th : this.w), mat); g.add(this.slab);
     const teeth = new THREE.Mesh(new THREE.BoxGeometry(this.axis === 'x' ? this.w : th + 0.04, 0.12, this.axis === 'x' ? th + 0.04 : this.w), lambert(0x222222)); teeth.position.y = -this.h / 2; this.slab.add(teeth);
@@ -169,14 +170,14 @@ export class Deposit {
     this.pos = new THREE.Vector3(o.x, o.y, o.z); this.size = o.size || 0.6;
     const g = new THREE.Group(); g.position.copy(this.pos); world.group.add(g); this.group = g;
     if (o.type === 'grate') {
-      const grate = new THREE.Mesh(new THREE.BoxGeometry(o.axis === 'z' ? 0.1 : o.w, o.h, o.axis === 'z' ? o.w : 0.1), new THREE.MeshLambertMaterial({ map: getTexture('grate'), transparent: true, alphaTest: 0.1 }));
+      const grate = new THREE.Mesh(new THREE.BoxGeometry(o.axis === 'z' ? 0.1 : o.w, o.h, o.axis === 'z' ? o.w : 0.1), surfaceMaterial('grate', { seed: 1, transparent: true, alphaTest: 0.1  }));
       g.add(grate); this.mesh = grate;
       const hw = o.axis === 'z' ? 0.08 : o.w / 2, hd = o.axis === 'z' ? o.w / 2 : 0.08;
       this.col = world.physics.addDynamic(this.pos.clone().sub(new THREE.Vector3(hw, o.h / 2, hd)), this.pos.clone().add(new THREE.Vector3(hw, o.h / 2, hd)), { tag: 'deposit', surface: 'metal', data: this });
       this.radius = Math.max(o.w, o.h) * 0.6;
     } else {
       // shared materials + one merged mesh for rock and one for ore: 2 draw calls per deposit
-      const rockM = depMat('rock', () => new THREE.MeshLambertMaterial({ map: getTexture('rock', 2), color: 0x9a8f86 }));
+      const rockM = depMat('rock', () => surfaceMaterial('rock', { seed: 2, color: 0x9a8f86  }));
       const oreM = depMat(o.type, () => o.type === 'crystal' || o.type === 'diamond' ? glow(D.color) : lambert(D.color, { emissive: new THREE.Color(D.color).multiplyScalar(0.12) }));
       const s = this.size, rocks = [], ores = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
       const place = (geo, pos, rot, scl) => { m4.compose(pos, q.setFromEuler(e.set(rot[0], rot[1], rot[2])), scl); geo.applyMatrix4(m4); return geo; };
@@ -235,8 +236,8 @@ export class Recycler {
   constructor(world, x, z, facing = '-x') {
     this.world = world; this.game = world.game;
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = { '-x': -Math.PI / 2, '+x': Math.PI / 2, '+z': 0, '-z': Math.PI }[facing]; world.group.add(g); this.group = g;
-    const metal = new THREE.MeshLambertMaterial({ map: getTexture('metal', 5), color: 0x9aa0a0 });
-    const dark = lambert(0x1c1e1e), haz = new THREE.MeshLambertMaterial({ map: getTexture('hazard') });
+    const metal = surfaceMaterial('metal', { seed: 5, color: 0x9aa0a0  });
+    const dark = lambert(0x1c1e1e), haz = surfaceMaterial('hazard', { seed: 1  });
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 1.6), metal); body.position.set(0, 1.1, -0.4); g.add(body);
     // hopper: open-topped funnel at chest height
     const hop = new THREE.Group(); hop.position.set(0, 1.35, 0.75); g.add(hop);
@@ -302,34 +303,71 @@ export class Recycler {
 }
 
 // ---------------------------------------------------------------- Water
-export function makeWater(x0, x1, z0, z1, y, color = 0x0b2a2a) {
-  const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.ceil((x1 - x0) / 1.5), Math.ceil((z1 - z0) / 1.5));
+export function makeWater(x0, x1, z0, z1, y, color = 0x0b2a2a, lights = []) {
+  const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.ceil((x1 - x0) / 1.0), Math.ceil((z1 - z0) / 1.0));
   geo.rotateX(-Math.PI / 2);
+  // the nearest room lights over the water make moving glints on the surface
+  const near = lights.filter(l => l.pos.x > x0 - 6 && l.pos.x < x1 + 6 && l.pos.z > z0 - 6 && l.pos.z < z1 + 6).slice(0, 8);
+  const L = Array.from({ length: 8 }, (_, i) => near[i] ? new THREE.Vector4(near[i].pos.x, near[i].pos.y, near[i].pos.z, near[i].intensity) : new THREE.Vector4(0, -99, 0, 0));
+  const LC = Array.from({ length: 8 }, (_, i) => near[i] ? near[i].color.clone() : new THREE.Color(0, 0, 0));
   const mat = new THREE.ShaderMaterial({
-    uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) }, fogColor: { value: new THREE.Color(0, 0, 0) }, fogNear: { value: 1 }, fogFar: { value: 40 }, ripples: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0)) } },
+    uniforms: { t: { value: 0 }, col: { value: new THREE.Color(color) }, fogColor: { value: new THREE.Color(0, 0, 0) }, fogNear: { value: 2 }, fogFar: { value: 40 },
+      ripples: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -99, 0)) }, lights: { value: L }, lightCols: { value: LC },
+      lampPos: { value: new THREE.Vector3() }, lampDir: { value: new THREE.Vector3(0, 0, -1) }, lampOn: { value: 1 } },
     vertexShader: `uniform float t; varying vec3 vW; varying float vH;
       void main(){ vec3 p=position; vec4 w=modelMatrix*vec4(p,1.0);
-        float h=sin(w.x*0.9+t*1.3)*0.04+sin(w.z*1.3-t*1.1)*0.035+sin((w.x+w.z)*2.7+t*2.1)*0.015; w.y+=h; vH=h; vW=w.xyz;
+        float h=sin(w.x*0.9+t*1.3)*0.035+sin(w.z*1.3-t*1.1)*0.03+sin((w.x+w.z)*2.7+t*2.1)*0.012; w.y+=h; vH=h; vW=w.xyz;
         gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `uniform float t; uniform vec3 col; uniform vec4 ripples[4]; varying vec3 vW; varying float vH;
-      void main(){ vec3 V=normalize(cameraPosition-vW); float fres=pow(1.0-max(V.y,0.0),3.0);
-        float caust=sin(vW.x*3.1+t*1.7)*sin(vW.z*2.7-t*1.3); float r=0.0;
-        for(int i=0;i<4;i++){ float age=t-ripples[i].z; if(age>0.0 && age<2.5){ float d=distance(vW.xz,ripples[i].xy); r+=sin(d*12.0-age*10.0)*exp(-d*1.2)*exp(-age*1.4)*0.5; } }
-        vec3 c=col*(0.6+vH*4.0)+vec3(0.05,0.12,0.12)*caust*0.4+vec3(0.25,0.35,0.35)*(fres*0.6+r);
-        float dist=length(cameraPosition-vW); float fog=smoothstep(4.0,38.0,dist);
-        gl_FragColor=vec4(mix(c,vec3(0.0),fog),0.88); }`,
+    fragmentShader: `uniform float t; uniform vec3 col; uniform vec4 ripples[6]; uniform vec4 lights[8]; uniform vec3 lightCols[8];
+      uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; uniform vec3 lampPos; uniform vec3 lampDir; uniform float lampOn;
+      varying vec3 vW; varying float vH;
+      // layered analytic wave normals (large swell + small chop + expanding ripple rings)
+      vec2 grad(vec2 p){
+        vec2 g = vec2(cos(p.x*0.9+t*1.3)*0.9*0.035, cos(p.y*1.3-t*1.1)*1.3*0.03);
+        float k=(p.x+p.y)*2.7+t*2.1; g += vec2(cos(k),cos(k))*2.7*0.012;
+        g += vec2(cos(p.x*7.3+p.y*2.1+t*3.7), cos(p.y*6.1-p.x*1.7-t*3.1))*0.010*vec2(7.3,6.1);
+        g += vec2(cos(p.x*13.0-p.y*5.0-t*5.3), cos(p.y*11.0+p.x*4.0+t*4.7))*0.004*vec2(13.0,11.0);
+        for(int i=0;i<6;i++){ float age=t-ripples[i].z; if(age>0.0 && age<3.0){ vec2 d=p-ripples[i].xy; float r=length(d)+1e-3;
+          float w=cos(r*14.0-age*11.0)*exp(-r*0.9)*exp(-age*1.3)*ripples[i].w*0.25; g += d/r*w; } }
+        return g; }
+      void main(){
+        vec2 g=grad(vW.xz); vec3 N=normalize(vec3(-g.x,1.0,-g.y));
+        vec3 V=normalize(cameraPosition-vW); float NdV=max(dot(N,V),0.0);
+        float fres=0.04+0.96*pow(1.0-NdV,5.0);
+        vec3 R=reflect(-V,N);
+        // reflected darkness of the ceiling with a faint sheen, plus glints of each light
+        vec3 refl=vec3(0.012,0.02,0.022)*(0.5+0.5*R.y);
+        for(int i=0;i<8;i++){ if(lights[i].w<=0.0) continue; vec3 Ld=lights[i].xyz-vW; float d=length(Ld); Ld/=d;
+          float s=pow(max(dot(R,Ld),0.0),180.0)*6.0 + pow(max(dot(R,Ld),0.0),18.0)*0.25; refl+=lightCols[i]*s*lights[i].w/(1.0+d*0.06); }
+        // headlamp: bright specular where the beam hits the surface
+        vec3 toL=lampPos-vW; float dl=length(toL); vec3 Ln=toL/dl; float inBeam=smoothstep(0.82,0.95,dot(-Ln,lampDir))*lampOn;
+        vec3 H=normalize(Ln+V); float spec=pow(max(dot(N,H),0.0),220.0)*14.0+pow(max(dot(N,H),0.0),30.0)*0.4;
+        refl+=vec3(1.0,0.95,0.85)*spec*inBeam/(1.0+dl*dl*0.04);
+        // body colour: murky, slightly lit by the lamp, lighter on wave crests
+        vec3 body=col*(0.55+vH*5.0) + col*inBeam*1.6/(1.0+dl*0.25);
+        vec3 c=mix(body,refl,fres)+refl*0.35;
+        float dist=length(cameraPosition-vW); float fog=smoothstep(fogNear,fogFar,dist);
+        gl_FragColor=vec4(mix(c,fogColor,fog), 0.9); }`,
     transparent: true, depthWrite: false,
   });
   const m = new THREE.Mesh(geo, mat); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
-  m.userData.ripple = (x, z, t) => { const r = mat.uniforms.ripples.value; r.sort((a, b) => a.z - b.z); r[0].set(x, z, t, 1); };
-  m.userData.tick = (t) => { mat.uniforms.t.value = t; };
+  m.userData.ripple = (x, z, t, s = 1) => { const r = mat.uniforms.ripples.value; r.sort((a, b) => a.z - b.z); r[0].set(x, z, t, s); };
+  m.userData.tick = (t, game) => {
+    const u = mat.uniforms; u.t.value = t;
+    if (game) {
+      const f = game.scene.fog; u.fogColor.value.copy(f.color); u.fogNear.value = f.near; u.fogFar.value = f.far;
+      const lamp = game.player.lamp; lamp.getWorldPosition(u.lampPos.value);
+      u.lampDir.value.copy(lamp.target.getWorldPosition(new THREE.Vector3())).sub(u.lampPos.value).normalize();
+      u.lampOn.value = lamp.intensity > 0 ? 1 : 0;
+    }
+  };
   return m;
 }
 
 // ---------------------------------------------------------------- Terminal stand with a panel
 export function terminal(world, x, z, facing, w = 1.3, h = 0.95, title) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = { '+z': 0, '-z': Math.PI, '+x': Math.PI / 2, '-x': -Math.PI / 2 }[facing]; world.group.add(g);
-  const metal = new THREE.MeshLambertMaterial({ map: getTexture('metal', 7), color: 0x7a8080 });
+  const metal = surfaceMaterial('metal', { seed: 7, color: 0x7a8080  });
   const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.0, 0.3), metal); post.position.y = 0.5; g.add(post);
   const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.1), lambert(0x1a1c1c)); frame.position.set(0, 1.0 + h / 2, -0.06); frame.rotation.x = -0.25; g.add(frame);
   const panel = new Panel(w, h, 1000);

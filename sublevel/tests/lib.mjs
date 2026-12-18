@@ -11,7 +11,8 @@ export async function client(browser, name, opts = {}) {
   page.errs = [];
   page.on('pageerror', (e) => page.errs.push('PAGEERROR ' + (e.stack || e.message)));
   page.on('console', (m) => { if (m.type() === 'error') page.errs.push('console: ' + m.text()); });
-  await page.addInitScript((n) => { localStorage.setItem('sublevel.name', n); }, name);
+  // multi-client tests render on a CPU rasteriser: use the low tier unless a test asks otherwise
+  await page.addInitScript(([n, q]) => { localStorage.setItem('sublevel.name', n); localStorage.setItem('sublevel.settings', JSON.stringify({ quality: q })); }, [name, opts.quality || process.env.QUALITY || 'low']);
   await page.goto(URL + (opts.query || ''));
   await page.waitForFunction(() => window.__game && window.__game.net.id && window.__game.account, null, { timeout: 30000 });
   await page.click('#desktop');

@@ -4,6 +4,7 @@
 // top. This keeps draw calls tiny for standalone Quest rendering.
 import * as THREE from 'three';
 import { getTexture, signTexture, noteTexture, screenTexture } from '../engine/textures.js';
+import { surfaceMaterial, QUALITY } from '../engine/pbr.js';
 
 const FACES = [
   // normal axis, sign, u axis, v axis
@@ -14,14 +15,18 @@ const AX = { x: 0, y: 1, z: 2 };
 
 const matCache = new Map();
 export function bakedMaterial(texName, opts = {}) {
-  const key = texName + JSON.stringify(opts);
+  const key = texName + JSON.stringify(opts) + QUALITY.level;
   if (matCache.has(key)) return matCache.get(key);
-  const m = new THREE.MeshLambertMaterial({ map: texName ? getTexture(texName, opts.seed || 1) : null, color: opts.color ?? 0xffffff });
+  const m = surfaceMaterial(texName || null, { seed: opts.seed || 1, color: opts.color ?? 0xffffff, env: opts.env ?? 0.8, roughness: opts.roughness, metalness: opts.metalness, normalScale: opts.normalScale });
+  const pbr = !!m.isMeshStandardMaterial;
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bake;\nvarying vec3 vBake;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBake;\nuniform float bakeScale;')
-      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vBake * bakeScale;\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', (pbr
+        // baked light as diffuse irradiance + a soft specular sheen so wet/smooth surfaces catch the room lights
+        ? 'outgoingLight += diffuseColor.rgb * vBake * bakeScale * (1.0 - 0.55 * metalnessFactor) + vBake * bakeScale * (0.22 * (1.0 - roughnessFactor) * (0.3 + metalnessFactor));\n'
+        : 'outgoingLight += diffuseColor.rgb * vBake * bakeScale;\n') + '#include <opaque_fragment>');
     sh.uniforms.bakeScale = BAKE_SCALE;
   };
   m.customProgramCacheKey = () => 'baked';
@@ -49,6 +54,11 @@ export class MapBuilder {
       let mat;
       if (key.startsWith('emit:')) mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(+key.slice(5)), fog: true });
       else if (key.startsWith('plain:')) mat = bakedMaterial(null, { color: +key.slice(6) });
+      // standing water / wet film: near-mirror, picks up headlamp + environment reflections
+      else if (key.startsWith('wet:')) mat = bakedMaterial(null, { color: +key.slice(4), roughness: 0.03, metalness: 0.0, env: 2.2, normalScale: 0.15 });
+      // glossy painted / polished plain colours: 'gloss:0xRRGGBB'
+      else if (key.startsWith('gloss:')) mat = bakedMaterial(null, { color: +key.slice(6), roughness: 0.3, metalness: 0.0, env: 1.2 });
+      else if (key.startsWith('steel:')) mat = bakedMaterial(null, { color: +key.slice(6), roughness: 0.3, metalness: 0.9, env: 1.2 });
       else { const [tex, seed, color] = key.split(':'); mat = bakedMaterial(tex, { seed: +seed || 1, color: color ? +color : 0xffffff }); }
       b = { key, mat, pos: [], nrm: [], uv: [], basic: key.startsWith('emit:') };
       this.buckets.set(key, b);
@@ -60,7 +70,7 @@ export class MapBuilder {
   box(min, max, mat = 'concrete', o = {}) {
     const mn = min.isVector3 ? min : new THREE.Vector3(...min), mx = max.isVector3 ? max : new THREE.Vector3(...max);
     const b = this.bucket(mat);
-    const ts = o.texScale || 2.0, seg = o.seg || 1.6;
+    const ts = o.texScale || 2.0, seg = o.seg || 1.0; // 1 m vertex grid: baked light pools stay crisp
     FACES.forEach(([na, s, ua, va], fi) => {
       if (o.skip && o.skip.includes(FACE_NAMES[fi])) return;
       const nI = AX[na], uI = AX[ua], vI = AX[va];
@@ -116,12 +126,42 @@ export class MapBuilder {
         const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.26), new THREE.MeshBasicMaterial({ color }));
         m.position.set(x, y - 0.13, z); this.group.add(m);
         this.dynLights.push({ pos: new THREE.Vector3(x, y - 0.4, z), color: new THREE.Color(color), intensity: o.intensity ?? 3, range: o.radius ?? 9, flicker: o.flicker, mesh: m, seed: Math.random() * 100 });
-      } else this.light([x, y - 0.4, z], color, o.radius ?? 9, o.intensity ?? 1, o.bounds);
+        this.emitters.push({ pos: new THREE.Vector3(x, y - 0.2, z), sound: 'buzz', vol: 0.12, rate: 1 });
+      } else { this.light([x, y - 0.4, z], color, o.radius ?? 9, o.intensity ?? 1, o.bounds); if (o.beam !== false) this.beam(x, y - 0.14, z, Math.min(y - 0.3, 4.5), color, 0.55, 0.13); }
     } else {
       this.dynLights.push({ pos: new THREE.Vector3(x, y - 0.2, z), color: new THREE.Color(0xaaccff), intensity: 0, range: 3, flicker: 'spark', mesh: null, seed: Math.random() * 100 });
     }
     // hanging cable for broken fixtures
     if (broken) this.cable([x + 0.4, y, z], [x + 0.7, y - 0.9, z + 0.2], 0.2);
+  }
+
+  // Fake volumetric light shaft: a soft additive frustum under a light (merged; 1 draw call per map)
+  beam(x, y, z, len, color = 0xffd9a0, topW = 0.55, topD = 0.13, spread = 1.2) {
+    (this.beams ||= []).push({ x, y, z, len, color: new THREE.Color(color), topW, topD, spread });
+  }
+  buildBeams() {
+    if (!this.beams?.length) return;
+    const pos = [], col = [], idx = [];
+    for (const b of this.beams) {
+      const base = pos.length / 3;
+      const bw = b.topW + b.len * 0.45 * b.spread, bd = b.topD + b.len * 0.45 * b.spread;
+      const top = [[-b.topW, -b.topD], [b.topW, -b.topD], [b.topW, b.topD], [-b.topW, b.topD]], bot = [[-bw, -bd], [bw, -bd], [bw, bd], [-bw, bd]];
+      for (const [u, v] of top) { pos.push(b.x + u, b.y, b.z + v); col.push(b.color.r, b.color.g, b.color.b, 1); }
+      for (const [u, v] of bot) { pos.push(b.x + u, b.y - b.len, b.z + v); col.push(b.color.r, b.color.g, b.color.b, 0); }
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; idx.push(base + i, base + j, base + 4 + j, base + i, base + 4 + j, base + 4 + i); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { strength: { value: 0.085 }, fogColor: { value: new THREE.Color() } },
+      vertexShader: `attribute vec4 color; varying vec4 vC; varying vec3 vN; varying vec3 vV; varying float vD;
+        void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform float strength; varying vec4 vC; varying float vD;
+        void main(){ float a = vC.a*vC.a*strength*smoothstep(0.3,2.0,vD)*(1.0-smoothstep(14.0,26.0,vD)); gl_FragColor=vec4(vC.rgb*a, 1.0); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const m = new THREE.Mesh(g, mat); m.renderOrder = 5; m.userData.beams = true;
+    this.group.add(m); this.beamMesh = m;
   }
 
   emergency(x, y, z, bounds) {
@@ -240,6 +280,7 @@ export class MapBuilder {
 
   // ------------------------------------------------------------ finalize
   finalize() {
+    this.buildBeams();
     const tmpN = new THREE.Vector3(), tmpP = new THREE.Vector3(), L = new THREE.Vector3();
     for (const b of this.buckets.values()) {
       if (!b.pos.length) continue;
@@ -260,7 +301,7 @@ export class MapBuilder {
             L.subVectors(l.pos, tmpP); const d = L.length(); if (d > l.radius) continue;
             L.divideScalar(d || 1);
             const ndl = Math.max(0, tmpN.dot(L)); if (ndl <= 0) continue;
-            const f = Math.pow(1 - d / l.radius, 2) * (0.25 + 0.75 * ndl) * l.intensity;
+            const f = Math.pow(1 - d / l.radius, 2.2) * (0.2 + 0.8 * ndl) * l.intensity * 1.35;
             r += l.color.r * f; gg += l.color.g * f; bl += l.color.b * f;
           }
           bake[i * 3] = r * ao; bake[i * 3 + 1] = gg * ao; bake[i * 3 + 2] = bl * ao;
@@ -306,7 +347,7 @@ export class LightPool {
       let k = 1;
       if (s.flicker === 'flicker') { const n = Math.sin(t * 23 + s.seed) * Math.sin(t * 7.3 + s.seed * 2) + Math.sin(t * 1.3 + s.seed); k = n > 0.2 ? 1 : n > -0.4 ? 0.25 : 0; }
       else if (s.flicker === 'pulse') k = 0.35 + 0.65 * Math.max(0, Math.sin(t * 3 + s.seed));
-      else if (s.flicker === 'spark') { s.sparkT = (s.sparkT || 0) - dt; if (s.sparkT <= 0 && Math.random() < dt * 0.4) s.sparkT = 0.15; k = s.sparkT > 0 ? 1 : 0; s.intensity = 4; }
+      else if (s.flicker === 'spark') { s.sparkT = (s.sparkT || 0) - dt; if (s.sparkT <= 0 && Math.random() < dt * 0.4) { s.sparkT = 0.15; if (s.pos.distanceToSquared(viewer) < 400) this.onSpark?.(s.pos); } k = s.sparkT > 0 ? 1 : 0; s.intensity = 4; }
       else if (s.flicker === 'monster') k = Math.random() < 0.5 ? 0 : 1;
       if (s.disturb > 0) { s.disturb -= dt; k *= Math.random() < 0.5 ? 0 : 1; }
       s.k = k;

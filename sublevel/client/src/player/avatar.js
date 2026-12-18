@@ -3,13 +3,16 @@
 // monsters) and AI creatures built by buildGaunt / buildStill / buildDrowner.
 // Arms use two-bone IK from shoulder to the networked hand positions.
 import * as THREE from 'three';
+import { surfaceMaterial } from '../engine/pbr.js';
 import { SHOP } from '../../../shared/config.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion();
 
-export const lambert = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
+// Characters get a faint self-fill (5% of albedo) so silhouettes stay readable in
+// pitch-dark rooms without a real light per avatar.
+export const lambert = (color, o = {}) => surfaceMaterial(o.tex || null, { color, emissive: o.emissive ?? new THREE.Color(color).multiplyScalar(o.fill ?? 0.07).getHex(), ...o });
 export const glow = (color) => new THREE.MeshBasicMaterial({ color });
 
 // Unit limb: cylinder spanning y=0..1, scaled to length at runtime
@@ -78,67 +81,104 @@ export function buildHat(id) {
 function buildApe(look = {}) {
   const fur = SHOP.fur.find(f => f.id === look.fur) || { color: look.furColor ?? 0x5a5149 };
   const special = { furNeon: 0x0a6a50, furPrism: 0x400040, furGold: 0x221800, furChrome: 0x1a1d20 }[look.fur];
-  const furM = lambert(fur.color, special ? { emissive: special } : {});
-  const skinM = lambert(0x3a2e28);
+  const shiny = look.fur === 'furGold' || look.fur === 'furChrome';
+  const furM = lambert(new THREE.Color(fur.color).multiplyScalar(1.35).getHex(), { tex: 'fur', ...(special ? { emissive: special } : {}), ...(shiny ? { roughness: 0.35, metalness: 0.8 } : {}) });
+  const skinM = lambert(0x6a5a52, { tex: 'skin' });
+  const eyeW = lambert(0xd8d0bc, { roughness: 0.15 }), pupil = lambert(0x0a0806, { roughness: 0.05 }), dark = lambert(0x120808, { roughness: 0.9 });
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
-  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), furM); torso.scale.set(1.15, 1.25, 0.9); body.add(torso);
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), skinM); belly.position.set(0, -0.05, 0.13); belly.scale.set(1, 1.2, 0.6); body.add(belly);
+  // broad barrel chest, hunched shoulders, pot belly
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 14), furM); torso.scale.set(1.2, 1.2, 0.92); body.add(torso);
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10), skinM); chest.position.set(0, 0.06, 0.15); chest.scale.set(1.25, 0.8, 0.55); body.add(chest);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), skinM); belly.position.set(0, -0.14, 0.13); belly.scale.set(1, 1.05, 0.6); body.add(belly);
+  const hump = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), furM); hump.position.set(0, 0.2, -0.08); hump.scale.set(1.45, 0.7, 1); body.add(hump);
   const head = new THREE.Group(); root.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), furM); skull.scale.set(1, 1.05, 1.05); head.add(skull);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), skinM); face.position.set(0, -0.03, 0.08); face.scale.set(1.1, 0.95, 0.8); head.add(face);
-  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), skinM); muzzle.position.set(0, -0.07, 0.15); muzzle.scale.set(1.3, 0.8, 0.9); head.add(muzzle);
-  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.06), skinM); brow.position.set(0, 0.04, 0.15); head.add(brow);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), furM); skull.scale.set(1, 1.0, 1.08); head.add(skull);
+  const crest = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), furM); crest.position.set(0, 0.12, -0.04); crest.scale.set(0.8, 0.7, 1.3); head.add(crest);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), skinM); face.position.set(0, -0.03, 0.085); face.scale.set(1.1, 0.95, 0.75); head.add(face);
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), skinM); muzzle.position.set(0, -0.075, 0.15); muzzle.scale.set(1.35, 0.8, 0.85); head.add(muzzle);
+  const brow = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 8), skinM); brow.position.set(0, 0.035, 0.14); brow.scale.set(1.2, 0.32, 0.5); head.add(brow);
+  for (const s of [-1, 1]) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.013, 6, 5), dark); n.position.set(s * 0.022, -0.055, 0.222); n.scale.set(1, 0.6, 0.6); head.add(n); }
   const eyes = [];
   for (const s of [-1, 1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), lambert(0x111111, { emissive: 0x050505 })); e.position.set(s * 0.055, 0.0, 0.175); head.add(e); eyes.push(e);
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), skinM); ear.position.set(s * 0.17, 0, 0); ear.scale.set(0.5, 1, 1); head.add(ear);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), eyeW); w.position.set(s * 0.052, 0.003, 0.172); head.add(w);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), pupil); e.position.set(s * 0.052, 0.003, 0.192); head.add(e); eyes.push(e);
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.027, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), skinM); lid.position.copy(w.position); lid.rotation.x = 0.25; head.add(lid);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), skinM); ear.position.set(s * 0.165, 0.0, 0.0); ear.scale.set(0.35, 1, 0.8); head.add(ear);
+    const earIn = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), dark); earIn.position.set(s * 0.175, 0.0, 0.005); earIn.scale.set(0.3, 0.9, 0.7); head.add(earIn);
   }
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.02), lambert(0x120808)); mouth.position.set(0, -0.1, 0.22); head.add(mouth);
+  // fur tufts on the crown and cheeks
+  for (let i = 0; i < 9; i++) { const a = (i / 9 - 0.5) * 2.4; const t = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 5), furM); t.position.set(Math.sin(a) * 0.12, 0.13 + Math.cos(a) * 0.03, -0.02 - Math.abs(a) * 0.03); t.rotation.set(-0.5, 0, -a * 0.6); head.add(t); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 5), furM); t.position.set(s * 0.15, -0.06 - i * 0.03, 0.03); t.rotation.set(0, 0, s * (1.8 + i * 0.2)); head.add(t); }
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 6), dark); mouth.position.set(0, -0.11, 0.2); mouth.scale.set(1.2, 0.18, 0.4); head.add(mouth);
   const hat = buildHat(look.hat); head.add(hat);
-  // backpack
+  // backpack: canvas sack with leather straps, buckles and a rolled blanket
   const bagSize = { bag0: 0.8, bag1: 1, bag2: 1.25 }[look.bag] || 0.8;
+  const canvasM = lambert(0x9a8a60, { tex: 'cloth' }), leather = lambert(0x4a3220, { tex: 'skin', roughness: 0.5 }), buckle = lambert(0xb0a070, { roughness: 0.3, metalness: 0.9 });
   const bag = new THREE.Group(); body.add(bag); bag.position.set(0, 0.05, -0.27);
-  const sack = new THREE.Mesh(new THREE.BoxGeometry(0.36 * bagSize, 0.42 * bagSize, 0.2 * bagSize), lambert(0x4a3d22)); bag.add(sack);
-  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.37 * bagSize, 0.1, 0.21 * bagSize), lambert(0x3a2f18)); flap.position.y = 0.17 * bagSize; bag.add(flap);
-  const strapM = lambert(0x2a2214);
-  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.42), strapM); st.position.set(s * 0.14, 0.05, 0.12); body.add(st); }
-  const arms = makeArms(root, furM, skinM, 0.085, 0.07, 'fist');
-  const legs = makeLegs(body, furM, 0.08, 0.32);
-  return { root, body, head, eyes, mouth, arms, legs, mats: [furM, skinM], shoulder: new THREE.Vector3(0.27, -0.25, 0.0), l1: 0.36, l2: 0.38, bodyDrop: 0.45, special: look.fur, furM, bag, height: 1.3 };
+  const sack = new THREE.Mesh(new THREE.BoxGeometry(0.36 * bagSize, 0.42 * bagSize, 0.2 * bagSize, 3, 3, 2), canvasM); bag.add(sack);
+  const pos = sack.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { const v = 1 + 0.12 * (1 - Math.abs(pos.getY(i)) / (0.21 * bagSize)); pos.setX(i, pos.getX(i) * v); pos.setZ(i, pos.getZ(i) * v); } sack.geometry.computeVertexNormals();
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.38 * bagSize, 0.12, 0.23 * bagSize), leather); flap.position.y = 0.18 * bagSize; bag.add(flap);
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.01), buckle); b.position.set(s * 0.08, 0.08 * bagSize, -0.11 * bagSize); bag.add(b); }
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4 * bagSize, 10), lambert(0x6a2a20, { tex: 'cloth' })); roll.rotation.z = Math.PI / 2; roll.position.y = 0.28 * bagSize; bag.add(roll);
+  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.52, 0.43), leather); st.position.set(s * 0.15, 0.05, 0.1); body.add(st); }
+  const arms = makeArms(root, furM, skinM, 0.09, 0.075, 'ape');
+  const legs = makeLegs(body, furM, 0.085, 0.32, skinM);
+  return { root, body, head, eyes, mouth, arms, legs, mats: [furM, skinM], shoulder: new THREE.Vector3(0.29, -0.22, 0.0), l1: 0.36, l2: 0.38, bodyDrop: 0.45, special: look.fur, furM, bag, height: 1.3 };
 }
 
+// Ape hand: padded palm, four curled fingers and a thumb (skin texture)
+export function apeHand(mat, mirror = false) {
+  const h = new THREE.Group();
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), mat); palm.scale.set(1.05, 0.65, 1.15); h.add(palm);
+  for (let k = 0; k < 4; k++) {
+    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.045, 4, 8), mat); f.position.set((k - 1.5) * 0.028, -0.018, 0.07); f.rotation.x = Math.PI / 2 + 0.9; h.add(f);
+    const tip = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.02, 4, 6), mat); tip.position.set((k - 1.5) * 0.028, -0.055, 0.075); tip.rotation.x = 0.4; h.add(tip);
+  }
+  const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.04, 4, 8), mat); th.position.set(mirror ? 0.06 : -0.06, -0.01, 0.03); th.rotation.set(Math.PI / 2, 0, mirror ? -0.9 : 0.9); h.add(th);
+  return h;
+}
 function makeArms(root, mat, handMat, r0, r1, handType) {
   const arms = [];
   for (let s = 0; s < 2; s++) {
-    const upper = new THREE.Mesh(limbGeo(r0, r0 * 0.85), mat), fore = new THREE.Mesh(limbGeo(r1, r1 * 0.8), mat);
+    const upper = new THREE.Mesh(limbGeo(r0, r0 * 0.85, 10), mat), fore = new THREE.Mesh(limbGeo(r1, r1 * 0.85, 10), mat);
     root.add(upper); root.add(fore);
+    // joint caps hide the seams between IK limb segments
+    const sj = new THREE.Mesh(new THREE.SphereGeometry(r0 * 1.15, 10, 8), mat), ej = new THREE.Mesh(new THREE.SphereGeometry(r1 * 1.05, 10, 8), mat);
+    root.add(sj); root.add(ej);
     let hand;
-    if (handType === 'fist') { hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), handMat); hand.scale.set(1, 0.8, 1.2); }
+    if (handType === 'ape') hand = apeHand(handMat);
+    else if (handType === 'fist') { hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), handMat); hand.scale.set(1, 0.8, 1.2); }
     else if (handType === 'claw') {
       hand = new THREE.Group();
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), handMat); hand.add(palm);
-      for (let k = 0; k < 4; k++) { const cl = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.16, 5), lambert(0xd8d0b8)); cl.position.set((k - 1.5) * 0.028, -0.02, 0.09); cl.rotation.x = Math.PI / 2 + 0.3; hand.add(cl); }
-    } else if (handType === 'maul') { hand = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), handMat); }
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), handMat); hand.add(palm);
+      const clawM = lambert(0xd8d0b8, { tex: 'plaster', roughness: 0.35 });
+      for (let k = 0; k < 4; k++) { const cl = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.16, 6), clawM); cl.position.set((k - 1.5) * 0.028, -0.02, 0.09); cl.rotation.x = Math.PI / 2 + 0.3; hand.add(cl); }
+    } else if (handType === 'maul') {
+      hand = new THREE.Group();
+      const fist = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 1), handMat); hand.add(fist);
+      const clawM = lambert(0xd8cfb0, { tex: 'plaster', roughness: 0.35 });
+      for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.14, 6), clawM); c.position.set((k - 1.5) * 0.05, -0.05, 0.12); c.rotation.x = Math.PI / 2 + 0.5; hand.add(c); }
+    }
     else { hand = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), handMat); }
     root.add(hand);
-    arms.push({ upper, fore, hand, elbow: new THREE.Vector3() });
+    arms.push({ upper, fore, hand, sj, ej, elbow: new THREE.Vector3() });
   }
   return arms;
 }
-function makeLegs(body, mat, r, len) {
+function makeLegs(body, mat, r, len, footMat) {
   const legs = [];
   for (const s of [-1, 1]) {
     const pivot = new THREE.Group(); pivot.position.set(s * 0.14, -0.3, 0); body.add(pivot);
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.9, len, 7), mat); leg.position.y = -len / 2; pivot.add(leg);
-    const foot = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 8, 6), mat); foot.position.set(0, -len, 0.05); foot.scale.set(1, 0.6, 1.5); pivot.add(foot);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 10), mat); leg.position.y = -len / 2; pivot.add(leg);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 10, 8), footMat || mat); foot.position.set(0, -len, 0.05); foot.scale.set(1, 0.55, 1.6); pivot.add(foot);
     legs.push(pivot);
   }
   return legs;
 }
 
 function buildBrute() {
-  const hide = lambert(0x4a2418), dark = lambert(0x24100a), bone = lambert(0xd8cfb0);
+  const hide = lambert(0x8a4a34, { tex: 'hide' }), dark = lambert(0x3a1c12, { tex: 'hide', roughness: 0.7 }), bone = lambert(0xe0d6b8, { tex: 'plaster', roughness: 0.4 });
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
   const torso = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), hide); torso.scale.set(1.35, 1.1, 1.0); body.add(torso);
   const hump = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), dark); hump.position.set(0, 0.35, -0.2); body.add(hump);
@@ -157,7 +197,7 @@ function buildBrute() {
 }
 
 function buildCrawler() {
-  const skin = lambert(0x8f9a88), dark = lambert(0x3c4438), bone = lambert(0xe0dccb);
+  const skin = lambert(0xa8b8a0, { tex: 'hide' }), dark = lambert(0x4a5444, { tex: 'hide', roughness: 0.4 }), bone = lambert(0xe8e2d0, { tex: 'plaster', roughness: 0.35 });
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
   // segmented thorax, stretched backwards
   for (let i = 0; i < 4; i++) { const seg = new THREE.Mesh(new THREE.SphereGeometry(0.2 - i * 0.025, 10, 8), i % 2 ? dark : skin); seg.position.set(0, -0.05 * i, -0.22 * i); seg.scale.set(1.1, 0.75, 1.2); body.add(seg); }
@@ -182,7 +222,7 @@ function buildCrawler() {
 }
 
 function buildShifter() {
-  const flesh = lambert(0x2a1a2e, { emissive: 0x12030e }), vein = glow(0xc02060), inner = lambert(0x5a0a18);
+  const flesh = lambert(0x5a3a62, { tex: 'hide', emissive: 0x12030e, roughness: 0.35 }), vein = glow(0xc02060), inner = lambert(0x7a1020, { tex: 'skin', roughness: 0.2 });
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
   const torso = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), flesh); torso.scale.set(1, 1.5, 0.8); body.add(torso);
   for (let i = 0; i < 5; i++) { const v = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.008, 4, 16, 2), vein); v.position.y = -0.3 + i * 0.15; v.rotation.set(Math.PI / 2, 0, i); body.add(v); }
@@ -249,6 +289,24 @@ export class Avatar {
   setVisible(v) { this.group.visible = v; }
   pulseTransform() { this.transformT = 1; }
   dispose() { this.scene.remove(this.group); }
+  // Elimination: a frozen copy of the body slumps over, sinks and dissolves
+  // into dark ash. Returns a tween fn for game.addTween.
+  corpse(game) {
+    if (!this.rig) return null;
+    const ghost = this.rig.root.clone(true);
+    const mats = new Map();
+    ghost.traverse(o => { if (o.material && !o.isSprite) { if (!mats.has(o.material)) { const m = o.material.clone(); m.transparent = true; m.depthWrite = true; mats.set(o.material, m); } o.material = mats.get(o.material); } });
+    const holder = new THREE.Group(); holder.position.copy(this.group.position); holder.quaternion.copy(this.group.quaternion);
+    holder.add(ghost); this.scene.add(holder);
+    const side = Math.random() < 0.5 ? -1 : 1; let t = 0;
+    return (dt) => {
+      t += dt;
+      const fall = Math.min(1, t / 0.7), e = 1 - Math.pow(1 - fall, 3);
+      ghost.rotation.x = -e * 1.35; ghost.rotation.z = side * e * 0.3; ghost.position.y = -e * 0.25;
+      if (t > 1.6) { const k = Math.min(1, (t - 1.6) / 1.4); ghost.position.y = -0.25 - k * 0.35; for (const m of mats.values()) { m.opacity = 1 - k; m.color?.lerp(new THREE.Color(0x100808), dt * 2); } if (Math.random() < 0.5) game.particles.emit(holder.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.1, (Math.random() - 0.5) * 0.8)), { count: 2, color: 0x2a1a1a, speed: 0.6, life: 1.2, size: 0.04, gravity: 1.5 }); }
+      if (t > 3.1) { this.scene.remove(holder); for (const m of mats.values()) m.dispose(); return false; }
+    };
+  }
 
   // pose: head (world), headQuat, hands (world)
   update(dt, pose) {
@@ -277,13 +335,15 @@ export class Avatar {
       const side = i === 0 ? -1 : 1;
       const sh = new THREE.Vector3(R.shoulder.x * side, R.shoulder.y, R.shoulder.z).applyQuaternion(yawQ).add(head);
       if (R.horizontal) sh.y = head.y - 0.05;
-      const hand = this.hands[i];
+      let hand = this.hands[i];
+      if (this.attack > 0) { const a = Math.sin(Math.min(1, this.attack / 1.5) * Math.PI); hand = hand.clone().lerp(_c.set(side * 0.15, -0.1, 0.75).applyQuaternion(yawQ).add(head), a * 0.8); }
       const pole = new THREE.Vector3(side * 0.6, -0.4, -0.5).applyQuaternion(yawQ).add(sh);
       const arm = R.arms[i];
       solveElbow(sh, hand, R.l1, R.l2, pole, arm.elbow);
       // clamp hand to reach for visuals
       const reach = R.l1 + R.l2; const hv = _a.subVectors(hand, sh); const handVis = hv.length() > reach ? sh.clone().add(hv.setLength(reach)) : hand;
       placeLimb(arm.upper, sh, arm.elbow); placeLimb(arm.fore, arm.elbow, handVis);
+      if (arm.sj) { arm.sj.position.copy(sh); arm.ej.position.copy(arm.elbow); }
       arm.hand.position.copy(handVis);
       arm.hand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), _b.subVectors(handVis, arm.elbow).normalize());
     }
@@ -315,7 +375,7 @@ export class Avatar {
 // ---------------------------------------------------------------- AI creatures
 export function buildGaunt() {
   // Tall emaciated miner-thing: a broken headlamp fused into its skull, ribs, arms to its knees.
-  const skin = lambert(0x6a5f56), dark = lambert(0x231c18), bone = lambert(0xc8bc9c);
+  const skin = lambert(0x9a8c80, { tex: 'skin', roughness: 0.45 }), dark = lambert(0x2a221c, { tex: 'rubber' }), bone = lambert(0xd0c4a4, { tex: 'plaster', roughness: 0.5 });
   const root = new THREE.Group();
   const pelvis = new THREE.Group(); root.add(pelvis); pelvis.position.y = 1.25;
   const spine = new THREE.Group(); pelvis.add(spine);
@@ -351,7 +411,7 @@ export function buildGaunt() {
 
 export function buildStill() {
   // A cracked plaster figure from the old safety-training displays.
-  const plaster = lambert(0xd8d2c4), crack = lambert(0x2a2622), paint = lambert(0x050505);
+  const plaster = lambert(0xf0ebe0, { tex: 'plaster' }), crack = lambert(0x2a2622), paint = lambert(0x050505, { roughness: 0.15 });
   const root = new THREE.Group();
   const parts = {};
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.65, 10), plaster); torso.position.y = 1.15; root.add(torso);
@@ -376,7 +436,7 @@ export function buildStill() {
 
 export function buildDrowner() {
   // Long lamprey-eel with a ring-toothed maw and bioluminescent spots.
-  const skin = lambert(0x1c2a2a, { emissive: 0x020606 }), belly = lambert(0x3c4a40), lum = glow(0x3affd0);
+  const skin = lambert(0x4a6a60, { tex: 'eel', emissive: 0x020606 }), belly = lambert(0x6a7a68, { tex: 'eel', roughness: 0.2 }), lum = glow(0x3affd0);
   const root = new THREE.Group();
   const segs = [];
   const N = 14;

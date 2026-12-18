@@ -68,9 +68,16 @@ const RECIPES = {
   victory: [2.2, (t) => { const notes = [523, 659, 784, 1046]; const k = Math.min(3, Math.floor(t / 0.18)); const tt = t - k * 0.18; return (Math.sin(TAU * notes[k] * t) * 0.3 + Math.sin(TAU * notes[k] * 2 * t) * 0.08) * env(tt, 0.005, k === 3 ? 0.8 : 0.15); }],
   defeat: [2.4, (t) => { const notes = [392, 330, 262, 196]; const k = Math.min(3, Math.floor(t / 0.3)); const tt = t - k * 0.3; return Math.sign(Math.sin(TAU * notes[k] * t)) * 0.12 * env(tt, 0.005, k === 3 ? 1.0 : 0.25); }],
   ui: [0.08, (t) => Math.sin(TAU * 900 * t) * env(t, 0.001, 0.025) * 0.5],
+  ui_hover: [0.04, (t) => Math.sin(TAU * (1800 - t * 8000) * t) * env(t, 0.001, 0.012) * 0.25],
+  ui_press: [0.14, (t, s) => (Math.sin(TAU * 520 * t) * 0.6 + Math.sin(TAU * 1040 * t) * 0.3) * env(t, 0.001, 0.05) * 0.6 + (s.n() - lp(s, 'lp', s.n(), 0.2)) * env(t, 0.0005, 0.006) * 0.5],
   count: [0.2, (t) => Math.sin(TAU * 660 * t) * env(t, 0.002, 0.08) * 0.6],
   go: [0.6, (t) => Math.sin(TAU * 990 * t) * env(t, 0.002, 0.25) * 0.6],
   spark: [0.25, (t, s) => (s.n() - lp(s, 'lp', s.n(), 0.3)) * env(t, 0.001, 0.03) * (Math.random() < 0.3 ? 1 : 0.4)],
+  steam: [2.0, (t, s) => { const n = s.n(); return (n - lp(s, 'lp', n, 0.35)) * (0.55 + 0.25 * Math.sin(TAU * 3.1 * t) + 0.2 * Math.sin(TAU * 7.3 * t)) * 0.9 * Math.min(1, t * 4, (2 - t) * 4); }],
+  buzz: [1.0, (t, s) => (Math.sign(Math.sin(TAU * 120 * t)) * 0.12 + Math.sin(TAU * 240 * t) * 0.1 + (s.n() - lp(s, 'lp', s.n(), 0.5)) * 0.04) * Math.min(1, t * 10, (1 - t) * 10)],
+  machinery: [2.4, (t, s) => { const ph = (t * 2.5) % 1; return lp(s, 'lp', s.n(), 0.05) * 0.5 + (Math.sin(TAU * 95 * t) * 0.3 + lp(s, 'lp2', s.n(), 0.3) * 0.7) * Math.exp(-ph * 14) * 0.9 + Math.sin(TAU * 50 * t) * 0.15; }],
+  pipe_knock: [1.4, (t, s) => { let v = 0; for (const [d, f] of [[0, 210], [0.18, 190], [0.5, 230]]) if (t > d) v += Math.sin(TAU * f * (t - d)) * env(t - d, 0.001, 0.06) * 0.6 + s.n() * env(t - d, 0.001, 0.008) * 0.4; return v; }],
+  groan: [3.0, (t, s) => { const f = 55 + 25 * Math.sin(TAU * 0.4 * t) + 8 * Math.sin(TAU * 3 * t); return (Math.sin(TAU * f * t + lp(s, 'lp', s.n(), 0.02) * 8) * 0.5 + lp(s, 'lp2', s.n(), 0.04) * 0.6) * Math.sin(Math.PI * t / 3); }],
   footstep_ape: [0.15, (t, s) => lp(s, 'lp', s.n(), 0.18) * env(t, 0.002, 0.03) * 1.2],
 };
 
@@ -88,9 +95,29 @@ export class AudioSystem {
     const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 6;
     this.master.connect(comp); comp.connect(this.ctx.destination);
     this.sfx = this.ctx.createGain(); this.sfx.connect(this.master);
+    // shared room reverb: sfx -> convolver -> wet gain -> master; impulse per space
+    this.verb = this.ctx.createConvolver(); this.verbWet = this.ctx.createGain(); this.verbWet.gain.value = 0;
+    this.sfx.connect(this.verb); this.verb.connect(this.verbWet); this.verbWet.connect(this.master);
+    this.irCache = {}; this.setReverb(this.pendingVerb || 'room');
     this.voiceBus = this.ctx.createGain(); this.voiceBus.gain.value = this.voiceVolume; this.voiceBus.connect(this.master);
     for (const [name, [dur, fn]] of Object.entries(RECIPES)) this.buffers[name] = makeBuffer(this.ctx, dur, fn);
     this.ready = true;
+  }
+  // Room acoustics presets: decay seconds, wet level, damping (higher = darker tail)
+  setReverb(preset) {
+    const P = { room: [0.6, 0.12, 0.5], hall: [1.8, 0.22, 0.35], cave: [3.2, 0.3, 0.55], tunnel: [1.4, 0.26, 0.3], water: [2.4, 0.28, 0.6], open: [0.4, 0.05, 0.6] }[preset] || [0.6, 0.12, 0.5];
+    if (!this.ctx) { this.pendingVerb = preset; return; }
+    if (this.verbPreset === preset) return;
+    this.verbPreset = preset;
+    const key = preset;
+    if (!this.irCache[key]) {
+      const [dec, , damp] = P, sr = this.ctx.sampleRate, n = Math.floor(sr * dec);
+      const b = this.ctx.createBuffer(2, n, sr);
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lpv = 0; for (let i = 0; i < n; i++) { const t = i / sr; lpv += ((Math.random() * 2 - 1) - lpv) * (1 - damp * Math.min(1, t / dec + 0.2)); d[i] = lpv * Math.pow(1 - i / n, 2.2) * (i < sr * 0.012 ? 0.3 : 1); } }
+      this.irCache[key] = b;
+    }
+    this.verb.buffer = this.irCache[key];
+    this.verbWet.gain.setTargetAtTime(P[1], this.ctx.currentTime, 0.3);
   }
   setMaster(v) { this.masterVolume = v; if (this.master) this.master.gain.value = v; }
   setVoiceVolume(v) { this.voiceVolume = v; if (this.voiceBus) this.voiceBus.gain.value = v; }

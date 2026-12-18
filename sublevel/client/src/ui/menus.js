@@ -191,7 +191,7 @@ export class Menus {
     const vol = (x, y, label, v, set) => { ui.text(x, y + 45, `${label} ${Math.round(v * 100)}%`, { size: 26 }); ui.button(x + 220, y, 70, 64, '-', () => set(Math.max(0, v - 0.1)), { size: 34 }); ui.button(x + 300, y, 70, 64, '+', () => set(Math.min(1.5, v + 0.1)), { size: 34 }); };
     vol(30, y0 + 175, 'MASTER', S.master, (v) => { S.master = v; g.applySettings(); });
     vol(520, y0 + 175, 'VOICES', S.voice, (v) => { S.voice = v; g.applySettings(); });
-    tog(30, y0 + 255, 'QUALITY', S.quality.toUpperCase(), () => { S.quality = S.quality === 'high' ? 'low' : 'high'; g.applySettings(); });
+    tog(30, y0 + 255, 'GRAPHICS', S.quality.toUpperCase(), () => { S.quality = { low: 'medium', medium: 'high', high: 'low' }[S.quality] || 'high'; g.applySettings(); g.toast(`GRAPHICS ${S.quality.toUpperCase()} - APPLIES AFTER RELOAD`, '#d9a614'); });
     tog(350, y0 + 255, 'MONSTER HEARING', 'ON', () => g.toast('Sound-sensitive monsters always hear open mics. Mute or use push-to-talk to stay hidden.', '#d9a614'));
     ui.text(30, y0 + 380, 'Privacy: your microphone stays off until you enable it. Voice is sent peer-to-peer', { size: 20, bold: false, color: '#8d8a80' });
     ui.text(30, y0 + 408, 'only to players in your room, is never recorded, and monsters react to its volume.', { size: 20, bold: false, color: '#8d8a80' });

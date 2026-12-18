@@ -20,6 +20,7 @@ export class Panel {
     this.mesh.userData.panel = this;
     this.els = []; this.hover = null; this.dirty = true; this.visible = true; this.interactive = opts.interactive !== false;
     this.builder = null; this.theme = opts.theme || THEME; this.pressCool = 0;
+    this.hoverId = null; this.hoverT = 0; this.pressId = null; this.pressT = 0;
   }
   setBuilder(fn) { this.builder = fn; this.refresh(); }
   refresh() { this.dirty = true; }
@@ -39,15 +40,28 @@ export class Panel {
     }
     for (const e of ui.ops) e(g);
     for (const b of this.els) {
-      const hov = this.hover === b && b.enabled;
-      g.fillStyle = b.active ? (b.color || T.btnOn) : !b.enabled ? '#1a1c1b' : hov ? T.btnHi : (b.bg || T.btn);
-      roundRect(g, b.x, b.y, b.w, b.h, 14); g.fill();
-      g.strokeStyle = b.active ? '#fff' : hov ? T.edge : 'rgba(255,255,255,0.12)'; g.lineWidth = hov ? 4 : 2; roundRect(g, b.x, b.y, b.w, b.h, 14); g.stroke();
+      const hov = this.hoverId === b.id && b.enabled;
+      const hk = hov ? this.hoverT : 0;                                  // 0..1 hover ease-in
+      const pk = this.pressId === b.id ? Math.sin(Math.min(1, this.pressT) * Math.PI) : 0; // press bump
+      const inset = pk * 5 - hk * 2;
+      const x = b.x + inset, y = b.y + inset + pk * 3, w = b.w - inset * 2, h = b.h - inset * 2;
+      // drop shadow (shrinks when pressed)
+      if (b.enabled) { g.fillStyle = `rgba(0,0,0,${0.45 - pk * 0.3})`; roundRect(g, x + 3, y + 6 - pk * 4, w, h, 14); g.fill(); }
+      const base = b.active ? (b.color || T.btnOn) : !b.enabled ? '#1a1c1b' : (b.bg || T.btn);
+      const grad = g.createLinearGradient(0, y, 0, y + h);
+      grad.addColorStop(0, shade(base, 0.18 + hk * 0.22 + pk * 0.3)); grad.addColorStop(1, shade(base, -0.18 + hk * 0.1));
+      g.fillStyle = grad; roundRect(g, x, y, w, h, 14); g.fill();
+      // bevel highlight
+      if (b.enabled) { g.strokeStyle = `rgba(255,255,255,${0.12 + hk * 0.15})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 14, y + 2); g.lineTo(x + w - 14, y + 2); g.stroke(); }
+      if (hov) { g.save(); g.shadowColor = T.edge; g.shadowBlur = 18 * hk; g.strokeStyle = T.edge; g.lineWidth = 3 + hk * 2; roundRect(g, x, y, w, h, 14); g.stroke(); g.restore(); }
+      else { g.strokeStyle = b.active ? '#fff' : 'rgba(255,255,255,0.12)'; g.lineWidth = 2; roundRect(g, x, y, w, h, 14); g.stroke(); }
+      if (pk > 0) { g.fillStyle = `rgba(255,240,200,${pk * 0.35})`; roundRect(g, x, y, w, h, 14); g.fill(); }
       g.fillStyle = b.active ? (b.textColor || T.btnTextOn) : b.enabled ? (b.textColor || T.text) : '#555';
-      g.font = `bold ${b.size || 30}px Impact, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const fs = (b.size || 30) * (1 + hk * 0.04 - pk * 0.05);
+      g.font = `bold ${fs}px Impact, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       const lines = String(b.label).split('\n');
-      lines.forEach((l, i) => g.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + (i - (lines.length - 1) / 2) * (b.size || 30) * 1.1));
-      if (b.locked) { drawLock(g, b.x + b.w - 34, b.y + 10, 22); }
+      lines.forEach((l, i) => g.fillText(l, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * (b.size || 30) * 1.1));
+      if (b.locked) { drawLock(g, x + w - 34, y + 10, 22); }
     }
     this.tex.needsUpdate = true;
   }
@@ -57,11 +71,20 @@ export class Panel {
     const p = this.mesh.worldToLocal(world.clone());
     return { x: (p.x / this.w + 0.5) * this.cw, y: (0.5 - p.y / this.h) * this.ch, z: p.z };
   }
+  // per-frame hover/press animation; only redraws while something is animating
+  animate(dt, newHover) {
+    const id = newHover?.id ?? null;
+    if (id !== this.hoverId) { this.hoverId = id; this.hoverT = 0; this.dirty = true; if (id != null) { audio.play('ui_hover', { vol: 0.5 }); return true; } }
+    if (this.hoverId != null && this.hoverT < 1) { this.hoverT = Math.min(1, this.hoverT + dt * 7); this.dirty = true; }
+    if (this.pressT > 0) { this.pressT += dt * 5; if (this.pressT >= 1) { this.pressT = 0; this.pressId = null; } this.dirty = true; }
+    return false;
+  }
   buttonAt(x, y) { for (const b of this.els) if (b.enabled && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; return null; }
   press(b) {
     if (!b || !b.enabled || this.pressCool > 0) return;
     this.pressCool = 0.25;
-    audio.play('ui', { vol: 0.6 });
+    this.pressId = b.id; this.pressT = 0.001;
+    audio.play('ui_press', { vol: 0.7 });
     b.onClick?.();
     this.refresh();
   }
@@ -92,6 +115,11 @@ class UIBuilder {
   button(x, y, w, h, label, onClick, o = {}) { const b = { x, y, w, h, label, onClick, enabled: o.enabled !== false, active: !!o.active, color: o.color, bg: o.bg, textColor: o.textColor, size: o.size, locked: o.locked, id: o.id || label }; this.p.els.push(b); return b; }
 }
 
+function shade(c, k) {
+  const col = new THREE.Color(c.startsWith?.('#') ? c : '#2c3330');
+  if (k >= 0) col.lerp(new THREE.Color(1, 1, 1), k); else col.multiplyScalar(1 + k);
+  return '#' + col.getHexString();
+}
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function drawLock(g, x, y, s) {
   g.save(); g.fillStyle = '#c8c2b0'; g.strokeStyle = '#c8c2b0'; g.lineWidth = s * 0.14;
@@ -124,8 +152,13 @@ export class UIManager {
     this.consumedClick = false;
     const meshes = this.activePanels().map(p => p.mesh);
     for (const p of this.panels) { p.pressCool = Math.max(0, p.pressCool - dt); if (p.visible) p.draw(); }
-    for (const p of this.panels) if (p.hover) { p.hover = null; p.dirty = true; }
+    for (const p of this.panels) p.hover = null;
     this.dot.visible = false;
+    this._scan(meshes, inp);
+    for (const p of this.panels) if (p.animate(dt, p.hover) && inp.xr) this.hoverHand?.pulse(0.15, 8);
+  }
+  _scan(meshes, inp) {
+    this.hoverHand = null;
     if (!meshes.length) { this.lasers.forEach(l => l.visible = false); return; }
     if (inp.xr) {
       for (let i = 0; i < 2; i++) {
@@ -138,7 +171,7 @@ export class UIManager {
           const prev = this.prevZ[i].get(p); this.prevZ[i].set(p, lp.z);
           if (lp.x < 0 || lp.x > p.cw || lp.y < 0 || lp.y > p.ch || Math.abs(lp.z) > 0.08) continue;
           const b = p.buttonAt(lp.x, lp.y);
-          if (b) { p.hover = b; p.dirty = true; }
+          if (b) { p.hover = b; this.hoverHand = h; }
           if (prev !== undefined && prev > 0.004 && lp.z <= 0.004 && b) { p.press(b); h.pulse(0.6, 30); }
         }
         // laser
@@ -150,7 +183,7 @@ export class UIManager {
           laser.geometry.setFromPoints([origin, hit.point]);
           this.dot.visible = true; this.dot.position.copy(hit.point);
           const p = hit.object.userData.panel; const lp = p.localPoint(hit.point); const b = p.buttonAt(lp.x, lp.y);
-          if (b) { p.hover = b; p.dirty = true; if (h.down('trigger')) { p.press(b); h.pulse(0.5, 25); } }
+          if (b) { p.hover = b; this.hoverHand = h; if (h.down('trigger')) { p.press(b); h.pulse(0.5, 25); } }
         }
       }
     } else {
@@ -159,7 +192,7 @@ export class UIManager {
       const hit = this.raycaster.intersectObjects(meshes, false)[0];
       if (hit && hit.distance < 6) {
         const p = hit.object.userData.panel; const lp = p.localPoint(hit.point); const b = p.buttonAt(lp.x, lp.y);
-        if (b) { p.hover = b; p.dirty = true; this.game.hud.crosshairHot(true); if (inp.click()) { p.press(b); this.consumedClick = true; } }
+        if (b) { p.hover = b; this.game.hud.crosshairHot(true); if (inp.click()) { p.press(b); this.consumedClick = true; } }
         else this.game.hud.crosshairHot(false);
         if (inp.click()) this.consumedClick = true;
       } else this.game.hud.crosshairHot(false);

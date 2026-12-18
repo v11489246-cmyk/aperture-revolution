@@ -2,6 +2,7 @@
 // two catwalk rings, a container maze, swing pipes and two side rooms.
 import * as THREE from 'three';
 import { World } from './world.js';
+import { dressFoundry } from './dressing.js';
 import { HazardDoor } from './components.js';
 import { glow } from '../player/avatar.js';
 
@@ -51,6 +52,7 @@ export function buildFoundry(game) {
   W.spawns.survivor = [[-6, 0, 10], [6, 0, 10], [0, 0, 18], [-15, 0, 15], [15, 0, 17], [-17, 0, -2], [3, 4.1, 18.5], [-8, 0, 3], [8, 0, -3], [0, 8.1, -19]].map(a => new THREE.Vector3(...a));
   W.spawns.monster = [[26, 0, 0], [24, 0, -3], [24, 0, 3]].map(a => new THREE.Vector3(...a));
   W.spawn.set(0, 0, 12);
+  dressFoundry(W);
   W.finalize();
   return W;
 }

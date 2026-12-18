@@ -3,6 +3,7 @@
 // ONLY place the Mod Menu can be used.
 import * as THREE from 'three';
 import { World } from './world.js';
+import { dressLobby } from './dressing.js';
 import { Deposit, terminal } from './components.js';
 import { Avatar, glow } from '../player/avatar.js';
 
@@ -52,6 +53,7 @@ export function buildLobby(game) {
   W.spawn.set(0, 0, 0); W.spawnYaw = 0;
   W.spawns.survivor = [W.spawn.clone()];
   B.emitters.push({ pos: new THREE.Vector3(0, 5, 0), sound: 'hum', vol: 0.12, rate: 1.2 });
+  dressLobby(W);
   W.finalize();
   return W;
 }

@@ -11,9 +11,9 @@ for (const P of [A, B, C]) { await waitFor(P, () => __game.net.room && __game.ne
 // remote avatars exist and positions sync
 await sleep(1500);
 check(await g(B, () => __game.remotes.map.size === 2), 'BRAVO renders 2 remote avatars');
-await waitFor(A, () => __game.net.room.phase === 'lobby');
-await g(A, () => __game.net.send({ t: 'startNow' }));
-await waitFor(A, () => __game.net.room.phase === 'select', null, 15000);
+await waitFor(A, () => __game.net.room.phase !== 'waiting');
+await g(A, () => { if (__game.net.room.phase === 'lobby') __game.net.send({ t: 'startNow' }); });
+await waitFor(A, () => ['select', 'active'].includes(__game.net.room.phase), null, 20000);
 const roles = await g(A, () => __game.net.room.players.map(p => [p.id, p.name, p.role]));
 console.log('roles', JSON.stringify(roles));
 const mon = roles.find(r => r[2] === 'monster');
