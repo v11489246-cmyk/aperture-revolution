@@ -4,3 +4,11 @@ dist-single/
 release/
 tools/models/sheets/
 webapp/
+quest-app/*.keystore
+quest-app/app/
+quest-app/gradle*
+quest-app/build.gradle
+quest-app/settings.gradle
+quest-app/*.apk
+quest-app/*.aab
+quest-app/*.idsig

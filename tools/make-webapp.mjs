@@ -20,6 +20,10 @@ html = html.replace(/<head>/i, '<head>\n' + head);
 fs.writeFileSync(path.join(out, 'index.html'), html);
 for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) fs.copyFileSync(path.join(assets, f), path.join(out, f));
 fs.writeFileSync(path.join(out, 'sw.js'), fs.readFileSync(path.join(assets, 'sw.js'), 'utf8').replace('__VERSION__', version));
-// GitHub Pages: serve .well-known as is
+// Digital Asset Links: proves the Quest app (signed with the key whose fingerprint is listed) may
+// open this site without a browser bar. It must be served from the site's root.
+fs.mkdirSync(path.join(out, '.well-known'), { recursive: true });
+fs.copyFileSync(path.join(assets, 'assetlinks.json'), path.join(out, '.well-known/assetlinks.json'));
+// GitHub Pages: serve .well-known as is (no Jekyll processing)
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 console.log('web app written to', out, 'version', version);

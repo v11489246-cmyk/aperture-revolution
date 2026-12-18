@@ -70,6 +70,11 @@ prompts appear on a panel below your view. A trigger resumes the game if it paus
 Portals render a separate view for each eye, with one level of recursion to keep the frame rate up.
 This has been tested only on an emulated Quest 3 (`tests/vr.cjs`), not on a real headset.
 
+**Quest app.** `quest-app/` builds an APK (Meta Bubblewrap) that shows up in the Quest's app
+library and opens the game straight into VR, with no browser bar. It loads the web app from
+https://v11489246-cmyk.github.io (built by `node tools/make-webapp.mjs`), which also works offline
+once loaded. See `quest-app/README.md`.
+
 ## The game
 
 A campaign of **18 chapters, 324 levels** (18 chapters × 18 levels) plus a **bonus chapter of 5 suction-tube levels** (329 in all), linked by animated lifts (doors open and close; you ride up a glass shaft between levels, past other test chambers) and ending in a four-phase boss fight and an escape. It has checkpoints, autosave, three manual save slots, chapter select (18 slots per chapter, completion, progress and overall %), five hidden rooms with archive logs, an ending, credits and a post-credits scene. CAMPAIGN_STRUCTURE.md lists every level with its role, objective, mechanics, story beat and test.
@@ -130,6 +135,7 @@ node tests/weapon.cjs            # recoil, firing and orange/blue portal tests
 node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining chambers and portal edge cases
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
 node tests/coop.cjs              # online co-op between two browsers through a local PeerJS server
+node tests/webapp.cjs            # installable web app: manifest, offline start, straight into VR as the Quest app
 node tests/vr.cjs                # VR on an emulated Quest 3: enter, walk, turn, fire, per-eye portals, exit
 ```
 
