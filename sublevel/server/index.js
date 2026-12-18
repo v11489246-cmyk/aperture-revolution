@@ -93,7 +93,8 @@ function applySettings(room, s) {
 function pstate(p) {
   return {
     id: p.id, name: p.name, look: p.look, pref: p.pref, connected: p.connected,
-    role: p.role, monsterType: p.monsterType, alive: p.alive, disguise: p.disguise || null,
+    role: p.role, monsterType: p.monsterType, alive: p.alive, disguise: p.disguise || null, disguiseAs: p.disguiseAs || null,
+    victims: (p.victims || []).map(v => ({ id: v.id, name: v.name })),
     infectedAt: p.infectedAt || 0, catches: p.catches || 0,
   };
 }
@@ -123,7 +124,7 @@ function grant(p, r, reason, stat) {
   const room = p.room && rooms.get(p.room); if (room && notes.length) pushRoom(room);
 }
 
-function resetPlayerRound(p) { p.role = 'survivor'; p.monsterType = null; p.alive = true; p.disguise = null; p.cooldowns = {}; p.chargeUntil = 0; p.infectedAt = 0; p.catches = 0; }
+function resetPlayerRound(p) { p.role = 'survivor'; p.monsterType = null; p.alive = true; p.disguise = null; p.disguiseAs = null; p.victims = []; p.cooldowns = {}; p.chargeUntil = 0; p.infectedAt = 0; p.catches = 0; }
 
 function joinRoom(p, room) {
   if (p.room) leaveRoom(p, true);
@@ -490,12 +491,13 @@ function onAbility(p, room, msg) {
       break;
     }
     case 'disguise': {
-      const target = players.get(msg.target);
-      if (!target || target.room !== room.code || target.id === p.id) { p.cooldowns[ab.id] = 0; return; }
-      p.disguise = target.id; out.target = target.id;
+      // the Shapeshifter can only wear the bodies of players it has caught this round
+      const v = (p.victims || []).find(x => x.id === msg.target);
+      if (!v) { p.cooldowns[ab.id] = 0; return; }
+      p.disguise = v.id; p.disguiseAs = { name: v.name, look: v.look }; out.target = v.id;
       break;
     }
-    case 'reveal': if (!p.disguise) return; p.disguise = null; p.revealAt = now(); break;
+    case 'reveal': if (!p.disguise) return; p.disguise = null; p.disguiseAs = null; p.revealAt = now(); break;
   }
   broadcast(room, out);
   if (ab.id === 'disguise' || ab.id === 'reveal') pushRoom(room);
@@ -514,12 +516,18 @@ function onCatch(p, room, msg) {
   const d = dist(p.head, target.head);
   if (d > range) { log('catch rejected', p.name, '->', target.name, d.toFixed(2)); return; }
   p.catches = (p.catches || 0) + 1;
+  if (p.monsterType === 'shapeshifter') {
+    // keep a snapshot of the victim's body so it can be worn even if they leave
+    p.victims = (p.victims || []).filter(v => v.id !== target.id);
+    p.victims.unshift({ id: target.id, name: target.name, look: target.look });
+    if (p.cooldowns) p.cooldowns.disguise = 0;
+  }
   if (room.mode === 'hunt') {
     target.alive = false; target.role = 'spectator';
     broadcast(room, { t: 'eliminated', id: target.id, by: p.id, pos: target.head });
     grant(p, REWARDS.huntCatch, 'CAUGHT ' + target.name, 'catches');
   } else {
-    target.role = 'monster'; target.infectedAt = now(); target.disguise = null;
+    target.role = 'monster'; target.infectedAt = now(); target.disguise = null; target.disguiseAs = null; target.victims = [];
     target.monsterType = room.settings.randomMonsters ? pick(MONSTER_IDS) : (MONSTER_IDS.includes(target.pref) ? target.pref : pick(MONSTER_IDS));
     broadcast(room, { t: 'infected', id: target.id, by: p.id, type: target.monsterType, pos: target.head, at: target.infectedAt });
     grant(p, REWARDS.infInfect, 'INFECTED ' + target.name, 'infections');

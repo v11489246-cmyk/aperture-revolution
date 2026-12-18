@@ -36,7 +36,7 @@ export class Remotes {
     let form = 'ape', look = p.look, name = p.name, color;
     if (p.role === 'monster' && p.monsterType) {
       form = p.monsterType;
-      if (p.disguise) { const t = room.players.find(q => q.id === p.disguise); if (t) { form = 'ape'; look = t.look; name = t.name; } }
+      if (p.disguise) { const t = p.disguiseAs || room.players.find(q => q.id === p.disguise); if (t) { form = 'ape'; look = t.look; name = t.name; } }
       else color = '#ff5a5a';
     }
     // teammates see infected names in red; survivors only see a disguise

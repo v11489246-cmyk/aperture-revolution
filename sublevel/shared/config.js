@@ -44,7 +44,7 @@ export const MONSTER_TYPES = {
   },
   shapeshifter: {
     id: 'shapeshifter', label: 'SHAPESHIFTER', name: 'THE SHAPESHIFTER',
-    blurb: 'Deceiver. Copies another player\'s body, colours and name to walk among survivors, then tears out of the disguise to strike. Cannot catch while disguised.',
+    blurb: 'Deceiver. Wears the bodies of the players it catches (body, colours, cosmetics and name) to walk among the survivors, then tears out of the disguise to strike. Cannot catch while disguised.',
     catchRange: 1.6,
     loco: { jumpMult: 1.12, maxJump: 6.8, groundSpeed: 4.9, wallSlide: 1.2, gripClimb: true, stick: false, gravity: -9.8, armPower: 1.0 },
     abilities: {

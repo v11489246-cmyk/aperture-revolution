@@ -63,6 +63,7 @@ export class HuntMode extends Mode {
       const rv = g.remotes.get(m.id), rb = g.remotes.get(m.by);
       if (rb) rb.avatar.attack = 1.5;
       if (rv) { const tw = rv.avatar.corpse(g); if (tw) g.addTween(tw); }
+      if (m.by === g.net.id && this.me?.monsterType === 'shapeshifter') { g.hud.message('BODY STOLEN', `Use DISGUISE to walk around as ${victim?.name || '?'}`, 3, '#ff2060'); this.kit.cooldowns && (this.kit.cooldowns.primary = 0); }
       if (m.id === g.net.id) { g.jumpscare(by?.monsterType || 'brute'); g.sfx('eliminated', null, 0.8); setTimeout(() => this.startSpectating(), 1500); }
       else { g.sfx('scream', pos, 0.8, 1.3); g.hud.toast(`${victim?.name || '?'} WAS CAUGHT`, '#d8333a'); }
     }

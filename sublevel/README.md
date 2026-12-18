@@ -15,7 +15,7 @@ It is built for **WebXR**: it runs in the **Meta Quest Browser** with no APK and
 ### Monsters (Hunt and Infection)
 * **Brute** (Monster 1) is slow and heavy. *Charge* gives a burst of speed and a longer catch reach. *Roar* reveals every survivor within 22 m.
 * **Crawler** (Monster 2) is fast and climbs walls. *Pounce* is a long leap. *Echo* reveals survivors who are talking or moving fast within 38 m.
-* **Shapeshifter** can *Disguise* itself as another player, copying their look and name tag. While disguised it cannot catch anyone. *Decoy* creates a fake survivor that runs away. *Reveal* plays a 0.45 s transformation and then a lunge.
+* **Shapeshifter** can *Disguise* itself only as a player it has caught this round, wearing their body, fur, cosmetics and name tag (the server checks this; with several victims, each use cycles to the next one). Before its first catch it has no disguise. While disguised it cannot catch anyone. *Decoy* creates a fake survivor that runs away. *Reveal* plays a 0.45 s transformation and then a lunge.
 
 The server owns every cooldown, every reveal and every catch. A catch only counts if the server checks the distance between the two players.
 

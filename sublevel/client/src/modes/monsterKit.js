@@ -137,8 +137,8 @@ export class MonsterKit {
       case 'pounce': pl.loco.impulse(fwd.clone().multiplyScalar(ab.speed).add(new THREE.Vector3(0, 3, 0))); break;
       case 'disguise': {
         if (this.me?.disguise) { g.hud.toast('ALREADY DISGUISED - REVEAL FIRST', '#ff2060'); return; }
-        const target = this.pickDisguiseTarget(head, fwd);
-        if (!target) { g.hud.toast('NO ONE TO COPY', '#ff2060'); return; }
+        const target = this.pickDisguiseTarget();
+        if (!target) { g.hud.toast('NO VICTIMS YET - CATCH SOMEONE TO STEAL THEIR BODY', '#ff2060'); g.sfx('denied', null, 0.3); return; }
         msg.target = target.id; g.hud.toast(`DISGUISING AS ${target.name}`, '#ff2060');
         break;
       }
@@ -147,16 +147,13 @@ export class MonsterKit {
     this.cooldowns[slot] = now + ab.cooldown;
     g.net.send(msg);
   }
-  pickDisguiseTarget(head, fwd) {
-    const room = this.mode.room; let best = null, bs = -1e9;
-    for (const p of room.players) {
-      if (p.id === this.game.net.id || p.role === 'monster') continue;
-      const r = this.game.remotes.get(p.id);
-      const pos = r?.head; let s = 0;
-      if (pos) { const to = pos.clone().sub(head); const d = to.length(); s = to.normalize().dot(fwd) * 2 - d * 0.03; }
-      if (s > bs) { bs = s; best = p; }
-    }
-    return best;
+  // Disguises come only from this round's victims (newest first). Each use
+  // moves on to the next victim so a Shapeshifter with several kills can choose.
+  pickDisguiseTarget() {
+    const v = this.me?.victims || []; if (!v.length) return null;
+    this.victimIdx = ((this.victimIdx ?? -1) + 1) % v.length;
+    if (this.lastVictimCount !== v.length) { this.lastVictimCount = v.length; this.victimIdx = 0; }
+    return v[this.victimIdx];
   }
   reveal() {
     const g = this.game; if (!this.me?.disguise) return;

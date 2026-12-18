@@ -59,6 +59,7 @@ export class InfectionMode extends Mode {
       g.particles.emit(pos, { count: 90, color: 0x6aff3a, speed: 3, life: 1.5, size: 0.1, gravity: 0.5, drag: 1.5, spread: 0.5 });
       g.sfx('infect', pos, 1);
       const victim = this.room.players.find(p => p.id === m.id), by = this.room.players.find(p => p.id === m.by);
+      if (m.by === g.net.id && this.me?.monsterType === 'shapeshifter') { g.hud.message('BODY STOLEN', `Use DISGUISE to walk around as ${victim?.name || '?'}`, 3, '#ff2060'); this.kit.cooldowns && (this.kit.cooldowns.primary = 0); }
       if (m.id === g.net.id) {
         g.jumpscare(by?.monsterType || 'crawler', true);
         g.hud.message('YOU HAVE BEEN INFECTED', `You are now ${MONSTER_TYPES[m.type].name}. Hunt the survivors!`, 4, '#9dff3a');
