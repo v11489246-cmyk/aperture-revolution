@@ -63,6 +63,12 @@ export class VR {
     navigator.xr?.isSessionSupported?.('immersive-vr').then((ok) => {
       this.supported = !!ok;
       for (const b of document.querySelectorAll('.vr-btn')) b.classList.toggle('hidden', !ok);
+      // launched as the Quest app (start URL ?app=quest): go straight into VR once the title is up.
+      // Opening the app from its icon counts as the click a headset needs to start VR; if the
+      // headset still refuses, the Enter VR button on the title screen is there.
+      if (ok && new URLSearchParams(location.search).get('app') === 'quest') {
+        const wait = setInterval(() => { if (game.state === 'title') { clearInterval(wait); this.enter(); } }, 100);
+      }
     }).catch(() => {});
   }
 
