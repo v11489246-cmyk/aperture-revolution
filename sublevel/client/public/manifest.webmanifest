@@ -1,0 +1,1 @@
+{ "name": "SUBLEVEL", "short_name": "SUBLEVEL", "start_url": "/", "display": "fullscreen", "background_color": "#0b0b0b", "theme_color": "#d9a614", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

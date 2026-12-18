@@ -1,0 +1,16 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const URL = process.env.URL || 'http://localhost:8080/';
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const errs = [];
+p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.stack));
+await p.goto(URL);
+await p.waitForTimeout(4000);
+await p.click('#desktop');
+await p.waitForTimeout(3000);
+const info = await p.evaluate(() => { const g = window.__game; return { mode: g.modeId, connected: !!g.net.id, acc: g.account && g.account.level, pos: g.player && g.player.rig.position.toArray().map(v=>+v.toFixed(2)), calls: g.renderer.info.render.calls, tris: g.renderer.info.render.triangles }; });
+console.log(JSON.stringify(info));
+if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT || 'lobby.png' });
+console.log(errs.slice(0, 20).join('\n'));
+await b.close();

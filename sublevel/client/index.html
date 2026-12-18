@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>SUBLEVEL</title>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="vignette"></div>
+  <div id="crosshair"></div>
+  <div id="hud">
+    <div id="hud-stats"></div>
+    <div id="hud-timer"></div>
+    <div id="hud-top"></div>
+    <div id="hud-role"></div>
+    <div id="hud-msg"></div>
+    <div id="hud-toasts"></div>
+    <div id="hud-abilities"></div>
+    <div id="hud-result"></div>
+  </div>
+  <div id="start">
+    <section>
+      <div class="eyebrow">AN ARM-LOCOMOTION HORROR GAME</div>
+      <h1>SUBLEVEL</h1>
+      <p class="tag">Crawl, climb and swing through an abandoned mine. Scavenge. Recycle. Don't get heard.</p>
+      <label>NAME <input id="name" maxlength="16" autocomplete="off" /></label>
+      <div class="buttons">
+        <button id="vr" class="primary">ENTER VR</button>
+        <button id="desktop">PLAY ON DESKTOP</button>
+      </div>
+      <p id="vrnote" class="note"></p>
+      <details>
+        <summary>Controls</summary>
+        <div class="controls">
+          <div><b>VR (Meta Quest)</b><br/>Push the floor/walls with your hands to move. Swing arms + release to jump.<br/>Grip: climb ledges, pipes, bars · grab items · draw pickaxe at hip · reach over shoulder to stash in backpack.<br/>Right stick: turn · Left stick click: headlamp · Left trigger: push-to-talk<br/>Left Y: menu · <b>Left X: Mod Menu (lobby only)</b> · Right A/B: monster abilities · Trigger: point &amp; click panels</div>
+          <div><b>Desktop</b><br/>Click to look · WASD move · Space jump / climb walls · Shift sprint<br/>E grab / throw · R stash · T unstash · 1 pickaxe · Click swing / use panels<br/>F headlamp · V push-to-talk · Tab menu · M Mod Menu (lobby only)<br/>Q / G monster abilities · 1/2/3 pick monster · [ ] spectate</div>
+        </div>
+      </details>
+      <details>
+        <summary>Owner key</summary>
+        <p class="note">If you run the server with <code>OWNER_KEY</code> set, enter it here once to unlock every Mod Menu on this account.</p>
+        <input id="ownerkey" type="password" placeholder="owner key" autocomplete="off" />
+      </details>
+    </section>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
