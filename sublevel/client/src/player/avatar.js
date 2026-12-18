@@ -121,9 +121,10 @@ function buildApe(look = {}) {
   const flap = new THREE.Mesh(new THREE.BoxGeometry(0.38 * bagSize, 0.12, 0.23 * bagSize), leather); flap.position.y = 0.18 * bagSize; bag.add(flap);
   for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.01), buckle); b.position.set(s * 0.08, 0.08 * bagSize, -0.11 * bagSize); bag.add(b); }
   const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4 * bagSize, 10), lambert(0x6a2a20, { tex: 'cloth' })); roll.rotation.z = Math.PI / 2; roll.position.y = 0.28 * bagSize; bag.add(roll);
-  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.52, 0.43), leather); st.position.set(s * 0.15, 0.05, 0.1); body.add(st); }
+  for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.36, 0.43), leather); st.position.set(s * 0.15, 0.13, 0.1); body.add(st); }
   const arms = makeArms(root, furM, skinM, 0.09, 0.075, 'ape');
-  const legs = makeLegs(body, furM, 0.085, 0.32, skinM);
+  // apes are legless: a floating torso moved by the arms, like the locomotion itself
+  const legs = [];
   return { root, body, head, eyes, mouth, arms, legs, mats: [furM, skinM], shoulder: new THREE.Vector3(0.29, -0.22, 0.0), l1: 0.36, l2: 0.38, bodyDrop: 0.45, special: look.fur, furM, bag, height: 1.3 };
 }
 

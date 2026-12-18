@@ -110,7 +110,7 @@ The look is our own (a dark, dirty industrial setting) and is not copied from an
 * **Environment detail:** barrels, lockers, crates, pallets, gas cylinders, machines with gauges and blinking lamps, spinning vent fans, cable trays, barricades, fallen light fittings, abandoned camps, stencilled signs, puddles, stains, debris, steam vents and strings of caged bulbs are spread through every map.
 * **Water:** animated wave normals, ripples from hands and bodies crossing the surface, splash droplets, reflections of the room lights and headlamp, and fresnel.
 * **Characters:**
-  * **Apes:** a fur-textured body, a face with muzzle, brow, nostrils, eyes with lids and a mouth driven by voice; a backpack with straps and a bedroll; hats; arms that follow the controllers through two-bone IK with shoulder and elbow joints; legs that walk; breathing.
+  * **Apes:** a fur-textured body, a face with muzzle, brow, nostrils, eyes with lids and a mouth driven by voice; a backpack with straps and a bedroll; hats; arms that follow the controllers through two-bone IK with shoulder and elbow joints; no legs, because apes move with their arms; breathing.
   * **Monsters:** textured hide, plaster or eel skin.
   * **Animations:** catches play an attack lunge. Caught players fall over and dissolve.
 * **Items:** ore with metal flecks, a bevelled gold ingot, a cut diamond, printed keycards with a chip and barcode, and a pickaxe with a wood handle, a wrapped grip and a steel head. Rare loot glows with a halo sprite, not a real light.
