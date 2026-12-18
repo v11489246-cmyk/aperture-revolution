@@ -54,6 +54,12 @@ export const MONSTER_TYPES = {
     },
   },
 };
+// Free fur colours picked on the lobby computer (no bolts needed). Shop furs
+// still exist; equipping one clears the custom colour.
+export const COLOR_SWATCHES = [0x5a5149, 0x8a4a2a, 0x3c4a5a, 0x4d6a35, 0xc9c0a8, 0xd9a02a, 0x7a1a1a, 0x2a2a2a,
+  0xd04040, 0xe07a20, 0xe8d040, 0x60c040, 0x30a0a0, 0x3070d0, 0x7050c0, 0xc050a0, 0xf0f0f0, 0x101014];
+// Room codes typed on the lobby computer: letters and digits, 3-8 long.
+export const CODE_RE = /^[A-Z0-9]{3,8}$/;
 export const MONSTER_IDS = Object.keys(MONSTER_TYPES);
 
 export const SURVIVOR_LOCO = { jumpMult: 1.15, maxJump: 7.0, groundSpeed: 5.0, wallSlide: 1.4, gripClimb: true, stick: false, gravity: -9.8, armPower: 1.0 };

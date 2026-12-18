@@ -1,6 +1,7 @@
 // WebSocket client: connection, auto-reconnect (session token resumes your seat
 // in the room), clock sync and a tiny event bus.
 import { PROTOCOL_VERSION } from '../../../shared/config.js';
+import { LocalSocket } from '../offline/shims/ws.js';
 
 export class Net {
   constructor() {
@@ -18,7 +19,7 @@ export class Net {
 
   connect(url, profile) {
     this.url = url; this.profile = profile || this.profile;
-    const ws = new WebSocket(url); this.ws = ws;
+    const ws = url === 'local' ? new LocalSocket() : new WebSocket(url); this.ws = ws;
     ws.onopen = () => {
       this.retry = 0;
       ws.send(JSON.stringify({ t: 'hello', v: PROTOCOL_VERSION, token: this.token, secret: this.secret, ...this.profile }));

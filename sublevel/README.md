@@ -57,6 +57,24 @@ The key is saved to your account on the server. All other players progress norma
 * **Tab**: menu. **M**: Mod Menu (main lobby only).
 * **Q / G**: monster abilities. **1 / 2 / 3**: pick a monster. **[ ]**: switch which player you spectate.
 
+## Play from one HTML file (PC browser, no install)
+
+`sublevel.html` (in this folder) is the whole game in a single file: code, procedural art, sounds and the game server. Download it and open it in Chrome, Edge or Firefox on a computer.
+
+* **Offline (default):** the server runs inside the page, so you can play solo: The Base, Don't Splash, the lobby, the shop and levels. Progress is saved in that browser. Hunt and Infection need at least 2 players, so they wait for a second player.
+* **Online with other people:** on the start screen, type the address of a running SUBLEVEL server under ONLINE SERVER (see *Running it* below), then press SAVE + RELOAD. You can then play with anyone connected to that server, whether they are on PC, on a Quest, or using the HTML file. Leave the box empty to go back to offline.
+* **PC controls:** click to look, WASD to move and Space to jump or climb. All controls are listed under *Controls* below.
+* **Rebuild the file** with `npm run build:html`.
+* **Limits of offline play:** owner keys only work against a real server, because the in-page server has no `OWNER_KEY`. VR in the file depends on the browser. The Meta Quest Browser needs the game served over HTTPS.
+
+## The lobby computer
+
+The lobby has a desk computer with a green-screen monitor and a keyboard. In VR, poke the keys or point at them and pull the trigger. On a PC, click a key, or click the computer once and type on your real keyboard. Enter confirms, Esc stops typing and Tab switches program.
+
+* **ROOM CODE:** type any code of 3–8 letters or numbers. If nobody is using it, you start a private room with that code in the mode you picked: The Base, Hunt, Infection or Don't Splash. Anyone who types the same code joins you.
+* **NAME:** type your name, up to 16 characters.
+* **COLOUR:** choose from 18 free fur colours, or go back to the fur you bought in the shop. The server only accepts colours from the palette, and buying or equipping a shop fur replaces the custom colour.
+
 ## Running it
 Requires Node 18 or newer.
 
@@ -142,6 +160,8 @@ The browser tests use real headless Chromium clients (on the `low` graphics tier
 * `smoke.mjs`: the page loads, connects and has no errors.
 * `hunt.mjs`: 3 networked players play a full Hunt round, including monster selection, a rejected out-of-range catch, a real catch, the win, rewards, the automatic restart and a Mod Menu toggle that is refused mid-match.
 * `modes.mjs`: Mod Menu gating (owner unlocked, normal player locked, menu closed and effects reset when entering a match, the M key ignored in a match), Don't Splash rounds and splashing out, loot in The Base and recycling for bolts on the server.
+* `shapeshift.mjs`: the Shapeshifter cannot disguise before a catch, or as anyone it has not caught. After a catch it wears the victim's body and name, and other players see them.
+* `computer.mjs`: typing a name on the lobby computer with on-screen keys and with a real keyboard, picking a free colour (palette checked by the server), and two players typing the same room code to land in the same room.
 * `extra.mjs`: arm locomotion with simulated VR hands, Infection conversion and win, reconnection mid-round, and two-way WebRTC voice with a fake microphone where the remote audio level is measured.
 
 ### Honest status

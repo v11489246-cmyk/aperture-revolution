@@ -2,12 +2,30 @@ import './style.css';
 import { Game } from './game.js';
 import { audio } from './engine/audio.js';
 
+// Single-file build (npm run build:html): the game server runs inside this page
+// for solo play, or connects to an online server if one is entered.
+if (import.meta.env.VITE_OFFLINE) window.SUBLEVEL_OFFLINE = true;
 const game = new Game(document.getElementById('app'));
-game.start();
+const params = new URLSearchParams(location.search);
+const wantsLocal = window.SUBLEVEL_OFFLINE && !params.get('server') && !localStorage.getItem('sublevel.server');
+(import.meta.env.VITE_OFFLINE && wantsLocal ? import('./offline/localServer.js').then(m => m.startLocalServer()) : Promise.resolve()).then(() => game.start());
 
 const start = document.getElementById('start');
 const nameEl = document.getElementById('name');
 const ownerEl = document.getElementById('ownerkey');
+// server picker (only in the single-file build)
+if (window.SUBLEVEL_OFFLINE) {
+  const box = document.getElementById('serverbox'), inp = document.getElementById('serverurl'), st = document.getElementById('serverstate');
+  box.style.display = '';
+  inp.value = localStorage.getItem('sublevel.server') || '';
+  st.textContent = inp.value ? 'Online: ' + inp.value : 'Playing offline (solo). Enter a server address to play online with others.';
+  document.getElementById('serverset').onclick = () => {
+    let v = inp.value.trim();
+    if (v && !/^wss?:\/\//.test(v)) v = (v.startsWith('localhost') || /^\d/.test(v) ? 'ws://' : 'wss://') + v.replace(/\/$/, '') + '/ws';
+    if (v) localStorage.setItem('sublevel.server', v); else localStorage.removeItem('sublevel.server');
+    location.reload();
+  };
+}
 nameEl.value = game.profileName;
 nameEl.addEventListener('focus', () => (game.typing = true));
 nameEl.addEventListener('blur', () => (game.typing = false));

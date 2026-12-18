@@ -13,7 +13,7 @@ import {
   SPLASH, REWARDS,
 } from '../shared/config.js';
 import { splashRoundParams } from '../shared/splashLayout.js';
-import { SHOP, ITEMS } from '../shared/config.js';
+import { SHOP, ITEMS, COLOR_SWATCHES, CODE_RE } from '../shared/config.js';
 import * as A from './accounts.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -66,10 +66,10 @@ function hostOf(room) { for (const id of room.order) { const p = players.get(id)
 
 function newCode() { let c; do { c = String(10000 + rand(90000)); } while (rooms.has(c)); return c; }
 
-function createRoom(mode, isPublic, settings = {}) {
+function createRoom(mode, isPublic, settings = {}, code = null) {
   const m = MODES[mode] ? mode : 'roam';
   const room = {
-    code: newCode(), public: isPublic, mode: m, map: MODES[m].maps[0],
+    code: code || newCode(), public: isPublic, mode: m, map: MODES[m].maps[0],
     players: new Set(), order: [], phase: m === 'roam' ? 'free' : 'waiting', phaseEndsAt: 0, round: 0,
     settings: { ...INFECTION_DEFAULTS, huntMap: 'facility' }, world: {}, ents: new Map(), seed: rand(1e9),
     splash: { touched: {}, reached: new Set(), roundStart: 0 }, nextSonar: 0, result: null, created: now(),
@@ -110,6 +110,7 @@ const pushRoom = (room) => broadcast(room, roomSnapshot(room));
 
 function lookFor(acc) {
   const fur = SHOP.fur.find(f => f.id === acc.equipped.fur) || SHOP.fur[0];
+  if (acc.color != null) return { fur: 'custom', furColor: acc.color, hat: acc.equipped.hat, bag: acc.equipped.backpack, pick: acc.equipped.pickaxe, level: A.levelOf(acc) };
   return { fur: acc.equipped.fur, furColor: fur.color, hat: acc.equipped.hat, bag: acc.equipped.backpack, pick: acc.equipped.pickaxe, level: A.levelOf(acc) };
 }
 function sendAccount(p, notes) { if (p.acc) { p.look = lookFor(p.acc); send(p, { t: 'account', acc: A.view(p.acc), notes: notes || [] }); } }
@@ -310,6 +311,7 @@ function onMessage(p, msg) {
     case 'profile':
       if (typeof msg.name === 'string') { p.name = msg.name.replace(/[^\w \-]/g, '').slice(0, 16) || p.name; A.setName(p.acc, p.name); }
       if (MONSTER_IDS.includes(msg.pref) || msg.pref === 'random') { p.pref = msg.pref; A.setPref(p.acc, p.pref); }
+      if (msg.color === null || COLOR_SWATCHES.includes(msg.color)) A.setColor(p.acc, msg.color);
       sendAccount(p);
       if (room) pushRoom(room);
       return;
@@ -334,9 +336,12 @@ function onMessage(p, msg) {
     }
     case 'create': joinRoom(p, createRoom(msg.mode, false, msg.settings)); return;
     case 'joinCode': {
-      const r = rooms.get(String(msg.code));
-      if (!r) send(p, { t: 'error', msg: 'No room with code ' + msg.code });
-      else joinRoom(p, r);
+      const code = String(msg.code || '').toUpperCase();
+      const r = rooms.get(code);
+      if (r) joinRoom(p, r);
+      // typing a code nobody is using starts a private room with that code
+      else if (msg.create && CODE_RE.test(code)) joinRoom(p, createRoom(MODES[msg.mode] ? msg.mode : 'roam', false, {}, code));
+      else send(p, { t: 'error', msg: 'No room with code ' + code });
       return;
     }
     case 'leave': leaveRoom(p); return;

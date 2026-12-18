@@ -77,7 +77,7 @@ export function view(acc) {
   return {
     id: acc.id, name: acc.name, bolts: acc.bolts, xp: acc.xp, level: lv.level, into: lv.into, need: lv.need,
     nextLevelCost: lv.level < MAX_LEVEL ? levelCost(lv.level) : null,
-    owned: acc.owned, equipped: acc.equipped, stats: acc.stats, quests, monsterPref: acc.monsterPref,
+    owned: acc.owned, equipped: acc.equipped, color: acc.color ?? null, stats: acc.stats, quests, monsterPref: acc.monsterPref,
     owner: !!acc.owner, modUnlocked: !!acc.owner || lv.level >= MOD_UNLOCK_LEVEL, modSeen: !!acc.modSeen, modAccess: modAccess(acc),
   };
 }
@@ -116,12 +116,13 @@ export function buy(acc, cat, id) {
   if (it.price < 0) return `Level ${it.level} reward only`;
   if (levelOf(acc) < it.level) return `Requires level ${it.level}`;
   if (acc.bolts < it.price) return 'Not enough bolts';
-  acc.bolts -= it.price; acc.owned[cat].push(id); acc.equipped[cat] = id; save();
+  acc.bolts -= it.price; acc.owned[cat].push(id); acc.equipped[cat] = id; if (cat === 'fur') acc.color = null; save();
   return null;
 }
+export function setColor(acc, c) { acc.color = c; save(); }
 export function equip(acc, cat, id) {
   if (!acc.owned[cat] || !acc.owned[cat].includes(id)) return 'Not owned';
-  acc.equipped[cat] = id; save(); return null;
+  acc.equipped[cat] = id; if (cat === 'fur') acc.color = null; save(); return null;
 }
 export function buyLevel(acc, expectLevel) {
   const lvl = levelOf(acc);

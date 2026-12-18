@@ -50,7 +50,7 @@ export class Player {
     for (let i = 0; i < 2; i++) {
       const m = this.hands[i].model; m.clear();
       const look = this.game.lookFromAccount();
-      const fur = (SHOP.fur.find(f => f.id === look.fur) || SHOP.fur[0]).color;
+      const fur = (SHOP.fur.find(f => f.id === look.fur) || { color: look.furColor ?? SHOP.fur[0].color }).color;
       if (form === 'ape') {
         // first-person hands: same sculpted leathery hand as the body model, fingers forward (-z)
         const hand = apeHand(lambert(0x7a6658, { tex: 'skin', fill: 0.14 }), i === 0); hand.rotation.y = Math.PI; m.add(hand);

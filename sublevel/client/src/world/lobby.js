@@ -6,6 +6,7 @@ import { World } from './world.js';
 import { dressLobby } from './dressing.js';
 import { Deposit, terminal } from './components.js';
 import { Avatar, glow } from '../player/avatar.js';
+import { LobbyComputer } from '../ui/computer.js';
 
 export function buildLobby(game) {
   const W = new World(game, 'lobby');
@@ -24,6 +25,9 @@ export function buildLobby(game) {
     settings: terminal(W, -7.9, -3, '+x', 1.5, 1.05, 'SETTINGS'),
     mod: terminal(W, -7.9, 2.5, '+x', 1.5, 1.05, 'MOD MENU'),
   };
+  // lobby computer: room codes, name, free fur colours
+  W.computer = new LobbyComputer(game, W, 3.2, -2.6, '+z');
+  B.light([3.2, 3.2, -2.2], 0xd8ffe0, 3.5, 0.8);
   // mod menu shrine emblem
   const emblem = new THREE.Group(); emblem.position.set(-8.4, 4.1, 2.5); W.group.add(emblem);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 8, 32), glow(0x444444)); ring.rotation.y = Math.PI / 2; emblem.add(ring);

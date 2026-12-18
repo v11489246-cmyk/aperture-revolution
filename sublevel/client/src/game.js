@@ -84,7 +84,10 @@ export class Game {
   // ------------------------------------------------------------------ boot
   start() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const url = new URLSearchParams(location.search).get('server') || `${proto}://${location.host}/ws`;
+    // The single-file build runs its own server in the page unless an online
+    // server address was given (?server=wss://host/ws or the start screen field).
+    const url = new URLSearchParams(location.search).get('server') || (window.SUBLEVEL_OFFLINE ? (localStorage.getItem('sublevel.server') || 'local') : `${proto}://${location.host}/ws`);
+    this.serverUrl = url;
     const ownerKey = new URLSearchParams(location.search).get('owner') || localStorage.getItem('sublevel.ownerKey') || undefined;
     if (new URLSearchParams(location.search).get('owner')) localStorage.setItem('sublevel.ownerKey', ownerKey);
     this.net.connect(url, { name: this.profileName, ownerKey });
@@ -191,6 +194,7 @@ export class Game {
   }
   lookFromAccount() {
     const a = this.account; if (!a) return { fur: 'fur0', hat: 'hat0', bag: 'bag0' };
+    if (a.color != null) return { fur: 'custom', furColor: a.color, hat: a.equipped.hat, bag: a.equipped.backpack };
     return { fur: a.equipped.fur, furColor: (SHOP.fur.find(f => f.id === a.equipped.fur) || SHOP.fur[0]).color, hat: a.equipped.hat, bag: a.equipped.backpack };
   }
 
