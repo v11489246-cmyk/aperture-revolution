@@ -3,7 +3,7 @@ dist/
 dist-single/
 release/
 tools/models/sheets/
-webapp/
+/webapp/
 quest-app/*.keystore
 quest-app/app/
 quest-app/gradle*

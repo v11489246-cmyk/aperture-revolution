@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.aperturerevolution.game",
+    "sha256_cert_fingerprints": ["D7:40:DC:9E:27:DC:03:82:E3:57:D0:5B:AC:49:39:57:3D:CE:1F:22:43:5C:94:4B:93:A4:73:F5:B7:61:05:68"]
+  }
+}]
