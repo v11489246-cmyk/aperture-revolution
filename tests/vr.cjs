@@ -62,7 +62,8 @@ const path = require('path');
     }
     const before = await page.evaluate(() => window.__game.shots || 0);
     await page.evaluate((h) => window.__xr.controllers[h].updateButtonValue('trigger', 1), hand);
-    await page.waitForTimeout(200);
+    // hold until the game has seen the press (slow software rendering can take a while per frame)
+    await page.waitForFunction((b) => (window.__game.shots || 0) > b, before, { timeout: 5000 }).catch(() => {});
     await page.evaluate((h) => window.__xr.controllers[h].updateButtonValue('trigger', 0), hand);
     await page.waitForTimeout(350);
     return page.evaluate(([b, i]) => ({ shots: (window.__game.shots || 0) - b, placed: window.__game.portals.portals[i].placed }), [before, idx]);
@@ -84,7 +85,7 @@ const path = require('path');
     const g = window.__game, P = g.portals.portals[0];
     const e = g.player.eye(), to = P.pos.clone().sub(e);
     g.vr.turn += Math.atan2(-to.x, -to.z) - g.player.yaw;
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 1200));
     return { passes: g.portals.stats.passes, maps: g.portals.portals.map(p => p.eyeMaps.map(m => !!m)), views: g.renderer.xr.getCamera().cameras.length };
   });
   ok('portal views per eye', look.views === 2 && look.passes >= 2 && look.maps[0][0] && look.maps[0][1], look);

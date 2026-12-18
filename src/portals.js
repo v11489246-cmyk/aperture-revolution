@@ -297,6 +297,7 @@ export class PortalSystem {
     p.openT = silent ? 1 : 0;
     this.rebuildColliders(p);
     this.game.onPortalChanged?.(index, oldMatrix, wasLinked);
+    this.game.coop?.portalChanged(index);
     if (!silent) {
       sfx.portalOpen(index);
       // impact: coloured spark burst on the surface (no ring)
@@ -314,6 +315,7 @@ export class PortalSystem {
     p.group.visible = false;
     this.removeColliders(p);
     this.game.onPortalChanged?.(index, oldMatrix, wasLinked);
+    this.game.coop?.portalChanged(index);
     if (!silent) sfx.fizzle();
   }
   closeAll(silent = false) { this.close(0, { silent }); this.close(1, { silent }); }

@@ -413,13 +413,13 @@ function accelerate(vel, wishDir, wishSpeed, accel, dt) {
 }
 
 // Simple original test-subject figure, only rendered by portal cameras.
-function makePlayerModel() {
+export function makePlayerModel({ layer = BODY_LAYER, accent: accentColor = 0x3aa0c8 } = {}) {
   const g = new THREE.Group();
   const suit = new THREE.MeshLambertMaterial({ color: 0xd9dcd6 });
   const dark = new THREE.MeshLambertMaterial({ color: 0x2b3236 });
   const skin = new THREE.MeshLambertMaterial({ color: 0xc89f82 });
-  const accent = new THREE.MeshLambertMaterial({ color: 0x3aa0c8 });
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.layers.set(BODY_LAYER); g.add(m); return m; };
+  const accent = new THREE.MeshLambertMaterial({ color: accentColor });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.layers.set(layer); g.add(m); return m; };
   add(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, -0.11, 0.4, 0);
   add(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, 0.11, 0.4, 0);
   add(new THREE.CylinderGeometry(0.24, 0.2, 0.62, 10), suit, 0, 1.12, 0);
@@ -429,7 +429,7 @@ function makePlayerModel() {
   const arm = add(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 6), suit, 0.27, 1.15, -0.12); arm.rotation.x = 1.0;
   const dev = add(new THREE.BoxGeometry(0.16, 0.16, 0.5), new THREE.MeshLambertMaterial({ color: 0xeeeeee }), 0.25, 1.2, -0.4);
   const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.1, 8), accent);
-  tip.position.set(0, 0, -0.28); tip.rotation.x = Math.PI / 2; tip.layers.set(BODY_LAYER); dev.add(tip);
+  tip.position.set(0, 0, -0.28); tip.rotation.x = Math.PI / 2; tip.layers.set(layer); dev.add(tip);
   g.traverse(o => { if (o.isMesh) o.userData.ownMaterial = false; });
   return g;
 }

@@ -16,6 +16,7 @@ import { GameWorld, makeMaterials } from './world.js';
 import { PortalSystem, PORTAL_COLORS, PW, PH } from './portals.js';
 import { Player } from './player.js';
 import { VR } from './vr.js';
+import { Coop } from './coop.js';
 import { CHAMBERS, CHAPTERS, SECRET_IDS, LOG_IDS } from './levels/index.js';
 import { buildChamber } from './levels/interpreter.js';
 import { LINES, SPEAKERS, LOG_TEXT } from './story.js';
@@ -356,6 +357,7 @@ class Game {
     };
     this.setupViewmodel();
     this.vr = new VR(this);
+    this.coop = new Coop(this);
     this.bindInput();
     this.bindUI();
     addEventListener('resize', () => this.applyQuality());
@@ -444,6 +446,7 @@ class Game {
     const inp = this.input;
     const gameKeys = new Set(['Space', 'ControlLeft', 'ControlRight', 'ShiftLeft', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Tab']);
     document.addEventListener('keydown', (e) => {
+      if (e.target?.tagName === 'INPUT' && e.target.type === 'text' || e.target?.id === 'coop-join-code') return;   // typing a room code
       if (inp.capture) { e.preventDefault(); if (e.code !== 'Escape') inp.press(e.code); else { inp.capture = null; $('#bind-capture').textContent = ''; this.renderBindings(); } return; }
       if (this.state === 'paused' && (e.code === 'KeyP' || e.code === 'Escape') && $('#settings').classList.contains('hidden') && !e.repeat) { this.resume(); return; }
       if (this.state !== 'playing') return;
@@ -560,7 +563,12 @@ class Game {
       case 'postcredits-done': $('#postcredits').classList.add('hidden'); this.pcEye = null; this.showTitle(); break;
       case 'resume': this.resume(); break;
       case 'checkpoint': this.resume(); this.respawnAtCheckpoint(); break;
-      case 'restart': this.resume(); this.loadChamber(this.chamber); break;
+      case 'restart': if (this.coop?.connected && this.coop.role === 'guest') { this.toast('ONLY THE HOST CAN RESTART THE CHAMBER'); break; } this.resume(); this.loadChamber(this.chamber); break;
+      case 'coop': this.coopReturn = this.state === 'paused' ? 'pause' : 'title'; this.show('#coop'); break;
+      case 'coop-host': initAudio(); this.coop.host(); break;
+      case 'coop-join': initAudio(); this.coop.join($('#coop-join-code').value); break;
+      case 'coop-leave': this.coop.leave(); break;
+      case 'coop-back': this.show(this.coopReturn === 'pause' ? '#pause' : '#title'); break;
       case 'quit': this.quitToTitle(); break;
       case 'reset-binds': resetBindings(); this.renderBindings(); break;
       case 'bind': this.captureBinding(el.dataset.action, +el.dataset.slot, el); break;
@@ -581,7 +589,7 @@ class Game {
     this.input.capture = (code) => { setBinding(action, slot, code); $('#bind-capture').textContent = ''; this.renderBindings(); };
   }
   show(sel) {
-    for (const s of ['#title', '#pause', '#settings', '#credits', '#logs']) $(s)?.classList.toggle('hidden', s !== sel);
+    for (const s of ['#title', '#pause', '#settings', '#credits', '#logs', '#coop']) $(s)?.classList.toggle('hidden', s !== sel);
   }
   showLogs() {
     const s = loadSave();
@@ -633,6 +641,7 @@ class Game {
   }
 
   async startGame(index, checkpoint = null) {
+    if (this.coop?.connected && this.coop.role === 'guest') { this.toast('THE HOST CHOOSES THE LEVEL'); return; }
     this.show(null);
     $('#title').classList.add('hidden');
     $('#fade').style.opacity = 1;
@@ -731,6 +740,7 @@ class Game {
     this.renderer.compile(scene, this.camera);
     await this.fade(0);
     this.showCard();
+    this.coop?.onLevelLoaded();
     if (def.intro && !checkpoint) this.dialogue.play(def.intro);
   }
   themeMaterials(name) {
@@ -758,6 +768,8 @@ class Game {
   }
   async completeChamber() {
     if (this.state !== 'playing') return;
+    // co-op: the host moves both players on; a guest at the exit asks the host to
+    if (this.coop?.connected && this.coop.role === 'guest') { this.coop.guestExit(); return; }
     sfx.elevator();
     this.companion?.setMood('excited', 3);
     const next = this.chamber + 1;
@@ -975,7 +987,8 @@ class Game {
     const hit = this.world.physics.castRay(new R.Ray(origin, dir), 2.4, true, R.QueryFilterFlags.EXCLUDE_SENSORS, undefined, this.player.collider, undefined,
       (col) => { const m = this.world.getMeta(col); return m && m.kind !== 'frame' && m.kind !== 'trigger'; });
     const m = hit && this.world.getMeta(hit.collider);
-    if (m?.kind === 'switch') { m.owner.press(); return; }
+    if (m?.kind === 'switch') { m.owner.press(); this.coop?.switchPressed(m.owner); return; }
+    if (m?.kind === 'cube' && this.coop?.partnerHolds(m.owner)) { sfx.denied(); this.toast('YOUR PARTNER IS CARRYING THAT'); return; }
     if (m?.kind === 'cube' && m.owner.dissolving <= 0 && !m.owner.locked) {
       this.held = m.owner;
       // keep the cube's current facing relative to the player
@@ -1167,6 +1180,7 @@ class Game {
       if (steps === 5) this.acc = 0;
       this.dialogue.update(dt);
     }
+    this.coop?.update(dt);
     if (this.state === 'title' || this.state === 'loading') return;
     this.render(dt, running ? this.acc / STEP : 1);
   }

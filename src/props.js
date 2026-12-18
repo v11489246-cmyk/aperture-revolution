@@ -349,6 +349,7 @@ export class FloorButton {
       const p = c.pos;
       if (c.dissolving <= 0 && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 0.85 && p.y - this.pos.y < 0.9 && p.y > this.pos.y && this.game.held !== c) down = true;
     }
+    if (!this.cubeOnly && !down && this.game.coop?.partnerOn(this.pos)) down = true;
     if (!this.cubeOnly && !down) {
       const pl = this.game.player, feet = pl.pos.y - pl.halfHeight - pl.radius;
       if (Math.hypot(pl.pos.x - this.pos.x, pl.pos.z - this.pos.z) < 0.85 && feet - this.pos.y < 0.4 && feet - this.pos.y > -0.1) down = true;

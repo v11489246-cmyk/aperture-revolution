@@ -99,7 +99,10 @@ export function loadSave() {
     secrets: uniq(s.secrets), logs: uniq(s.logs), completed: uniq(s.completed).sort((a, b) => a - b), playTime: s.playTime || 0 };
 }
 // Merges into the autosave. unlocked only grows; secrets and logs accumulate.
+// an online co-op guest plays the host's levels: their own save is left alone
+export const saveGuard = { off: false };
 export function writeSave(data) {
+  if (saveGuard.off) return;
   const prev = loadSave();
   const unlocked = Math.max(prev?.unlocked ?? 0, data.chamber ?? 0, data.unlocked ?? 0);
   write(SAVE_KEY, { ...prev, ...data, v: SAVE_VERSION, unlocked, completed: uniq([...(prev?.completed || []), ...(data.completed || [])]), secrets: uniq([...(prev?.secrets || []), ...(data.secrets || [])]), logs: uniq([...(prev?.logs || []), ...(data.logs || [])]) });

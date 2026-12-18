@@ -32,6 +32,24 @@ npm run build:single   # one offline file: release/aperture-revolution.html
 
 All keys can be rebound in Settings → Controls.
 
+### Online co-op (2 players)
+
+**Online Co-op** on the title or pause menu. One player chooses **Host a game** and reads out the
+five-letter room code. The other types it in and chooses **Join**. The host picks the level (Continue,
+New Game, Chapter Select), and the partner is taken into the same chamber.
+
+- You share one pair of portals: either player can open either colour, and it opens for both.
+- Each of you can stand on floor buttons, carry cubes (not the one your partner holds) and press switches.
+- The partner appears as a body with orange trim and a name tag. They are solid, so you can stand on them.
+- Either player reaching the exit moves both of you on. Only the host can pick or restart a level.
+- The guest's own save file is left alone; progress is saved on the host's side.
+
+The two browsers talk directly (WebRTC through PeerJS). The free public PeerJS server introduces
+them and relays when a network blocks direct links. Both players need an internet connection, and
+very strict school or office networks can block it. Each browser runs its own physics: the host decides
+where free cubes are, and each player decides where their own body and carried cube are. Timers,
+lasers and enemies run on each side separately, so fast-moving puzzles can drift slightly apart.
+
 ### VR (WebXR headsets)
 
 In a WebXR browser (for example the Meta Quest browser, or desktop Chrome with a PC headset) the title
@@ -111,6 +129,7 @@ node tests/solve_new.cjs         # scripted playthroughs of the original chamber
 node tests/weapon.cjs            # recoil, firing and orange/blue portal tests
 node tests/trav.cjs; node tests/logic.cjs; node tests/edge.cjs   # the remaining chambers and portal edge cases
 node tests/ui.cjs; node tests/smoke.cjs                          # menus, pause, continue, rendering
+node tests/coop.cjs              # online co-op between two browsers through a local PeerJS server
 node tests/vr.cjs                # VR on an emulated Quest 3: enter, walk, turn, fire, per-eye portals, exit
 ```
 

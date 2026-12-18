@@ -137,3 +137,9 @@ input[type=range] { accent-color: #ff4a42; }
 #bossbar.reboot .pips i.on { animation: rebootPip .4s steps(2) infinite; background: #ff6a4a; border-color: #ff6a4a; box-shadow: 0 0 12px #ff4a2a; }
 @keyframes rebootPip { 50% { opacity: .2; } }
 #reticle.blueonly .right { display: none; }
+
+/* online co-op screen */
+#coop .coop-row { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+#coop .coop-code-box { font-size: 14px; letter-spacing: .15em; color: #9fb4c0; }
+#coop .coop-code-box b { font-size: 28px; color: #ffb07a; margin-left: 8px; letter-spacing: .25em; }
+#coop input { background: rgba(0,0,0,.35); border: 1px solid #50626e; color: #fff; font-size: 22px; letter-spacing: .3em; padding: 8px 12px; width: 180px; text-transform: uppercase; }
