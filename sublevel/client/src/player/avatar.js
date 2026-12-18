@@ -193,7 +193,7 @@ function buildBrute() {
   const eyes = [];
   for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), glow(0xff7a10)); e.position.set(s * 0.1, 0.04, 0.2); head.add(e); eyes.push(e); }
   const arms = makeArms(root, hide, dark, 0.15, 0.13, 'maul');
-  const legs = makeLegs(body, hide, 0.14, 0.45);
+  const legs = []; // legless: hovers and drags itself by the arms
   return { root, body, head, jaw, eyes, arms, legs, mats: [hide, dark], shoulder: new THREE.Vector3(0.55, -0.3, 0.05), l1: 0.5, l2: 0.55, bodyDrop: 0.6, scale: 1.15, height: 1.9 };
 }
 
@@ -211,14 +211,7 @@ function buildCrawler() {
   const mand = [];
   for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.18, 5), bone); m.position.set(s * 0.06, -0.06, 0.2); m.rotation.set(Math.PI / 2, 0, s * 0.3); head.add(m); mand.push(m); }
   const arms = makeArms(root, skin, dark, 0.05, 0.04, 'claw');
-  // two extra spindly rear legs (animated)
-  const legs = [];
-  for (const s of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(s * 0.15, -0.1, -0.6); body.add(pivot);
-    const thigh = new THREE.Mesh(limbGeo(0.04, 0.03), skin); thigh.scale.y = 0.5; thigh.rotation.z = s * 2.2; pivot.add(thigh);
-    const shin = new THREE.Mesh(limbGeo(0.03, 0.015), dark); shin.position.set(s * 0.4, 0.2, 0); shin.scale.y = 0.65; shin.rotation.z = Math.PI - s * 0.3; pivot.add(shin);
-    legs.push(pivot);
-  }
+  const legs = []; // legless
   return { root, body, head, eyes, mand, arms, legs, mats: [skin, dark], shoulder: new THREE.Vector3(0.2, -0.12, -0.05), l1: 0.5, l2: 0.6, bodyDrop: 0.2, horizontal: true, height: 1.0 };
 }
 
@@ -247,7 +240,7 @@ function buildShifter() {
   const throat = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), inner); throat.position.z = 0.04; maw.add(throat);
   const eyes = [new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), glow(0xff2050))]; eyes[0].position.set(0, 0.0, 0.06); maw.add(eyes[0]);
   const arms = makeArms(root, flesh, flesh, 0.06, 0.05, 'claw');
-  const legs = makeLegs(body, flesh, 0.07, 0.42);
+  const legs = []; // legless: the tendrils trail beneath it
   return { root, body, head, halves, maw, eyes, tendrils, arms, legs, mats: [flesh], shoulder: new THREE.Vector3(0.28, -0.28, 0), l1: 0.42, l2: 0.46, bodyDrop: 0.55, height: 1.6 };
 }
 
@@ -399,14 +392,7 @@ export function buildGaunt() {
     for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.22, 4), bone); f.position.set((k - 1.5) * 0.025, -0.1, 0); f.rotation.x = Math.PI; hand.add(f); }
     arms.push({ sh, el });
   }
-  const legs = [];
-  for (const s of [-1, 1]) {
-    const hip = new THREE.Group(); hip.position.set(s * 0.12, 0, 0); pelvis.add(hip);
-    const th = new THREE.Mesh(limbGeo(0.05, 0.04), skin); th.scale.y = 0.65; th.rotation.z = Math.PI; hip.add(th);
-    const kn = new THREE.Group(); kn.position.y = -0.65; hip.add(kn);
-    const sn = new THREE.Mesh(limbGeo(0.04, 0.03), dark); sn.scale.y = 0.62; sn.rotation.z = Math.PI; kn.add(sn);
-    legs.push({ hip, kn });
-  }
+  const legs = []; // legless: the torso hangs from the spine and drifts
   return { root, pelvis, spine, neck, head, eye, arms, legs };
 }
 
@@ -430,7 +416,8 @@ export function buildStill() {
     return g;
   };
   parts.armL = joint(-0.26, 1.4, 0.62, 0.045); parts.armR = joint(0.26, 1.4, 0.62, 0.045);
-  parts.legL = joint(-0.1, 0.82, 0.8, 0.06); parts.legR = joint(0.1, 0.82, 0.8, 0.06);
+  // legless: the figure ends at the hips (empty pivots keep the animation code simple)
+  parts.legL = new THREE.Group(); parts.legR = new THREE.Group();
   parts.head = head; parts.torso = torso;
   return { root, parts };
 }
