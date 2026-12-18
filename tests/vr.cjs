@@ -1,6 +1,6 @@
 // VR test on an emulated Meta Quest 3 (iwer, the Immersive Web Emulation Runtime): enter VR from the
 // title screen, walk with the left stick, snap-turn, aim and fire portals with the controllers, check
-// both eyes render the portal views, then leave VR with Y. No real headset is involved.
+// both eyes render the portal views, then sprint with Y and leave VR by clicking both sticks. No real headset is involved.
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -103,12 +103,23 @@ const path = require('path');
   // the in-headset text panel shows subtitles
   const panel = await page.evaluate(async () => { const g = window.__game; const el = document.querySelector('#subtitle'); el.querySelector('.speaker').textContent = 'KESTREL'; el.querySelector('.text').textContent = 'Test line through the portal.'; el.classList.add('on'); await new Promise(r => setTimeout(r, 600)); return { vis: g.vr.panel.visible, text: g.vr.panelText.slice(0, 60) }; });
   ok('subtitle panel', panel.vis, panel);
-  // Y leaves VR and pauses
-  await page.evaluate(() => window.__xr.controllers.left.updateButtonValue('y-button', 1));
+  // Y sprints while held
+  const sp = await page.evaluate(async () => { const g = window.__game, x = window.__xr.controllers.left;
+    x.updateButtonValue('y-button', 1); await new Promise(r => setTimeout(r, 150));
+    const on = g.input.held('sprint'), still = g.vr.presenting;
+    x.updateButtonValue('y-button', 0); await new Promise(r => setTimeout(r, 150));
+    return { on, still, off: !g.input.held('sprint') }; });
+  ok('Y sprints', sp.on && sp.still && sp.off, sp);
+  // "back" (a controller button or the browser gesture) doesn't leave the page mid-game
+  const back = await page.evaluate(async () => { const g = window.__game; window.__alive = 1; history.back();
+    await new Promise(r => setTimeout(r, 600)); return { alive: window.__alive === 1, presenting: g.vr.presenting, state: g.state, guard: !!history.state?.arGuard }; });
+  ok('back stays in the game', back.alive && back.presenting && back.state === 'playing' && back.guard, back);
+  // clicking both sticks leaves VR and pauses
+  await page.evaluate(() => { window.__xr.controllers.left.updateButtonValue('thumbstick', 1); window.__xr.controllers.right.updateButtonValue('thumbstick', 1); });
   await page.waitForFunction(() => !window.__game.vr.presenting, null, { timeout: 10000 }).catch(() => {});
-  await page.evaluate(() => window.__xr.controllers.left.updateButtonValue('y-button', 0));
+  await page.evaluate(() => { window.__xr.controllers.left.updateButtonValue('thumbstick', 0); window.__xr.controllers.right.updateButtonValue('thumbstick', 0); });
   const after = await page.evaluate(() => ({ presenting: window.__game.vr.presenting, state: window.__game.state, dev: window.__game.device.parent === window.__game.vmScene }));
-  ok('Y exits VR and pauses', !after.presenting && after.state === 'paused', after);
+  ok('both sticks exit VR and pause', !after.presenting && after.state === 'paused', after);
   // desktop rendering still works afterwards
   await page.evaluate(() => window.__game.resume());
   await page.waitForTimeout(400);

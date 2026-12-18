@@ -8,9 +8,9 @@
 // (audio listener, culling, cores looking at you) works unchanged.
 //
 // Controls (standard WebXR gamepad layout):
-//   left stick move · left stick click sprint · right stick left/right snap turn 30°
+//   left stick move · Y (or left stick click) sprint · right stick left/right snap turn 30°
 //   right trigger blue portal · left trigger orange portal · either grip use / grab / drop
-//   A jump · B crouch (hold) · X throw held object · Y leave VR (the game pauses)
+//   A jump · B crouch (hold) · X throw held object · click both sticks together: leave VR (the game pauses)
 import * as THREE from 'three';
 import { PORTAL_COLORS } from './portals.js';
 
@@ -121,10 +121,10 @@ export class VR {
     this.set('jump', b(R, 4));
     this.set('crouch', b(R, 5));
     this.set('throw', b(L, 4));
-    this.set('sprint', b(L, 3));
+    this.set('sprint', b(L, 5) || b(L, 3));
     // a trigger while paused (a headset can't show the menu) resumes
     if (paused && (b(R, 0) || b(L, 0))) this.game.resume();
-    const menu = b(L, 5);
+    const menu = b(L, 3) && b(R, 3);
     if (menu && !this.menuWas) this.exit();
     this.menuWas = menu;
     const dz = (x) => Math.abs(x) < 0.15 ? 0 : x;
@@ -218,7 +218,7 @@ export class VR {
     const toastOn = document.querySelector('#toast')?.classList.contains('on');
     const paused = this.game.state === 'paused';
     const lines = [];
-    if (paused) lines.push(['', 'PAUSED · pull a trigger to resume · Y leaves VR']);
+    if (paused) lines.push(['', 'PAUSED · pull a trigger to resume · click both sticks to leave VR']);
     if (subOn) lines.push([q('#subtitle .speaker'), q('#subtitle .text')]);
     if (toastOn && q('#toast')) lines.push(['', q('#toast')]);
     const pr = q('#prompt').replace(/^E\s+/, 'GRIP  ');

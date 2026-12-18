@@ -57,13 +57,13 @@ and pause menus show **Enter VR**. The game starts or resumes inside the headset
 
 | Action | Controller |
 | --- | --- |
-| Walk / sprint | Left stick / click the left stick |
+| Walk / sprint (hold) | Left stick / Y (clicking the left stick also sprints) |
 | Snap turn 30° | Right stick left or right |
 | Blue / red portal | Right trigger / left trigger (both aim with the right hand) |
 | Use, pick up, drop | Either grip |
 | Jump / crouch (hold) | A / B |
 | Throw held object | X |
-| Leave VR (the game pauses) | Y |
+| Leave VR (the game pauses) | Click both sticks at once |
 
 You walk where you look. Your real head can lean about 20 cm before the body follows. Subtitles and
 prompts appear on a panel below your view. A trigger resumes the game if it pauses while you are in VR.

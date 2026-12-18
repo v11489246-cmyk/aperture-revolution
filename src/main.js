@@ -445,7 +445,18 @@ class Game {
     const canvas = this.renderer.domElement;
     const inp = this.input;
     const gameKeys = new Set(['Space', 'ControlLeft', 'ControlRight', 'ShiftLeft', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Tab']);
+    // Controller buttons (and the headset browser's back gesture) can send "back", which would close the
+    // tab or the Quest app mid-game. Keep a guard entry in the history: "back" lands on it, the game
+    // pauses (outside VR) and the guard goes back up. On the title screen "back" works as usual.
+    this.armBackGuard = () => { if (history.state?.arGuard) return; try { history.pushState({ arGuard: true }, ''); } catch {} };
+    addEventListener('popstate', () => {
+      if (this.state === 'title' || this.state === 'loading') return;
+      this.armBackGuard();
+      if (this.state === 'playing' && !this.vr?.presenting) this.pause();
+    });
+    addEventListener('beforeunload', (e) => { if (this.state === 'playing' || this.state === 'paused') { e.preventDefault(); e.returnValue = ''; } });
     document.addEventListener('keydown', (e) => {
+      if (/^(BrowserBack|GoBack|BrowserForward)$/.test(e.key) || /^(BrowserBack|BrowserForward)$/.test(e.code)) { e.preventDefault(); e.stopPropagation(); return; }
       if (e.target?.tagName === 'INPUT' && e.target.type === 'text' || e.target?.id === 'coop-join-code') return;   // typing a room code
       if (inp.capture) { e.preventDefault(); if (e.code !== 'Escape') inp.press(e.code); else { inp.capture = null; $('#bind-capture').textContent = ''; this.renderBindings(); } return; }
       if (this.state === 'paused' && (e.code === 'KeyP' || e.code === 'Escape') && $('#settings').classList.contains('hidden') && !e.repeat) { this.resume(); return; }
@@ -676,6 +687,7 @@ class Game {
   // 'chapter-slot' id, 'L<legacyId>', or '@Level Name'
   levelIndex(id) { return CHAMBERS.findIndex(c => (id[0] === '@' ? c.name === id.slice(1) : id[0] === 'L' ? c.legacyId === id.slice(1) : c.id === id)); }
   async loadChamber(index, checkpoint = null) {
+    this.armBackGuard?.();
     if (typeof index === 'string') index = this.levelIndex(index);
     this.state = 'transition';
     await this.fade(1);
