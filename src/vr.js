@@ -8,9 +8,9 @@
 // (audio listener, culling, cores looking at you) works unchanged.
 //
 // Controls (standard WebXR gamepad layout):
-//   left stick move · Y (or left stick click) sprint · right stick left/right snap turn 30°
+//   left stick move · X or Y (or left stick click) sprint · right stick left/right snap turn 30°
 //   right trigger blue portal · left trigger orange portal · either grip use / grab / drop
-//   A jump · B crouch (hold) · X throw held object · click both sticks together: leave VR (the game pauses)
+//   A jump · B crouch (hold) · either trigger throws a held object · click both sticks together: leave VR (the game pauses)
 import * as THREE from 'three';
 import { PORTAL_COLORS } from './portals.js';
 import { makeHand, setTrigger } from './hands.js';
@@ -117,13 +117,19 @@ export class VR {
     const R = this.hands.right?.source?.gamepad, L = this.hands.left?.source?.gamepad;
     const b = (gp, i) => !!gp?.buttons?.[i]?.pressed;
     const paused = this.game.state === 'paused';
-    this.set('portal0', !paused && b(R, 0));
-    this.set('portal1', !paused && b(L, 0));
+    // holding something, a trigger throws it; that trigger then fires no portal until it's let go
+    const holding = !!this.game.held, tR = b(R, 0), tL = b(L, 0);
+    if (!tR) this.latchR = false;
+    if (!tL) this.latchL = false;
+    if (holding && !paused && ((tR && !this.prevR) || (tL && !this.prevL))) { this.latchR = tR; this.latchL = tL; }
+    this.prevR = tR; this.prevL = tL;
+    this.set('throw', !paused && holding && (this.latchR || this.latchL));
+    this.set('portal0', !paused && !holding && tR && !this.latchR);
+    this.set('portal1', !paused && !holding && tL && !this.latchL);
     this.set('use', b(R, 1) || b(L, 1));
     this.set('jump', b(R, 4));
     this.set('crouch', b(R, 5));
-    this.set('throw', b(L, 4));
-    this.set('sprint', b(L, 5) || b(L, 3));
+    this.set('sprint', b(L, 4) || b(L, 5) || b(L, 3));
     for (const [sl, gp] of [[this.hands.right, R], [this.hands.left, L]]) if (sl) setTrigger(sl.marker, gp?.buttons?.[0]?.value ?? 0);
     // a trigger while paused (a headset can't show the menu) resumes
     if (paused && (b(R, 0) || b(L, 0))) this.game.resume();

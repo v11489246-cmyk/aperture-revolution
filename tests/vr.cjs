@@ -1,6 +1,6 @@
 // VR test on an emulated Meta Quest 3 (iwer, the Immersive Web Emulation Runtime): enter VR from the
 // title screen, walk with the left stick, snap-turn, aim and fire portals with the controllers, check
-// both eyes render the portal views, then sprint with Y and leave VR by clicking both sticks. No real headset is involved.
+// both eyes render the portal views, then sprint with X/Y, throw with a trigger and leave VR by clicking both sticks. No real headset is involved.
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -110,6 +110,24 @@ const path = require('path');
     x.updateButtonValue('y-button', 0); await new Promise(r => setTimeout(r, 150));
     return { on, still, off: !g.input.held('sprint') }; });
   ok('Y sprints', sp.on && sp.still && sp.off, sp);
+  // X sprints too
+  const sx = await page.evaluate(async () => { const g = window.__game, x = window.__xr.controllers.left;
+    x.updateButtonValue('x-button', 1); await new Promise(r => setTimeout(r, 150));
+    const on = g.input.held('sprint');
+    x.updateButtonValue('x-button', 0); await new Promise(r => setTimeout(r, 150));
+    return { on, off: !g.input.held('sprint'), cubes: g.cubes.length }; });
+  ok('X sprints', sx.on && sx.off, sx);
+  // holding a cube, a trigger throws it (and fires no portal)
+  const th = await page.evaluate(async () => { const g = window.__game, c = g.cubes[0], R = window.__xr.controllers.right;
+    if (!c) return { noCube: true };
+    const p = g.player.pos; c.body.setTranslation({ x: p.x, y: p.y + 1, z: p.z }, true); g.held = c; c.body.setGravityScale(0, true);
+    await new Promise(r => setTimeout(r, 200));
+    const shots = g.shots || 0;
+    R.updateButtonValue('trigger', 1); await new Promise(r => setTimeout(r, 300));
+    const thrown = g.held === null, speed = Math.hypot(...Object.values(c.body.linvel()));
+    await new Promise(r => setTimeout(r, 300)); R.updateButtonValue('trigger', 0); await new Promise(r => setTimeout(r, 200));
+    return { thrown, speed, shotsSame: (g.shots || 0) === shots }; });
+  ok('trigger throws held cube', th.thrown && th.speed > 2 && th.shotsSame, th);
   // "back" (a controller button or the browser gesture) doesn't leave the page mid-game
   const back = await page.evaluate(async () => { const g = window.__game; window.__alive = 1; history.back();
     await new Promise(r => setTimeout(r, 600)); return { alive: window.__alive === 1, presenting: g.vr.presenting, state: g.state, guard: !!history.state?.arGuard }; });

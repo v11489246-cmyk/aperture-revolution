@@ -57,12 +57,12 @@ and pause menus show **Enter VR**. The game starts or resumes inside the headset
 
 | Action | Controller |
 | --- | --- |
-| Walk / sprint (hold) | Left stick / Y (clicking the left stick also sprints) |
+| Walk / sprint (hold) | Left stick / X or Y (clicking the left stick also sprints) |
 | Snap turn 30° | Right stick left or right |
 | Blue / red portal | Right trigger / left trigger (both aim with the right hand) |
 | Use, pick up, drop | Either grip |
 | Jump / crouch (hold) | A / B |
-| Throw held object | X |
+| Throw held object | Either trigger while you hold it |
 | Leave VR (the game pauses) | Click both sticks at once |
 
 Your hands appear on the controllers (no arms), and the index finger moves with the trigger. You walk where you look. Your real head can lean about 20 cm before the body follows. Subtitles and
