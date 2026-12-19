@@ -1,6 +1,7 @@
 // First-person kinematic character: Quake/Source-style acceleration (momentum is kept in the
 // air so portal flings work), crouching, jumping, and momentum-preserving portal traversal.
 import * as THREE from 'three';
+import { meshGeometry } from './assets/meshes.js';
 import { sfx } from './audio.js';
 import { settings } from './settings.js';
 import { PW, PH, BODY_LAYER } from './portals.js';
@@ -413,23 +414,21 @@ function accelerate(vel, wishDir, wishSpeed, accel, dt) {
 }
 
 // Simple original test-subject figure, only rendered by portal cameras.
-export function makePlayerModel({ layer = BODY_LAYER, accent: accentColor = 0x3aa0c8 } = {}) {
+// The player's body (seen through portals, and as your partner in co-op): the supplied figure scan,
+// converted by tools/convert-player.py; 1.78 m tall, feet at 0, facing -z. The T-shirt takes the accent
+// colour, so co-op partners can tell each other apart. In VR your own hands are src/hands.js.
+export function makePlayerModel({ layer = BODY_LAYER, accent: accentColor = 0x3a86b4 } = {}) {
   const g = new THREE.Group();
-  const suit = new THREE.MeshLambertMaterial({ color: 0xd9dcd6 });
-  const dark = new THREE.MeshLambertMaterial({ color: 0x2b3236 });
-  const skin = new THREE.MeshLambertMaterial({ color: 0xc89f82 });
-  const accent = new THREE.MeshLambertMaterial({ color: accentColor });
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.layers.set(layer); g.add(m); return m; };
-  add(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, -0.11, 0.4, 0);
-  add(new THREE.CylinderGeometry(0.1, 0.09, 0.8, 8), dark, 0.11, 0.4, 0);
-  add(new THREE.CylinderGeometry(0.24, 0.2, 0.62, 10), suit, 0, 1.12, 0);
-  add(new THREE.BoxGeometry(0.5, 0.06, 0.3), accent, 0, 1.0, 0);
-  add(new THREE.SphereGeometry(0.14, 10, 8), skin, 0, 1.6, 0);
-  add(new THREE.SphereGeometry(0.145, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), dark, 0, 1.63, 0.01);
-  const arm = add(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 6), suit, 0.27, 1.15, -0.12); arm.rotation.x = 1.0;
-  const dev = add(new THREE.BoxGeometry(0.16, 0.16, 0.5), new THREE.MeshLambertMaterial({ color: 0xeeeeee }), 0.25, 1.2, -0.4);
-  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.1, 8), accent);
-  tip.position.set(0, 0, -0.28); tip.rotation.x = Math.PI / 2; tip.layers.set(layer); dev.add(tip);
+  const mats = [
+    new THREE.MeshLambertMaterial({ color: 0xd6a88c }),   // skin
+    new THREE.MeshLambertMaterial({ color: 0x5c4028 }),   // hair
+    new THREE.MeshLambertMaterial({ color: accentColor }), // T-shirt
+    new THREE.MeshLambertMaterial({ color: 0x3c4252 }),   // trousers
+    new THREE.MeshLambertMaterial({ color: 0x282422 }),   // shoes
+  ];
+  const body = new THREE.Mesh(meshGeometry('player'), mats);
+  body.layers.set(layer); body.userData.sharedGeo = true;
+  g.add(body);
   g.traverse(o => { if (o.isMesh) o.userData.ownMaterial = false; });
   return g;
 }

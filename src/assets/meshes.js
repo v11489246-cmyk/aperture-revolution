@@ -8,8 +8,9 @@ import sentryB64 from 'virtual:mesh/sentry';
 import coreB64 from 'virtual:mesh/core';
 import directorateB64 from 'virtual:mesh/directorate';
 import elevatorB64 from 'virtual:mesh/elevator';
+import playerB64 from 'virtual:mesh/player';
 
-const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64, directorate: directorateB64, elevator: elevatorB64 };
+const SRC = { cube: cubeB64, sentry: sentryB64, core: coreB64, directorate: directorateB64, elevator: elevatorB64, player: playerB64 };
 const cache = {};
 // lite: a reduced copy for small or distant instances (vertex clustering on a grid of `lite` cells across
 // the largest extent; every kept triangle keeps its colour class, so bands and handles stay in place)

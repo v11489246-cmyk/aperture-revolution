@@ -13,6 +13,7 @@
 //   A jump · B crouch (hold) · X throw held object · click both sticks together: leave VR (the game pauses)
 import * as THREE from 'three';
 import { PORTAL_COLORS } from './portals.js';
+import { makeHand, setTrigger } from './hands.js';
 
 const SNAP = Math.PI / 6;
 const LEAN = 0.22;          // how far your real head may move from the body before the body follows
@@ -44,15 +45,16 @@ export class VR {
       ray.addEventListener('connected', (e) => {
         slot.source = e.data; slot.hand = e.data.handedness === 'left' ? 'left' : 'right';
         this.hands[slot.hand] = slot;
+        slot.marker.scale.x = slot.hand === 'left' ? -1 : 1;
         slot.line.material.color.copy(PORTAL_COLORS[slot.hand === 'left' ? 1 : 0]);
       });
       ray.addEventListener('disconnected', () => { if (this.hands[slot.hand] === slot) this.hands[slot.hand] = null; slot.source = null; slot.hand = null; });
-      // aim line and a small hand marker (the gun replaces the marker on the right hand)
+      // aim line and your hand (src/hands.js; no arm), which holds the gun on the right
       const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -0.08), new THREE.Vector3(0, 0, -2.2)]);
       slot.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }));
       slot.line.renderOrder = 7;
       ray.add(slot.line);
-      slot.marker = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.12), new THREE.MeshLambertMaterial({ color: 0xdfe4e8 }));
+      slot.marker = makeHand('right');
       grip.add(slot.marker);
       this.rig.add(ray, grip);
       this.slots.push(slot);
@@ -122,6 +124,7 @@ export class VR {
     this.set('crouch', b(R, 5));
     this.set('throw', b(L, 4));
     this.set('sprint', b(L, 5) || b(L, 3));
+    for (const [sl, gp] of [[this.hands.right, R], [this.hands.left, L]]) if (sl) setTrigger(sl.marker, gp?.buttons?.[0]?.value ?? 0);
     // a trigger while paused (a headset can't show the menu) resumes
     if (paused && (b(R, 0) || b(L, 0))) this.game.resume();
     const menu = b(L, 3) && b(R, 3);
@@ -193,7 +196,7 @@ export class VR {
     else { device.position.set(0.22, -0.25, -0.45); device.rotation.set(0, 0, 0); }
     device.scale.setScalar(0.85);
     device.visible = hasGun;
-    for (const sl of this.slots) { sl.marker.visible = !(hasGun && sl === s); sl.line.visible = !!sl.source && (sl === s ? hasGun : sl === this.hands.left && hasGun && this.game.gunMode !== 'blue'); }
+    for (const sl of this.slots) { sl.marker.visible = !!sl.source; sl.line.visible = !!sl.source && (sl === s ? hasGun : sl === this.hands.left && hasGun && this.game.gunMode !== 'blue'); }
   }
 
   // ---- in-headset text: subtitles, prompts and notices (the page's HUD is not visible in VR) ----

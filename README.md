@@ -65,7 +65,7 @@ and pause menus show **Enter VR**. The game starts or resumes inside the headset
 | Throw held object | X |
 | Leave VR (the game pauses) | Click both sticks at once |
 
-You walk where you look. Your real head can lean about 20 cm before the body follows. Subtitles and
+Your hands appear on the controllers (no arms), and the index finger moves with the trigger. You walk where you look. Your real head can lean about 20 cm before the body follows. Subtitles and
 prompts appear on a panel below your view. A trigger resumes the game if it pauses while you are in VR.
 Portals render a separate view for each eye, with one level of recursion to keep the frame rate up.
 This has been tested only on an emulated Quest 3 (`tests/vr.cjs`), not on a real headset.

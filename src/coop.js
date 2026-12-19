@@ -279,7 +279,7 @@ export class Coop {
   }
   removeAvatar() {
     const g = this.game;
-    if (this.avatar) { this.avatar.removeFromParent(); this.avatar.traverse(o => { o.geometry?.dispose(); if (o.material?.map) o.material.map.dispose(); }); }
+    if (this.avatar) { this.avatar.removeFromParent(); this.avatar.traverse(o => { if (!o.geometry?.userData.shared) o.geometry?.dispose(); for (const mt of [].concat(o.material || [])) { mt.map?.dispose(); mt.dispose(); } }); }
     if (this.remoteBody && this.avatarWorld?.physics && this.avatarWorld === g.world) { try { this.avatarWorld.physics.removeRigidBody(this.remoteBody); } catch { /* world gone */ } }
     this.avatar = null; this.remoteBody = null; this.remoteCollider = null; this.avatarWorld = null; this.remoteHeld = null;
   }
