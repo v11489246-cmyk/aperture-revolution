@@ -1,0 +1,13 @@
+{
+  "models": ["support_beam", "railing", "catwalk", "ladder", "pillar_concrete", "arch_large",
+    "generator", "electric_motor", "hydraulic_piston", "gear_assembly", "flywheel", "industrial_fan", "ventilation_unit", "control_panel_industrial", "conveyor", "mechanical_arm",
+    "giant_pump", "pressure_tank", "pump_manifold", "pipe_rack", "valve_wheel", "pressure_gauge",
+    "cable_tray", "junction_box", "breaker_panel", "transformer",
+    "old_desk", "office_chair", "filing_cabinet", "crt_monitor", "shelf_unit", "old_computer", "filing_boxes", "storage_container", "wall_clock", "wall_poster", "speaker", "radio", "paper_documents",
+    "lab_table", "specimen_tank", "test_console", "measurement_station",
+    "gel_tank_blue", "gel_tank_orange", "transport_capsule", "cargo_delivery", "freight_cart",
+    "mine_support", "ore_cart", "mine_track", "salt_formations", "rock_pillar", "stalactite_cluster", "boulder_set",
+    "industrial_hanging_light", "fluorescent_ceiling_light", "emergency_light", "red_warning_light", "wall_mounted_lamp", "broken_light_fixture", "industrial_lighting_housing",
+    "hazard_sign_board", "debris_pile", "puddle_leak", "vines_hanging", "security_camera"],
+  "fullDetail": ["control_panel_industrial", "test_console"]
+}

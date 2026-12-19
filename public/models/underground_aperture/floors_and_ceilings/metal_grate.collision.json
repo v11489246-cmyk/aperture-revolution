@@ -1,0 +1,19 @@
+{
+ "model": "metal_grate",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1,
+    -0.04,
+    -0.5
+   ],
+   "max": [
+    1,
+    0,
+    0.5
+   ]
+  }
+ ]
+}

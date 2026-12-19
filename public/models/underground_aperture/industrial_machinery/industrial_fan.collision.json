@@ -1,0 +1,19 @@
+{
+ "model": "industrial_fan",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.9,
+    0,
+    -0.18
+   ],
+   "max": [
+    0.9,
+    1.8,
+    0.3
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "model": "gel_nozzle",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.2,
+    -0.2,
+    0
+   ],
+   "max": [
+    0.2,
+    0.2,
+    0.543
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "model": "control_panel_industrial",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.9,
+    0,
+    -0.4
+   ],
+   "max": [
+    0.9,
+    1.6,
+    0.4
+   ]
+  }
+ ]
+}

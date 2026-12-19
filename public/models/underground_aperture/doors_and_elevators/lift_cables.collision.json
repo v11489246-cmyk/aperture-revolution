@@ -1,0 +1,19 @@
+{
+ "model": "lift_cables",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1.5,
+    6.05,
+    -0.7
+   ],
+   "max": [
+    1.5,
+    7.7,
+    0.7
+   ]
+  }
+ ]
+}

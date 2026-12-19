@@ -1,0 +1,19 @@
+{
+ "model": "concrete_wall_cracked",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -2,
+    0,
+    0
+   ],
+   "max": [
+    2,
+    4,
+    0.3
+   ]
+  }
+ ]
+}

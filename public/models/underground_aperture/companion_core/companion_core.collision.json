@@ -1,0 +1,15 @@
+{
+ "model": "companion_core",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "sphere",
+   "r": 0.31,
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

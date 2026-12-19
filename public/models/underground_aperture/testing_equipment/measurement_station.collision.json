@@ -1,0 +1,19 @@
+{
+ "model": "measurement_station",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.45,
+    0,
+    -0.3
+   ],
+   "max": [
+    0.45,
+    1.12,
+    0.3
+   ]
+  }
+ ]
+}

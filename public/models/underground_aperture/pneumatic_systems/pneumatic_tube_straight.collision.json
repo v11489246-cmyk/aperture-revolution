@@ -1,0 +1,5 @@
+{
+ "model": "pneumatic_tube_straight",
+ "units": "m",
+ "colliders": []
+}

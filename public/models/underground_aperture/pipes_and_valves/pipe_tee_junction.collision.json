@@ -1,0 +1,19 @@
+{
+ "model": "pipe_tee_junction",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.7,
+    -0.27,
+    -0.27
+   ],
+   "max": [
+    0.7,
+    0.27,
+    0.7
+   ]
+  }
+ ]
+}

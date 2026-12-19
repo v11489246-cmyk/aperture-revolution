@@ -1,0 +1,19 @@
+{
+ "model": "rock_wall",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -3,
+    0,
+    0
+   ],
+   "max": [
+    3,
+    5,
+    0.5
+   ]
+  }
+ ]
+}

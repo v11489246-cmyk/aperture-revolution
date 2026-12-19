@@ -1,0 +1,19 @@
+{
+ "model": "rotating_machinery",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -2.3,
+    0,
+    -1.3
+   ],
+   "max": [
+    2.3,
+    2.95,
+    1.3
+   ]
+  }
+ ]
+}

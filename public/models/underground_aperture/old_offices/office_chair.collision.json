@@ -1,0 +1,19 @@
+{
+ "model": "office_chair",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.3,
+    0,
+    -0.3
+   ],
+   "max": [
+    0.3,
+    0.95,
+    0.3
+   ]
+  }
+ ]
+}

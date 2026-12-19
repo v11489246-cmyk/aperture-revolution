@@ -1,0 +1,40 @@
+{
+  "packageId": "io.github.aperturerevolution.game",
+  "host": "v11489246-cmyk.github.io",
+  "name": "Aperture Revolution",
+  "launcherName": "Aperture Revolution",
+  "display": "standalone",
+  "themeColor": "#0B1218",
+  "navigationColor": "#0B1218",
+  "backgroundColor": "#0B1218",
+  "enableNotifications": false,
+  "startUrl": "/?app=quest",
+  "iconUrl": "https://v11489246-cmyk.github.io/icon-512.png",
+  "maskableIconUrl": "https://v11489246-cmyk.github.io/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./aperture.keystore",
+    "alias": "aperture"
+  },
+  "appVersion": "1.0.1",
+  "appVersionCode": 2,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "isMetaQuest": true,
+  "horizonOSAppMode": "immersive",
+  "minSdkVersion": 23,
+  "orientation": "landscape",
+  "fingerprints": [
+    {
+      "name": "upload",
+      "value": "D7:40:DC:9E:27:DC:03:82:E3:57:D0:5B:AC:49:39:57:3D:CE:1F:22:43:5C:94:4B:93:A4:73:F5:B7:61:05:68"
+    }
+  ]
+}

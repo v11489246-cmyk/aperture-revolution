@@ -1,0 +1,19 @@
+{
+ "model": "hazard_sign_board",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.45,
+    0,
+    -0.2
+   ],
+   "max": [
+    0.45,
+    1.52,
+    0.2
+   ]
+  }
+ ]
+}

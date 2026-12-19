@@ -1,0 +1,19 @@
+{
+ "model": "pump_manifold",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -2,
+    0,
+    -0.3
+   ],
+   "max": [
+    2,
+    1.5,
+    1
+   ]
+  }
+ ]
+}

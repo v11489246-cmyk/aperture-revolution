@@ -1,0 +1,19 @@
+{
+ "model": "energy_pellet_catcher",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.45,
+    -0.45,
+    0
+   ],
+   "max": [
+    0.45,
+    0.45,
+    0.5
+   ]
+  }
+ ]
+}

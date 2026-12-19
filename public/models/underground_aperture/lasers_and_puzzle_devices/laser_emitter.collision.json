@@ -1,0 +1,19 @@
+{
+ "model": "laser_emitter",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.35,
+    -0.35,
+    -0.35
+   ],
+   "max": [
+    0.35,
+    0.35,
+    0.36
+   ]
+  }
+ ]
+}

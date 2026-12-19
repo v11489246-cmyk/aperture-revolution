@@ -1,0 +1,19 @@
+{
+ "model": "pipe_cross_junction",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.8,
+    -0.3,
+    -0.8
+   ],
+   "max": [
+    0.8,
+    0.7,
+    0.8
+   ]
+  }
+ ]
+}

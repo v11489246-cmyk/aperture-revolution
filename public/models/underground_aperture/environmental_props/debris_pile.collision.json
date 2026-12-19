@@ -1,0 +1,19 @@
+{
+ "model": "debris_pile",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -1,
+    0,
+    -0.9
+   ],
+   "max": [
+    1,
+    0.55,
+    0.9
+   ]
+  }
+ ]
+}

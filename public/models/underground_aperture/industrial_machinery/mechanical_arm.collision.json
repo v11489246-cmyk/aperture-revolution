@@ -1,0 +1,16 @@
+{
+ "model": "mechanical_arm",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "cyl",
+   "r": 0.5,
+   "h": 0.6,
+   "pos": [
+    0,
+    0.3,
+    0
+   ]
+  }
+ ]
+}

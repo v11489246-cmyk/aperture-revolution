@@ -1,0 +1,16 @@
+{
+ "model": "gel_tank_white",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "cyl",
+   "r": 1.1,
+   "h": 3.5,
+   "pos": [
+    0,
+    1.75,
+    0
+   ]
+  }
+ ]
+}

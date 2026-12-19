@@ -1,0 +1,16 @@
+{
+ "model": "pneumatic_intake",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "cyl",
+   "r": 1.6,
+   "h": 0.2,
+   "pos": [
+    0,
+    0.1,
+    0
+   ]
+  }
+ ]
+}

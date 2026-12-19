@@ -1,0 +1,19 @@
+{
+ "model": "generator",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -2.1,
+    0,
+    -0.8
+   ],
+   "max": [
+    2.1,
+    1.6,
+    0.8
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "model": "pillar_concrete",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.45,
+    0,
+    -0.45
+   ],
+   "max": [
+    0.45,
+    6,
+    0.45
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "model": "cavern_floor",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -4,
+    -0.2,
+    -4
+   ],
+   "max": [
+    4,
+    0.12,
+    4
+   ]
+  }
+ ]
+}

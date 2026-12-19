@@ -1,0 +1,16 @@
+{
+ "model": "tube_junction",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "cyl",
+   "r": 1.6,
+   "h": 2.2,
+   "pos": [
+    0,
+    1.1,
+    0
+   ]
+  }
+ ]
+}

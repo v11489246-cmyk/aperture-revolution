@@ -1,0 +1,19 @@
+{
+ "model": "pressure_plate",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.7,
+    0,
+    -0.7
+   ],
+   "max": [
+    0.7,
+    0.06,
+    0.7
+   ]
+  }
+ ]
+}

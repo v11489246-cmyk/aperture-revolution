@@ -1,0 +1,19 @@
+{
+ "model": "companion_cube",
+ "units": "m",
+ "colliders": [
+  {
+   "type": "box",
+   "min": [
+    -0.32,
+    -0.32,
+    -0.32
+   ],
+   "max": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  }
+ ]
+}
