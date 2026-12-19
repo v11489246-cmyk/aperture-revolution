@@ -416,7 +416,7 @@ function accelerate(vel, wishDir, wishSpeed, accel, dt) {
 // Simple original test-subject figure, only rendered by portal cameras.
 // The player's body (seen through portals, and as your partner in co-op): the supplied figure scan,
 // converted by tools/convert-player.py; 1.78 m tall, feet at 0, facing -z. The T-shirt takes the accent
-// colour, so co-op partners can tell each other apart. In VR your own hands are src/hands.js.
+// colour, so co-op partners can tell each other apart. In VR each hand is a grey box (src/vr.js).
 export function makePlayerModel({ layer = BODY_LAYER, accent: accentColor = 0x3a86b4 } = {}) {
   const g = new THREE.Group();
   const mats = [

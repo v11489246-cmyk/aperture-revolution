@@ -103,6 +103,10 @@ const path = require('path');
   // the in-headset text panel shows subtitles
   const panel = await page.evaluate(async () => { const g = window.__game; const el = document.querySelector('#subtitle'); el.querySelector('.speaker').textContent = 'KESTREL'; el.querySelector('.text').textContent = 'Test line through the portal.'; el.classList.add('on'); await new Promise(r => setTimeout(r, 600)); return { vis: g.vr.panel.visible, text: g.vr.panelText.slice(0, 60) }; });
   ok('subtitle panel', panel.vis, panel);
+  // each hand is a grey box; the device replaces the box on the right hand
+  const hb = await page.evaluate(() => { const v = window.__game.vr, L = v.hands.left, R = v.hands.right;
+    return { left: L?.marker.geometry.type, leftVis: L?.marker.visible, rightVis: R?.marker.visible, gun: window.__game.player.hasGun }; });
+  ok('grey box hands', hb.left === 'BoxGeometry' && hb.leftVis && (hb.gun ? !hb.rightVis : hb.rightVis), hb);
   // Y sprints while held
   const sp = await page.evaluate(async () => { const g = window.__game, x = window.__xr.controllers.left;
     x.updateButtonValue('y-button', 1); await new Promise(r => setTimeout(r, 150));
